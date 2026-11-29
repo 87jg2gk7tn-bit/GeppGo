@@ -77,7 +77,19 @@ function pngScacchi(lato, a, b) {
   ihdr.writeUInt32BE(lato, 0); ihdr.writeUInt32BE(lato, 4); ihdr[8] = 8; ihdr[9] = 2;
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), pezzo('IHDR', ihdr), pezzo('IDAT', zlib.deflateSync(Buffer.concat(righe))), pezzo('IEND', Buffer.alloc(0))]);
 }
-const PNG_FOTO = pngScacchi(256, [92, 110, 84], [150, 160, 130]);
+/* I due verdi della foto finta: prova-mappe 2 li cerca sulla tela della
+   mappa, per vedere che la foto arrivi coi suoi colori. */
+const COLORI_FOTO = [[92, 110, 84], [150, 160, 130]];
+const PNG_FOTO = pngScacchi(256, COLORI_FOTO[0], COLORI_FOTO[1]);
+/* Un PNG pieno della misura chiesta: prova-dal-telefono finge le foto di
+   Wikimedia con la loro misura vera, per vedere se l'app le ingrandisce. */
+function pngPieno(larg, alt, col = [120, 140, 110]) {
+  const riga = Buffer.alloc(1 + larg * 3);
+  for (let x = 0; x < larg; x++) { riga[1 + x * 3] = col[0]; riga[2 + x * 3] = col[1]; riga[3 + x * 3] = col[2]; }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(larg, 0); ihdr.writeUInt32BE(alt, 4); ihdr[8] = 8; ihdr[9] = 2;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), pezzo('IHDR', ihdr), pezzo('IDAT', zlib.deflateSync(Buffer.concat(Array(alt).fill(riga)))), pezzo('IEND', Buffer.alloc(0))]);
+}
 const PNG_OSM = pngScacchi(256, [242, 239, 233], [214, 230, 200]);
 const PNG_PUNTO = pngScacchi(1, [0, 0, 0], [0, 0, 0]);
 
@@ -130,4 +142,4 @@ function chiaveDellApp(html) {
   return m ? m[1] : null;
 }
 
-module.exports = { esriFinto, stileFinto, chiaveDellApp, PNG_FOTO, ATTRIBUZIONE_FOTO, ATTRIBUZIONE_STRADE, HOST_ESRI: [STILE, FOTO, VETTORI, SIMBOLI] };
+module.exports = { esriFinto, stileFinto, chiaveDellApp, PNG_FOTO, COLORI_FOTO, pngPieno, ATTRIBUZIONE_FOTO, ATTRIBUZIONE_STRADE, HOST_ESRI: [STILE, FOTO, VETTORI, SIMBOLI] };

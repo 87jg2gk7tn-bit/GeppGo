@@ -240,19 +240,17 @@ body{font-family:'Plus Jakarta Sans',-apple-system,sans-serif;font-size:var(--fs
 #map{height:260px;border-radius:var(--r-card);overflow:hidden;margin-bottom:var(--sp-4);box-shadow:var(--sh-1)}
 .mini-map{height:130px;border-radius:var(--r-ctl);overflow:hidden;margin:var(--sp-3) 0}
 /* Le mappine ferme dei risultati (mappinaFerma): i pezzi della foto in fila
-   come immagini, col tono del tema fatto qui a occhio come MAPPA_TONI (la
-   foto grigia sopra l'arancio nel chiaro, piu' bassa sul blu notte nello
-   scuro), e il segnaposto al centro. Prima che arrivi la foto, il colore
-   della carta. */
+   come immagini, coi colori veri come MAPPA_TONI (nel tema scuro solo un
+   po' piu' scuri: brightness abbassa i tre colori della stessa misura, come
+   raster-brightness-max, quindi niente viraggio), e il segnaposto al centro.
+   Prima che arrivi la foto, il colore della carta. */
 .g-ferma{position:relative;background:#EFE7D8}
-.g-ferma[data-fonte="esri"]{background:#F0B464}
 .g-ferma-pezzi{position:absolute;inset:0}
-.g-ferma-pezzi img{position:absolute;max-width:none;filter:grayscale(1) contrast(1.5) brightness(1.12);opacity:.77}
-.g-ferma[data-fonte="osm"] .g-ferma-pezzi img{filter:none;opacity:1}
+.g-ferma-pezzi img{position:absolute;max-width:none}
 body.dark .g-ferma{background:#221F19}
 body.dark .g-ferma[data-fonte="esri"]{background:#0E1A36}
-body.dark .g-ferma-pezzi img{filter:saturate(.5) contrast(2);opacity:.58}
-body.dark .g-ferma[data-fonte="osm"] .g-ferma-pezzi img{filter:brightness(.62) saturate(.75);opacity:1}
+body.dark .g-ferma-pezzi img{filter:brightness(.8)}
+body.dark .g-ferma[data-fonte="osm"] .g-ferma-pezzi img{filter:brightness(.62) saturate(.75)}
 .g-ferma-pin{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:var(--r-pill);background:var(--scelto);border:3px solid var(--su-colore);box-shadow:var(--sh-1)}
 .maplibregl-map{font-family:inherit}
 /* LA CITAZIONE E L'AVVISO DELLE MAPPE, nello stesso angolo senza tasti (vedi
@@ -2551,6 +2549,8 @@ button.pri-badge::after{inset:-13px -2px}     /* 18 → 44 */
 .adesivo span{display:block;padding:5px 10px 6px}
 .adesivo.nastro span{background:var(--nastro);clip-path:polygon(0 14%,3% 0,97% 6%,100% 22%,98% 100%,4% 94%,0 78%)}
 .adesivo.timbro span{background:var(--bianco-foto);border:1.8px solid var(--oro-su);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;padding:4px 11px 5px}
+/* un adesivo che uscirebbe dalla fila non si mostra (ogAdesiviInteri) */
+.adesivo.via{display:none}
 /* quello del giorno («ultimo giorno!») sta nella riga dell'umore, non sopra */
 .adesivo.in-riga{position:relative;display:inline-block;vertical-align:middle;font-size:var(--fs-mano);background:var(--nastro);padding:4px 10px 6px;
   transform:rotate(-5deg) translate(6px,-5px);text-shadow:none;filter:none;clip-path:polygon(1% 12%,99% 0,100% 88%,97% 100%,2% 92%,0 30%)}
@@ -2589,7 +2589,7 @@ body.dark .foglietto .scotch{background:rgba(240,188,69,.55)}
 .biglietto:active{transform:scale(.99)}
 .biglietto .b-sx{padding:12px 12px 12px 17px;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
 .biglietto .b-occhiello{font-size:var(--fs-xs);font-weight:700;letter-spacing:.14em;line-height:1.2;text-transform:uppercase;color:var(--oro-testo)}
-.biglietto .b-nome{font-family:'Fraunces',serif;font-size:var(--fs-foto);font-weight:600;line-height:1.05;letter-spacing:-.01em;overflow-wrap:anywhere}
+.biglietto .b-nome{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-family:'Fraunces',serif;font-size:var(--fs-foto);font-weight:600;line-height:1.05;letter-spacing:-.01em}
 .biglietto .b-nota{font-size:var(--fs-s);font-weight:500;line-height:1.3;color:var(--ink-soft)}
 .biglietto .b-dx{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 8px}
 .biglietto .b-dx::before{content:'';position:absolute;left:-1px;top:14px;bottom:14px;border-left:2px dashed rgba(30,26,18,.3)}
@@ -2629,7 +2629,11 @@ body.dark .biglietto .cerchio{stroke:rgba(240,188,69,.75)}
    scheda). Con l'interlinea stretta la coda della y e l'accento sopra la
    maiuscola escono dalla riga: un po' di spazio dentro, tolto fuori, e il
    taglio non li tocca. */
-.stampa .s-nome{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding:.1em 0 .16em;margin:calc(3px - .1em) 0 -.16em;font-family:'Fraunces',serif;font-size:var(--fs-m);font-weight:600;line-height:1.1;overflow-wrap:anywhere}
+.stampa .s-nome{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding:.1em 0 .16em;margin:calc(3px - .1em) 0 -.16em;font-family:'Fraunces',serif;font-size:var(--fs-m);font-weight:600;line-height:1.1}
+/* I nomi vanno a capo solo fra le parole (nomiFraParole: una parola che non
+   ci sta fa scendere il nome di gradino; solo una parola impossibile prende
+   i puntini). overflow-wrap:anywhere spezzava «Lussemburg/o». */
+.parola-lunga{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .stampa .s-n{position:absolute;left:-8px;top:-8px;z-index:2;width:28px;height:28px;border-radius:50%;border:2px solid var(--bianco-foto);background:var(--oro-su);color:var(--panna);
   font-family:'Fraunces',serif;font-size:var(--fs-vetro);font-weight:700;line-height:24px;text-align:center;box-shadow:0 3px 7px rgba(20,17,11,.35);pointer-events:none}
 .stampa.prima .s-n{background:var(--green);color:var(--oro-su)}
@@ -2670,9 +2674,11 @@ body.dark .stampa.prima .s-n{background:var(--nastro);color:var(--oro-su);border
 .copertina .cp-credito a{color:inherit;text-underline-offset:2px}
 .copertina .cp-titolo{position:absolute;left:calc(18px + env(safe-area-inset-left));right:calc(18px + env(safe-area-inset-right));bottom:40px;animation:cp-sale .8s var(--ease) .1s backwards}
 .copertina .cp-occhiello{font-size:var(--fs-xs);font-weight:700;line-height:1.25;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.94);margin-bottom:6px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
-.copertina .cp-nome{font-family:'Fraunces',serif;font-weight:600;line-height:.84;letter-spacing:-.04em;color:#FFFCF3;text-shadow:0 2px 22px rgba(0,0,0,.45);overflow-wrap:anywhere}
-.copertina .cp-nome span{display:block;font-size:var(--fs-nome);padding-bottom:.08em}
-.copertina .cp-nome span.lungo{font-size:var(--fs-citta)}
+.copertina .cp-nome{font-family:'Fraunces',serif;font-weight:600;line-height:.84;letter-spacing:-.04em;color:#FFFCF3;text-shadow:0 2px 22px rgba(0,0,0,.45)}
+/* solo la prima parte del nome (> span): dentro ci stanno anche i pezzi di
+   nomiFraParole (la parola coi puntini, la sonda che misura) */
+.copertina .cp-nome>span{display:block;font-size:var(--fs-nome);padding-bottom:.08em}
+.copertina .cp-nome>span.lungo{font-size:var(--fs-citta)}
 .copertina .cp-nome em{display:block;font-size:var(--fs-nome-sotto);font-weight:500;font-style:italic;letter-spacing:-.02em;line-height:1.05;color:var(--oro-chiaro);margin-top:2px}
 .copertina .strappo{position:absolute;left:-1px;bottom:-1px;width:calc(100% + 2px);height:26px;display:block;fill:var(--paper)}
 @keyframes cp-sale{from{opacity:0;transform:translateY(18px)}}
@@ -2681,8 +2687,14 @@ body.dark .stampa.prima .s-n{background:var(--nastro);color:var(--oro-su);border
 .cielo-mappa{position:relative;isolation:isolate}
 /* la mappa e' un piano a se': i suoi segnaposto non salgono sopra le scritte del cielo */
 .cielo-mappa .cm-mappa{position:absolute;inset:0;z-index:0;overflow:hidden;background:linear-gradient(180deg,#16263F 0,#2F4362 168px,#4A5A76 240px,#E3D2B0 330px)}
+/* Il cielo pieno, e la maschera che lo sfuma nella mappa: la stessa curva
+   della notte dell'anteprima (pieno fino al 66%, 0,9 al 76%, 0,56 all'87%).
+   Prima di giorno il colore sfumava gia' dal 52%, sotto la maschera: la
+   riga «in viaggio» (al 75%) stava su un cielo trasparente a meta', ne' il
+   nero ne' il bianco ci reggevano su ogni foto, e prendeva una fascia piena
+   del colore del cielo che tagliava la mappa (correzioni dal telefono). */
 .cielo-mappa .cm-cielo{position:absolute;left:0;right:0;top:0;height:calc(322px + env(safe-area-inset-top));pointer-events:none;z-index:1;overflow:hidden;
-  background:linear-gradient(180deg,var(--cl-alto,var(--cielo-a)) 0%,var(--cl-alto,var(--cielo-a)) 52%,transparent 100%);
+  background:var(--cl-alto,var(--cielo-a));
   -webkit-mask-image:linear-gradient(180deg,#000 0,#000 66%,rgba(0,0,0,.9) 76%,rgba(0,0,0,.56) 87%,rgba(0,0,0,.2) 95%,transparent 100%);
           mask-image:linear-gradient(180deg,#000 0,#000 66%,rgba(0,0,0,.9) 76%,rgba(0,0,0,.56) 87%,rgba(0,0,0,.2) 95%,transparent 100%)}
 /* la notte velata dell'anteprima, coi suoi colori: la sera scende sulla mappa */
@@ -2763,10 +2775,13 @@ body.dark.su-oggi .topbar:not(.ferma) .tb-profilo{background:rgba(10,18,34,.4);c
 #plan .og-palco .cm-mappa{transition:opacity .28s var(--ease),transform .5s var(--ease)}
 #homeMap{position:absolute;inset:0;width:100%;height:100%}
 #homeMap .maplibregl-canvas{outline:none}
-/* il velo ai bordi: la mappa e' una fotografia appoggiata sulla carta */
+/* il velo ai bordi: la mappa e' una fotografia appoggiata sulla carta. Un
+   velo grigio, non bruno: il bruno delle anteprime virava la foto verso la
+   seppia, e la foto ha i colori veri (MAPPA_TONI). Nel tema scuro il fondo
+   sfuma nel blu notte della pagina, i bordi solo piu' scuri. */
 .og-orlo{position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,transparent 62%,rgba(74,52,24,.34) 100%),radial-gradient(120% 80% at 50% 46%,transparent 58%,rgba(74,52,24,.3) 100%)}
-body.dark .og-orlo{background:linear-gradient(180deg,transparent 44%,rgba(6,10,20,.5) 74%,rgba(6,10,20,.9) 100%),radial-gradient(130% 84% at 50% 40%,transparent 52%,rgba(6,10,20,.55) 100%)}
+  background:linear-gradient(180deg,transparent 62%,rgba(0,0,0,.28) 100%),radial-gradient(120% 80% at 50% 46%,transparent 58%,rgba(0,0,0,.24) 100%)}
+body.dark .og-orlo{background:linear-gradient(180deg,transparent 44%,rgba(6,10,20,.5) 74%,rgba(6,10,20,.9) 100%),radial-gradient(130% 84% at 50% 40%,transparent 52%,rgba(0,0,0,.5) 100%)}
 /* il percorso a penna: tratteggio d'oro per i mezzi, puntini a piedi, sottile dall'albergo */
 .og-tratto{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .og-tratto path{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -2858,8 +2873,15 @@ body.dark .og-vetro{background:rgba(10,18,34,.4);border-color:rgba(255,255,255,.
 .og-palco:not(.og-buio) .og-vetro{border-color:rgba(255,255,255,.75);background:rgba(255,252,246,.74);color:var(--oro-su);box-shadow:0 6px 16px rgba(30,26,18,.2)}
 /* sul cielo grigio il vetro dei cieli chiari, come i tasti della barra (vedi sopra) */
 .og-palco.og-grigio .og-vetro{border-color:rgba(255,255,255,.75);background:rgba(255,252,246,.74);color:var(--oro-su);box-shadow:0 6px 16px rgba(30,26,18,.2)}
-/* l'adesivo del giorno che toccherebbe il meteo va a capo (ogAdesivoACapo) */
-#plan .og-testa .hh-mood .adesivo.in-riga.a-capo{display:block;width:max-content;max-width:100%;margin-top:6px}
+/* l'umore con l'adesivo del giorno su una riga sola (ogUmoreInRiga): i
+   gradini della scala, i puntini solo all'ultimo */
+#plan .og-testa .hh-mood.una-riga{white-space:nowrap}
+#plan .og-testa .hh-mood.um-28{font-size:var(--fs-gradi)}
+#plan .og-testa .hh-mood.um-22{font-size:var(--fs-xl)}
+#plan .og-testa .hh-mood.um-19{font-size:var(--fs-mano)}
+#plan .og-testa .hh-mood.um-17{font-size:var(--fs-l)}
+#plan .og-testa .hh-mood.um-15{font-size:var(--fs-m)}
+#plan .og-testa .hh-mood.um-taglia .um-testo{display:inline-block;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 #plan .og-gradi{position:absolute;right:var(--og-dx);top:calc(166px + env(safe-area-inset-top));z-index:3;min-width:64px;min-height:44px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;
   padding:0;border:0;background:none;color:#fff;font-family:inherit;font-size:var(--fs-s);font-weight:600;line-height:1;letter-spacing:0;text-shadow:0 1px 10px rgba(10,18,34,.5);cursor:pointer}
 #plan .og-gradi b{font-family:'Fraunces',serif;font-size:var(--fs-gradi);font-weight:600;letter-spacing:-.02em;line-height:1}
@@ -2902,12 +2924,14 @@ body.dark #plan .og-palco .locate-fab:not(.on){background:rgba(10,18,34,.56);bor
 #homeMap .maplibregl-cooperative-gesture-screen{background:rgba(20,17,11,.5);color:var(--panna);font-size:var(--fs-l);font-weight:700;font-family:inherit;padding:var(--sp-5);text-align:center}
 
 /* ── le schede-foto sopra il fondo della mappa ── */
-#plan .og-tappe{position:relative;z-index:4;margin-top:calc(432px + env(safe-area-inset-top));padding:30px var(--og-dx) 40px calc(var(--og-sx) + 4px);scroll-padding-left:calc(var(--og-sx) + 4px);pointer-events:none}
-/* La fila sta sopra la mappa, ma il suo margine vuoto (dove sporgono gli
-   adesivi) non deve rubare il tocco al tasto della posizione e alla
-   citazione: si toccano solo le schede. La fila scorre lo stesso, perche'
-   il dito che parte da una scheda muove chi la contiene. */
-#plan .og-tappe>*{pointer-events:auto}
+/* La fila si tocca tutta, margini compresi. Era pointer-events:none con le
+   sole schede toccabili, perche' i margini (dove sporgono gli adesivi) non
+   rubassero il tocco alla mappa: in Chromium la fila scorreva lo stesso, ma
+   su iPhone un contenitore che non si tocca non riceve il dito anche se le
+   schede dentro si', e il dito andava alla mappa («usa due dita»), cosi' la
+   fila non scorreva mai. Tasto della posizione e citazione stanno fuori
+   dalla fila (prova-iphone). */
+#plan .og-tappe{position:relative;z-index:4;margin-top:calc(432px + env(safe-area-inset-top));padding:30px var(--og-dx) 40px calc(var(--og-sx) + 4px);scroll-padding-left:calc(var(--og-sx) + 4px)}
 /* la coda: lo spazio che serve all'ultima tappa per venire in mano (ogCoda) */
 #plan .og-tappe::after{content:'';flex:none;width:var(--og-coda,0px);height:1px}
 /* senza mappa (la giornata non ha un posto) la fila sta sotto la testata */
@@ -2920,7 +2944,7 @@ body.dark #plan .og-palco .locate-fab:not(.on){background:rgba(10,18,34,.56);bor
 .og-chiave .cartellino::before{content:'';position:absolute;left:50%;top:11px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#5B4426;box-shadow:inset 0 2px 3px rgba(0,0,0,.5),0 0 0 2.5px #C9A45C}
 .og-chiave .spago{position:absolute;left:50%;top:-22px;width:40px;height:40px;margin-left:-6px;fill:none;stroke:#C9A45C;stroke-width:2;stroke-linecap:round;pointer-events:none}
 .og-chiave .c-occhiello{font-size:var(--fs-xs);font-weight:700;line-height:1.2;letter-spacing:.14em;text-transform:uppercase;color:var(--oro-testo)}
-.og-chiave .c-nome{font-family:'Fraunces',serif;font-size:var(--fs-l);font-weight:600;line-height:1.08;overflow-wrap:anywhere}
+.og-chiave .c-nome{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-family:'Fraunces',serif;font-size:var(--fs-l);font-weight:600;line-height:1.08}
 .og-chiave .c-nota{font-size:var(--fs-s);font-weight:500;line-height:1.25;color:var(--ink-soft)}
 .og-chiave .ico{width:22px;height:22px;margin-bottom:2px}
 body.dark .og-chiave{filter:drop-shadow(0 14px 18px rgba(0,0,0,.55))}
@@ -15587,25 +15611,29 @@ const CACHE_MAPPE='geppgo-mappe';
    smette di valere). Allora le mappe tenute da parte si buttano: le
    condizioni di Esri lo chiedono. */
 const ESRI_RIFIUTI=[401,403,498,499];
-/* I toni delle due anteprime approvate. Nel tema chiaro la foto diventa
-   grigia (saturazione -1) e sta al 77% sopra un fondo arancio: il nero
-   diventa bruno, il bianco panna. Da lontano resta un filo di colore e piu'
-   contrasto, perche' il mare si stacchi dalla terra. Nel tema scuro la foto
-   sta piu' bassa sopra un blu notte. I nomi sono d'inchiostro col bordo
-   panna nel chiaro, panna col bordo notte nello scuro. fondoVuoto e' il
-   colore della carta quando la foto non c'e' (ancora in arrivo, o niente
-   rete): un riquadro neutro, non un arancio acceso. */
+/* I colori veri della foto dal satellite (correzioni dal telefono, novembre
+   2026). Le anteprime la viravano: nel tema chiaro grigia al 77% sopra un
+   fondo arancio (il nero bruno, il bianco panna), nello scuro piu' bassa
+   sopra un blu notte; sul telefono la mappa sembrava una vecchia cartina
+   color seppia. Ora nel tema chiaro la foto e' com'e', e nel tema scuro e'
+   solo un po' piu' scura: raster-brightness-max abbassa i tre colori della
+   stessa misura, quindi niente viraggio (un'opacita' sopra il blu notte, o
+   la saturazione, lo farebbero). Tutti e due i temi scrivono le stesse voci:
+   cambiando tema (mappaRitinta) ognuna torna al suo valore. I nomi sono
+   d'inchiostro col bordo panna nel chiaro, panna col bordo notte nello
+   scuro. fondo e' quello che si vede finche' la foto arriva; fondoVuoto il
+   colore della carta quando la foto non c'e' (niente rete, OpenStreetMap). */
 const MAPPA_TONI={
   chiaro:{
-    fondo:'#F0B464',fondoVuoto:'#EFE7D8',
-    raster:{'raster-saturation':['interpolate',['linear'],['zoom'],6,-.62,9,-1],'raster-contrast':['interpolate',['linear'],['zoom'],6,.5,9,.36],'raster-brightness-min':['interpolate',['linear'],['zoom'],6,.08,9,.25],'raster-opacity':.77},
+    fondo:'#EFE7D8',fondoVuoto:'#EFE7D8',
+    raster:{'raster-saturation':0,'raster-contrast':0,'raster-hue-rotate':0,'raster-brightness-min':0,'raster-brightness-max':1,'raster-opacity':1},
     osm:{'raster-saturation':0,'raster-contrast':0,'raster-brightness-min':0,'raster-brightness-max':1,'raster-opacity':1},
     nomi:{'text-color':'#1E1810','text-halo-color':'rgba(251,245,231,.92)','text-halo-width':1.3},
     cielo:{'sky-color':'#E9D6B0','horizon-color':'#F3E3C2','fog-color':'#EEDDBA','fog-ground-blend':.55,'horizon-fog-blend':.75,'sky-horizon-blend':.9,'atmosphere-blend':['interpolate',['linear'],['zoom'],3,.85,6.5,.45,9,0]}
   },
   scuro:{
     fondo:'#0E1A36',fondoVuoto:'#221F19',
-    raster:{'raster-saturation':['interpolate',['linear'],['zoom'],6,-.3,9,-.5],'raster-contrast':['interpolate',['linear'],['zoom'],6,.45,9,.52],'raster-brightness-min':0,'raster-opacity':['interpolate',['linear'],['zoom'],6,.64,9,.58]},
+    raster:{'raster-saturation':0,'raster-contrast':0,'raster-hue-rotate':0,'raster-brightness-min':0,'raster-brightness-max':.8,'raster-opacity':1},
     osm:{'raster-saturation':-.25,'raster-contrast':.05,'raster-brightness-min':0,'raster-brightness-max':.62,'raster-opacity':1},
     nomi:{'text-color':'#F6EEDD','text-halo-color':'rgba(9,16,34,.88)','text-halo-width':1.3},
     cielo:{'sky-color':'#070D1C','horizon-color':'#1B2C52','fog-color':'#0B1630','fog-ground-blend':.45,'horizon-fog-blend':.8,'sky-horizon-blend':.9,'atmosphere-blend':['interpolate',['linear'],['zoom'],2,1,6.5,.7,9,0]}
@@ -16659,6 +16687,72 @@ function fotoRotta(img){
   img.remove();
   if(fig)fig.remove();
 }
+/* LE FOTO NITIDE (correzioni dal telefono: la copertina di «Giardini del
+   Lussemburgo» era una miniatura piccola ingrandita). Con srcset il
+   telefono chiedeva 1280 px; se l'originale e' piu' piccolo Wikimedia non
+   ingrandisce e risponde di no, e fotoRotta tornava alla miniatura salvata,
+   da 320 o 400 px, stirata su tutto lo schermo. Adesso si chiede a
+   Wikimedia quanto e' grande l'originale (una domanda sola per tutte le foto
+   della schermata) e si prende la misura giusta: la larghezza a schermo per
+   la densita' dei pixel, al massimo 1600 px, sui gradini che Wikimedia
+   prepara (FOTO_MISURE; se il gradino e' piu' grande dell'originale,
+   l'originale). Se l'originale e' piu' piccolo di cosi', la foto non si
+   ingrandisce oltre la sua misura: la copertina si abbassa quanto serve
+   (non sotto i 300 px), e se non basta (o e' una scheda di Oggi) resta il
+   colore e l'icona del tipo. Senza rete (o se Wikimedia non risponde) resta
+   com'era. */
+const FOTO_MAX=1600,COPERTINA_MIN=300,fotoOriginali=new Map();
+function fotoDominio(w){
+  const m=/^https:\/\/upload\.wikimedia\.org\/([a-z]+)\/([a-z-]+)$/.exec(w.base);
+  if(!m)return '';
+  return m[2]==='commons'?'commons.wikimedia.org':m[2]+'.'+m[1]+'.org';
+}
+function fotoNomeFile(w){try{return decodeURIComponent(w.file).replace(/_/g,' ');}catch(e){return w.file.replace(/_/g,' ');}}
+/* le misure degli originali, una domanda per dominio (le risposte restano) */
+function fotoMisure(ww){
+  const perDominio={};
+  ww.forEach(w=>{const d=fotoDominio(w),k=d+'|'+w.file;if(d&&!fotoOriginali.has(k))(perDominio[d]=perDominio[d]||[]).push(w);});
+  return Promise.all(Object.entries(perDominio).map(([d,lista])=>{
+    const nomi=[...new Set(lista.map(fotoNomeFile))].slice(0,50);
+    const p=fetch(`https://${d}/w/api.php?action=query&prop=imageinfo&iiprop=size&format=json&origin=*&titles=${encodeURIComponent(nomi.map(n=>'File:'+n).join('|'))}`)
+      .then(r=>r.ok?r.json():null).then(j=>{
+        const q=j&&j.query,norm={};((q&&q.normalized)||[]).forEach(x=>{norm[x.from]=x.to;});
+        const per={};Object.values((q&&q.pages)||{}).forEach(pg=>{const ii=pg.imageinfo&&pg.imageinfo[0];if(ii&&ii.width)per[pg.title]={w:ii.width,h:ii.height};});
+        lista.forEach(w=>{const t='File:'+fotoNomeFile(w);fotoOriginali.set(d+'|'+w.file,per[norm[t]||t]||null);});
+      }).catch(()=>{lista.forEach(w=>fotoOriginali.delete(d+'|'+w.file));});
+    lista.forEach(w=>{if(!fotoOriginali.has(d+'|'+w.file))fotoOriginali.set(d+'|'+w.file,p);});
+    return p;
+  })).then(()=>{});
+}
+function fotoNitide(root){
+  if(!root||!root.querySelectorAll)return;
+  const imgs=[...root.querySelectorAll('.copertina img.cp-foto[data-orig],.stampa .lastra img[data-orig]')];
+  const ww=imgs.map(img=>fotoWiki(img.dataset.orig)).filter(Boolean);
+  if(!ww.length)return;
+  fotoMisure(ww).then(()=>Promise.all(imgs.map(img=>{
+    const w=fotoWiki(img.dataset.orig);if(!w)return;
+    const v=fotoOriginali.get(fotoDominio(w)+'|'+w.file);
+    return Promise.resolve(v).then(o=>{if(img.isConnected&&o&&o.w)fotoAllaMisura(img,w,o);});
+  })));
+}
+function fotoAllaMisura(img,w,o){
+  const cop=img.closest('.copertina');
+  if(cop)cop.style.height='';
+  const bw=img.offsetWidth,bh=img.offsetHeight;if(!bw||!bh)return;
+  const dpr=window.devicePixelRatio||1,serve=Math.min(FOTO_MAX,Math.ceil(bw*dpr));
+  /* il gradino piu' piccolo che basta (al massimo 1600: altrimenti il piu' grande sotto) */
+  const gradini=FOTO_MISURE.filter(n=>n<=FOTO_MAX),g=gradini.find(n=>n>=serve)||gradini[gradini.length-1];
+  const intero=g>=o.w,url=intero?`${w.base}/${w.cartella}/${w.file}`:fotoLarga(w,g);
+  const rw=intero?o.w:g,rh=intero?o.h:g*o.h/o.w;
+  /* piu' grande della sua misura? (le misure a schermo sono in punti) */
+  if(Math.max(bw/rw,bh/rh)>1.01){
+    const alta=cop?Math.floor(rh*cop.offsetHeight/bh):0;
+    if(cop&&bw/rw<=1.01&&alta>=COPERTINA_MIN){cop.style.height=alta+'px';}
+    /* il colore e l'icona del tipo (fotoRotta, senza tornare alla miniatura) */
+    else{img.removeAttribute('data-orig');fotoRotta(img);return;}
+  }
+  if(img.getAttribute('src')!==url){img.removeAttribute('srcset');img.removeAttribute('sizes');img.src=url;}
+}
 
 /* IL TIPO DI UNA TAPPA O DI UN POSTO, per quando la foto non c'e': un colore
    e un'icona, scuri abbastanza perche' la scritta bianca ci stia sopra. */
@@ -16679,6 +16773,84 @@ function tipoStampa(a,poi){
   return TIPI_STAMPA.posto;
 }
 
+/* IL NOME DA MOSTRARE, SENZA L'INDIRIZZO (correzioni dal telefono): un nome
+   preso da una ricerca o da un link si porta dietro a volte l'indirizzo
+   («Giardini del Lussemburgo: Jardin du Luxembourg, 75006 Paris, Francia»).
+   Sul titolo della scheda e sulle schede di Oggi si mostra solo il nome: va
+   via la parte dopo «: » (i due punti seguiti da uno spazio: «Check-in
+   15:00» resta com'e'), e quella dopo la prima virgola se quello che segue
+   e' un indirizzo (un numero, una via, un codice postale), una citta' del
+   viaggio o un paese. Il nome salvato non cambia: modifica, ricerche e
+   assistente lo vedono intero. */
+const VIA_RE=/(^|[\s'])(via|viale|v\.le|vicolo|piazza|p\.za|piazzale|corso|largo|lungomare|lungotevere|strada|salita|rue|avenue|av\.|boulevard|bd|bld|place|quai|all[ée]e|impasse|chemin|calle|c\/|avenida|avda\.?|plaza|paseo|carrer|ronda|rua|travessa|pra[çc]a|estrada|street|st\.|road|rd\.|lane|square|strasse|stra[ßs]e|str\.|platz|gasse|weg)(\s|$)/i;
+let _paesi=null;
+/* I nomi dei paesi nelle cinque lingue (e in inglese), dal telefono stesso
+   (Intl.DisplayNames): «Francia», «France», «Francia metropolitana»... */
+function nomiDeiPaesi(){
+  if(_paesi)return _paesi;
+  _paesi=new Set();
+  try{
+    const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    ['it','en','es','fr','pt'].forEach(l=>{
+      const dn=new Intl.DisplayNames([l],{type:'region'});
+      for(const a of A)for(const b of A){const c=a+b;let n='';try{n=dn.of(c);}catch(e){}if(n&&n!==c)_paesi.add(normaNome(n));}
+    });
+  }catch(e){}
+  return _paesi;
+}
+function normaNome(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();}
+/* «Francia», «France metropolitaine», «Francia metropolitana» */
+function ePaese(s){const n=normaNome(s).replace(/\s+(metropolitana|metropolitaine|metropolitano|continental|continentale|peninsular)$/,'');return nomiDeiPaesi().has(n);}
+function eCodicePostale(s){return /^[a-z]{0,2}[\s-]?\d{3,6}([\s-]\d{3,4})?$/i.test(String(s).trim());}
+/* le citta' del viaggio, come le conosce l'app: la meta e quelle dei giorni */
+function cittaDelViaggio(t){
+  const out=new Set();if(!t)return out;
+  String(t.destination||'').split(/[,/–-]/).forEach(x=>{const n=normaNome(x);if(n.length>1)out.add(n);});
+  (t.days||[]).forEach(d=>{try{const c=cittaDelGiorno(t,d);if(c)out.add(normaNome(c));}catch(e){}});
+  return out;
+}
+function nomeDaMostrare(nome,t){
+  let s=String(nome||'').trim();if(!s)return s;
+  const m=s.match(/^(.*?[^\d\s]):\s+\S/);
+  if(m&&m[1].trim().length>=2)s=m[1].trim();
+  const parti=s.split(',').map(x=>x.trim());
+  if(parti.length>1&&parti[0].length>=2){
+    const citta=cittaDelViaggio(t);
+    const resto=parti.slice(1).filter(Boolean);
+    if(resto.some(x=>/\d/.test(x)||VIA_RE.test(x)||ePaese(x)||citta.has(normaNome(x))))s=parti[0];
+  }
+  return s;
+}
+/* L'INDIRIZZO BREVE del foglietto (correzioni dal telefono): via e numero,
+   quartiere, citta'. Niente regione, «Francia metropolitana», codice
+   postale, paese (e le sue ripetizioni): l'indirizzo di OpenStreetMap li ha
+   tutti, uno dopo l'altro. La citta' e' quella col codice postale davanti
+   («75006 Paris»), o una citta' del viaggio; quello che viene dopo (regione,
+   paese) va via. Senza citta' riconosciuta restano le prime tre parti. Il
+   nome del posto, quando l'indirizzo lo ripete in testa, va via anche lui.
+   L'indirizzo completo resta: lo mostra un tocco sul foglietto. */
+function indirizzoBreve(ind,nome,t){
+  let parti=String(ind||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const n=normaNome(nome);
+  parti=parti.filter(x=>normaNome(x)!==n&&!ePaese(x)&&!eCodicePostale(x));
+  /* il numero civico da solo va con la via che segue (OpenStreetMap: «15, Rue de Vaugirard») */
+  for(let i=0;i<parti.length-1;i++)if(/^\d+[a-z]?(\s?(bis|ter))?$/i.test(parti[i])){parti.splice(i,2,parti[i]+' '+parti[i+1]);}
+  const citta=cittaDelViaggio(t);
+  let c=-1,nomeC='';
+  parti.forEach((x,i)=>{
+    if(c>=0)return;
+    const pc=x.match(/^(?:[a-z]{0,2}[\s-]?\d{3,6}(?:[\s-]\d{3,4})?)\s+(.+?)(?:\s+[A-Z]{2})?$/i);
+    if(pc){c=i;nomeC=pc[1];return;}
+    if(citta.has(normaNome(x))){c=i;nomeC=x;}
+  });
+  if(c<0)return parti.slice(0,3).join(', ');
+  const prima=parti.slice(0,c),nc=normaNome(nomeC);
+  const via=prima.find(x=>/\d/.test(x)||VIA_RE.test(x))||'';
+  /* il quartiere viene dopo la via: prima, OpenStreetMap mette il nome del
+     posto nella sua lingua («Jardin du Luxembourg») */
+  const zona=(via?prima.slice(prima.indexOf(via)+1):prima).find(x=>!normaNome(x).includes(nc))||'';
+  return [via,zona,nomeC].filter(Boolean).join(', ');
+}
 /* L'adesivo scritto a mano: una parola vera, e al massimo tre per schermata
    (chi lo usa li conta). tipo 'nastro' (d'oro) o 'timbro' (contornato);
    stile: dove sta e quanto e' storto (left, top, --ra). */
@@ -16687,9 +16859,9 @@ function adesivo(testo,tipo,stile){
 }
 /* Il foglietto con lo scotch: un'informazione breve (titolo d'oro e testo),
    scritta a mano se e' breve; un tasto se si tocca. r: i gradi, piccoli. */
-function foglietto({titolo='',testo='',html=null,breve=false,tocco='',nome='',r=-1,classe=''}={}){
+function foglietto({titolo='',testo='',html=null,breve=false,tocco='',nome='',r=-1,classe='',aperto=null}={}){
   const tag=tocco?'button':'div';
-  return `<${tag} class="foglietto${breve?' breve':''}${classe?' '+classe:''}"${tocco?` type="button" onclick="${esc(tocco)}"`:''}${nome?` aria-label="${esc(nome)}"`:''} style="--r:${Number(r)||0}deg">`+
+  return `<${tag} class="foglietto${breve?' breve':''}${classe?' '+classe:''}"${tocco?` type="button" onclick="${esc(tocco)}"`:''}${nome?` aria-label="${esc(nome)}"`:''}${aperto!=null?` aria-expanded="${aperto?'true':'false'}"`:''} style="--r:${Number(r)||0}deg">`+
     `<i class="scotch" aria-hidden="true"></i>${titolo?`<span class="fg-t">${esc(titolo)}</span>`:''}<span class="fg-x">${html!=null?html:esc(testo)}</span></${tag}>`;
 }
 /* Il biglietto con lo strappo: a sinistra occhiello, nome e nota, di la'
@@ -16714,6 +16886,70 @@ function schedaFoto({n='',ora='',nome='',foto='',tipo=TIPI_STAMPA.posto,prima=fa
    posto: la foto (o il colore e l'icona del tipo), l'occhiello, il nome in
    due parti (la seconda in corsivo d'oro), il credito della foto in piedi. */
 const STRAPPO='<svg class="strappo" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26V6.1L13 3L18 9.5L29 7.9L38 6.3L47 3.2L54 9.4L59 8.8L66 3L74 7.1L85 5.9L92 3.6L99 6.6L104 8.7L113 10L121 7.6L129 5.8L142 14.1L150 8.3L163 7.4L168 3.8L176 4.2L181 16.1L192 8.8L200 6.2L209 8.9L214 12.9L227 3.2L235 9.6L244 5.6L257 6.3L265 7.3L270 4.9L283 5.2L292 3.4L303 5.6L312 12L321 13.4L330 13L337 4.2L342 7.8L350 5.6L361 6.6L368 10.1L379 9.7L388 12.4L400 9V26Z"/></svg>';
+/* I NOMI VANNO A CAPO SOLO FRA LE PAROLE (correzioni dal telefono:
+   «Giardini del Lussemburg/o» su una scheda di Oggi). overflow-wrap:anywhere
+   spezzava una parola appena non ci stava nella riga. Adesso una parola piu'
+   larga della riga fa scendere il nome di gradino nella scala finche' ci
+   sta (il nome enorme della copertina scende senza gradini fino a 44 px);
+   se nemmeno al gradino piu' piccolo ci sta (una parola sola, lunghissima),
+   quella parola finisce coi puntini. Le righe restano quelle di ogni nome:
+   sulle schede tre, poi i puntini. Il primo gradino e' quello del foglio di
+   stile (null), che cambia con lo schermo. Gira dopo ogni disegno, quando
+   cambiano misure o caratteri. */
+const NOMI_GRADINI=[
+  ['.stampa .s-nome',[null,'var(--fs-vetro)','var(--fs-s)','var(--fs-xs)']],
+  ['.og-chiave .c-nome',[null,'var(--fs-m)','var(--fs-vetro)','var(--fs-s)']],
+  ['.biglietto .b-nome',[null,'var(--fs-mano)','var(--fs-l)','var(--fs-m)']],
+  ['.copertina .cp-nome > span',[null,'var(--fs-distanza)','var(--fs-nome-sotto)','var(--fs-gradi)']],
+  ['.copertina .cp-nome > em',[null,'var(--fs-xxl)','var(--fs-ora)','var(--fs-gradi)']]
+];
+/* Letture prima e scritture poi, a giri: con 200 tappe una misura per
+   parola ricalcolava la pagina centinaia di volte. Un nome gia' sistemato
+   per quel testo e quella larghezza resta com'e' (data-nfp), finche' non
+   arrivano i caratteri (NFP_GIRO, in tingiCielo). */
+let NFP_GIRO=0;
+function nomiFraParole(root){
+  if(!root||!root.querySelectorAll)return;
+  const tutti=[];
+  NOMI_GRADINI.forEach(([sel,gradini])=>root.querySelectorAll(sel).forEach(el=>tutti.push({el,gradini})));
+  tutti.forEach(x=>{x.W=x.el.clientWidth;x.testo=String(x.el.dataset.parole!==undefined?x.el.dataset.parole:x.el.textContent||'');x.chiave=x.testo+'|'+x.W+'|'+NFP_GIRO;});
+  const lav=tutti.filter(x=>x.W&&x.testo.trim()&&x.el.dataset.nfp!==x.chiave);
+  if(!lav.length)return;
+  /* da capo: la grandezza del foglio di stile, le parole com'erano, e una
+     sonda con le parole una per una */
+  lav.forEach(x=>{
+    const el=x.el;el.style.fontSize='';
+    if(el.dataset.parole!==undefined){el.textContent=el.dataset.parole;delete el.dataset.parole;}
+    x.parole=x.testo.split(/\s+/).filter(Boolean);
+    const s=document.createElement('span');s.setAttribute('aria-hidden','true');
+    s.style.cssText='position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none';
+    s.innerHTML=x.parole.map(p=>`<span>${esc(p)}</span>`).join(' ');
+    el.appendChild(s);x.sonda=s;
+  });
+  const leggi=()=>lav.forEach(x=>{if(x.ok)return;x.larghe=[...x.sonda.children].map(c=>c.getBoundingClientRect().width);x.px=parseFloat(getComputedStyle(x.el).fontSize)||0;x.ok=x.larghe.every(w=>w<=x.W+.5);});
+  leggi();
+  /* il nome enorme della copertina scende senza gradini fino a 44 px */
+  let scritto=false;
+  lav.forEach(x=>{if(x.ok||!x.el.closest('.cp-nome'))return;const fit=Math.floor(x.px*x.W/Math.max(...x.larghe)*10)/10;if(fit>=44&&fit<x.px){x.el.style.fontSize=fit+'px';scritto=true;}});
+  if(scritto)leggi();
+  for(let k=1;k<4;k++){
+    let cambio=false;
+    lav.forEach(x=>{if(x.ok||!x.gradini[k])return;x.prima=x.px;x.stile=x.el.style.fontSize;x.el.style.fontSize=x.gradini[k];cambio=true;});
+    if(!cambio)continue;
+    leggi();
+    /* un gradino piu' grande del foglio di stile (uno schermo stretto lo
+       rimpicciolisce gia') non si tiene */
+    lav.forEach(x=>{if(x.prima!=null&&!x.ok&&x.px>x.prima+.1){x.el.style.fontSize=x.stile;x.px=x.prima;}x.prima=null;});
+  }
+  lav.forEach(x=>{
+    x.sonda.remove();x.el.dataset.nfp=x.chiave;
+    if(x.ok)return;
+    /* l'ultima: la parola che non ci sta coi puntini, le altre intere */
+    const lunghe=new Set(x.parole.filter((p,i)=>(x.larghe[i]||0)>x.W+.5));
+    x.el.dataset.parole=x.testo;
+    x.el.innerHTML=x.parole.map(p=>lunghe.has(p)?`<span class="parola-lunga">${esc(p)}</span>`:esc(p)).join(' ');
+  });
+}
 function copertina({foto='',alt='',credito='',occhiello='',nome='',sotto='',tipo=TIPI_STAMPA.posto,sopra='',idNome=''}={}){
   const lungo=String(nome).length>9;
   return `<header class="copertina${foto?'':' senza-foto'}" style="--tipo-c:${tipo.c}" data-tipo="${esc(tipo.i)}">`+
@@ -17058,8 +17294,9 @@ function ogBigliettoDati(t,day,di,a){
   /* oggi, piu' avanti: quanto manca (gli altri casi lo dice gia' la parola) */
   if(mins!=null&&mins>0){const g=giorniDiCalendario(ms);if(g!=null&&g<=0)occ+=' · '+soonWhen(mins,{},ms);}
   const base=[!a.time?tv('senza orario'):'',String(a.notes||'').trim()].filter(Boolean).join(' · ');
-  return {occ,base,loc:actLoc(t,a),ora:a.time||'',nome:String(a.name||''),tocco:`tapAct(${di},${a.id})`,
-    etichetta:[occ,String(a.name||''),a.time?tv('alle {1}',a.time):'',tv('Apri la scheda')].filter(Boolean).join(', ')};
+  const nome=nomeDaMostrare(a.name,t);
+  return {occ,base,loc:actLoc(t,a),ora:a.time||'',nome,tocco:`tapAct(${di},${a.id})`,
+    etichetta:[occ,nome,a.time?tv('alle {1}',a.time):'',tv('Apri la scheda')].filter(Boolean).join(', ')};
 }
 /* Cosa dice il biglietto: se non cambia, il biglietto non si rifa'. */
 function chiaveBiglietto(a,d){return [a.id,d.occ,d.ora,d.base,d.nome].join('\u0001');}
@@ -17077,6 +17314,7 @@ function homeSoonFill(idx){
   if(box.dataset.chi===k){updateSoonWalk();return;}
   box.dataset.chi=k;box.classList.add('cambiato');
   box.innerHTML=biglietto({occhiello:d.occ,nome:d.nome,nota:d.base,ora:d.ora,vai:tv('la scheda'),tocco:d.tocco,etichetta:d.etichetta,id:'ogBiglietto'});
+  nomiFraParole(box);
   const b=document.getElementById('ogBiglietto');
   if(b){b.dataset.base=d.base;if(d.loc){b.dataset.lat=d.loc.lat;b.dataset.lng=d.loc.lng;}}
   updateSoonWalk();
@@ -17084,14 +17322,29 @@ function homeSoonFill(idx){
 /* I segnaposto delle tappe del Programma: il tondo col numero o, se la tappa
    ha una foto del posto, la foto con il numero sopra. Quelli di Oggi sono i
    segnaposto dell'anteprima (ogDisegna). */
+/* LA FOTO DI UNA TAPPA (correzioni dal telefono: il check-out del Grand
+   Hôtel des Gobelins mostrava una vecchia cartina). Check-in, check-out e
+   rientro in albergo mostrano solo la foto dell'albergo, se l'albergo ne
+   ha una: quella che la ricerca trovava per nome e posizione era di
+   qualcos'altro li' vicino (la voce del quartiere, con la sua mappa). Senza,
+   la scheda col colore e l'icona del tipo. E nessuna foto che sia una mappa,
+   uno stemma, uno schema, un logo o un disegno vettoriale, anche se e' gia'
+   salvata nel viaggio (fotoPlausibile). */
+function fotoDellAlbergo(t,a){
+  const h=a&&a.hotelId?((t&&t.hotels)||[]).find(x=>x.id===a.hotelId):null;
+  return h&&fotoPlausibile(h.photo)?h.photo:'';
+}
 function fotoTappa(t,a){
+  if(a&&a.hotelId)return fotoDellAlbergo(t,a);
   const poi=a&&a.poiId?((t&&t.pois)||[]).find(pp=>pp.id===a.poiId):null;
-  return (a&&a.photo)||(poi&&poi.photo)||'';
+  return [a&&a.photo,poi&&poi.photo].find(f=>f&&fotoPlausibile(f))||'';
 }
 function htmlTappa(n,foto){
   return foto?`<span class="g-foto"><img src="${esc(foto)}" alt="" decoding="async" onerror="var p=this.closest('.pin');if(p)p.classList.remove('con-foto');this.parentNode.remove()"></span><b>${n}</b>`:`<b>${n}</b>`;
 }
-function nomeTappa(n,a){return [n+'. '+String(a.name||''),a.time?tv('ore {1}',a.time):''].filter(Boolean).join(' · ');}
+/* il nome di una tappa per VoiceOver (schede e segnaposto di Oggi): senza
+   l'indirizzo, come a schermo (nomeDaMostrare) */
+function nomeTappa(n,a){return [n+'. '+nomeDaMostrare(a.name,T()),a.time?tv('ore {1}',a.time):''].filter(Boolean).join(' · ');}
 
 /* ===== LA MAPPA DI OGGI (anteprime/oggi-a e oggi-b, novembre 2026) =====
    La mappa tiene il palco: tutta la larghezza, il cielo che ci sfuma sopra,
@@ -17594,15 +17847,52 @@ function ogTuttoIlViaggio(){
    Se lo tocca va a capo, sotto l'umore; se no resta dov'e'. Lo guarda
    tingiCielo, che passa dopo ogni disegno, a ogni cambio di misura e quando
    arriva il carattere a mano (che cambia la larghezza dell'adesivo). */
-function ogAdesivoACapo(hh){
-  const ad=hh&&hh.querySelector('.og-testa .hh-mood .adesivo.in-riga');
-  /* le scritte del meteo, non il suo tasto: a sinistra il tasto ha uno
-     spazio vuoto, e l'adesivo dell'anteprima ci arriva gia' */
-  const scritte=hh?[...hh.querySelectorAll('.og-testa .og-gradi b,.og-testa .og-gradi .hh-grado-m')]:[];
-  if(!ad||!scritte.length)return;
-  ad.classList.remove('a-capo');
-  const a=ad.getBoundingClientRect();
-  if(a.width&&scritte.some(s=>{const g=s.getBoundingClientRect();return g.width&&a.right>g.left-2&&a.left<g.right&&a.bottom>g.top&&a.top<g.bottom;}))ad.classList.add('a-capo');
+/* LA RIGA DELL'UMORE CON L'ADESIVO DEL GIORNO («primo giorno!», «ultimo
+   giorno!») sta su una riga sola (correzioni dal telefono). Prima l'adesivo
+   che avrebbe toccato il meteo andava a capo, e la riga «in viaggio» sotto
+   scendeva dove il cielo e' gia' trasparente. Adesso l'umore scende di
+   gradino nella scala (32, 28, 22, 19, 17, 15 px) finche' umore e adesivo
+   stanno prima del meteo; solo se nemmeno a 15 ci stanno (un pomeriggio di
+   temporale a 320 px) l'umore finisce coi puntini, e l'adesivo resta
+   intero. La riga non scende mai sotto il meteo: la testata si allungava
+   fin sopra la citazione sdraiata degli schermi bassi e sopra i segnaposto.
+   Senza adesivo l'umore va a capo fra le parole, come prima. Le scritte del
+   meteo contano, non il suo tasto: a sinistra il tasto ha uno spazio vuoto. */
+const UMORE_GRADINI=[['',0],['um-28',28],['um-22',22],['um-19',19],['um-17',17],['um-15',15]];
+function ogUmoreInRiga(hh){
+  const mood=hh&&hh.querySelector('.og-testa .hh-mood');if(!mood)return;
+  const ad=mood.querySelector('.adesivo.in-riga'),testo=mood.querySelector('.um-testo');
+  const gradino=c=>{UMORE_GRADINI.forEach(([x])=>{if(x)mood.classList.remove(x);});if(c)mood.classList.add(c);};
+  gradino('');mood.classList.remove('una-riga','um-taglia');if(testo)testo.style.maxWidth='';
+  if(!ad||!testo)return;
+  mood.classList.add('una-riga');
+  const scritte=[...hh.querySelectorAll('.og-testa .og-gradi b,.og-testa .og-gradi .hh-grado-m')].map(s=>s.getBoundingClientRect()).filter(g=>g.width);
+  const riga=()=>{const a=ad.getBoundingClientRect(),t=testo.getBoundingClientRect();return {r:Math.max(a.right,t.right),top:Math.min(a.top,t.top),bottom:Math.max(a.bottom,t.bottom),t};};
+  const limite=q=>{let x=mood.getBoundingClientRect().right;scritte.forEach(g=>{if(q.bottom>g.top&&q.top<g.bottom)x=Math.min(x,g.left-2);});return x;};
+  const sta=()=>{const q=riga();return q.r<=limite(q);};
+  const base=parseFloat(getComputedStyle(mood).fontSize)||32;
+  for(const [c,px] of UMORE_GRADINI){
+    if(c&&px>=base-.5)continue;
+    gradino(c);if(sta())return;
+  }
+  /* l'ultima: i puntini sull'umore, al gradino piu' piccolo */
+  const q=riga();
+  mood.classList.add('um-taglia');
+  testo.style.maxWidth=Math.max(40,Math.floor(q.t.width-(q.r-limite(q))-2))+'px';
+}
+/* Il cielo copre la testata: le scritte stanno dove il cielo e' ancora pieno
+   al 90% (fino al 76% della sua altezza, la curva della maschera di
+   .cm-cielo). Se la testata si allunga (l'umore sotto il meteo o su due
+   righe, la citta' lunga) il cielo si allunga con lei, invece di lasciare
+   l'ultima riga sulla mappa: li' ne' il nero ne' il bianco reggono su ogni
+   foto. Senza mappa il cielo e' alto quanto il palco. */
+function ogCieloCopre(hh){
+  const ci=hh&&!hh.classList.contains('senza-mappa')&&hh.querySelector('.cm-cielo');if(!ci)return;
+  ci.style.height='';
+  const ult=[...hh.querySelectorAll('.og-testa .hh-city,.og-testa .hh-mood,.og-testa .hh-meta')].pop();if(!ult)return;
+  const c=ci.getBoundingClientRect(),u=ult.getBoundingClientRect();
+  const serve=(u.bottom-c.top)/.76;
+  if(c.height&&serve>c.height+.5)ci.style.height=Math.ceil(serve)+'px';
 }
 /* Il cielo e' scuro o chiaro? Lo dice il suo colore vero, non il tempo che
    fa: i tasti di vetro, la barra in alto e le scritte si regolano su questo. */
@@ -18051,19 +18341,20 @@ function contrastoDi(a,b){const x=luceRel(a),y=luceRel(b);return (Math.max(x,y)+
    [dove, colore, quanto copre]. Senza mappa il cielo sfuma nella carta. */
 const CIELO_NOTTE_A=[[0,[22,38,63],1],[.30,[29,48,77],1],[.52,[47,67,98],1],[.66,[63,81,112],1],[.76,[84,92,116],.9],[.87,[150,120,104],.56],[.95,[226,190,140],.2],[1,[240,210,160],0]];
 const CIELO_NOTTE_B=[[0,[7,13,28],1],[.32,[11,22,48],1],[.56,[17,31,61],1],[.70,[17,29,56],.9],[.85,[15,25,48],.55],[1,[12,20,40],0]];
-/* Di giorno il cielo e' il suo colore pieno fino al 52% e poi sfuma nel
-   trasparente, e sopra c'e' la maschera (piena fino al 66%): quanto copre e'
-   il prodotto delle due. Prima si contava solo la maschera, e a meta' del
-   cielo (dove sta «Meteo ›») il conto non vedeva il quinto di fotografia che
-   passa gia': col cielo di pioggia il bianco sembrava bastare e non bastava. */
-const CIELO_SFUMA=[[0,null,1],[.52,null,1],[.66,null,.708],[.76,null,.45],[.87,null,.152],[.95,null,.021],[1,null,0]];
+/* Di giorno il cielo e' il suo colore pieno, e lo sfuma solo la maschera
+   (piena fino al 66%), come la notte dell'anteprima: quanto copre e' la
+   maschera. Fino alle correzioni dal telefono il colore sfumava gia' dal
+   52%, e quanto copriva era il prodotto delle due (0,45 al 76%, dove sta la
+   riga «in viaggio»). */
+const CIELO_SFUMA=[[0,null,1],[.66,null,1],[.76,null,.9],[.87,null,.56],[.95,null,.2],[1,null,0]];
 const CIELO_SFUMA_CARTA=[[0,null,1],[.4,null,1],[1,null,0]];
 function tingiCielo(box){
   const hh=box&&box.querySelector('.hh');if(!hh)return;
   const q=hh.getBoundingClientRect();if(!q.height)return;
-  /* prima si sistema la riga dell'umore (vedi ogAdesivoACapo): i conti
-     dei colori guardano dove stanno davvero le scritte */
-  if(hh.classList.contains('og-palco'))ogAdesivoACapo(hh);
+  /* prima si sistemano la riga dell'umore (ogUmoreInRiga) e l'altezza del
+     cielo (ogCieloCopre): i conti dei colori guardano dove stanno davvero
+     le scritte, e quanto cielo hanno dietro */
+  if(hh.classList.contains('og-palco')){ogUmoreInRiga(hh);ogCieloCopre(hh);nomiFraParole(hh);ogAdesiviInteri(hh.querySelector('.og-tappe'));fotoNitide(hh);}
   /* I colori si leggono dal foglio di stile, con una sonda: se in quel
      momento non si leggono (tutto trasparente, come quando una prova
      nasconde le scritte per fotografare il fondo), ogni colore sembrerebbe
@@ -18079,7 +18370,9 @@ function tingiCielo(box){
   if(palco){
     const ci=hh.querySelector('.cm-cielo'),cr=ci?ci.getBoundingClientRect():q,H=cr.height||q.height;
     const scuro=document.body.classList.contains('dark');
-    const sotto=senza?[carta]:(scuro?[[14,26,54],[139,144,156]]:[[104,91,72],[234,223,203]]);
+    /* i due fondi estremi della fotografia: coi colori veri (MAPPA_TONI)
+       vanno dall'acqua scura al tetto bianco, nel tema scuro all'80% */
+    const sotto=senza?[carta]:(scuro?[[13,18,24],[194,192,187]]:[[16,22,30],[242,240,234]]);
     const passi=senza?CIELO_SFUMA_CARTA:(hh.classList.contains('notte')?(scuro?CIELO_NOTTE_B:CIELO_NOTTE_A):CIELO_SFUMA);
     /* largo, la colonna di sinistra non sta sulla mappa: li' sotto il cielo
        c'e' la carta (si guarda dove finisce la scritta) */
@@ -18122,7 +18415,13 @@ function tingiCielo(box){
     /* le due strisce di .cl-neb, punto per punto */
     if(velo.querySelector('.cl-neb'))veli.push([[255,255,255],1,(f,px)=>{const p=(px-off)/sc;return p<0?0:p<18?.5*p/18:(p<=48?.5:(p<70?.5*(70-p)/22:(p<88?(p<62?0:.3*(p-62)/26):(p<=114?.3:(p<150?.3*(150-p)/36:0)))));}]);
     if(velo.querySelector('.cl-nev'))veli.push([[255,255,255],.15,()=>1]);
-    if(velo.querySelector('.cl-astro')){const a=rgba(vs.getPropertyValue('--cl-alone'));veli.push([a.c,a.a,palco?(f,px)=>(px>=off-20&&px<=off+120?1:0):(f=>f<.3?1:0)]);}
+    /* L'alone del sole o della luna: nel palco di Oggi sta a destra, e conta
+       solo per le scritte che ci passano davanti (il conto lo stendeva su
+       tutta la riga, e l'occhiello a sinistra prendeva un fondo per niente).
+       Si conta fin dove arriva l'alone largo (--cl-alone2, 54+20 px). */
+    const astro=velo.querySelector('.cl-astro');
+    if(astro){const a=rgba(vs.getPropertyValue('--cl-alone')),qa=astro.getBoundingClientRect(),e=74*sc;
+      veli.push([a.c,a.a,palco?(f,px,r)=>(px>=off-20&&px<=off+120&&(!r||!qa.width||(r.right>qa.left-e&&r.left<qa.right+e&&r.bottom>qa.top-e&&r.top<qa.bottom+e))?1:0):(f=>f<.3?1:0)]);}
   }
   /* la stessa maschera di .hh-velo, in pixel dalla cima della scena */
   const maschera=px=>{const p=(px-off)/sc;return p<=56?1:(p<=70?1-(p-56)/14*.8:(p<=96?.2-(p-70)/26*.14:(p<=130?.06*(1-(p-96)/34):0)));};
@@ -18131,13 +18430,19 @@ function tingiCielo(box){
     fondo(y,r).forEach(b=>{out.push(b);veli.forEach(([c,a,dove])=>{const k=a*m*dove(f,y-q.top,r);if(k>0.01)out.push(b.map((v,i)=>v*(1-k)+c[i]*k));});});
     return out;
   };
-  /* Dell'umore conta la riga scritta: con l'adesivo andato a capo il
-     paragrafo e' alto due righe, e il conto guardava anche giu', dove
-     passa la mappa (e l'oro dell'anteprima diventava nero per niente). */
+  /* Di ogni scritta conta dove stanno le lettere, non il suo riquadro:
+     l'umore con l'adesivo andato a capo era alto due righe, e il conto
+     guardava anche giu', dove passa la mappa (e l'oro dell'anteprima
+     diventava nero per niente); la riga «in viaggio» e la citta' sono larghe
+     tutta la testata, e il conto le metteva sotto l'alone del sole, a
+     destra, anche quando le lettere finiscono a meta'. L'adesivo e i tondi
+     delle persone hanno il loro fondo, e non contano. */
   const rettScritta=el=>{
-    if(!el.matches('.hh-mood'))return el.getBoundingClientRect();
-    const rr=[];
-    el.childNodes.forEach(n=>{if(n.nodeType===3&&n.data.trim()){const g=document.createRange();g.selectNodeContents(n);rr.push(...[...g.getClientRects()].filter(x=>x.width));}});
+    const rr=[],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    for(let n=w.nextNode();n;n=w.nextNode()){
+      if(!n.data.trim()||(n.parentElement&&n.parentElement.closest('.adesivo,.og-gente')))continue;
+      const g=document.createRange();g.selectNodeContents(n);rr.push(...[...g.getClientRects()].filter(x=>x.width));
+    }
     if(!rr.length)return el.getBoundingClientRect();
     return {left:Math.min(...rr.map(x=>x.left)),top:Math.min(...rr.map(x=>x.top)),right:Math.max(...rr.map(x=>x.right)),bottom:Math.max(...rr.map(x=>x.bottom))};
   };
@@ -18145,7 +18450,7 @@ function tingiCielo(box){
   const buio=hh.classList.contains('cl-buio')||hh.classList.contains('og-buio');
   CIELO_SCRITTE.forEach(([sel,chiari,scuri,soglia])=>hh.querySelectorAll(sel).forEach(el=>{
     let op=1;for(let x=el;x&&x!==hh;x=x.parentElement)op*=parseFloat(getComputedStyle(x).opacity)||1;
-    if(palco){el.style.backgroundColor='';el.style.boxShadow='';el.style.borderRadius='';}
+    let alone='';
     const scegli=fondi=>{
       let scelto=null,meglio=0;
       for(const c of (buio?scuri.concat(chiari):chiari.concat(scuri))){
@@ -18157,19 +18462,21 @@ function tingiCielo(box){
       return {c:scelto,regge:false};
     };
     let {c:scelto,regge}=scegli(sotto(el));
-    /* Nel palco di Oggi una scritta puo' stare sopra il cielo che sfuma nella
-       mappa (il meteo, a destra): li' sotto puo' esserci una foto chiara o
-       scura, e ne' il nero ne' il bianco reggono sempre. Allora la scritta
-       prende un fondo del colore del cielo, sfumato, come sulle altre
-       schermate (tingiPagina), e il colore si sceglie su quello. */
+    /* Nel palco di Oggi una scritta sta sopra il cielo che sfuma nella
+       mappa: li' sotto puo' esserci una foto chiara o scura, e se ne' il
+       nero ne' il bianco reggono su tutte e due la scritta si stacca con un
+       alone del colore del cielo stretto attorno alle lettere, e il colore
+       si sceglie su quello. Mai un fondo pieno: era una fascia larga tutta
+       la riga, e sotto «in viaggio» tagliava la mappa (correzioni dal
+       telefono). Col cielo pieno fin li' (.cm-cielo) non serve quasi mai. */
     if(palco&&!regge){
-      const qe=rettScritta(el),c=cieloA((qe.top+qe.bottom)/2),m=c.map(Math.round).join(',');
-      el.style.backgroundColor='rgb('+m+')';el.style.boxShadow='0 0 8px 8px rgb('+m+')';el.style.borderRadius='var(--r-ctl)';
+      const qe=rettScritta(el),c=cieloA((qe.top+qe.bottom)/2);
+      alone='rgb('+c.map(Math.round).join(',')+')';
       scelto=scegli([c]).c;
     }
     el.style.color=scelto;
     /* sul cielo chiaro l'ombra bianca delle scritte scure, non quella blu */
-    if(palco)el.style.textShadow=coloreCss(scelto).reduce((a,v)=>a+v,0)<300?'0 1px 10px rgba(255,252,246,.55)':'';
+    if(palco)el.style.textShadow=alone?`0 0 2px ${alone},0 0 6px ${alone},0 0 12px ${alone},0 0 20px ${alone}`:(coloreCss(scelto).reduce((a,v)=>a+v,0)<300?'0 1px 10px rgba(255,252,246,.55)':'');
   }));
   const bianco=[255,255,255];
   hh.querySelectorAll('.hh-cerca').forEach(el=>{
@@ -18196,7 +18503,7 @@ function tingiCielo(box){
     _cieloOsservato=hh;_cieloOsserva.observe(hh);
     if(!_cieloCaratteri&&document.fonts&&document.fonts.addEventListener){
       _cieloCaratteri=true;
-      document.fonts.addEventListener('loadingdone',()=>{const b=document.getElementById('homeHero');if(b)tingiCielo(b);});
+      document.fonts.addEventListener('loadingdone',()=>{NFP_GIRO++;const b=document.getElementById('homeHero');if(b)tingiCielo(b);nomiFraParole(document.getElementById('psCorpo'));});
     }
   }
 }
@@ -18362,7 +18669,7 @@ function ogPalco({classi='',velo='',occ='',occTocco='',occNo=false,citta='',citt
     `<div class="cm-cielo" aria-hidden="true">${velo}</div>`+
     `<div class="og-testa"><div class="og-riga1">${occEl}${tutto?`<button type="button" class="og-vetro og-tutto" id="ogTutto" aria-pressed="false" onclick="ogTuttoIlViaggio()">${ico('globo')}<span>${esc(tv('Tutto il viaggio'))}</span></button>`:''}</div>`+
     `${gradi}<div class="hh-city${conCoda(citta)?' coda':''}"${cittaTocco?` onclick="${esc(cittaTocco)}"`:''}${cittaNo?' translate="no"':''}>${esc(citta)}</div>`+
-    `${umore||adesivoGiorno?`<p class="hh-mood">${esc(umore)}${adesivoGiorno?`${umore?' ':''}<span class="adesivo in-riga">${esc(adesivoGiorno)}</span>`:''}</p>`:''}`+
+    `${umore||adesivoGiorno?`<p class="hh-mood">${umore?`<span class="um-testo">${esc(umore)}</span>`:''}${adesivoGiorno?`${umore?' ':''}<span class="adesivo in-riga">${esc(adesivoGiorno)}</span>`:''}</p>`:''}`+
     `${meta?`<p class="hh-meta"><span>${meta}</span>${gente}</p>`:''}</div>`+
     `${schede}${schede||biglietto?`<div class="og-biglietto" id="ogBigliettoBox"${fermo?' data-fermo="1"':''}>${biglietto}</div>`:''}</section>`;
 }
@@ -18386,6 +18693,36 @@ function ogAdesivi(t,day,di,acts){
   }
   return out;
 }
+/* GLI ADESIVI SULLE SCHEDE, SEMPRE INTERI E SOPRA (correzioni dal
+   telefono): «da non perdere» sporgeva sulla scheda dopo, che nella fila sta
+   sopra, e restava coperto a meta' (in francese e spagnolo, piu' lungo, di
+   piu'). Alzare la scheda con l'adesivo copriva il numero di quella dopo, che
+   lega la scheda al segnaposto: adesso e' la scheda dopo che si scosta
+   quanto basta, e l'adesivo fa da ponte fra le due. Un adesivo che uscirebbe
+   dalla fila (in alto o in basso) non si mostra: meno adesivi, mai uno a
+   meta'. I conti si fanno sulle misure senza rotazioni ne' entrate (offset:
+   le schede arrivano volando), con 4 px di margine per le inclinazioni, che
+   stanno sotto i 4 gradi. Gira dopo ogni disegno e quando cambiano misure o
+   caratteri (tingiCielo). La chiave dell'albergo sta sotto le schede: non
+   copre niente. */
+function ogAdesiviInteri(fila){
+  if(!fila)return;
+  const carte=[...fila.children].filter(c=>c.matches('.stampa:not(.bianca)'));
+  carte.forEach(c=>{c.style.marginRight='';c.querySelectorAll(':scope > .adesivo').forEach(a=>a.classList.remove('via'));});
+  const dentro=el=>{let x=0,y=0;for(let e=el;e&&e!==fila;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop;}return {l:x,t:y,r:x+el.offsetWidth,b:y+el.offsetHeight};};
+  const H=fila.clientHeight;
+  carte.forEach(c=>{
+    const a=c.querySelector(':scope > .adesivo');if(!a)return;
+    const qa=dentro(a);
+    if(qa.t<0||(H&&qa.b>H)){a.classList.add('via');return;}
+    const dopo=c.nextElementSibling;
+    if(!dopo||!dopo.matches('.stampa'))return;
+    /* il numero della scheda dopo sporge di 8 px a sinistra: si scosta anche lui */
+    const n=dopo.querySelector(':scope > .s-n'),sx=n?Math.min(0,n.offsetLeft):0;
+    const scosta=Math.ceil(qa.r+4-(dentro(dopo).l+sx));
+    if(scosta>0)c.style.marginRight=((parseFloat(getComputedStyle(c).marginRight)||0)+scosta)+'px';
+  });
+}
 /* Il cartellino della chiave: l'albergo di stanotte, in fondo alla fila. */
 function ogChiave(t,day){
   const h=(t.hotels||[]).find(x=>x.checkIn&&x.checkOut&&day.date>=x.checkIn&&day.date<x.checkOut);
@@ -18396,7 +18733,7 @@ function ogChiave(t,day){
   const nota=[zona,ultima?tv('l\'ultima notte'):''].filter(Boolean).join(' · ');
   return `<li class="og-chiave"><svg class="spago" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 33C4 22 9 12 20 9c7-2 12-6 14-8"/></svg>`+
     `<button type="button" class="cartellino" onclick="apriPrenotazioni('hotel')">${ico('letto')}<span class="c-occhiello">${esc(tv('Stanotte'))}</span>`+
-    `<span class="c-nome" translate="no">${esc(h.name||'')}</span>${nota?`<span class="c-nota">${esc(nota)}</span>`:''}</button></li>`;
+    `<span class="c-nome" translate="no">${esc(nomeDaMostrare(h.name,t))}</span>${nota?`<span class="c-nota">${esc(nota)}</span>`:''}</button></li>`;
 }
 /* La riga sotto la citta': quando arriva la luce (o quando se ne va) e quanti
    si e' in viaggio, coi tondi delle persone. */
@@ -18507,7 +18844,7 @@ function renderHomeHero(){
   const schede=`<ol class="og-tappe fila-stampe" aria-label="${esc(tv('Le tappe della giornata'))}">`+
     (acts.length?acts.map((a,k)=>{
       const poi=a.poiId?(t.pois||[]).find(p=>p.id===a.poiId):null,st=ad.tappe[a.id];
-      return schedaFoto({n:k+1,ora:a.time||'',nome:a.name||'',foto:fotoTappa(t,a),tipo:tipoStampa(a,poi),prima:!!(nx&&nx.a.id===a.id),
+      return schedaFoto({n:k+1,ora:a.time||'',nome:nomeDaMostrare(a.name,t),foto:fotoTappa(t,a),tipo:tipoStampa(a,poi),prima:!!(nx&&nx.a.id===a.id),
         r:STORTE[k%4],i:k,z:k+1,tocco:`tapAct(${i},${a.id})`,etichetta:nomeTappa(k+1,a),dentro:st?adesivo(st.t,st.tipo,st.dove):'',dataN:k});
     }).join(''):
     /* la giornata vuota: una stampa bianca da riempire (prima era il riquadro
@@ -19191,13 +19528,19 @@ function commonsFileUrl(file,width){
    logo, lo stemma, una mappa o - peggio - il ritratto di una persona che si
    chiama come il quartiere, non serve a niente. Il nome del file dice quasi
    sempre di che si tratta, e i disegni vettoriali sono quasi sempre loghi. */
-const FOTO_SCARTO=/(^|[^a-z])(logo|logotype|wordmark|icon|favicon|seal|emblem|crest|flag|coat[_ -]?of[_ -]?arms|stemma|bandiera|banner|map|mappa|plan|planimetria|diagram|schema|chart|graph|signature|firma)([^a-z]|$)/i;
+const FOTO_SCARTO=/(^|[^a-z])(logo|logotype|wordmark|icon|favicon|seal|emblem|crest|flag|coat[_ -]?of[_ -]?arms|stemma|bandiera|banner|map|maps|mapa|mappa|cartina|carta|carte|karte|kaart|plan|plano|planta|planimetria|plattegrond|lageplan|grundriss|diagram|diagramma|schema|sch[ée]ma|esquema|chart|graph|signature|firma|wappen|blason|armoiries|escudo|bras[ãa]o|locator|topograph\w*)([^a-z]|$)/i;
+/* e in fondo a una parola composta: «Stadtplan», «Stadtkarte», «Parismap» */
+const FOTO_SCARTO_COMPOSTA=/(plan|karte|kaart|map|wappen)([^a-z]|$)/i;
 function fotoPlausibile(url){
   if(!url)return false;
-  if(/\.svg(\?|$)/i.test(url))return false;
+  /* un disegno vettoriale, anche quando Wikimedia ne da' l'anteprima in PNG
+     («…/Logo.svg/400px-Logo.svg.png»): la vecchia guardia vedeva solo la
+     fine dell'indirizzo, e la cartina passava */
+  if(/\.svg([.?/#]|$)/i.test(String(url)))return false;
   let nome='';
   try{nome=decodeURIComponent(String(url).split('?')[0].split('/').pop()||'');}catch(e){nome=String(url);}
-  return !FOTO_SCARTO.test(nome.replace(/_/g,' '));
+  nome=nome.replace(/_/g,' ').replace(/^\d+px-/i,'');
+  return !FOTO_SCARTO.test(nome)&&!FOTO_SCARTO_COMPOSTA.test(nome);
 }
 /* Le voci di persona hanno quasi sempre una descrizione che lo dice. "Shibuya"
    e' anche un cognome, e la sua voce porta con se' un ritratto. */
@@ -19390,19 +19733,24 @@ function psDati(){
     const d=t.days[r.di],a=(d.activities||[]).find(x=>x.id===r.id);
     if(a){
       const poi=a.poiId?(t.pois||[]).find(p=>p.id===a.poiId):null,loc=actLoc(t,a),pp=r.posto||{};
-      return {tappa:true,t,di:r.di,d,a,poi,nome:String(a.name||''),lat:loc?Number(loc.lat):null,lng:loc?Number(loc.lng):null,
+      return {tappa:true,t,di:r.di,d,a,poi,albergo:!!a.hotelId,nome:String(a.name||''),lat:loc?Number(loc.lat):null,lng:loc?Number(loc.lng):null,
         tipoOsm:(poi&&poi.type)||pp.type||'',indirizzo:(poi&&poi.address)||pp.address||'',sito:(poi&&poi.website)||pp.website||pp.sito||'',
-        tel:(poi&&poi.phone)||pp.phone||'',orari:orariDi(t,a)||pp.hours||'',foto:fotoTappa(t,a)||pp.photo||'',tipo:tipoStampa(a,poi),
+        tel:(poi&&poi.phone)||pp.phone||'',orari:orariDi(t,a)||pp.hours||'',foto:fotoTappa(t,a)||(!a.hotelId&&fotoPlausibile(pp.photo)?pp.photo:''),tipo:tipoStampa(a,poi),
         storia:pp.storia||'',prenota:pp.prenotazione||''};
     }
   }
   const p=r.posto;if(!p)return null;
   const salvato=t&&p.id!=null?(t.pois||[]).find(x=>x.id===p.id):null;
   return {tappa:false,t,posto:p,salvato,nome:String(p.name||''),lat:p.lat!=null&&p.lat!==''?Number(p.lat):null,lng:p.lng!=null&&p.lng!==''?Number(p.lng):null,
-    tipoOsm:p.type||'',indirizzo:p.address||'',sito:p.website||p.sito||'',tel:p.phone||'',orari:p.hours||p.orari||'',foto:p.photo||'',
+    tipoOsm:p.type||'',indirizzo:p.address||'',sito:p.website||p.sito||'',tel:p.phone||'',orari:p.hours||p.orari||'',foto:fotoPlausibile(p.photo)?p.photo:'',
     tipo:tipoStampa(null,p),storia:p.storia||p.summary||'',prenota:p.prenotazione||''};
 }
 function psChiave(P){return String(P.nome||'').trim().toLowerCase()+'|'+(P.lat!=null?P.lat.toFixed(3)+','+P.lng.toFixed(3):'');}
+/* La foto della scheda: quella del posto, o quella trovata in rete, se e'
+   davvero una foto (fotoPlausibile). Check-in e check-out mostrano solo la
+   foto dell'albergo (fotoTappa): quella trovata per nome e posizione era di
+   qualcos'altro li' vicino. */
+function psFoto(P,ex){return P.foto||(!P.albergo&&ex&&fotoPlausibile(ex.photo)?ex.photo:'');}
 function apriPosto(rif){
   const t=T();
   if(rif&&rif.posto&&rif.id==null&&t){const x=psTappaDelPosto(t,rif.posto);if(x)rif={di:x.di,id:x.id,posto:rif.posto};}
@@ -19471,6 +19819,9 @@ function psDisegna(){
     `<div class="ps-collage" id="psCollage" hidden></div>`+
     (P.lat!=null?`<section class="ps-dove" aria-label="${esc(tv('Dove si trova'))}"><div class="cartina"><i class="scotch" aria-hidden="true"></i><div class="ps-mappa" id="psMappa"></div></div><div id="psDistanza"></div></section>`:'')+
     psAzioniHtml(P)+`</section>`;
+  /* i nomi a capo solo fra le parole (nomiFraParole): adesso, e a foglio
+     aperto, quando ha la sua misura */
+  nomiFraParole(box);requestAnimationFrame(()=>{nomiFraParole(box);fotoNitide(box);});
   psFrase(P,ex);psStoria(P,ex);psDistanza(P);
   const g=psGiro;
   setTimeout(()=>{if(g===psGiro)psCartina(P);},160);
@@ -19480,7 +19831,8 @@ function psIndietroHtml(){
   return `<button type="button" class="og-vetro ps-indietro" onclick="chiudiPosto()" aria-label="${esc(tv('Chiudi la scheda'))}">${ico('indietro')}<span>${esc(psDaDove())}</span></button>`;
 }
 function psCopertinaHtml(P,ex){
-  const [nome,sotto]=psNomeInDue(P.nome),foto=P.foto||ex.photo||'';
+  /* il titolo senza l'indirizzo (nomeDaMostrare): il nome salvato resta intero */
+  const [nome,sotto]=psNomeInDue(nomeDaMostrare(P.nome,P.t)),foto=psFoto(P,ex);
   return copertina({foto,alt:'',occhiello:[psTipoNome(P),psZona(P,ex)].filter(Boolean).join(' · '),nome,sotto,tipo:P.tipo,idNome:'psNome',
     sopra:psIndietroHtml()+`<p class="cp-credito" id="psCredito" hidden></p>`});
 }
@@ -19534,8 +19886,13 @@ function psFogliettiHtml(P,ex){
   }else if(!P.tappa&&(P.prenota==='necessaria'||P.prenota==='consigliata')){
     out.push(foglietto({titolo:tv('Prenotazione'),testo:tv(P.prenota==='necessaria'?'da prenotare':'meglio prenotare'),breve:true,r:r()}));
   }
+  /* l'indirizzo breve (via e numero, quartiere, citta'), completo al tocco */
   const ind=P.indirizzo||ex.fullAddr||'';
-  if(ind)out.push(foglietto({titolo:tv('Indirizzo'),testo:ind,r:r()}));
+  if(ind){
+    const breve=indirizzoBreve(ind,nomeDaMostrare(P.nome,P.t),P.t);
+    if(breve&&breve!==ind)out.push(foglietto({titolo:tv('Indirizzo'),testo:breve,r:r(),tocco:'psIndirizzo(this)',nome:tv('Indirizzo')+': '+breve,classe:'ps-indirizzo',aperto:false}));
+    else out.push(foglietto({titolo:tv('Indirizzo'),testo:ind,r:r()}));
+  }
   const sito=P.sito||ex.website||'';
   if(/^https?:\/\//i.test(sito)){let host=sito;try{host=new URL(sito).hostname.replace(/^www\./,'');}catch(e){}
     out.push(foglietto({titolo:tv('Sito'),html:`<a href="${esc(sito)}" target="_blank" rel="noopener">${esc(host)}</a>`,r:r()}));}
@@ -19547,6 +19904,17 @@ function psFogliettiHtml(P,ex){
     if(!note.length)out.push(foglietto({testo:tv('Scrivi una nota'),classe:'vuoto',r:r(),tocco:'psNota()'}));
   }
   return out.join('');
+}
+/* Il foglietto dell'indirizzo: breve, e al tocco l'indirizzo completo (e di
+   nuovo breve al tocco dopo). */
+function psIndirizzo(el){
+  const P=psDati();if(!P||!el)return;
+  const ex=psExtraMemo.get(psChiave(P))||{},ind=P.indirizzo||ex.fullAddr||'';
+  const tutto=el.getAttribute('aria-expanded')!=='true';
+  const testo=tutto?ind:indirizzoBreve(ind,nomeDaMostrare(P.nome,P.t),P.t);
+  const x=el.querySelector('.fg-x');if(x)x.textContent=testo;
+  el.setAttribute('aria-expanded',tutto?'true':'false');
+  el.setAttribute('aria-label',tv('Indirizzo')+': '+testo);
 }
 /* La frase a mano sotto il nome: la descrizione breve di Wikipedia nella
    lingua dell'app; se non c'e', quella dell'assistente; se no niente. */
@@ -19602,7 +19970,7 @@ async function psArricchisci(giro){
   }
   if(giro!==psGiro||!postoAperto())return;
   /* la foto arrivata ora, se la scheda non l'aveva */
-  if(!P.foto&&ex.photo){const vecchia=document.querySelector('#psCorpo .copertina');if(vecchia)vecchia.outerHTML=psCopertinaHtml(P,ex);}
+  if(!P.foto&&psFoto(P,ex)){const vecchia=document.querySelector('#psCorpo .copertina');if(vecchia){vecchia.outerHTML=psCopertinaHtml(P,ex);const c=document.getElementById('psCorpo');nomiFraParole(c);fotoNitide(c);}}
   const fg=document.getElementById('psFoglietti');if(fg)fg.innerHTML=psFogliettiHtml(P,ex);
   psFrase(P,ex);psStoria(P,ex);
   psCredito(P,ex,giro);
@@ -19645,7 +20013,7 @@ function psLicenza(md){
 /* Il credito della foto in copertina: chi l'ha fatta e con che licenza, da
    Wikimedia Commons (solo per le foto che vengono da li'). */
 async function psCredito(P,ex,giro){
-  const foto=P.foto||ex.photo||'',w=fotoWiki(foto);
+  const foto=psFoto(P,ex),w=fotoWiki(foto);
   if(!w||!/\/wikipedia\/commons\//.test(w.base+'/'))return;
   let c=psCreditiMemo.get(w.file);
   if(c===undefined){
@@ -19674,7 +20042,7 @@ async function psAltreFoto(P,ex,giro){
     foto=[];
     const d=await jget(`https://commons.wikimedia.org/w/api.php?action=query&generator=geosearch&ggsnamespace=6&ggscoord=${P.lat}%7C${P.lng}&ggsradius=150&ggslimit=14&prop=imageinfo&iiprop=url%7Csize%7Cextmetadata&iiurlwidth=500&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl&format=json&origin=*`);
     const pagine=Object.values((d&&d.query&&d.query.pages)||{}).sort((a,b)=>(a.index||99)-(b.index||99));
-    const copertina=fotoWiki(P.foto||ex.photo||'');
+    const copertina=fotoWiki(psFoto(P,ex));
     for(const p of pagine){
       const ii=p.imageinfo&&p.imageinfo[0];if(!ii)continue;
       const url=ii.thumburl||ii.url;
@@ -19807,7 +20175,7 @@ function psCartina(P){
     }
     const NS='http://www.w3.org/2000/svg',cc=m.getCanvasContainer();
     const orlo=document.createElement('div');orlo.className='og-orlo';cc.appendChild(orlo);
-    const tipo=P.tipo,foto=P.foto||(psExtraMemo.get(psChiave(P))||{}).photo||'';
+    const tipo=P.tipo,foto=psFoto(P,psExtraMemo.get(psChiave(P))||{});
     segno(m,qui,`<span class="sp-corpo"><span class="sp-foto" style="--tipo-c:${tipo.c}" data-tipo="${tipo.i}">${foto?`<img ${fotoAttr(foto,{sizes:'56px',misure:[120]})} alt="">`:`<span class="s-tipo" aria-hidden="true">${ico(tipo.i)}</span>`}</span></span>`,{classe:'og-spilla prossima ps-spilla',fermo:true});
     if(!la)return;
     const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','og-tratto');svg.setAttribute('aria-hidden','true');
@@ -19892,7 +20260,7 @@ function psElimina(){
 function psSalva(){
   const P=psDati();if(!P||P.tappa)return;
   const ex=psExtraMemo.get(psChiave(P))||{};
-  openSavePOI(Object.assign({},P.posto,{photo:P.foto||ex.photo||'',summary:ex.storia||ex.summary||'',hours:P.orari||ex.hours||'',website:P.sito||ex.website||'',phone:P.tel||ex.phone||''}));
+  openSavePOI(Object.assign({},P.posto,{photo:psFoto(P,ex),summary:ex.storia||ex.summary||'',hours:P.orari||ex.hours||'',website:P.sito||ex.website||'',phone:P.tel||ex.phone||''}));
 }
 /* «+ AGGIUNGI AL PROGRAMMA»: un tocco, nel giorno che si sta guardando (il
    Programma aperto, o il giorno di Oggi), al primo orario libero dopo
@@ -19911,7 +20279,7 @@ function psAggiungi(){
   let poi=(t.pois||[]).find(x=>String(x.name||'').trim().toLowerCase()===P.nome.trim().toLowerCase());
   if(!poi){
     poi={id:uid(),name:P.nome,lat:P.lat,lng:P.lng,address:P.indirizzo||ex.fullAddr||'',notes:'',website:P.sito||ex.website||'',phone:P.tel||ex.phone||'',
-      hours:P.orari||ex.hours||'',photo:P.foto||ex.photo||'',type:P.tipoOsm||'',priority:'essential',assignedDay:d.date};
+      hours:P.orari||ex.hours||'',photo:psFoto(P,ex),type:P.tipoOsm||'',priority:'essential',assignedDay:d.date};
     t.pois.push(poi);
     if(!poi.photo&&poi.lat!=null)enrichPoiPhoto(t.id,poi.id,poi.name,poi.lat,poi.lng);
   }else if(!poi.assignedDay)poi.assignedDay=d.date;
@@ -20067,7 +20435,7 @@ const MAPPA_APP=`COM'E' FATTA GEPPGO, per le domande sull'app stessa:
 - Il primo avvio: tre schermate di presentazione (il viaggio giorno per giorno, il gruppo in un'app, i conti in ogni valuta), che si scorrono col dito o con "Avanti", si saltano con "Salta" e non tornano piu'. Chi apre l'app da un invito non le vede e va dritto al suo invito. Poi la schermata di accesso, con tre tasti grandi: "Crea un account", "Accedi" e "Prova senza account". Con l'account i viaggi sono su tutti i propri dispositivi e si condividono con gli amici; senza, restano solo su quel telefono. Per registrarsi si scrivono email, password e conferma e basta un tocco su "Crea account"; se serve confermare l'email l'app lo dice ("Ti abbiamo mandato un'email: apri il link per confermare, poi torna qui") e poi si entra con "Accedi".
 - La posizione: all'apertura l'app non la chiede mai. La chiede la prima volta che si usa una cosa che ne ha bisogno ("Cosa cerchi qui intorno?", "A raccolta", il GPS con gli avvisi vicino alle tappe e il "dove sono" sulla mappa): prima un foglio dice a cosa serve, con "Continua" e "Non ora", e solo dopo "Continua" il telefono chiede il permesso. Chi l'aveva gia' data non vede niente di nuovo. Senza posizione la home resta piena: citta' e meteo vengono dalla destinazione del viaggio. Se il permesso e' stato negato, si riattiva dalle impostazioni del telefono.
 - Home: si chiama "Oggi" (ridisegnata come le anteprime approvate). In cima il CIELO del posto, col tempo che fa e l'ora di la', e sopra il cielo la riga "GIORNO 2 DI 6", il nome della citta' grande, la frase del tempo ("sera limpida") e la riga "alba alle 6:24 · 3 in viaggio" coi tondi delle persone; a destra la luna o il sole e la temperatura ("22° · Meteo ›"), che apre il meteo. In alto a destra "Tutto il viaggio". Il cielo sfuma nella MAPPA DELLA GIORNATA, a tutta larghezza e un po' inclinata: le tappe del giorno sono tondi con la foto del posto (o il colore e l'icona del tipo), il bordo bianco e il numero; la prossima tappa e' piu' grande, d'oro; il letto e' l'albergo; il percorso e' tratteggiato in oro (a puntini a piedi) coi cartellini del mezzo e dei minuti. LA MAPPA SI MUOVE CON DUE DITA: con un dito si scorre la pagina (lo dice la mappa stessa, se ci si prova); sul computer si ingrandisce con Ctrl (o ⌘) e la rotellina. Il tondo col mirino, a destra sulla mappa sopra le schede, mostra dove sei. "Tutto il viaggio" allarga la stessa mappa alle citta' di tutto il viaggio, unite in oro, con quella di oggi evidenziata ("Kyoto · sei qui"); il tasto diventa "Torna a oggi". La mappa con tutte le tappe di tutti i giorni sta nel Programma e nella scheda del viaggio. Sul fondo della mappa c'e' la FILA DELLE SCHEDE-FOTO delle tappe, un po' storte e sovrapposte, con l'ora e il nome sulla foto; si scorre col dito. La scheda piu' a sinistra e' quella "in mano": il suo segnaposto si accende, e toccando un segnaposto la fila va alla sua scheda. In fondo alla fila c'e' il cartellino dell'albergo di stanotte ("STANOTTE"), che apre gli alberghi. Toccando una scheda-foto si apre la SCHEDA DEL POSTO di quella tappa. Su qualche scheda c'e' un adesivo scritto a mano: "da non perdere" sulle tappe essenziali, "prenotato" su quelle col biglietto o la prenotazione fatta, e accanto alla frase del tempo "primo giorno!" o "ultimo giorno!"; mai piu' di tre. Sotto le schede c'e' il BIGLIETTO della tappa in mano, con lo strappo tratteggiato: dice se e' in corso, fra poco, piu' tardi, domani o gia' passata (era il riquadro "Fra poco" con l'anello), il nome, le note e quanto ci vuole a piedi da dove sei; dall'altra parte dello strappo l'ora cerchiata d'oro e "la scheda ›"; toccandolo si apre la scheda del posto. A viaggio finito il biglietto dice "Viaggio concluso" e porta al ricordo. Se la giornata e' vuota, al posto delle schede c'e' una stampa bianca, "Questa giornata è ancora vuota · Aggiungi la prima tappa". Prima del viaggio la Home mostra il primo giorno ("primo giorno!"), dopo il viaggio l'ultimo. Senza nessun viaggio il cielo dice "Si parte?" coi tasti "Aggiungi viaggio", "Ho un codice" e "Importa da Excel o CSV". Di notte, col tema scuro, la mappa riempie tutto lo schermo e schede e biglietto ci stanno sopra, di vetro blu. Sugli schermi larghi (un iPad, un computer, l'interno dell'iPhone Duo) la Home ha due colonne, come il Programma: a sinistra il cielo con la citta', le schede e il biglietto; a destra la mappa, alta quanto lo schermo. Sotto il biglietto ci sono "La giornata" con "Aggiungi" accanto (per aggiungere una tappa a quel giorno) e la fila dei giorni (ven 7, sab 8, dom 9...): un tocco cambia la giornata mostrata, due tocchi sullo stesso giorno aprono il Programma su quel giorno. Sotto i giorni c'e' UN TASTO SOLO, "Cosa cerchi qui intorno?": si tocca e si apre l'elenco di quello che si puo' cercare intorno a dove sei, in quest'ordine - stazione dei treni, metropolitana (l'ENTRATA piu' vicina, non il centro della stazione), fermata del bus (con le linee che ci passano, quando la mappa le sa), bagno pubblico, area fumatori, bancomat, supermarket, farmacia, ristorante (con la cucina, quando la mappa la sa) e bar - nel senso di dove bere qualcosa di alcolico: cocktail bar, pub, birrerie; il bar della colazione non c'e'. Cercano col GPS sulla mappa di OpenStreetMap, allargando il giro finche' non trovano qualcosa. Se il servizio della mappa non risponde l'app RIPROVA DA SOLA su server diversi, senza chiedere niente. E se dopo qualche secondo la mappa non ha ancora trovato niente, parte da sola una RICERCA VELOCE su altri due servizi di OpenStreetMap (Photon e Nominatim): i suoi risultati compaiono subito con la scritta "Trovati con la ricerca veloce", e se poi la mappa risponde la sua lista, piu' ricca di dettagli (orari, se si paga), prende il loro posto. Se non risponde proprio nessuno, mostra L'ULTIMA RISPOSTA CHE AVEVA, dicendo di quando e' - e intanto continua a cercare da sola quella di adesso, che prende il suo posto appena arriva. Solo se non c'e' nemmeno quella dice che non ce l'ha fatta, e scrive cosa e' andato storto. Quello che salta fuori solo dal nome viene controllato: una "Stazione Carabinieri" o una "stazione di servizio" non sono la stazione dei treni e non vengono mostrate. QUANTO SI ALLARGANO dipende da cosa si cerca: stazione dei treni e metropolitana arrivano fino a VENTI CHILOMETRI, a scalini (1, 2, 3, 5, 10, 20 km), perche' se stai in un paese fuori citta' il metro sta in citta' ed e' quello che volevi sapere; il bus si ferma a dieci; bagni, aree fumatori e bancomat restano entro cinque, perche' un bagno a venti chilometri non serve a nessuno; supermarket, farmacie, ristoranti e bar arrivano fino a otto, e ristoranti e bar partono da un giro piu' stretto (500 metri) perche' in centro ce ne sono tanti. Ci si ferma al primo giro che trova qualcosa: in centro il primo basta. Per stazione, metro e bus ogni posto compare UNA volta sola: le tre entrate della stessa fermata del metro, i due lati della strada della stessa fermata del bus, la stazione segnata due volte diventano una riga, la piu' vicina. Bagni e bancomat no: due sportelli della stessa banca in due vie diverse sono due bancomat. Supermarket, farmacie, ristoranti e bar stanno in mezzo: lo stesso negozio segnato due volte (l'entrata e l'edificio) diventa una riga, ma due supermercati con lo stesso nome in due vie diverse restano due. Prima erano sei pillole separate in home: adesso no. "Cosa cerchi qui intorno?" sta da solo, largo quanto la riga. "A raccolta", "Bagagli", "Compagni", "Condividi" e "Viaggio" NON sono piu' in Home: stanno nel menu dei viaggi (le tre righine, o il nome del viaggio in alto), sotto il nome del viaggio aperto. I bagagli stanno li', e anche nella scheda del viaggio ("Bagagli"). In cima alla lista bagagli c'e' il tasto "Importa una lista": si tocca e si apre il riquadro dove incollare un elenco o allegare un PDF, che vengono divisi per categoria. Nei 7 giorni prima della partenza e il primo giorno del viaggio, sotto i giorni e la ricerca c'e' anche la scheda "Prepara la valigia": dice quante voci sono pronte (per esempio "12 su 30 pronte") e ha il tasto "Apri la lista"; si chiude con la X e torna il giorno dopo; dal secondo giorno del viaggio non c'e' piu'. "Condividi" c'e' anche di fianco a ogni viaggio nell'elenco del Profilo e dentro la scheda del viaggio. Le cose che governano il viaggio (concludere, rinominare, i giorni, i consigli, il ripristino) stanno nella scheda del viaggio, che si apre dal menu dei viaggi col tasto "Viaggio", toccando il titolo in cima al Programma, oppure dal Profilo toccando il viaggio; in Home la riga in cima ("GIORNO 2 DI 6") e il nome della citta' aprono il Programma su quel giorno, e aprono la scheda del viaggio solo se il viaggio non ha ancora giorni. Nella scheda ci sono anche "Il ricordo" (anche a viaggio in corso), "Diario PDF", "PDF dell'itinerario" e "Calendario che si aggiorna" (per i viaggi nel cloud; senza account al suo posto c'e' "Esporta nel calendario"). Accanto a "La giornata" c'e' "Aggiungi", per aggiungere una tappa a quel giorno. In un viaggio che non ha ancora giorni, in Home c'e' anche "Su misura": l'assistente prepara l'itinerario.
-- LA SCHEDA DEL POSTO: una scheda sola, uguale da dovunque la si apra - toccando una scheda-foto o il biglietto in Home, una tappa nel Programma, un risultato di Scopri, "Apri la scheda" sotto il risultato di Identifica, un luogo salvato o "Nel programma". Ha preso il posto del menu della tappa (Info, Note, Apri il Programma, Naviga, Biglietto, Modifica attività) e del foglio "Luogo": quelle voci stanno tutte qui. In cima la foto grande del posto col bordo di carta strappata (senza foto, il colore e l'icona del tipo), il tipo e la zona, il nome enorme; il tasto "‹" in alto a sinistra torna dove si era ("Oggi", "Programma", "Scopri"...). Sotto il nome una frase scritta a mano: la descrizione breve di Wikipedia nella lingua dell'app, o se manca quella dell'assistente. Per una tappa: la riga col giorno, l'ora, la durata e con chi (un tocco apre il Programma su quel giorno), e il tasto d'oro "Naviga" (apre Apple Maps o Google Maps col mezzo del tratto); per un posto che non e' ancora nel programma il tasto d'oro e' "+ Aggiungi al programma": con un tocco lo mette nel giorno che stai guardando (o oggi), al primo orario libero dopo l'ultima tappa, e il tasto dice dov'e' finito, con "Cambia" per spostarlo. I biglietti collegati alla tappa hanno la forma di biglietto: toccandoli si apre il biglietto grande col codice. Poi i FOGLIETTI scritti a mano con lo scotch: gli orari di quel giorno (da OpenStreetMap), la prenotazione ("da prenotare", "prenotato"), l'indirizzo, il sito, il telefono, e LE NOTE della tappa, ognuna su un foglietto: toccandolo si scrive o si cambia la nota ("Scrivi una nota" se non ce n'e'). La riga in corsivo d'oro "Ti piacerà perché…" la scrive l'assistente una volta sola per posto e la tiene nel viaggio (la vedono anche i compagni); se l'assistente non c'e', o i consigli del viaggio sono spenti, non compare. "Un po' di storia" viene da Wikipedia ("continua" e "Leggi su Wikipedia"). Le altre foto del posto vengono da Wikimedia Commons, con "foto di …" scritto a mano e i crediti sotto. In fondo la cartina ferma col posto e da dove ci si arriva (la tappa prima o l'albergo), la distanza e i minuti, e "Come ci arrivi" col mezzo da scegliere (a piedi, in bici, in macchina, in treno, in metro, in bus, o "non necessario"). Le altre azioni hanno la loro voce: "Modifica", "Sposta" (giorno e ora in un foglio piccolo; la durata resta quella) e "Aggiungi biglietto" (il biglietto nasce gia' attaccato alla tappa); per un posto fuori programma "Naviga" e "Salva tra i luoghi" (il foglio completo, con viaggio, giorno e ora). "Elimina la tappa" e' rosso, in fondo e staccato. Le foto si scaricano alla misura dello schermo e solo quando ci si arriva.
+- LA SCHEDA DEL POSTO: una scheda sola, uguale da dovunque la si apra - toccando una scheda-foto o il biglietto in Home, una tappa nel Programma, un risultato di Scopri, "Apri la scheda" sotto il risultato di Identifica, un luogo salvato o "Nel programma". Ha preso il posto del menu della tappa (Info, Note, Apri il Programma, Naviga, Biglietto, Modifica attività) e del foglio "Luogo": quelle voci stanno tutte qui. In cima la foto grande del posto col bordo di carta strappata (senza foto, il colore e l'icona del tipo), il tipo e la zona, il nome enorme; il tasto "‹" in alto a sinistra torna dove si era ("Oggi", "Programma", "Scopri"...). Sotto il nome una frase scritta a mano: la descrizione breve di Wikipedia nella lingua dell'app, o se manca quella dell'assistente. Per una tappa: la riga col giorno, l'ora, la durata e con chi (un tocco apre il Programma su quel giorno), e il tasto d'oro "Naviga" (apre Apple Maps o Google Maps col mezzo del tratto); per un posto che non e' ancora nel programma il tasto d'oro e' "+ Aggiungi al programma": con un tocco lo mette nel giorno che stai guardando (o oggi), al primo orario libero dopo l'ultima tappa, e il tasto dice dov'e' finito, con "Cambia" per spostarlo. I biglietti collegati alla tappa hanno la forma di biglietto: toccandoli si apre il biglietto grande col codice. Poi i FOGLIETTI scritti a mano con lo scotch: gli orari di quel giorno (da OpenStreetMap), la prenotazione ("da prenotare", "prenotato"), l'indirizzo (breve: via e numero, quartiere, citta'; un tocco sul foglietto lo mostra completo, un altro lo riaccorcia), il sito, il telefono, e LE NOTE della tappa, ognuna su un foglietto: toccandolo si scrive o si cambia la nota ("Scrivi una nota" se non ce n'e'). La riga in corsivo d'oro "Ti piacerà perché…" la scrive l'assistente una volta sola per posto e la tiene nel viaggio (la vedono anche i compagni); se l'assistente non c'e', o i consigli del viaggio sono spenti, non compare. "Un po' di storia" viene da Wikipedia ("continua" e "Leggi su Wikipedia"). Le altre foto del posto vengono da Wikimedia Commons, con "foto di …" scritto a mano e i crediti sotto. In fondo la cartina ferma col posto e da dove ci si arriva (la tappa prima o l'albergo), la distanza e i minuti, e "Come ci arrivi" col mezzo da scegliere (a piedi, in bici, in macchina, in treno, in metro, in bus, o "non necessario"). Le altre azioni hanno la loro voce: "Modifica", "Sposta" (giorno e ora in un foglio piccolo; la durata resta quella) e "Aggiungi biglietto" (il biglietto nasce gia' attaccato alla tappa); per un posto fuori programma "Naviga" e "Salva tra i luoghi" (il foglio completo, con viaggio, giorno e ora). "Elimina la tappa" e' rosso, in fondo e staccato. Le foto si scaricano alla misura dello schermo e solo quando ci si arriva; una foto piccola non si ingrandisce: la copertina si fa piu' bassa, o resta il colore del tipo. Check-in e check-out mostrano solo la foto dell'albergo (se no il colore e il letto), mai mappe o stemmi. Il nome in cima e' senza l'indirizzo, anche se la tappa lo ha nel nome (il nome salvato resta intero, in "Modifica").
 - Programma: la giornata ora per ora (si chiamava Time Table). In cima, grande, c'e' la data del giorno che stai guardando; sotto la striscia dei giorni, dove un tocco cambia giorno. Sulla mappa della giornata c'e' "Tutto il viaggio ›", che apre la mappa di tutto il viaggio (nei giorni senza mappa, una riga al suo posto). Sopra la griglia ci sono QUATTRO tasti, due righe da due: le due cose che si fanno camminando, "Naviga la giornata" (apre il navigatore col giro di tutto il giorno, dalla prima tappa all'ultima e le altre come soste; sta solo qui, non in home) e "Chiedi all'assistente" (una chat su quella giornata, dove "PDF" allega un PDF), e sotto le due che si usano mentre il viaggio si costruisce, "Ordina il giro" (rimette in fila con l'IA le tappe che ci sono gia') e "Autopilota" (gli incolli un elenco di posti e li mette lui in orario). "Costruisci la giornata" non c'e' piu'. Se la giornata e' oggi, una riga color mattone attraversa la griglia all'ora che e' adesso, e si sposta da sola. Tutto quello che si AGGIUNGE a una giornata sta dietro il tasto "Aggiungi", in basso a destra, che apre un menu con cinque voci: "Nuova attività" (da scrivere), "Attività salvata" (pesca dai luoghi salvati che non sono ancora in nessuna giornata, con gli essenziali in cima), "Rientro in hotel", "Foto" e "Importa lista". Le tappe si spostano tenendole premute, e si allungano tirando il bordo di sotto (o con due dita, allargandole sul riquadro). Se lo spostamento o l'allungamento viene male, il tasto "Annulla" rimette gli orari com'erano: compare in basso a sinistra, dalla parte opposta a "Aggiungi", solo subito dopo una modifica e per qualche secondo, poi se ne va. Vale per l'ultima modifica fatta, e si azzera cambiando giorno. Il giorno si cambia anche scorrendo col dito sulla giornata: la prima volta che si apre il Programma, sotto i giorni, una riga lo dice ("Scorri con un dito ← → per cambiare giorno"), e poi non torna. Fra una tappa e l'altra c'e' la striscia del tratto: tempo e distanza, e l'icona del mezzo da toccare per cambiarlo (e' piccola, ma risponde anche un po' intorno). I mezzi sono sei: a piedi, in bici, in macchina, in treno, in metro e in bus. A piedi, in bici e in macchina il tempo e' quello vero sulle strade, calcolato da un servizio di percorsi e tenuto nel telefono (si vede anche senza rete); finche' non arriva, e coi mezzi pubblici sempre, il tempo e' una stima e ha davanti il segno "≈". La stima dei mezzi pubblici conta anche i minuti per arrivare alla fermata, aspettare e uscire. Il navigatore di GeppGo dentro l'app non c'e' piu': ogni tasto per farsi portare apre Apple Maps o Google Maps col mezzo del tratto (in bici Apple Maps apre il percorso a piedi). Quale dei due si sceglie nel Profilo, sotto Impostazioni; chi aveva scelto il navigatore di GeppGo, al primo percorso sceglie fra i due. Sugli schermi larghi (un iPad, un computer, l'interno dell'iPhone Duo) il Programma ha due colonne: le tappe della giornata a sinistra e la mappa grande a destra, che resta ferma mentre la giornata scorre; i giorni stanno sopra tutte e due. Li' toccando una tappa la si vede accesa sulla mappa (il segnaposto diventa scuro con l'anello d'oro, e la mappa ci va), e un altro tocco - o "Apri" nella scheda del segnaposto - apre la sua scheda del posto; toccando un segnaposto si accende la sua tappa, e la giornata scorre fin li'. I giorni affiancati in orizzontale non ci sono piu': al loro posto c'e' la mappa, e un altro giorno si apre toccandolo in cima.
 - Scopri: in cima la riga "Identifica" (si fotografa un monumento o un edificio e l'app dice cos'e', un po' di storia e se serve prenotare; da li' si torna con "Scopri"), poi tre schede. "Cerca" per trovare posti e salvarli, "Assistente" (questa: si puo' scrivere, incollare un itinerario o allegare un PDF col tasto "PDF"), "Importa" che a sua volta ha "Posti da un reel", "Su misura" (farsi costruire l'itinerario; c'e' anche in Home nei viaggi senza giorni e come spunta nel foglio "Nuovo viaggio") e "Prenotazione" (c'e' anche in Prenotazioni › Biglietti, "Prenotazione dalla mail"). In "Cerca", sotto la ricerca, c'e' l'interruttore "Consigli nei dintorni": acceso, l'app propone posti in linea con quelli salvati e avvisa quando ci si passa vicino (e' lo stesso di "Consigli attivi/off" nella scheda del viaggio).
 - "Prenotazione" e' il lettore delle mail di conferma: si incolla il testo della mail (o le arriva da solo col tasto Condividi del telefono) e ne ricava tipo, nome, luoghi, date, orari, codice di prenotazione e totale. Riconosce voli, treni, autobus, traghetti, alloggi, noleggio auto, ristoranti e attivita', e legge le mail scritte in italiano, inglese, spagnolo, francese e portoghese - la mail arriva nella lingua del sito su cui hai prenotato, non nella tua. Se nella mail ci sono andata E ritorno le trova tutte e due e si aggiungono una per volta. Gate, terminal, binario, carrozza e posto finiscono nelle note dell'attivita'. Tutto questo succede dentro il telefono: il testo della prenotazione non viene mandato a nessuno.
@@ -20468,6 +20836,8 @@ function backfillActPhotos(t){
   const todo=[];
   (t.days||[]).forEach(d=>(d.activities||[]).forEach(a=>{
     if(a.photo)return;
+    /* check-in e check-out: la foto e' quella dell'albergo (fotoTappa) */
+    if(a.hotelId)return;
     if((a._photoTry||0)>=PHOTO_TRY_VERSION)return;
     const poi=a.poiId?(t.pois||[]).find(x=>x.id===a.poiId):null;
     if(poi&&poi.photo)return;             // ce l'ha gia' dal luogo salvato
@@ -34375,7 +34745,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-11-24 15:28';
+const VERSIONE_APP='2026-11-29 05:18';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);

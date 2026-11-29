@@ -78,6 +78,24 @@ async function apriBrowser(opzioni = {}) {
   return browser;
 }
 
+/* WEBKIT, il motore di Safari (prova-iphone). Su iPhone il tocco lo smista
+   WebKit, e non sempre come Chromium: la fila delle schede di Oggi scorreva
+   qui e non sul telefono. Stesso recinto e stessa lingua delle altre pagine.
+   Sui server delle prove lo scarica prove.yml; qui, se manca, si dice
+   (npx playwright install webkit). */
+async function apriWebKit(opzioni = {}) {
+  const { webkit } = require('playwright-core');
+  const browser = await webkit.launch(opzioni);
+  const nuovaPagina = browser.newPage.bind(browser);
+  browser.newPage = async (opz = {}) => {
+    const { avvisi, ...resto } = opz;
+    const page = await recinta(await nuovaPagina(Object.assign({ locale: 'it-IT' }, resto)));
+    if (!avvisi) await avvisoGiaVisto(page);
+    return page;
+  };
+  return browser;
+}
+
 /* L'AVVISO «I TUOI VIAGGI SONO SOLO SU QUESTO TELEFONO».
    Chi ha dei viaggi senza account lo vede all'apertura (vedi I DATI AL
    SICURO nell'app), e un foglio che compare da solo dopo due secondi e mezzo
@@ -198,4 +216,4 @@ function cartellaFoto() {
   return dir;
 }
 
-module.exports = { apriBrowser, recinta, APP, RADICE, maplibreJs, maplibreCss, cartellaFoto, fuoriFermate, FUORI_AMMESSI };
+module.exports = { apriBrowser, apriWebKit, recinta, APP, RADICE, maplibreJs, maplibreCss, cartellaFoto, fuoriFermate, FUORI_AMMESSI };

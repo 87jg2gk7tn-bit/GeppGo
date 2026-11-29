@@ -74,9 +74,11 @@ jobs:
 
       # Il browser con cui si aprono davvero le schermate dell'app. --with-deps
       # tira su anche le librerie di sistema che gli servono, che su una
-      # macchina appena creata non ci sono.
-      - name: Installa Chromium
-        run: npx playwright install --with-deps chromium
+      # macchina appena creata non ci sono. WebKit, il motore di Safari, serve
+      # a prova-iphone: la fila delle schede di Oggi in Chromium scorreva e
+      # sull'iPhone no, e solo WebKit lo vede.
+      - name: Installa Chromium e WebKit
+        run: npx playwright install --with-deps chromium webkit
 
       - name: psql, per le prove sul database
         run: sudo apt-get install -y --no-install-recommends postgresql-client
@@ -129,8 +131,8 @@ jobs:
       - name: Installa le dipendenze delle prove
         run: npm install --no-audit --no-fund
 
-      - name: Installa Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Installa Chromium e WebKit
+        run: npx playwright install --with-deps chromium webkit
 
       - name: psql, per le prove sul database
         run: sudo apt-get install -y --no-install-recommends postgresql-client

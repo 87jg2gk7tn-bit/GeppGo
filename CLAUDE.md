@@ -134,9 +134,14 @@ quel file è la memoria.
 - **Le mappe** (novembre 2026): **MapLibre GL JS** (5.24.0, l'ultima che si
   carica con un `<script>`: dalla 6 è solo a moduli) con le mappe di base di
   **Esri** (ArcGIS Location Platform, account gratuito, permesso
-  «Basemaps»): il satellite ritoccato coi toni delle anteprime (il panna nel
-  tema chiaro, il blu notte nel tema scuro, `MAPPA_TONI`) e, da `ZOOM_CITTA`
-  in su, strade e nomi dallo stesso stile di Esri, nella lingua dell'app.
+  «Basemaps»): il satellite coi **colori veri**, senza viraggi — nel tema
+  chiaro com'è, nel tema scuro solo un po' più scuro (`raster-brightness-max`,
+  che abbassa i tre colori della stessa misura), mai grigio, seppia, sopra
+  un fondo colorato o con un velo colorato (`MAPPA_TONI`, e le mappine ferme
+  di Scopri col foglio di stile; correzioni dal telefono, novembre 2026: i
+  toni delle anteprime, grigio sopra l'arancio e blu notte, facevano
+  sembrare la foto una vecchia cartina) — e, da `ZOOM_CITTA` in su, strade
+  e nomi dallo stesso stile di Esri, nella lingua dell'app.
   **La chiave sta nella costante `ESRI_CHIAVE`** (in `Index 2.1.html`,
   blocco «LE MAPPE»), e solo lì (`test/prova-mappe.js` lo controlla su tutti
   i file del repo; le prove la leggono da lì). È pubblica per forza — sta
@@ -374,7 +379,9 @@ inchiostro, ammassato e di un colore solo.
   l'anteprima non vanno d'accordo si aggiorna la regola, insieme alla
   schermata. Il fornitore della mappa è Esri, con la chiave dell'app (vedi
   «Le mappe»); le anteprime usano Esri World Imagery senza chiave solo per
-  provare (costi e pezzi in `DA-FARE.md`).
+  provare (costi e pezzi in `DA-FARE.md`). **La foto della mappa no**: dalle
+  correzioni dal telefono (novembre 2026) ha i colori veri, non i toni delle
+  anteprime (grigio sopra l'arancio, blu notte), vedi «Le mappe».
 - **I componenti delle anteprime** (ridisegno di Oggi e scheda di un posto,
   novembre 2026). **Ogni schermata ridisegnata d'ora in poi usa questi**,
   così l'app resta coerente con Oggi; lo stile sta in «LE STAMPE» nel
@@ -383,7 +390,9 @@ inchiostro, ammassato e di un colore solo.
   - **foglietto con lo scotch** (`foglietto()`, `.foglietto`): un'informazione
     breve (orari, prenotazione, indirizzo, contatti) o una nota di chi usa
     l'app; a mano solo se è breve, un tasto se si tocca; «vuoto» col bordo
-    tratteggiato per invitare a scrivere;
+    tratteggiato per invitare a scrivere. L'indirizzo è breve (via e numero,
+    quartiere, città: niente regione, «Francia metropolitana», codice
+    postale, paese, `indirizzoBreve`) e un tocco lo mostra completo;
   - **biglietto con lo strappo** (`biglietto()`, `.biglietto`): qualcosa con
     un'ora o un biglietto vero (la tappa in mano in Oggi, i biglietti
     collegati a una tappa); l'ora cerchiata d'oro di là dallo strappo; i
@@ -391,15 +400,33 @@ inchiostro, ammassato e di un colore solo.
   - **scheda-foto inclinata** (`schedaFoto()`, `.stampa`): un posto con la sua
     foto in una fila che scorre (le tappe di Oggi), o appiccicata col nastro
     (`.stampa.appiccicata`, le altre foto di un posto); senza foto il
-    colore e l'icona del tipo (`tipoStampa`), mai un'immagine rotta;
+    colore e l'icona del tipo (`tipoStampa`), mai un'immagine rotta, mai
+    una mappa, una cartina, uno stemma, uno schema, un logo o un disegno
+    vettoriale (`fotoPlausibile`, anche sulle foto già salvate); check-in e
+    check-out solo con la foto dell'albergo (`fotoTappa`). Il nome va a capo
+    solo fra le parole, in tre righe al massimo e poi i puntini: se una
+    parola non ci sta il nome scende di gradino, e solo una parola
+    impossibile prende i puntini (`nomiFraParole`, anche per la chiave, il
+    biglietto e il titolo della copertina). Sulle schede e nel titolo il
+    nome è senza l'indirizzo che a volte si porta dietro (`nomeDaMostrare`);
+    il nome salvato resta intero;
   - **adesivo scritto a mano** (`adesivo()`, `.adesivo`, Caveat Brush): una
     parola vera («primo giorno!», «da non perdere», «prenotato»), solo con un
-    motivo, **al massimo tre per schermata**;
+    motivo, **al massimo tre per schermata**; sempre intero, mai coperto da
+    altro. Quello del giorno sta sulla riga dell'umore, mai a capo: se non ci
+    sta, l'umore scende di gradino nella scala fino a 15 px, e solo dopo
+    prende i puntini (`ogUmoreInRiga`);
   - **foto con il bordo di carta strappata** (`copertina()`, `.copertina`):
     la cima di una schermata dedicata a un posto, col nome enorme in due
     parti e il credito della foto in piedi;
   - **cielo che sfuma nella mappa** (`.cielo-mappa`): la cima di una
-    schermata fatta di mappa (Oggi), col cielo del tempo che fa.
+    schermata fatta di mappa (Oggi), col cielo del tempo che fa. Le scritte
+    della testata stanno tutte nel cielo pieno (almeno al 90%: fino al 76%
+    della sua altezza, e il cielo si allunga se la testata cresce,
+    `ogCieloCopre`), e non hanno mai un fondo pieno: era una fascia larga
+    tutta la riga che tagliava la mappa. Se né il nero né il bianco reggono,
+    la scritta prende un alone del colore del cielo stretto attorno alle
+    lettere (`tingiCielo`).
   Inclinazioni sotto i 4 gradi e tasti da 44: si leggono e si toccano come
   le cose dritte; scotch, strappi e cerchi sono nascosti a VoiceOver, che
   legge il testo dei foglietti come testo normale; con «Riduci movimento»
@@ -413,6 +440,11 @@ inchiostro, ammassato e di un colore solo.
   apre chiude quelle della pagina sotto (`chiudiLeEntrate`). Le foto grandi (copertina, schede-foto, altre foto) si
   scaricano alla misura dello schermo e solo quando servono (`fotoAttr`:
   le misure fisse di Wikimedia in `srcset`, `sizes`, `loading="lazy"`).
+  Copertina e schede-foto poi chiedono a Wikimedia quanto è grande
+  l'originale e prendono la larghezza a schermo per la densità dei pixel,
+  al massimo 1600 px, sui gradini di Wikimedia (`fotoNitide`): mai
+  ingrandite oltre la loro misura. Una foto troppo piccola abbassa la
+  copertina (non sotto i 300 px) o lascia il colore e l'icona del tipo.
   Colori, spazi, raggi e ombre delle stampe (e del vetro sul cielo di Oggi)
   sono quelli delle anteprime: disegnano carta, nastro, foto e vetro veri,
   come il cielo e il logo, e sono l'unica eccezione ai token qui sotto
