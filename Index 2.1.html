@@ -2589,7 +2589,7 @@ body.dark .foglietto .scotch{background:rgba(240,188,69,.55)}
 .biglietto:active{transform:scale(.99)}
 .biglietto .b-sx{padding:12px 12px 12px 17px;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
 .biglietto .b-occhiello{font-size:var(--fs-xs);font-weight:700;letter-spacing:.14em;line-height:1.2;text-transform:uppercase;color:var(--oro-testo)}
-.biglietto .b-nome{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-family:'Fraunces',serif;font-size:var(--fs-foto);font-weight:600;line-height:1.05;letter-spacing:-.01em}
+.biglietto .b-nome{font-family:'Fraunces',serif;font-size:var(--fs-foto);font-weight:600;line-height:1.05;letter-spacing:-.01em}
 .biglietto .b-nota{font-size:var(--fs-s);font-weight:500;line-height:1.3;color:var(--ink-soft)}
 .biglietto .b-dx{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 8px}
 .biglietto .b-dx::before{content:'';position:absolute;left:-1px;top:14px;bottom:14px;border-left:2px dashed rgba(30,26,18,.3)}
@@ -2770,7 +2770,9 @@ body.dark.su-oggi .topbar:not(.ferma) .tb-profilo{background:rgba(10,18,34,.4);c
 #plan .og-palco .cm-mappa{bottom:auto;height:calc(616px + env(safe-area-inset-top))}
 #plan .og-palco.senza-mappa{height:auto;min-height:calc(322px + env(safe-area-inset-top));padding-bottom:var(--sp-5)}
 #plan .og-palco.senza-mappa .cm-mappa{display:none}
-#plan .og-palco.senza-mappa .cm-cielo{height:100%;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 40%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 40%,transparent 100%)}
+/* senza mappa il cielo sfuma nella carta come prima: il colore pieno vale
+   per la mappa (.cm-cielo), qui sotto le scritte c'e' la carta */
+#plan .og-palco.senza-mappa .cm-cielo{height:100%;background:linear-gradient(180deg,var(--cl-alto,var(--cielo-a)) 0%,var(--cl-alto,var(--cielo-a)) 52%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,#000 0,#000 40%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 40%,transparent 100%)}
 #plan .og-palco.cambio .cm-mappa{opacity:0;transform:scale(.96)}
 #plan .og-palco .cm-mappa{transition:opacity .28s var(--ease),transform .5s var(--ease)}
 #homeMap{position:absolute;inset:0;width:100%;height:100%}
@@ -2944,7 +2946,7 @@ body.dark #plan .og-palco .locate-fab:not(.on){background:rgba(10,18,34,.56);bor
 .og-chiave .cartellino::before{content:'';position:absolute;left:50%;top:11px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#5B4426;box-shadow:inset 0 2px 3px rgba(0,0,0,.5),0 0 0 2.5px #C9A45C}
 .og-chiave .spago{position:absolute;left:50%;top:-22px;width:40px;height:40px;margin-left:-6px;fill:none;stroke:#C9A45C;stroke-width:2;stroke-linecap:round;pointer-events:none}
 .og-chiave .c-occhiello{font-size:var(--fs-xs);font-weight:700;line-height:1.2;letter-spacing:.14em;text-transform:uppercase;color:var(--oro-testo)}
-.og-chiave .c-nome{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-family:'Fraunces',serif;font-size:var(--fs-l);font-weight:600;line-height:1.08}
+.og-chiave .c-nome{font-family:'Fraunces',serif;font-size:var(--fs-l);font-weight:600;line-height:1.08}
 .og-chiave .c-nota{font-size:var(--fs-s);font-weight:500;line-height:1.25;color:var(--ink-soft)}
 .og-chiave .ico{width:22px;height:22px;margin-bottom:2px}
 body.dark .og-chiave{filter:drop-shadow(0 14px 18px rgba(0,0,0,.55))}
@@ -16701,7 +16703,9 @@ function fotoRotta(img){
    (non sotto i 300 px), e se non basta (o e' una scheda di Oggi) resta il
    colore e l'icona del tipo. Senza rete (o se Wikimedia non risponde) resta
    com'era. */
-const FOTO_MAX=1600,COPERTINA_MIN=300,fotoOriginali=new Map();
+/* fotoNonRisponde: quando Wikimedia non ha risposto (niente rete), per un
+   minuto non si richiede: Oggi si ridisegna spesso */
+const FOTO_MAX=1600,COPERTINA_MIN=300,fotoOriginali=new Map(),fotoNonRisponde={};
 function fotoDominio(w){
   const m=/^https:\/\/upload\.wikimedia\.org\/([a-z]+)\/([a-z-]+)$/.exec(w.base);
   if(!m)return '';
@@ -16711,7 +16715,7 @@ function fotoNomeFile(w){try{return decodeURIComponent(w.file).replace(/_/g,' ')
 /* le misure degli originali, una domanda per dominio (le risposte restano) */
 function fotoMisure(ww){
   const perDominio={};
-  ww.forEach(w=>{const d=fotoDominio(w),k=d+'|'+w.file;if(d&&!fotoOriginali.has(k))(perDominio[d]=perDominio[d]||[]).push(w);});
+  ww.forEach(w=>{const d=fotoDominio(w),k=d+'|'+w.file;if(d&&!fotoOriginali.has(k)&&!(Date.now()-(fotoNonRisponde[d]||0)<60000))(perDominio[d]=perDominio[d]||[]).push(w);});
   return Promise.all(Object.entries(perDominio).map(([d,lista])=>{
     const nomi=[...new Set(lista.map(fotoNomeFile))].slice(0,50);
     const p=fetch(`https://${d}/w/api.php?action=query&prop=imageinfo&iiprop=size&format=json&origin=*&titles=${encodeURIComponent(nomi.map(n=>'File:'+n).join('|'))}`)
@@ -16719,7 +16723,7 @@ function fotoMisure(ww){
         const q=j&&j.query,norm={};((q&&q.normalized)||[]).forEach(x=>{norm[x.from]=x.to;});
         const per={};Object.values((q&&q.pages)||{}).forEach(pg=>{const ii=pg.imageinfo&&pg.imageinfo[0];if(ii&&ii.width)per[pg.title]={w:ii.width,h:ii.height};});
         lista.forEach(w=>{const t='File:'+fotoNomeFile(w);fotoOriginali.set(d+'|'+w.file,per[norm[t]||t]||null);});
-      }).catch(()=>{lista.forEach(w=>fotoOriginali.delete(d+'|'+w.file));});
+      }).catch(()=>{fotoNonRisponde[d]=Date.now();lista.forEach(w=>fotoOriginali.delete(d+'|'+w.file));});
     lista.forEach(w=>{if(!fotoOriginali.has(d+'|'+w.file))fotoOriginali.set(d+'|'+w.file,p);});
     return p;
   })).then(()=>{});
@@ -17863,9 +17867,12 @@ function ogUmoreInRiga(hh){
   const mood=hh&&hh.querySelector('.og-testa .hh-mood');if(!mood)return;
   const ad=mood.querySelector('.adesivo.in-riga'),testo=mood.querySelector('.um-testo');
   const gradino=c=>{UMORE_GRADINI.forEach(([x])=>{if(x)mood.classList.remove(x);});if(c)mood.classList.add(c);};
-  gradino('');mood.classList.remove('una-riga','um-taglia');if(testo)testo.style.maxWidth='';
+  gradino('');mood.classList.remove('una-riga','um-taglia');mood.style.lineHeight='';if(testo)testo.style.maxWidth='';
   if(!ad||!testo)return;
   mood.classList.add('una-riga');
+  /* l'umore piu' piccolo sta nella stessa altezza di riga: la riga sotto non
+     sale, e la coda della citta' sopra non si avvicina (prova-piega) */
+  const lh0=parseFloat(getComputedStyle(mood).lineHeight)||0;
   const scritte=[...hh.querySelectorAll('.og-testa .og-gradi b,.og-testa .og-gradi .hh-grado-m')].map(s=>s.getBoundingClientRect()).filter(g=>g.width);
   const riga=()=>{const a=ad.getBoundingClientRect(),t=testo.getBoundingClientRect();return {r:Math.max(a.right,t.right),top:Math.min(a.top,t.top),bottom:Math.max(a.bottom,t.bottom),t};};
   const limite=q=>{let x=mood.getBoundingClientRect().right;scritte.forEach(g=>{if(q.bottom>g.top&&q.top<g.bottom)x=Math.min(x,g.left-2);});return x;};
@@ -17873,7 +17880,7 @@ function ogUmoreInRiga(hh){
   const base=parseFloat(getComputedStyle(mood).fontSize)||32;
   for(const [c,px] of UMORE_GRADINI){
     if(c&&px>=base-.5)continue;
-    gradino(c);if(sta())return;
+    gradino(c);mood.style.lineHeight=c&&lh0?lh0+'px':'';if(sta())return;
   }
   /* l'ultima: i puntini sull'umore, al gradino piu' piccolo */
   const q=riga();
@@ -34745,7 +34752,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-11-29 05:18';
+const VERSIONE_APP='2026-11-29 13:18';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);

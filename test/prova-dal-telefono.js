@@ -211,7 +211,7 @@ const TEMPI = [[0, 'sereno'], [2, 'velato'], [3, 'nuvoloso'], [45, 'nebbia'], [6
             if (alti.size > 1) spezzate.push(m[0]);
           }
           const vis = e.getBoundingClientRect().height, piccolo = Math.min(...[e, ...e.querySelectorAll('*')].map(x => parseFloat(getComputedStyle(x).fontSize)));
-          return { testo: e.textContent.trim(), spezzate, righe: Math.round(vis / lh), px: piccolo };
+          return { testo: e.textContent.trim(), spezzate, righe: Math.round(vis / lh), px: piccolo, tre: e.matches('.s-nome, .cp-nome > *') };
         }), sel);
         const schede = await guarda('#plan .og-tappe .s-nome, #plan .og-chiave .c-nome, #plan .biglietto .b-nome');
         const salvato = await p.evaluate(() => T().days[0].activities[0].name);
@@ -229,8 +229,10 @@ const TEMPI = [[0, 'sereno'], [2, 'velato'], [3, 'nuvoloso'], [45, 'nebbia'], [6
       }
     }
     const sporchi = s => /75006|75013|Francia|France|Jardin du|Boulevard|:\s/.test(s);
-    const maleNomi = casi.flatMap(c => [...c.schede, ...c.titolo].filter(x => x.spezzate.length || x.righe > 3 || x.px < 12).map(x => `${c.lingua} ${c.larghezza}: «${x.testo}» ${x.spezzate.length ? 'spezza ' + x.spezzate.join(', ') : x.righe > 3 ? x.righe + ' righe' : x.px + ' px'}`));
-    ok('4. i nomi sulle schede di Oggi, sulla chiave, sul biglietto e sul titolo della scheda vanno a capo solo fra le parole, in tre righe al massimo, mai sotto i 12 px — 320–430 px, cinque lingue',
+    /* tre righe al massimo sulle schede-foto (s-nome) e nel titolo; chiave e
+       biglietto hanno posto, e vanno a capo quanto serve (ma fra le parole) */
+    const maleNomi = casi.flatMap(c => [...c.schede, ...c.titolo].filter(x => x.spezzate.length || (x.tre && x.righe > 3) || x.px < 12).map(x => `${c.lingua} ${c.larghezza}: «${x.testo}» ${x.spezzate.length ? 'spezza ' + x.spezzate.join(', ') : x.righe > 3 ? x.righe + ' righe' : x.px + ' px'}`));
+    ok('4. i nomi sulle schede di Oggi, sulla chiave, sul biglietto e sul titolo della scheda vanno a capo solo fra le parole (sulle schede e nel titolo in tre righe al massimo), mai sotto i 12 px — 320–430 px, cinque lingue',
       casi.length === 8 && casi.every(c => c.schede.length >= 4 && c.titolo.length >= 1) && !maleNomi.length, maleNomi.slice(0, 4).join('; ') || `${casi.reduce((s, c) => s + c.schede.length + c.titolo.length, 0)} nomi guardati`);
     const maleTitoli = casi.filter(c => [...c.schede, ...c.titolo].some(x => sporchi(x.testo)) || c.titolo.map(x => x.testo).join(' ') !== 'Giardini del Lussemburgo');
     ok('4. sulle schede e nel titolo il nome senza l\'indirizzo («Giardini del Lussemburgo», «Grand Hôtel des Gobelins»), e il nome salvato non cambia',

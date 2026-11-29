@@ -139,11 +139,23 @@ const box = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); i
     const s = await p.evaluate(() => {
       const c = [...document.querySelectorAll('#plan .og-tappe .stampa')];
       const ang = c.map(x => { const m = new DOMMatrix(getComputedStyle(x).transform); return Math.atan2(m.b, m.a) * 180 / Math.PI; });
-      const sov = c.slice(1).map((x, i) => c[i].getBoundingClientRect().right - x.getBoundingClientRect().left);
+      /* Sovrapposte, tranne dove la scheda prima ha un adesivo che sporge: li'
+         la scheda dopo si scosta quanto basta perche' l'adesivo resti intero,
+         e il suo numero a vista (correzioni dal telefono, ogAdesiviInteri). Per
+         quelle coppie conta che la scheda dopo, numero compreso, stia oltre
+         l'adesivo. */
+      const sov = c.slice(1).map((x, i) => {
+        const a = c[i].querySelector(':scope > .adesivo:not(.via)'), n = x.querySelector(':scope > .s-n');
+        const destra = c[i].getBoundingClientRect().right, sinistra = Math.min(x.getBoundingClientRect().left, n ? n.getBoundingClientRect().left : Infinity);
+        /* l'adesivo che nella fila di sempre (12 px di sovrapposizione, e il
+           numero dopo che sporge di 8) finirebbe sotto la scheda dopo */
+        if (a && a.getBoundingClientRect().right > destra - 20) return a.getBoundingClientRect().right <= sinistra ? 99 : -1;
+        return destra - x.getBoundingClientRect().left;
+      });
       return { ang, sov, img: c.map(x => !!x.querySelector('img')), senza: c.map(x => !!x.querySelector('.lastra.senza-foto .s-tipo .ico')), tasti: c.map(x => x.querySelector('.lastra').tagName) };
     });
     ok('2. le schede-foto sono storte, di poco (fra 1 e 4 gradi), da una parte e dall\'altra', s.ang.length === 3 && s.ang.every(a => Math.abs(a) >= 1 && Math.abs(a) <= 4) && s.ang.some(a => a < 0) && s.ang.some(a => a > 0), s.ang.map(a => a.toFixed(1)).join(', '));
-    ok('2. e sovrapposte', s.sov.every(d => d > 2), s.sov.map(Math.round).join(', '));
+    ok('2. e sovrapposte (dopo un adesivo che sporge, la scheda dopo lo lascia intero: 99)', s.sov.every(d => d > 2), s.sov.map(Math.round).join(', '));
     ok('2. senza foto: il colore e l\'icona del tipo, mai un\'immagine (e ogni scheda è un tasto)', s.senza.every(Boolean) && !s.img.some(Boolean) && s.tasti.every(t => t === 'BUTTON'), JSON.stringify(s.senza));
     /* si scorre la fila (prima la si tocca, come un dito): si accende il segnaposto */
     const scorsa = await p.evaluate(async () => {

@@ -2237,18 +2237,31 @@ giorno, tema chiaro). Le prove sono `test/prova-iphone.js` (WebKit) e
   copre al 90%), il conto guarda le lettere e non il riquadro (l'alone del
   sole conta solo per chi gli passa davanti), e il ripiego non è più un
   fondo ma un alone stretto attorno alle lettere. Coi colori veri della
-  mappa i fondi estremi della foto sono acqua scura e tetto bianco.
+  mappa i fondi estremi della foto sono acqua scura e tetto bianco. **Senza
+  mappa** il cielo resta quello di prima (il colore che sfuma dal 52%): pieno,
+  axe misurava le scritte in fondo contro il colore del cielo, che lì non c'è
+  (la maschera axe non la vede), e bocciava «Oggi senza viaggio».
 - **L'adesivo del giorno** che toccava il meteo andava a capo e spingeva giù
   la riga «in viaggio». Adesso sta sulla riga: l'umore scende di gradino
   (32, 28, 22, 19, 17, 15) e solo all'ultimo prende i puntini (in portoghese
   a 320 px, il pomeriggio di nebbia). Far scendere la riga sotto il meteo,
   provato, la portava sopra la citazione sdraiata degli schermi bassi.
+  L'umore più piccolo tiene l'altezza di riga di quello grande: con la riga
+  più bassa la coda della città (la y di Kyoto) restava a 7 px dalla frase,
+  e `prova-piega` ne vuole 8.
 - **Gli adesivi delle schede**: «da non perdere» sporgeva sulla scheda
   dopo, che sta sopra. Alzare la scheda con l'adesivo copriva il numero di
   quella dopo (che la lega al segnaposto): adesso è la scheda dopo che si
-  scosta (`ogAdesiviInteri`), e l'adesivo fa da ponte.
+  scosta (`ogAdesiviInteri`), e l'adesivo fa da ponte. Lì le due schede non
+  si sovrappongono più: `prova-oggi` 2 lo sa (e sul codice di prima vede
+  l'adesivo coperto).
 - **I nomi spezzati** («Lussemburg/o»): `overflow-wrap:anywhere` su schede,
-  chiave, biglietto e copertina. Adesso `nomiFraParole`. Attenzione:
+  chiave, biglietto e copertina. Adesso `nomiFraParole`. Le tre righe coi
+  puntini restano solo sulle schede-foto: messe anche su chiave e biglietto
+  (`-webkit-line-clamp` con `overflow:hidden`), sei prove li vedevano
+  «tagliati» (con l'interlinea stretta le code delle lettere escono dal
+  riquadro; le schede-foto hanno il ritocco apposta, `padding` e margine
+  negativo). Attenzione:
   `.copertina .cp-nome span` prendeva anche gli span messi dentro (la sonda
   e la parola coi puntini, diventavano enormi): ora è `> span`.
 - **Il titolo con l'indirizzo e l'indirizzo lungo**: `nomeDaMostrare`

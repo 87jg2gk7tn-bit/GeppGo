@@ -406,8 +406,8 @@ inchiostro, ammassato e di un colore solo.
     check-out solo con la foto dell'albergo (`fotoTappa`). Il nome va a capo
     solo fra le parole, in tre righe al massimo e poi i puntini: se una
     parola non ci sta il nome scende di gradino, e solo una parola
-    impossibile prende i puntini (`nomiFraParole`, anche per la chiave, il
-    biglietto e il titolo della copertina). Sulle schede e nel titolo il
+    impossibile prende i puntini (`nomiFraParole`; a capo fra le parole anche
+    la chiave, il biglietto e il titolo della copertina). Sulle schede e nel titolo il
     nome è senza l'indirizzo che a volte si porta dietro (`nomeDaMostrare`);
     il nome salvato resta intero;
   - **adesivo scritto a mano** (`adesivo()`, `.adesivo`, Caveat Brush): una
