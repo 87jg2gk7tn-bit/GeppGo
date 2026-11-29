@@ -7,10 +7,11 @@
       scheda del viaggio, la scheda di un posto, le mappine di Scopri — nasce
       con MapLibre (o, per le mappine, coi pezzi di Esri) e mostra
       segnaposto, percorso e schede giusti;
-   2. lo stile e' quello delle anteprime: i toni del tema, strade e nomi solo
-      da vicino, la chiave su ogni richiesta a Esri e su nessun'altra, i nomi
-      nella lingua dell'app; cambiando tema cambia la mappa; Tutto il viaggio
-      e' un globo;
+   2. lo stile: la foto coi colori veri (nel tema scuro solo un po' piu'
+      scura, senza viraggi: letta sulla tela), strade e nomi solo da vicino,
+      la chiave su ogni richiesta a Esri e su nessun'altra, i nomi nella
+      lingua dell'app; cambiando tema cambia la mappa; Tutto il viaggio e' un
+      globo; le mappine ferme di Scopri coi colori veri anche loro;
    3. la citazione («Powered by Esri», «© OpenStreetMap», «Fonti») su ogni
       mappa, i comandi da 44 px, nessuna violazione grave di axe;
    4. Esri che non risponde, o che rifiuta la chiave: la mappa lo dice,
@@ -24,7 +25,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { apriBrowser, RADICE } = require('./browser');
 const { apriPagina, VIAGGIO, PORTO } = require('./schermate');
-const { chiaveDellApp, ATTRIBUZIONE_FOTO } = require('./esri-finto');
+const { chiaveDellApp, ATTRIBUZIONE_FOTO, COLORI_FOTO } = require('./esri-finto');
 
 const HTML = fs.readFileSync(path.join(RADICE, 'Index 2.1.html'), 'utf8');
 const SW = fs.readFileSync(path.join(RADICE, 'sw.js'), 'utf8');
@@ -40,6 +41,34 @@ const prova = async (nome, fn) => { try { await fn(); } catch (e) { ok(nome, fal
 const aspetta = (p, fn, arg, ms = 10000) => p.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 const pronta = (p, nome) => aspetta(p, n => { const m = window.eval(n); return !!m && m._g && m._g.pronta && m.loaded(); }, nome, 15000);
 const fermi = p => p.evaluate(() => document.querySelectorAll('.modal.active').forEach(m => { try { closeSheet(m.id); } catch (e) {} }));
+/* I colori della foto sulla tela di una mappa, letti subito dopo un disegno
+   (readPixels dentro 'render': dopo, la tela di WebGL puo' essere gia'
+   vuota), coi pezzi gia' arrivati. Si guarda la parte bassa, lontano
+   dall'orizzonte, e si tengono i due colori che ci sono di piu': i due verdi
+   della foto finta, come la mappa li mostra. */
+const coloriTela = (p, nome) => p.evaluate(nome => new Promise(fatto => {
+  const m = window.eval(nome), t0 = Date.now();
+  const leggi = () => {
+    const gl = m.painter.context.gl, W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
+    const x0 = Math.round(W * .2), y0 = Math.round(H * .15), w = Math.round(W * .6), h = Math.round(H * .35);
+    const buf = new Uint8Array(w * h * 4); gl.readPixels(x0, y0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+    const conta = new Map();
+    for (let i = 0; i < buf.length; i += 4) { const k = buf[i] + ',' + buf[i + 1] + ',' + buf[i + 2]; conta.set(k, (conta.get(k) || 0) + 1); }
+    fatto([...conta].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k.split(',').map(Number)));
+  };
+  const via = () => { if (!m.areTilesLoaded() && Date.now() - t0 < 5000) return setTimeout(via, 100); m.once('render', leggi); m.triggerRepaint(); };
+  via();
+}), nome);
+/* Quanto i colori letti sono piu' chiari o piu' scuri dei due verdi veri,
+   canale per canale. Coi colori veri i tre canali cambiano della stessa
+   misura (niente viraggio): veri, e k e' quella misura (1 = com'e'). */
+const giudica = letti => {
+  const sbilancio = q => Math.max(...q) - Math.min(...q);
+  const abbinati = letti.map(c => COLORI_FOTO.map((v, n) => ({ n, q: v.map((x, i) => c[i] / x) })).sort((a, b) => sbilancio(a.q) - sbilancio(b.q))[0]);
+  const veri = abbinati.length === 2 && abbinati[0].n !== abbinati[1].n && abbinati.every(a => sbilancio(a.q) <= .03);
+  const k = abbinati.reduce((s, a) => s + a.q.reduce((x, y) => x + y, 0) / 3, 0) / (abbinati.length || 1);
+  return { veri, k: Math.round(k * 1000) / 1000 };
+};
 
 (async () => {
   const browser = await apriBrowser();
@@ -154,7 +183,7 @@ const fermi = p => p.evaluate(() => document.querySelectorAll('.modal.active').f
     await page.close();
   });
 
-  /* ── 2. lo stile: i toni, i nomi da vicino, il tema, la lingua ──────── */
+  /* ── 2. lo stile: i colori veri, i nomi da vicino, il tema, la lingua ── */
   if (fai(2)) await prova('2', async () => {
     const page = await apriPagina(browser, { errori, chiave: 'mappe-2-' + Math.random() });
     await pronta(page, 'homeMapObj');
@@ -164,7 +193,15 @@ const fermi = p => p.evaluate(() => document.querySelectorAll('.modal.active').f
         lato: st.sources[raster.source].tileSize, daVicino: sopra.length && sopra.every(l => l.minzoom >= ZOOM_CITTA), nomi: sopra.filter(l => l.type === 'symbol').map(l => l.paint && l.paint['text-color']),
         lontani: sopra.some(l => l.id === 'Admin0 point/label'), url: st.sources[raster.source].tiles[0] };
     });
-    ok('2. tema chiaro: la foto grigia al 77% sopra l\'arancio, come l\'anteprima oggi-a', /#F0B464/i.test(stile.fondo) && stile.opacita === 0.77 && /-1/.test(stile.saturazione), JSON.stringify(stile));
+    /* i colori veri (correzioni dal telefono): le anteprime viravano la foto,
+       grigia al 77% sopra l'arancio, e sul telefono sembrava una cartina
+       color seppia. Qui la si legge sulla tela, e anche il velo ai bordi
+       dev'essere grigio, non bruno */
+    const chiari = await coloriTela(page, 'homeMapObj'), gc = giudica(chiari);
+    const orlo = await page.evaluate(() => { const o = document.querySelector('#homeMap .og-orlo'); return o ? getComputedStyle(o).backgroundImage : ''; });
+    const orloGrigio = !!orlo && [...orlo.matchAll(/rgba?\((\d+), (\d+), (\d+)/g)].every(m => m[1] === m[2] && m[2] === m[3]);
+    ok('2. tema chiaro: la foto coi colori veri, com\'è (sulla tela i due verdi della foto finta, senza viraggio), opaca, niente arancio sotto e un velo grigio ai bordi',
+      gc.veri && gc.k >= .97 && gc.k <= 1.03 && stile.opacita === 1 && !/#F0B464/i.test(stile.fondo) && orloGrigio, JSON.stringify({ letti: chiari, giudizio: gc, fondo: stile.fondo, opacita: stile.opacita, orlo: orlo.slice(0, 90) }));
     ok('2. strade e nomi sopra la foto solo da vicino (da ZOOM_CITTA), coi colori dell\'app; quelli che servono solo da lontano non ci sono', stile.daVicino && stile.nomi.every(c => /#1E1810/i.test(c)) && !stile.lontani, JSON.stringify(stile.nomi));
     ok('2. i pezzi della foto dichiarati da 362 px (meno pezzi, come nelle anteprime), con la chiave', stile.lato === 362 && stile.url.includes('token=' + encodeURIComponent(CHIAVE)), stile.lato + ' ' + stile.url.slice(0, 90));
     /* cambiando tema cambia la mappa: quella di Tutto il viaggio resta aperta
@@ -173,6 +210,7 @@ const fermi = p => p.evaluate(() => document.querySelectorAll('.modal.active').f
     await pronta(page, 'vmMappa');
     const leggi = n => page.evaluate(n => { const m = window.eval(n), st = m.getStyle(), raster = st.layers.find(l => l.type === 'raster');
       return { m, fondo: m.getPaintProperty('g-fondo', 'background-color'), opacita: JSON.stringify(m.getPaintProperty(raster.id, 'raster-opacity')),
+        luce: m.getPaintProperty(raster.id, 'raster-brightness-max'), saturazione: m.getPaintProperty(raster.id, 'raster-saturation'),
         nomi: m.getPaintProperty('Road/label/Major', 'text-color'), cielo: (m.getSky() || {})['sky-color'] }; }, n).then(x => (delete x.m, x));
     const chiaro = await leggi('vmMappa');
     const prima = await page.evaluate(() => vmMappa);
@@ -183,9 +221,26 @@ const fermi = p => p.evaluate(() => document.querySelectorAll('.modal.active').f
     await fermi(page);
     await pronta(page, 'homeMapObj');
     const oggiScuro = await leggi('homeMapObj');
-    ok('2. cambiando tema la mappa diventa quella scura dell\'anteprima oggi-b (il blu notte, la foto più bassa, i nomi panna, il cielo del globo)',
-      /#F0B464/i.test(chiaro.fondo) && /#0E1A36/i.test(scuro.fondo) && /0\.58/.test(scuro.opacita) && /#F6EEDD/i.test(scuro.nomi) && /#070D1C/i.test(scuro.cielo) && /#0E1A36/i.test(oggiScuro.fondo),
-      JSON.stringify({ chiaro, scuro, oggiScuro }));
+    const scuri = await coloriTela(page, 'homeMapObj'), gs = giudica(scuri);
+    ok('2. cambiando tema la mappa diventa quella scura: la stessa foto solo un po\' più scura, senza viraggi (sulla tela), i nomi panna, il cielo del globo; Tutto il viaggio, aperta, si ridipinge',
+      gs.veri && gs.k >= .6 && gs.k <= .92 && chiaro.luce === 1 && scuro.luce < 1 && scuro.luce === oggiScuro.luce && scuro.saturazione === 0 && /^1$/.test(scuro.opacita) &&
+      /#F6EEDD/i.test(scuro.nomi) && /#070D1C/i.test(scuro.cielo) && /#0E1A36/i.test(oggiScuro.fondo),
+      JSON.stringify({ letti: scuri, giudizio: gs, chiaro, scuro, oggiScuro }));
+    /* le mappine ferme di Scopri sono immagini: il tono lo fa il foglio di
+       stile, e deve dire la stessa cosa */
+    const ferme = await page.evaluate(() => {
+      const el = document.createElement('div'); el.className = 'g-ferma'; el.dataset.fonte = 'esri';
+      el.innerHTML = '<div class="g-ferma-pezzi"><img alt=""></div>'; document.body.appendChild(el);
+      const img = el.querySelector('img'), guarda = () => ({ filtro: getComputedStyle(img).filter, opacita: getComputedStyle(img).opacity, fondo: getComputedStyle(el).backgroundColor });
+      const buio = document.body.classList.contains('dark');
+      document.body.classList.toggle('dark', false); const chiaro = guarda();
+      document.body.classList.toggle('dark', true); const scuro = guarda();
+      document.body.classList.toggle('dark', buio); el.remove();
+      return { chiaro, scuro };
+    });
+    ok('2. le mappine ferme di Scopri coi colori veri anche loro (nel tema scuro solo più scure), niente arancio sotto',
+      ferme.chiaro.filtro === 'none' && ferme.chiaro.opacita === '1' && /^brightness\(0?\.\d+\)$/.test(ferme.scuro.filtro) && ferme.scuro.opacita === '1' && ferme.chiaro.fondo !== 'rgb(240, 180, 100)',
+      JSON.stringify(ferme));
     await page.evaluate(() => cambiaTema());
     // la lingua dei nomi
     const lingue = {};

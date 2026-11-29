@@ -1,6 +1,6 @@
 # GeppGo — a che punto siamo
 
-Aggiornato: 16 novembre 2026.
+Aggiornato: 29 novembre 2026.
 
 Questo file esiste perché le sessioni di lavoro non si ricordano fra loro.
 Chi riprende in mano il progetto — Giacomo o un assistente — legge qui e sa
@@ -1871,10 +1871,17 @@ OpenStreetMap a **MapLibre GL JS 5.24.0** col satellite di **Esri** (chiave in
   dell'avviso, gli alberghi con «Portami qui», + e −), la scheda di un posto,
   le mappine di Scopri (immagini ferme, non mappe WebGL). Il ricordo del
   viaggio è un disegno su tela, senza mappa: non è cambiato.
-- **Lo stile** è quello delle anteprime: nel tema chiaro la foto grigia al
+- **Lo stile** era quello delle anteprime: nel tema chiaro la foto grigia al
   77% sopra un arancio (la stampa calda), nel tema scuro più bassa sopra il
-  blu notte. Strade e nomi di Esri solo da `ZOOM_CITTA` (13) in su, coi
-  colori dell'app; più indietro la foto si legge da sola.
+  blu notte. Visto sul telefono (Parigi, 29 novembre 2026) sembrava una
+  vecchia cartina color seppia: ora la foto ha i colori veri, com'è nel
+  tema chiaro e solo un po' più scura nello scuro (`raster-brightness-max`
+  0,8: i tre colori della stessa misura; un'opacità sopra il blu notte, o la
+  saturazione, la virerebbero), e il velo ai bordi di Oggi è grigio, non
+  bruno. Le mappine ferme di Scopri fanno lo stesso col foglio di stile
+  (`brightness(.8)`). `prova-mappe` 2 legge i colori sulla tela. Strade e
+  nomi di Esri solo da `ZOOM_CITTA` (13) in su, coi colori dell'app; più
+  indietro la foto si legge da sola.
 - **Lo stile di Esri si chiede senza la chiave nelle risposte**
   (`echoToken=false`), come fa il plugin di Esri per MapLibre, e la chiave la
   aggiunge l'app a pezzi, caratteri e simboli (`conChiave`). La forma delle
@@ -2028,8 +2035,10 @@ loro) guardano adesso il biglietto, la scheda del posto e la fila.
   alla volta.
 - Un elemento dentro la mappa sta nel suo contesto di sovrapposizione: la
   fila delle schede (sopra la mappa) gli rubava il tocco anche dove era
-  vuota. La fila ha `pointer-events:none` e le schede `auto`: scorre lo
-  stesso, perché il dito che parte da una scheda muove chi la contiene.
+  vuota. ~~La fila ha `pointer-events:none` e le schede `auto`: scorre lo
+  stesso~~ — **vero solo in Chromium**: su iPhone la fila non scorreva per
+  niente (correzioni dal telefono, 29 novembre, più sotto). La fila si tocca
+  tutta; tasto della posizione e citazione stanno fuori da lei.
 - In questo ambiente i caratteri di Google arrivano davvero: un confronto
   di pixel fra due versioni che chiedono Fraunces diverse (la morbida delle
   anteprime) li deve fermare in tutte e due (`senzaCaratteri`).
@@ -2187,6 +2196,112 @@ il segnaposto che si accende); il biglietto e la scheda del posto da Oggi,
 Programma, Scopri, Identifica e luoghi salvati; un iPhone SE (schermo
 basso); il tema scuro di notte; la frase a mano (Caveat Brush arriva dopo
 la schermata d'apertura).
+
+### Correzioni dal telefono (29 novembre 2026): a che punto è
+
+Oggi e la scheda della tappa viste su un iPhone vero (Parigi, l'ultimo
+giorno, tema chiaro). Le prove sono `test/prova-iphone.js` (WebKit) e
+`test/prova-dal-telefono.js` (sei sezioni); i colori della mappa
+`prova-mappe` 2, i trascinamenti della fila `prova-oggi` 4.
+
+- **La fila delle schede non scorreva col dito.** Causa: `.og-tappe` aveva
+  `pointer-events:none` e solo le schede `auto`, perché i margini (dove
+  sporgono gli adesivi) non rubassero il tocco alla mappa. In Chromium il
+  dito che parte da una scheda scorre lo stesso chi la contiene; **in
+  Safari un contenitore che non si tocca non riceve il dito** (lo
+  scorrimento di iOS è un UIScrollView, e quello della fila non era
+  toccabile), il dito andava alla mappa, e la mappa con un dito dice «usa
+  due dita». La fila adesso si tocca tutta (margini compresi): un dito di
+  lato la scorre, uno in su scorre la pagina (`touch-action` resta quello
+  della pagina, `manipulation`: con `pan-x pan-y` si bloccava lo zoom con
+  due dita, che CLAUDE.md vieta). Il tasto della posizione e la citazione
+  stanno fuori dalla fila. **WebKit di Playwright tocca ma non trascina**
+  (niente rotella, niente trascinamenti: solo `Input.dispatchTapEvent`):
+  `prova-iphone` prova dove va il dito (chi lo riceve in ogni punto della
+  fila, che niente sopra la renda intoccabile, che ci sia da scorrere, che
+  un tocco vero apra la scheda) su iPhone 14 nei due temi, iPhone SE e iPad,
+  e la mappa coi tocchi fatti da `document.createTouch` (un dito non la
+  muove, due sì); i trascinamenti veri della fila li fa `prova-oggi` 4 in
+  Chromium. WebKit sta in `prove.yml` (`playwright install webkit`); qui
+  si scarica da `cdn.playwright.dev`, aperto nell'ambiente apposta.
+- **I colori veri della mappa**: vedi «Mappe nuove», «Lo stile». La prova
+  legge la tela (`readPixels` dentro l'evento `render`, perché dopo la tela
+  di WebGL può essere vuota) e cerca i due verdi della foto finta.
+- **La fascia azzurra dietro «2 in viaggio»**: dove né il nero né il bianco
+  reggevano su ogni foto (cielo che sfuma, foto chiara o scura sotto),
+  `tingiCielo` dava alla scritta un fondo del colore del cielo, e la riga è
+  larga tutta la testata: una fascia che tagliava la mappa. Di giorno il
+  cielo sfumava già dal 52% e la riga (al 75%) aveva dietro mezzo cielo.
+  Adesso il cielo è pieno fino al 66% come la notte dell'anteprima, si
+  allunga se la testata cresce (`ogCieloCopre`: le scritte sempre dove
+  copre al 90%), il conto guarda le lettere e non il riquadro (l'alone del
+  sole conta solo per chi gli passa davanti), e il ripiego non è più un
+  fondo ma un alone stretto attorno alle lettere. Coi colori veri della
+  mappa i fondi estremi della foto sono acqua scura e tetto bianco. **Senza
+  mappa** il cielo resta quello di prima (il colore che sfuma dal 52%): pieno,
+  axe misurava le scritte in fondo contro il colore del cielo, che lì non c'è
+  (la maschera axe non la vede), e bocciava «Oggi senza viaggio». Solo di
+  giorno (`:not(.notte)`): la regola del senza mappa vince su quella della
+  notte, e la copriva col colore del giorno.
+- **Le prove che guardano il cielo all'ora vera.** `prova-cielo` controllava
+  che il cielo fosse una sfumatura con l'alba e il tramonto di sempre (6:20 e
+  20:30 a Praga): di notte il cielo ha il suo gradiente, di giorno adesso è
+  pieno con la maschera che lo sfuma. Il primo commit è passato su GitHub
+  perché la prova girava alle cinque del mattino di Praga; il secondo,
+  all'una del pomeriggio, ha bocciato. Ora la prova forza il giorno (alba
+  alle 00:01, tramonto alle 23:59) e guarda la notte a parte (tramonto alle
+  00:01), con la mappa e senza; di giorno conta anche la maschera, purché
+  finisca trasparente. Un controllo che dipende da giorno o notte va
+  guardato in tutti e due: l'ora in cui gira GitHub non si sceglie.
+- **L'adesivo del giorno** che toccava il meteo andava a capo e spingeva giù
+  la riga «in viaggio». Adesso sta sulla riga: l'umore scende di gradino
+  (32, 28, 22, 19, 17, 15) e solo all'ultimo prende i puntini (in portoghese
+  a 320 px, il pomeriggio di nebbia). Far scendere la riga sotto il meteo,
+  provato, la portava sopra la citazione sdraiata degli schermi bassi.
+  L'umore più piccolo tiene l'altezza di riga di quello grande: con la riga
+  più bassa la coda della città (la y di Kyoto) restava a 7 px dalla frase,
+  e `prova-piega` ne vuole 8.
+- **Gli adesivi delle schede**: «da non perdere» sporgeva sulla scheda
+  dopo, che sta sopra. Alzare la scheda con l'adesivo copriva il numero di
+  quella dopo (che la lega al segnaposto): adesso è la scheda dopo che si
+  scosta (`ogAdesiviInteri`), e l'adesivo fa da ponte. Lì le due schede non
+  si sovrappongono più: `prova-oggi` 2 lo sa (e sul codice di prima vede
+  l'adesivo coperto).
+- **I nomi spezzati** («Lussemburg/o»): `overflow-wrap:anywhere` su schede,
+  chiave, biglietto e copertina. Adesso `nomiFraParole`. Le tre righe coi
+  puntini restano solo sulle schede-foto: messe anche su chiave e biglietto
+  (`-webkit-line-clamp` con `overflow:hidden`), sei prove li vedevano
+  «tagliati» (con l'interlinea stretta le code delle lettere escono dal
+  riquadro; le schede-foto hanno il ritocco apposta, `padding` e margine
+  negativo). Attenzione:
+  `.copertina .cp-nome span` prendeva anche gli span messi dentro (la sonda
+  e la parola coi puntini, diventavano enormi): ora è `> span`.
+- **Il titolo con l'indirizzo e l'indirizzo lungo**: `nomeDaMostrare`
+  (dopo «: » e dopo la virgola se segue un indirizzo, una città del
+  viaggio o un paese; i paesi li dà il telefono, `Intl.DisplayNames`) e
+  `indirizzoBreve`. Il nome salvato non cambia.
+- **Le foto sbagliate**: il check-out del Grand Hôtel des Gobelins aveva la
+  foto trovata per posizione (la voce del quartiere, con la sua cartina
+  antica). Check-in e check-out ora mostrano solo la foto dell'albergo
+  (`fotoTappa`; gli alberghi oggi non ne hanno, quindi il colore e il
+  letto), e la ricerca non la cerca più per loro. `fotoPlausibile` scarta
+  anche carte, cartine, piante, stemmi nelle cinque lingue, le parole
+  composte («Stadtplan») e le anteprime PNG dei disegni SVG
+  («…/Logo.svg/400px-Logo.svg.png»: la guardia guardava solo la fine).
+- **Le foto sfocate**: col `srcset` il telefono chiedeva 1280 px; se
+  l'originale è più piccolo Wikimedia risponde di no (non ingrandisce), e
+  `fotoRotta` tornava alla miniatura salvata da 320 px, stirata su tutto lo
+  schermo. `fotoNitide` chiede a Wikimedia la misura dell'originale (una
+  domanda per schermata) e prende il gradino giusto. **Nelle prove
+  `naturalWidth` di Chromium resta «corretto per la densità» di `srcset`
+  quando l'indirizzo scelto poi non cambia**: la misura vera si legge
+  dall'indirizzo, e il Wikimedia finto fa le foto grandi quanto dice il
+  nome e rifiuta di ingrandire, come quello vero.
+
+**Da guardare sul telefono**: la fila che scorre col dito (e la mappa con
+due); i colori della mappa nei due temi; la testata di giorno, di sera e
+con la pioggia; l'ultimo giorno con un umore lungo; una giornata con più
+tappe da non perdere; la copertina di una tappa con la foto di Wikipedia.
 
 
 ---

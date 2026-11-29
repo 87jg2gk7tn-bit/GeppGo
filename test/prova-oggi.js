@@ -12,7 +12,8 @@
    3. gli adesivi a mano solo con un motivo vero e mai piu' di tre, interi
       nelle cinque lingue, con lettere che il carattere a mano ha;
    4. con un dito sopra la mappa si scorre la pagina, con due si muove la
-      mappa;
+      mappa; sulla fila delle schede un dito di lato la scorre, uno in su
+      scorre la pagina (su iPhone, con WebKit, lo prova prova-iphone);
    5. gli stati: nessun viaggio, viaggio senza giorni, giorno senza tappe,
       viaggio futuro, viaggio concluso;
    6. da 320 a 430 px nessuno scorrimento di lato e i tasti da 44; da 600 px
@@ -138,11 +139,23 @@ const box = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); i
     const s = await p.evaluate(() => {
       const c = [...document.querySelectorAll('#plan .og-tappe .stampa')];
       const ang = c.map(x => { const m = new DOMMatrix(getComputedStyle(x).transform); return Math.atan2(m.b, m.a) * 180 / Math.PI; });
-      const sov = c.slice(1).map((x, i) => c[i].getBoundingClientRect().right - x.getBoundingClientRect().left);
+      /* Sovrapposte, tranne dove la scheda prima ha un adesivo che sporge: li'
+         la scheda dopo si scosta quanto basta perche' l'adesivo resti intero,
+         e il suo numero a vista (correzioni dal telefono, ogAdesiviInteri). Per
+         quelle coppie conta che la scheda dopo, numero compreso, stia oltre
+         l'adesivo. */
+      const sov = c.slice(1).map((x, i) => {
+        const a = c[i].querySelector(':scope > .adesivo:not(.via)'), n = x.querySelector(':scope > .s-n');
+        const destra = c[i].getBoundingClientRect().right, sinistra = Math.min(x.getBoundingClientRect().left, n ? n.getBoundingClientRect().left : Infinity);
+        /* l'adesivo che nella fila di sempre (12 px di sovrapposizione, e il
+           numero dopo che sporge di 8) finirebbe sotto la scheda dopo */
+        if (a && a.getBoundingClientRect().right > destra - 20) return a.getBoundingClientRect().right <= sinistra ? 99 : -1;
+        return destra - x.getBoundingClientRect().left;
+      });
       return { ang, sov, img: c.map(x => !!x.querySelector('img')), senza: c.map(x => !!x.querySelector('.lastra.senza-foto .s-tipo .ico')), tasti: c.map(x => x.querySelector('.lastra').tagName) };
     });
     ok('2. le schede-foto sono storte, di poco (fra 1 e 4 gradi), da una parte e dall\'altra', s.ang.length === 3 && s.ang.every(a => Math.abs(a) >= 1 && Math.abs(a) <= 4) && s.ang.some(a => a < 0) && s.ang.some(a => a > 0), s.ang.map(a => a.toFixed(1)).join(', '));
-    ok('2. e sovrapposte', s.sov.every(d => d > 2), s.sov.map(Math.round).join(', '));
+    ok('2. e sovrapposte (dopo un adesivo che sporge, la scheda dopo lo lascia intero: 99)', s.sov.every(d => d > 2), s.sov.map(Math.round).join(', '));
     ok('2. senza foto: il colore e l\'icona del tipo, mai un\'immagine (e ogni scheda è un tasto)', s.senza.every(Boolean) && !s.img.some(Boolean) && s.tasti.every(t => t === 'BUTTON'), JSON.stringify(s.senza));
     /* si scorre la fila (prima la si tocca, come un dito): si accende il segnaposto */
     const scorsa = await p.evaluate(async () => {
@@ -246,6 +259,29 @@ const box = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); i
     const dopo = await p.evaluate(() => ({ y: document.querySelector('main.scroll').scrollTop, c: homeMapObj.getCenter().toArray(), z: homeMapObj.getZoom() }));
     const mossa = Math.abs(dopo.c[0] - prima.c[0]) + Math.abs(dopo.c[1] - prima.c[1]);
     ok('4. un dito che scorre sopra la mappa scorre la pagina, e la mappa resta ferma', prima.coop && dopo.y - prima.y > 80 && mossa < 1e-6, `pagina ${prima.y}→${Math.round(dopo.y)}, mappa ${mossa.toExponential(1)}`);
+    /* la fila delle schede sopra la mappa: un dito di lato la scorre, uno in
+       su scorre la pagina. Qui sono trascinamenti veri; quello che su iPhone
+       decide se la fila riceve il dito lo prova prova-iphone con WebKit. */
+    await p.evaluate(() => { document.querySelector('main.scroll').scrollTop = 0; document.querySelector('#plan .og-tappe').scrollLeft = 0; });
+    await pausa(400);
+    const sc = await p.evaluate(() => {
+      const f = document.querySelector('#plan .og-tappe'), s = [...f.querySelectorAll('.stampa:not(.bianca)')].find(c => { const k = c.getBoundingClientRect(); return k.left > 0 && k.right < innerWidth; });
+      const k = (s || f).getBoundingClientRect(); return { x: Math.round(k.left + k.width / 2), y: Math.round(k.top + k.height / 2) };
+    });
+    let x = sc.x;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: sc.y }] });
+    for (let i = 0; i < 12; i++) { x -= 20; await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: sc.y }] }); await pausa(16); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await pausa(900);
+    const lato = await p.evaluate(() => ({ fila: document.querySelector('#plan .og-tappe').scrollLeft, y: document.querySelector('main.scroll').scrollTop }));
+    ok('4. un dito di lato sulla fila delle schede la scorre, e la pagina resta dov\'era', lato.fila > 60 && lato.y < 10, `fila 0→${Math.round(lato.fila)}, pagina ${lato.y}`);
+    let ys = sc.y;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: sc.x, y: ys }] });
+    for (let i = 0; i < 10; i++) { ys -= 25; await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: sc.x, y: ys }] }); await pausa(16); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await pausa(900);
+    const su = await p.evaluate(() => ({ fila: document.querySelector('#plan .og-tappe').scrollLeft, y: document.querySelector('main.scroll').scrollTop }));
+    ok('4. un dito in su sulla fila scorre la pagina, e la fila resta dov\'era', su.y > 60 && Math.abs(su.fila - lato.fila) < 15, `pagina 0→${Math.round(su.y)}, fila ${Math.round(lato.fila)}→${Math.round(su.fila)}`);
     await p.evaluate(() => { document.querySelector('main.scroll').scrollTop = 0; });
     await pausa(300);
     let d = 30;

@@ -1713,3 +1713,48 @@ riga larga 520 px, un tasto da 36, i diritti nascosti, una foto tolta, un
 collegamento alle altre anteprime cancellato, una scritta a 11 px, due
 scritte schiarite (1,57 e 3,47), i collegamenti vuoti lasciati liberi di
 saltare in cima. Ogni controllo ha bocciato il suo guasto.
+
+## Le correzioni dal telefono (novembre 2026)
+
+```sh
+node test/prova-iphone.js           # con WebKit, il motore di Safari
+node test/prova-dal-telefono.js     # o solo alcune parti: node test/prova-dal-telefono.js 2 6
+```
+
+Oggi e la scheda della tappa viste su un iPhone vero. `prova-iphone` gira
+con **WebKit** (`npx playwright install webkit`; su GitHub lo installa
+`prove.yml`, e lì una prova saltata conta come sbagliata): la fila delle
+schede di Oggi in Chromium scorreva e su iPhone no, e solo WebKit lo vede.
+WebKit di Playwright tocca ma non trascina, quindi qui si prova dove va il
+dito: in ogni punto della fila lo riceve la fila (margini compresi), niente
+sopra di lei la rende intoccabile, c'è da scorrere, il tasto della
+posizione e la citazione ricevono il loro tocco, un tocco vero su una
+scheda la apre (iPhone 14 nei due temi, iPhone SE, iPad); e la mappa coi
+tocchi fatti da `document.createTouch`: un dito non la muove, due sì. I
+trascinamenti veri della fila li fa `prova-oggi` 4, in Chromium.
+
+`prova-dal-telefono`, sei parti:
+
+1. dietro la riga «in viaggio» nessun fondo pieno e nessun alone, e il
+   cielo dietro pieno al 90% (sette tempi, due temi, 320, 390 e 430 px);
+2. l'adesivo del giorno sulla riga dell'umore, intero e lontano dal meteo,
+   con l'umore e l'adesivo più lunghi di ogni lingua; con un umore corto la
+   riga dell'anteprima (32 px);
+3. gli adesivi delle schede interi e sopra le schede (`elementFromPoint`
+   lungo l'adesivo, dopo averlo reso toccabile), i numeri delle schede a
+   vista, mai più di tre;
+4. i nomi a capo solo fra le parole (ogni parola su una riga sola), tre
+   righe al massimo, mai sotto i 12 px, senza l'indirizzo, col nome salvato
+   intero; l'indirizzo breve nel foglietto e completo al tocco;
+5. le foto che sono mappe, stemmi, schemi, loghi o SVG si scartano; il
+   check-out mostra il colore e il letto, o la foto dell'albergo;
+6. le foto nitide: un Wikimedia finto che sa quanto sono grandi gli
+   originali, fa le miniature solo più piccole (più grandi: errore, come
+   quello vero) e le foto grandi quanto dice il nome. Nessuna foto più
+   grande della sua misura, il gradino giusto per lo schermo, la copertina
+   più bassa o il colore del tipo per una foto piccola.
+
+Controprova (29 novembre), sul codice di prima: `prova-iphone` 14/18 (la
+fila intoccabile), `prova-mappe` 2 4/7 (la foto virata), e
+`prova-dal-telefono` boccia la fascia, l'adesivo a capo, l'adesivo coperto
+e la copertina con la miniatura da 320 px ingrandita due volte e mezzo.

@@ -299,22 +299,46 @@ const oreFinte = (data) => {
   ok('toccandone uno si cambia viaggio', !!cambiato && cambiato.id !== 1, cambiato ? 'viaggio ' + cambiato.id : 'nessuna voce');
   ok('e la tendina si chiude', !!cambiato && cambiato.chiusa === true);
   await page.close();
-  page = await apri(stato({ [oggi]: wx(0, 24, 14, 0) }));
+  /* Il giorno, sempre: alba un minuto dopo mezzanotte, tramonto un minuto
+     prima. Con l'alba e il tramonto di sempre il controllo qui sotto
+     dipendeva dall'ora in cui girava la prova: di notte il cielo ha la sua
+     sfumatura, di giorno no, e un cielo di giorno sbagliato e' passato su
+     GitHub perche' la prova era partita alle cinque del mattino di Praga.
+     La notte si guarda subito dopo, apposta. */
+  page = await apri(stato({ [oggi]: wx(0, 24, 14, 0, '23:59', '00:01') }));
+
+  /* Lo sfondo dell'intestazione deve essere davvero cambiato: è quello che
+     vuol dire «fuso», invece di un rettangolo appiccicato sopra. In Oggi
+     ridisegnata il cielo e' .cm-cielo, a tutta larghezza (sul telefono dentro
+     la mappa, sopra la foto e sotto i segnaposto, ogCieloNellaMappa; largo,
+     nel palco). Sfuma in quello che ha sotto coi suoi colori (la notte
+     dell'anteprima) o con la maschera: di giorno il colore e' pieno fino alla
+     riga «in viaggio», che cosi' ha tutto il cielo dietro, e la maschera lo
+     fa svanire nella mappa (correzioni dal telefono). La maschera deve
+     finire trasparente: una che resta piena e' di nuovo un rettangolo. */
+  const FUSO = `(hh => {
+    if (/gradient/.test(getComputedStyle(hh).backgroundImage)) return true;
+    const c = hh.querySelector('.cm-cielo');
+    if (!c || Math.round(c.getBoundingClientRect().width) !== Math.round(hh.getBoundingClientRect().width)) return false;
+    const s = getComputedStyle(c), m = s.maskImage || s.webkitMaskImage || '';
+    if (/gradient/.test(s.backgroundImage)) return true;
+    if (!/gradient/.test(m)) return false;
+    const ultimo = [...m.matchAll(/rgba?\\(([^)]*)\\)|transparent/g)].pop();
+    if (!ultimo) return false;
+    if (ultimo[0] === 'transparent') return true;
+    const q = ultimo[1].split(',').map(x => parseFloat(x));
+    return q.length === 4 && q[3] === 0;
+  })`;
 
   // ══ il cielo È lo sfondo, non un'immagine appoggiata sopra ═══════════
-  const sfondo = await page.evaluate(([luce]) => {
+  const sfondo = await page.evaluate(([luce, fuso]) => {
     const hh = document.querySelector('.hh'), velo = document.querySelector('.hh-velo');
     const sv = velo ? getComputedStyle(velo) : null;
     const rh = hh.getBoundingClientRect(), rv = velo ? velo.getBoundingClientRect() : null;
     return {
       classi: hh.className,
       luce: eval(luce)(hh),
-      /* Lo sfondo dell'intestazione deve essere davvero cambiato: è quello
-         che vuol dire «fuso», invece di un rettangolo appiccicato sopra. */
-      /* in Oggi ridisegnata il cielo e' .cm-cielo, sopra la mappa, a tutta larghezza */
-      /* sul telefono il cielo sta dentro la mappa (sopra la foto e sotto i
-         segnaposto, ogCieloNellaMappa); largo, nel palco */
-      sfumaturaVera: /gradient/.test(getComputedStyle(hh).backgroundImage) || (() => { const c = hh.querySelector('.cm-cielo'); return !!c && /gradient/.test(getComputedStyle(c).backgroundImage) && Math.round(c.getBoundingClientRect().width) === Math.round(rh.width); })(),
+      sfumaturaVera: eval(fuso)(hh),
       veloCè: !!velo,
       veloCopreTutto: !!(rv && (() => { const c = hh.querySelector('.cm-cielo'), q = c ? c.getBoundingClientRect() : rh;
         return Math.round(rv.width) === Math.round(q.width) && Math.round(rv.height) === Math.round(q.height); })()),
@@ -329,8 +353,8 @@ const oreFinte = (data) => {
          disegnato, sono uno di troppo. */
       tondoSpento: getComputedStyle(hh, '::after').display === 'none'
     };
-  }, [LUCE]);
-  ok('col sole l\'intestazione è un cielo sereno', /c-sereno/.test(sfondo.classi), sfondo.classi);
+  }, [LUCE, FUSO]);
+  ok('col sole l\'intestazione è un cielo sereno', /c-sereno/.test(sfondo.classi) && !/\bnotte\b/.test(sfondo.classi), sfondo.classi);
   ok('e il cielo è lo sfondo dell\'intestazione, non un riquadro sopra',
      sfondo.sfumaturaVera === true);
   ok('c\'è il velo disegnato', sfondo.veloCè === true);
@@ -375,6 +399,30 @@ const oreFinte = (data) => {
      astro.distanzaGrado + 'px dalla temperatura');
   ok('e il tondo decorativo si spegne', sfondo.tondoSpento === true);
   await page.close();
+
+  /* E di notte, sempre (il tramonto un minuto dopo mezzanotte): con la mappa
+     il cielo e' la notte dell'anteprima; senza mappa (meteo e tappe senza
+     coordinate) la stessa notte, non il colore del giorno. La regola del
+     cielo senza mappa vince su quella della notte, e una volta l'ha coperta. */
+  const diNotte = async giorni => {
+    const p = await apri(stato({ [oggi]: wx(0, 24, 14, 0, '00:01', '00:02') }, giorni));
+    const v = await p.evaluate(fuso => {
+      const hh = document.querySelector('.hh'), c = hh && hh.querySelector('.cm-cielo');
+      return { classi: hh ? hh.className : '', fuso: !!hh && eval(fuso)(hh), fondo: c ? getComputedStyle(c).backgroundImage : '' };
+    }, FUSO);
+    await p.close();
+    return v;
+  };
+  const notteMappa = await diNotte();
+  const notteSenza = await diNotte([{ id: 'd1', date: oggi, title: '', activities: [
+    { id: 11, name: 'Ponte Carlo', time: '09:30', timeEnd: '10:30',
+      who: [1], completed: false, type: 'outdoor', booking: { needed: false, done: false } }] }]);
+  ok('di notte il cielo è la notte, e sfuma anche lei nella mappa',
+     /\bnotte\b/.test(notteMappa.classi) && !/senza-mappa/.test(notteMappa.classi) && notteMappa.fuso === true, notteMappa.classi);
+  ok('e senza mappa è la stessa notte, non il colore del giorno',
+     /\bnotte\b/.test(notteSenza.classi) && /senza-mappa/.test(notteSenza.classi) && notteSenza.fuso === true &&
+     !!notteSenza.fondo && notteSenza.fondo === notteMappa.fondo,
+     notteSenza.classi + ' — ' + (notteSenza.fondo || 'nessun fondo').slice(0, 70));
 
   // ══ e cambia davvero col tempo che fa, misurato ══════════════════════
   /* Quattro millimetri: pioggia normale. Il caso "forte" viene subito
