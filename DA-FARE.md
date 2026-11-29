@@ -2240,7 +2240,19 @@ giorno, tema chiaro). Le prove sono `test/prova-iphone.js` (WebKit) e
   mappa i fondi estremi della foto sono acqua scura e tetto bianco. **Senza
   mappa** il cielo resta quello di prima (il colore che sfuma dal 52%): pieno,
   axe misurava le scritte in fondo contro il colore del cielo, che lì non c'è
-  (la maschera axe non la vede), e bocciava «Oggi senza viaggio».
+  (la maschera axe non la vede), e bocciava «Oggi senza viaggio». Solo di
+  giorno (`:not(.notte)`): la regola del senza mappa vince su quella della
+  notte, e la copriva col colore del giorno.
+- **Le prove che guardano il cielo all'ora vera.** `prova-cielo` controllava
+  che il cielo fosse una sfumatura con l'alba e il tramonto di sempre (6:20 e
+  20:30 a Praga): di notte il cielo ha il suo gradiente, di giorno adesso è
+  pieno con la maschera che lo sfuma. Il primo commit è passato su GitHub
+  perché la prova girava alle cinque del mattino di Praga; il secondo,
+  all'una del pomeriggio, ha bocciato. Ora la prova forza il giorno (alba
+  alle 00:01, tramonto alle 23:59) e guarda la notte a parte (tramonto alle
+  00:01), con la mappa e senza; di giorno conta anche la maschera, purché
+  finisca trasparente. Un controllo che dipende da giorno o notte va
+  guardato in tutti e due: l'ora in cui gira GitHub non si sceglie.
 - **L'adesivo del giorno** che toccava il meteo andava a capo e spingeva giù
   la riga «in viaggio». Adesso sta sulla riga: l'umore scende di gradino
   (32, 28, 22, 19, 17, 15) e solo all'ultimo prende i puntini (in portoghese
