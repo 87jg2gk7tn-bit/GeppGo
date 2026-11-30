@@ -1763,7 +1763,7 @@ e la copertina con la miniatura da 320 px ingrandita due volte e mezzo.
 
 ```sh
 node test/prova-fotolibro.js         # nove gruppi; o solo alcuni: node test/prova-fotolibro.js 3 6
-node test/prova-fotolibro-pdf.js     # il PDF, sei gruppi
+node test/prova-fotolibro-pdf.js     # il PDF, sette gruppi (il 7 vuole WebKit)
 psql -f test/supabase-prova-libri.sql   # 19 controlli sul database (li lancia anche tutte.js)
 ```
 
@@ -1795,7 +1795,8 @@ dello scatto e, se si vuole, la posizione).
 4. **sfogliare**: le pagine girano col dito, coi tasti e con le frecce, due
    affiancate da 640 px, niente movimento con «Riduci movimento»;
 5. **i compagni e Wikimedia**: le loro foto coi nomi nei crediti, fuori
-   persona per persona o foto per foto; Wikimedia solo se si vuole, con
+   persona per persona o foto per foto (rimettendo dentro una foto di chi
+   era fuori tutto, torna solo quella); Wikimedia solo se si vuole, con
    l'autore;
 6. **il rullino**: i giorni dalle date, il viaggio che nasce concluso, le
    tappe col nome dove le foto hanno la posizione (le foto vicine sono un
@@ -1839,7 +1840,14 @@ scatole, testo, immagini disegnate, la tabella xref):
    lavoro lungo sopra i 400 ms (prima si controlla che la misura funzioni:
    un lavoro lungo fatto apposta si deve vedere), la barra sale fino a 100,
    «Pagina 13 di 64 · foto 44 di 201», e «Scarica il PDF» consegna «Fotolibro
-   - Lunga Italia.pdf», sano.
+   - Lunga Italia.pdf», sano;
+7. **con WebKit**, il motore di Safari: il libro coi suoi cinque caratteri e
+   le foto, le pagine che girano, il PDF sano, il rullino con la data e la
+   posizione dello scatto. Da `file://` WebKit non legge i file accanto
+   alla pagina (i caratteri), quindi l'app si apre in http dal server di
+   `rete-finta.js`, come sul sito, e senza service worker, che chiederebbe
+   exifr alla CDN vera. Senza WebKit installato (`npx playwright install
+   webkit`) il gruppo si salta, e su GitHub conta come sbagliato.
 
 `supabase-prova-libri.sql`: ognuno legge e scrive solo il suo libro, una
 riga per persona e per viaggio; un compagno non vede un libro non
@@ -1855,5 +1863,6 @@ primo passo (0/9 e 0/6: il libro non c'è). Le correzioni fatte durante il
 lavoro hanno la loro: il numero della pagina sopra una foto a tutta pagina
 e l'etichetta del giorno che continua sopra la foto (`prova-fotolibro-pdf`
 2 e 5 le vedono), lo spazio del telefono finito chiamato «foto che non si
-leggono» (`prova-fotolibro` 6), e tre regole del database indebolite una per
-volta (17/19 ciascuna).
+leggono» (`prova-fotolibro` 6), una foto di un compagno rimessa dentro che
+si portava dietro tutte le altre sue (`prova-fotolibro` 5), e tre regole del
+database indebolite una per volta (17/19 ciascuna).

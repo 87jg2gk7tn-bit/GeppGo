@@ -2351,6 +2351,16 @@ permessi, 19 controlli).
   foglio della stampa le dice, con la pagina. Le foto dei compagni sul
   telefono sono miniature: la piena (2560 px) si scarica mentre si fa il PDF,
   e il foglio dice che serve la rete.
+- **Il colore in stampa.** Il PDF è in RGB, coi colori come a schermo, e
+  senza profilo di stampa (non è un PDF/X): i servizi di stampa online di
+  solito lo convertono da soli, ma una tipografia che vuole PDF/X-1a o CMYK
+  lo dirà. Se succede, la strada è aggiungere al PDF un «output intent» con
+  un profilo (per esempio FOGRA39 o sRGB) e farlo PDF/X-4, che accetta le
+  foto in RGB: lo scrittore è nostro, si può. Le foto dei compagni entrano
+  alla qualità con cui le hanno caricate (di solito Alta, 2560 px sul lato
+  lungo): bastano per la copertina e per le foto dentro le pagine, non per
+  una pagina a tutta foto (sul 20 × 20 circa 240 dpi, sull'A4 fra 160 e
+  215), e il foglio della stampa lo dice.
 - **Il rullino.** Le foto scelte restano intere sul telefono (`soloQui`,
   qualità «Originale»: 4-6 MB l'una, nel magazzino delle foto del
   telefono), e nel cloud vanno solo se il libro si condivide, alla qualità

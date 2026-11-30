@@ -35306,7 +35306,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-11-30 20:15';
+const VERSIONE_APP='2026-11-30 20:30';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
@@ -38778,7 +38778,15 @@ function libroFotoFuori(n){
   const f=libroAperto.ctx&&libroAperto.ctx.schede.get(k);
   const chiavi=[k];if(f){chiavi.push('l:'+f.id);if(f.cloudId)chiavi.push('c:'+f.cloudId);}
   const ora=libroAperto.ctx?libroAperto.ctx.fuori(k):false;
-  if(ora){chiavi.forEach(x=>delete l.fuori[x]);if(f&&f.chi&&l.fuoriChi&&l.fuoriChi[f.chi]){l.fuoriChi=Object.assign({},l.fuoriChi);delete l.fuoriChi[f.chi];}}
+  if(ora){
+    chiavi.forEach(x=>delete l.fuori[x]);
+    /* le foto di quella persona erano fuori tutte insieme: torna dentro solo
+       questa, e le altre restano fuori una per una */
+    if(f&&f.chi&&l.fuoriChi&&l.fuoriChi[f.chi]){
+      l.fuoriChi=Object.assign({},l.fuoriChi);delete l.fuoriChi[f.chi];
+      ((libroAperto.ctx&&libroAperto.ctx.lista)||[]).forEach(g=>{if(g.chi===f.chi&&g.id!==f.id)l.fuori[libroChiave(g)]=true;});
+    }
+  }
   else l.fuori[k]=true;
   libroFotoCambiate();
 }

@@ -24,13 +24,17 @@
       foto arriva al bordo dell'abbondanza e non ha il numero;
    6. 60 pagine e 200 foto, col Premium: il PDF si fa senza fermare il
       telefono (nessun lavoro lungo), la barra va avanti e dice a che punto
-      e', e alla fine il file si scarica col nome del libro.
+      e', e alla fine il file si scarica col nome del libro;
+   7. con WebKit, il motore di Safari: il libro coi suoi caratteri, le
+      pagine che girano, il PDF sano e il rullino con data e posizione.
 
    `node test/prova-fotolibro-pdf.js 2 4` fa solo le prove 2 e 4. */
 const fs = require('fs');
-const { apriBrowser } = require('./browser');
+const path = require('path');
+const { apriBrowser, apriWebKit, APP, RADICE } = require('./browser');
+const { serverFinti } = require('./rete-finta');
 const { apriPagina, att, giornoA, iso } = require('./schermate');
-const { instrada, semina, leggiPdf } = require('./fotolibro-aiuti');
+const { instrada, semina, leggiPdf, conExif, jpegDalBrowser } = require('./fotolibro-aiuti');
 
 const r = [];
 const ok = (nome, cond, extra = '') => r.push(`${cond ? '  OK  ' : ' FALLITO '} ${nome}${extra ? ' — ' + extra : ''}`);
@@ -285,6 +289,53 @@ const cambia = (page, fn, arg) => page.evaluate(async ([fn, arg]) => { const t =
     ok('6. ed è sano: 64 pagine, tutte le foto in JPEG fino a 300 dpi, tabella xref giusta', pdf.pagine.length === 64 && jpeg.length >= 201 && jpeg.every(i => dpiDi(i) <= 301) && pdf.xref.ok,
       `${pdf.pagine.length} pagine, ${jpeg.length} foto, ${pdf.xref.errori.slice(0, 2).join('; ')}`);
     await p.close();
+  });
+
+  /* ── 7. con WebKit, il motore di Safari ───────────────────────────── */
+  if (fare(7)) await prova('7', async () => {
+    let wk;
+    try { wk = await apriWebKit(); } catch (e) {
+      console.log('WebKit non parte: ' + String(e.message).split('\n')[0]);
+      ok('7. WebKit', !process.env.PROVE_TUTTE, 'saltata: WebKit non è installato (npx playwright install webkit)' + (process.env.PROVE_TUTTE ? ' — e qui non si può saltare' : ''));
+      return;
+    }
+    /* Da file:// WebKit non legge i file accanto alla pagina (i caratteri del
+       libro): l'app si apre in http, come sul sito. Senza service worker, che
+       chiederebbe exifr e le sagome alla CDN vera: le prove non escono. La
+       pagina e' quella che si sta provando (anche la copia che va online). */
+    const file = APP.startsWith('file://') ? decodeURIComponent(APP.slice(7)) : path.join(RADICE, 'Index 2.1.html');
+    const srv = await serverFinti({ html: fs.readFileSync(file, 'utf8') });
+    try {
+      const opzioni = { hasTouch: true, isMobile: true, deviceScaleFactor: 2, serviceWorkers: 'block' };
+      const p = await apriPagina(wk, { indirizzo: srv.app + '/Index%202.1.html', errori, chiave: 'wk-' + Math.random(), opzioni });
+      await instrada(p, {});
+      await semina(p, [{ giorno: 0, w: 2400, h: 1600 }, { giorno: 0, w: 1200, h: 1600 }, { giorno: 1 }]);
+      const v = await p.evaluate(async () => {
+        await apriLibro(1); await new Promise(r => setTimeout(r, 500));
+        const car = [...document.fonts].filter(f => /^Libro /.test(f.family) && f.status === 'loaded').length;
+        const pagine = document.querySelectorAll('#lbBody svg.lb-pag').length, foto = !!document.querySelector('#lbBody .lb-copertina image[href]');
+        await libroSfoglia(0); await new Promise(r => setTimeout(r, 600));
+        const n0 = document.getElementById('lbsN').textContent;
+        libroGira(1); await new Promise(r => setTimeout(r, 1500));
+        return { car, pagine, foto, n0, n1: document.getElementById('lbsN').textContent };
+      });
+      ok('7. in WebKit il libro si apre coi suoi caratteri, con le foto, e le pagine girano', v.car === 5 && v.pagine >= 5 && v.foto && v.n0 === 'Copertina' && v.n1 === 'Pagina 1 di 4', JSON.stringify(v));
+      const pdf = await pdfDi(p, 1, '2'), W = 206 * PT, g0 = pdf.pagine[0] || {};
+      ok('7. e il PDF è sano: misure, abbondanza, caratteri dentro, foto in JPEG, tabella xref', pdf.pagine.length === 6 && !!g0.media && vicino(g0.media[2], W) && vicino(g0.trim[0], 3 * PT) && pdf.caratteri.length === 5 && pdf.caratteri.every(c => c.incorporato) && pdf.pagine.flatMap(fotoDi).length >= 3 && pdf.xref.ok && /Giappone/.test(g0.testo),
+        `${pdf.pagine.length} pagine, ${pdf.caratteri.length} caratteri, ${pdf.pagine.flatMap(fotoDi).length} foto, xref ${pdf.xref.ok}`);
+      await p.close();
+      const q = await apriPagina(wk, { indirizzo: srv.app + '/Index%202.1.html', errori, viaggi: [], chiave: 'wk2-' + Math.random(), opzioni });
+      await instrada(q, {});
+      const base = await jpegDalBrowser(q, { w: 1600, h: 1200 });
+      await q.evaluate(() => apriLibroRullino()); await q.waitForTimeout(400);
+      await q.setInputFiles('#lbrFile', [
+        { name: 'a.jpg', mimeType: 'image/jpeg', buffer: conExif(base, { quando: '2025:06:01 10:15:00', lat: 41.9010, lng: 12.4834 }) },
+        { name: 'b.jpg', mimeType: 'image/jpeg', buffer: conExif(base, { quando: '2025:06:02 11:40:00' }) }]);
+      await q.waitForFunction(() => !document.getElementById('mLibroRullino').classList.contains('active') && !!document.querySelector('#lbBody .lb-mini'), null, { timeout: 60000 }).catch(() => {});
+      const w = await q.evaluate(() => { const t = app.trips[app.trips.length - 1]; return t ? { nome: t.name, giorni: t.days.map(d => d.date), tappe: t.days.map(d => d.activities.map(a => a.name)) } : null; });
+      ok('7. e dal rullino legge data e posizione dello scatto', !!w && w.nome === 'Roma 2025' && JSON.stringify(w.giorni) === '["2025-06-01","2025-06-02"]' && JSON.stringify(w.tappe) === '[["Fontana di Trevi"],[]]', JSON.stringify(w));
+      await q.close();
+    } finally { srv.chiudi(); await wk.close(); }
   });
 
   console.log('\n' + r.join('\n'));

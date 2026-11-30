@@ -328,6 +328,15 @@ const disegno = (page, i, id = 1, extra = {}) => page.evaluate(async ([i, id, ex
     await p.waitForTimeout(500);
     const unaFuori = await p.evaluate(async () => { const t = T(), l = libroDi(t), ctx = await libroContesto(t, l); return libroFotoUsate(l, ctx).map(k => (ctx.schede.get(k) || {}).chi); });
     ok('5. e una foto sola si tiene fuori toccandola', !unaFuori.includes('uid-ximena'), k);
+    /* rimettere dentro una foto di chi era fuori tutto: torna solo quella */
+    const torna = await p.evaluate(async () => {
+      [...document.querySelectorAll('#lbfBody .lbf-foto')].find(x => /Yuri/.test(x.getAttribute('aria-label'))).click();
+      await new Promise(r => setTimeout(r, 600));
+      const t = T(), l = libroDi(t), ctx = await libroContesto(t, l);
+      const riga = [...document.querySelectorAll('#lbfBody .lbf-chi')].find(x => /Yuri/.test(x.textContent));
+      return { yuri: ctx.lista.filter(f => f.chi === 'uid-yuri').map(f => ctx.fuori(libroChiave(f))).sort(), spunta: !!(riga && riga.querySelector('input').checked), autori: ctx.autori };
+    });
+    ok('5. rimettendo dentro una foto di chi era fuori tutto, torna solo quella (e il suo nome nei crediti)', JSON.stringify(torna.yuri) === '[false,true]' && torna.spunta && torna.autori.includes('Yuri'), JSON.stringify(torna));
     /* Wikimedia solo se si vuole */
     const prima = await p.evaluate(() => libroFotoUsate(libroDi(T()), null).filter(k => k.startsWith('w:')).length);
     await p.click('#lbfBody .lbf-chi:has-text("Wikimedia") input');
