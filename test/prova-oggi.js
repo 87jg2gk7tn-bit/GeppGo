@@ -309,7 +309,9 @@ const box = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); i
     };
     let p = await stato([]);
     let s = await p.evaluate(() => ({ citta: (document.querySelector('#plan .hh-city') || {}).textContent, tasti: [...document.querySelectorAll('#plan .og-partenza .btn')].map(b => b.textContent.trim()), mappa: !!document.getElementById('homeMap') }));
-    ok('5. nessun viaggio: «Si parte?» e i tre tasti per cominciare, senza mappa', s.citta === 'Si parte?' && s.tasti.length === 3 && /Aggiungi viaggio/.test(s.tasti[0]) && /Ho un codice/.test(s.tasti[1]) && /Importa/.test(s.tasti[2]) && !s.mappa, JSON.stringify(s));
+    /* dal fotolibro (novembre 2026) i tasti sono quattro: anche «Crea un
+       fotolibro dalle tue foto», per chi il viaggio l'ha gia' fatto */
+    ok('5. nessun viaggio: «Si parte?» e i quattro tasti per cominciare, senza mappa', s.citta === 'Si parte?' && s.tasti.length === 4 && /Aggiungi viaggio/.test(s.tasti[0]) && /Ho un codice/.test(s.tasti[1]) && /Importa/.test(s.tasti[2]) && /Crea un fotolibro dalle tue foto/.test(s.tasti[3]) && !s.mappa, JSON.stringify(s));
     await p.close();
     p = await stato([Object.assign({}, PORTO, { id: 1 })]);
     s = await p.evaluate(() => ({ citta: document.querySelector('#plan .hh-city').textContent, su: !!document.querySelector('#plan .hh-sumisura'), cerca: !!document.querySelector('#plan .hh-cerca'), mappa: !!document.getElementById('homeMap') }));
