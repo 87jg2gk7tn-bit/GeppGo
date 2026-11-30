@@ -568,7 +568,10 @@ const CONFRONTA = async ([a, b]) => {
          versione di riferimento ha ancora le mappe di prima, che per di piu'
          arrivano da una CDN (qui o ci sono o no). Resta tutto il resto, con i
          riquadri delle mappe al loro posto e delle loro misure. */
-      await p.addStyleTag({ content: '*{caret-color:transparent!important}#homeMap,#dayMap,#map,#vmMappa,.mini-map{visibility:hidden!important}#homeMapWrap,#dayMapWrap{display:block!important}#ttTutto{display:none!important}' });
+      /* E la voce «Fotolibro» del menu dei viaggi (novembre 2026), l'ultima
+         del gruppo: e' nuova, e la guardano prova-fotolibro e
+         prova-navigazione. Senza di lei il menu e' quello di prima. */
+      await p.addStyleTag({ content: '*{caret-color:transparent!important}#homeMap,#dayMap,#map,#vmMappa,.mini-map{visibility:hidden!important}#homeMapWrap,#dayMapWrap{display:block!important}#ttTutto{display:none!important}#vgAzioni .vg-az[onclick*="apriLibro"]{display:none!important}' });
       const out = [];
       for (const [nome, js] of SCHERMATE) {
         await chiudiFogli(p); await p.waitForTimeout(80);
