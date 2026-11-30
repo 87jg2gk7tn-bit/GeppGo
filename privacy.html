@@ -169,6 +169,44 @@ lo riceve vede quello che contiene. Il pezzo che fa il PDF si scarica la
 prima volta da jsDelivr (vedi la tabella qui sotto) e poi resta sul
 telefono.</p>
 
+<h3>Il fotolibro</h3>
+<p>Il fotolibro di un viaggio lo fai tu, e <strong>il PDF da stampare si fa
+sul tuo telefono</strong>: non lo riceviamo, e va solo dove lo mandi tu col
+foglio Condividi (una tipografia, un servizio di stampa, un amico). Chi lo
+riceve vede quello che contiene: le foto, le frasi, le tappe, i nomi dei
+compagni nella pagina dei numeri e, nella pagina dei crediti, chi ha fatto le
+foto.</p>
+<ul>
+<li>Se hai un account, il libro (le pagine, le frasi, quali foto ci sono: non
+le foto stesse) va nel cloud, così lo ritrovi su un altro telefono.
+<strong>Lo vedi solo tu</strong>, finché non scegli «Condividi coi
+compagni»: da lì lo vedono le persone di quel viaggio, e nessun altro. Smetti
+di condividerlo quando vuoi; se esci dal viaggio smette da solo, e l'admin
+del viaggio può toglierlo dai libri condivisi, come una foto. Se ne va col
+viaggio e con l'account.</li>
+<li>Nei viaggi condivisi il libro può usare le foto dei compagni, che le
+hanno già messe nel viaggio: <strong>solo nei libri di quel viaggio</strong>.
+Puoi tenerle fuori, persona per persona o foto per foto, e il loro nome va
+nella pagina dei crediti. Un libro condiviso lo vedono solo le persone del
+viaggio: le foto non diventano pubbliche.</li>
+<li>Le <strong>foto originali dal rullino</strong> che aggiungi al libro
+restano intere sul tuo telefono, per la stampa. Vanno nel cloud del viaggio,
+alla qualità «Alta», solo se condividi il libro coi compagni (se no
+vedrebbero stampe vuote).</li>
+<li>Per fare un libro dalle foto del rullino l'app legge, <strong>sul
+telefono</strong>, quando e dove è stata scattata ogni foto (quello che la
+fotocamera scrive dentro il file). La data serve a mettere le foto nei
+giorni; la posizione, se c'è, va a OpenStreetMap (Nominatim, vedi la tabella
+qui sotto) per dare un nome ai posti, come quando cerchi un luogo, e non la
+conserviamo. Il pezzo che legge queste informazioni (exifr) si scarica la
+prima volta da jsDelivr.</li>
+<li>Le mappe del libro le disegna l'app coi contorni dei paesi di Natural
+Earth, di pubblico dominio, che si scaricano da jsDelivr la prima volta:
+nessun servizio di mappe vede il tuo libro. Se scegli le foto dei posti da
+Wikimedia Commons per i giorni senza foto, l'app chiede a Wikimedia chi le ha
+fatte, per scriverlo nei crediti.</li>
+</ul>
+
 <h3>Dove sei</h3>
 <p>La posizione viene chiesta solo quando serve — cercare un bagno, un
 bancomat, un'area fumatori, chiamare il gruppo «A raccolta», avvisarti che
@@ -320,10 +358,10 @@ serve per fare la sua parte.</p>
 
 <table>
 <tr><th>Servizio</th><th>Cosa riceve</th><th>Per fare cosa</th></tr>
-<tr><td>Supabase</td><td>Email, contenuto dei viaggi, foto, la tua valigia e le tue impostazioni, i link del calendario</td><td>Database e archivio: è il cloud dell'app</td></tr>
+<tr><td>Supabase</td><td>Email, contenuto dei viaggi, foto, la tua valigia e le tue impostazioni, i link del calendario, i tuoi fotolibri</td><td>Database e archivio: è il cloud dell'app</td></tr>
 <tr><td>Il ponte IA di GeppGo e <b>Cloudflare Workers AI</b>, dove gira il modello Gemma</td><td>Quello che chiedi all'assistente, con il pezzo di viaggio che serve a rispondere, le foto che gli fai riconoscere e le pagine dei PDF scansionati (vedi «Quello che chiedi all'assistente»). Il ponte vede anche l'indirizzo IP</td><td>Rispondere in chat, proporre e sistemare tappe, leggere un itinerario o la mail di un albergo, riconoscere un posto da una foto</td></tr>
 <tr><td><b>Tavily</b>, attraverso il ponte IA</td><td>Solo una riga di ricerca: nomi di posti, la destinazione, una data e l'argomento — <b>non</b> chi sei né il tuo indirizzo IP (vedi «Le ricerche sul web»)</td><td>Le ricerche sul web dell'assistente: se un posto va prenotato e, in chat, i fatti che cambiano</td></tr>
-<tr><td>OpenStreetMap: Nominatim, Overpass</td><td>Coordinate e nomi di luoghi cercati</td><td>Trovare posti, cosa c'è vicino, gli orari di apertura delle tappe, il controllo dei posti di una lista incollata</td></tr>
+<tr><td>OpenStreetMap: Nominatim, Overpass</td><td>Coordinate e nomi di luoghi cercati; per il fotolibro dal rullino, la posizione delle foto che ce l'hanno</td><td>Trovare posti, cosa c'è vicino, gli orari di apertura delle tappe, il controllo dei posti di una lista incollata, il nome dei posti delle foto del fotolibro</td></tr>
 <tr><td>FOSSGIS (routing.openstreetmap.de), il servizio dei percorsi sulla mappa di OpenStreetMap</td><td>Le coordinate di due tappe del viaggio alla volta — <b>non</b> dove sei tu</td><td>Il tempo vero a piedi, in bici e in auto fra una tappa e l'altra del Programma. La risposta resta nel telefono, così non si chiede due volte</td></tr>
 <tr><td>Copie della mappa OpenStreetMap tenute su da altri: <b>kumi.systems</b> (Austria), <b>private.coffee</b> (Austria), <b>maps.mail.ru</b> (Russia)</td><td>Cosa stai cercando e un punto di una griglia di circa 200 metri. Se la richiesta parte dal telefono — cioè quando il ponte non risponde — vedono anche l'indirizzo IP</td><td>Gli stessi dati della mappa, quando il server principale non risponde. Senza di loro, quando quello è in coda l'app non trova niente</td></tr>
 <tr><td>Il ponte della mappa, su Supabase</td><td>Cosa stai cercando (un bagno, un bancomat, un indirizzo, il nome di un albergo) e, quando serve, un punto di una griglia di circa 200 metri — <b>non</b> dove sei di preciso. Niente che dica chi sei.</td><td>Chiedere alla mappa una volta sola per tutti, invece che da ogni telefono</td></tr>
@@ -331,12 +369,12 @@ serve per fare la sua parte.</p>
 <tr><td>Photon (Komoot)</td><td>Testo cercato e coordinate; per «cosa cerchi qui intorno» solo il tipo di posto e un punto di una griglia di circa 200 metri</td><td>Ricerca di indirizzi quando l'altra non basta, e i posti qui intorno quando la mappa non risponde</td></tr>
 <tr><td>Open-Meteo</td><td>Coordinate (per il fuso orario: quelle della destinazione)</td><td>Il meteo dei giorni del viaggio, e ora per ora quello del giorno che stai guardando; il fuso orario della destinazione, per il calendario</td></tr>
 <tr><td>Il calendario del tuo telefono, e i server del suo account se è sincronizzato (iCloud, Google…)</td><td>L'itinerario del viaggio, quando scarica il link del calendario che hai creato (vedi «Il calendario che si aggiorna»)</td><td>Mostrare le tappe nel calendario e tenerle aggiornate</td></tr>
-<tr><td>Wikipedia, Wikimedia, Wikidata</td><td>Nome del luogo</td><td>Descrizione e foto dei posti</td></tr>
+<tr><td>Wikipedia, Wikimedia, Wikidata</td><td>Nome del luogo; per i crediti del fotolibro, il nome del file di una foto di Wikimedia</td><td>Descrizione e foto dei posti, e chi le ha fatte</td></tr>
 <tr><td>MyMemory</td><td>Il testo cercato</td><td>Tradurre una ricerca quando in italiano non trova</td></tr>
 <tr><td>er-api</td><td>Solo le valute</td><td>I cambi</td></tr>
 <tr><td><b>Esri</b> (ArcGIS Location Platform), il fornitore delle mappe</td><td>Indirizzo IP e la zona della mappa che stai guardando (i pezzi di mappa che il telefono chiede, che possono essere quelli intorno a dove sei) — <b>non</b> chi sei né le tappe del viaggio</td><td>Le mappe: la foto dal satellite e, da vicino, strade e nomi (vedi «Le mappe senza rete»)</td></tr>
 <tr><td>Le mappe di OpenStreetMap (<code>tile.openstreetmap.org</code>)</td><td>Indirizzo IP e la zona della mappa che stai guardando</td><td>Per ora, e solo quando le mappe di Esri non rispondono: una mappa semplice al loro posto</td></tr>
-<tr><td>jsDelivr, unpkg, SheetJS</td><td>Indirizzo IP</td><td>Scaricare le librerie dell'app (SheetJS serve a leggere i file di Excel, fflate a fare e leggere il file del backup, jsPDF a fare il PDF dell'itinerario, MapLibre a disegnare le mappe)</td></tr>
+<tr><td>jsDelivr, unpkg, SheetJS</td><td>Indirizzo IP</td><td>Scaricare le librerie dell'app (SheetJS serve a leggere i file di Excel, fflate a fare e leggere il file del backup, jsPDF a fare il PDF dell'itinerario, MapLibre a disegnare le mappe, exifr a leggere data e luogo delle foto del fotolibro) e i contorni dei paesi di Natural Earth per le mappe del fotolibro</td></tr>
 <tr><td>Google Fonts</td><td>Indirizzo IP</td><td>I caratteri dell'app (dopo la prima volta restano sul telefono)</td></tr>
 </table>
 
@@ -414,10 +452,13 @@ sul web Tavily: tutti e due anche fuori dall'Europa, con le regole scritte in
 <li><strong>Finché li tieni tu.</strong> Un viaggio resta finché non lo
 elimini; una foto finché non la togli.</li>
 <li><strong>Cancellando l'account</strong> spariscono email, iscrizioni ai
-viaggi, le foto che hai caricato, la tua valigia e le tue impostazioni. I viaggi in cui c'è ancora qualcun altro
+viaggi, le foto che hai caricato, i tuoi fotolibri, la tua valigia e le tue impostazioni. I viaggi in cui c'è ancora qualcun altro
 restano a loro: non è giusto portarsi via il viaggio di cinque persone.</li>
 <li><strong>I link del calendario</strong> restano finché non li spegni,
 finché sei nel viaggio e finché il viaggio c'è.</li>
+<li><strong>Un fotolibro</strong> resta finché c'è il viaggio e finché hai
+l'account; condiviso, i compagni lo vedono finché non smetti di condividerlo
+o finché sei nel viaggio.</li>
 <li><strong>Le segnalazioni restano</strong>, senza il nome di chi le ha
 fatte, per il tempo necessario a gestirle e a dimostrare come sono state
 gestite.</li>

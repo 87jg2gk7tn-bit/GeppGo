@@ -1758,3 +1758,102 @@ Controprova (29 novembre), sul codice di prima: `prova-iphone` 14/18 (la
 fila intoccabile), `prova-mappe` 2 4/7 (la foto virata), e
 `prova-dal-telefono` boccia la fascia, l'adesivo a capo, l'adesivo coperto
 e la copertina con la miniatura da 320 px ingrandita due volte e mezzo.
+
+## Il fotolibro (novembre 2026)
+
+```sh
+node test/prova-fotolibro.js         # nove gruppi; o solo alcuni: node test/prova-fotolibro.js 3 6
+node test/prova-fotolibro-pdf.js     # il PDF, sei gruppi
+psql -f test/supabase-prova-libri.sql   # 19 controlli sul database (li lancia anche tutte.js)
+```
+
+Il libro del viaggio (`CLAUDE.md`, «Il fotolibro»). Gli attrezzi comuni
+stanno in `fotolibro-aiuti.js`: **nessuna prova parla col mondo vero**.
+exifr e le sagome dei paesi (`world-atlas`) arrivano dai pacchetti
+installati, come MapLibre dal recinto; Nominatim risponde il posto finto più
+vicino (Fontana di Trevi, Colosseo, Duomo di Firenze) e si segna chi ha
+chiesto cosa e in che lingua; l'elenco degli autori di Wikimedia risponde
+«Zeta Fotografa, CC BY-SA 4.0». Le foto sono JPEG veri fatti col canvas, col
+numero sopra, nel magazzino delle foto del viaggio (`semina`), e quelle
+«del rullino» hanno il blocco EXIF di una fotocamera (`conExif`: la data
+dello scatto e, se si vuole, la posizione).
+
+`prova-fotolibro`, nove gruppi:
+
+1. **l'impaginazione**: copertina con la foto più grande e orizzontale,
+   percorso, una pagina per giorno con solo le sue foto, i numeri; i
+   crediti solo se servono; una foto nuova fa nascere la sua pagina finché
+   il libro è quello automatico;
+2. **il limite gratuito**: un viaggio di 30 giorni sta in 20 pagine (la
+   copertina non conta), la firma col logo solo sull'ultima; alla 21ª pagina
+   il messaggio e «Scopri Premium»; col Premium pagine senza limite e
+   niente firma; tornati al Gratis la sezione dice quante pagine togliere,
+   il PDF non si fa, e le pagine del Premium si disegnano coi modelli di
+   base;
+3. **le modifiche**: modello, foto, didascalia, frase a mano, foglietto,
+   titolo, copertina, sposta, togli, aggiungi, rifai da capo;
+4. **sfogliare**: le pagine girano col dito, coi tasti e con le frecce, due
+   affiancate da 640 px, niente movimento con «Riduci movimento»;
+5. **i compagni e Wikimedia**: le loro foto coi nomi nei crediti, fuori
+   persona per persona o foto per foto; Wikimedia solo se si vuole, con
+   l'autore;
+6. **il rullino**: i giorni dalle date, il viaggio che nasce concluso, le
+   tappe col nome dove le foto hanno la posizione (le foto vicine sono un
+   posto solo), i luoghi scritti a mano dove non ce l'hanno, le originali
+   intere sul telefono; le originali aggiunte a un viaggio vanno nel loro
+   giorno; se lo spazio del telefono finisce ci si ferma e lo si dice;
+7. **condividere**: col cloud finto, il libro parte con le chiavi del cloud,
+   le originali alla qualità Alta, i libri dei compagni si sfogliano,
+   l'admin ne toglie uno; senza la tabella il libro resta sul telefono e lo
+   si dice;
+8. **gli ingressi**: menu dei viaggi, scheda del viaggio, Oggi a viaggio
+   finito, il riepilogo di un viaggio concluso, la Home senza viaggi e
+   «Nuovo viaggio»;
+9. **lingue e schermi**: cinque lingue a 320, 430 e 1024 px, niente fuori
+   schermo, tasti da 44, axe e contrasto, anche nel tema scuro.
+
+`prova-fotolibro-pdf` legge il file con un lettore piccolo (`leggiPdf`:
+oggetti, flussi compressi, caratteri con la loro ToUnicode, pagine con le
+scatole, testo, immagini disegnate, la tabella xref):
+
+1. **le misure**: nei tre formati ogni pagina è il formato con 3 mm di
+   abbondanza per lato (MediaBox e BleedBox) e il taglio a 3 mm (TrimBox);
+   lo sfondo e la foto della copertina arrivano al bordo dell'abbondanza;
+   ogni oggetto sta dove dice la tabella xref;
+2. **i caratteri e il testo**: i cinque caratteri dentro il file, interi; il
+   testo si legge (titolo, date spaziate, adesivo a mano, tappe, numeri,
+   crediti); una riga in giapponese entra come immagine coi trasparenti a
+   600 dpi, e nessuna lettera finisce nel glifo vuoto; i colori delle
+   scritte hanno 4,5:1 sulla carta su cui stanno, e nessuna sta sopra una
+   foto (tutti i modelli, le pagine che continuano un giorno, tre formati:
+   a schermo le pagine sono disegni, e `prova-accessibilita` non le misura);
+3. **le foto**: JPEG mai sopra i 300 dpi; la foto da 4000 × 3000 entra a
+   300 dpi in copertina e nella pagina del giorno; quella da 600 × 450 non si
+   ingrandisce, ed è quella che il foglio della stampa dice, con la pagina;
+4. **le pagine bianche**: «Come sono», «Numero pari», «Multiplo di 4», le
+   bianche prima dell'ultima, che resta quella con la firma;
+5. **la firma** nella lingua dell'app («Créé avec GeppGo»), col logo, solo
+   sull'ultima pagina, `/Lang fr`; col Premium niente; la pagina a tutta foto
+   arriva all'abbondanza e non ha il numero;
+6. **60 pagine e 200 foto** col Premium: si fa (8 secondi qui), nessun
+   lavoro lungo sopra i 400 ms (prima si controlla che la misura funzioni:
+   un lavoro lungo fatto apposta si deve vedere), la barra sale fino a 100,
+   «Pagina 13 di 64 · foto 44 di 201», e «Scarica il PDF» consegna «Fotolibro
+   - Lunga Italia.pdf», sano.
+
+`supabase-prova-libri.sql`: ognuno legge e scrive solo il suo libro, una
+riga per persona e per viaggio; un compagno non vede un libro non
+condiviso, non lo cambia, non ne fa uno a nome di un altro e non lo
+cancella; un estraneo e la chiave pubblica niente; più di 256 KB no; l'admin
+del viaggio toglie un libro condiviso, non uno privato; chi esce dal
+viaggio non vede più i libri e il suo non è più condiviso
+(`togli_dal_viaggio`), e non lo può riscrivere; i libri se ne vanno col
+viaggio e con l'account.
+
+Controprova (30 novembre): sul codice di prima le due prove si fermano al
+primo passo (0/9 e 0/6: il libro non c'è). Le correzioni fatte durante il
+lavoro hanno la loro: il numero della pagina sopra una foto a tutta pagina
+e l'etichetta del giorno che continua sopra la foto (`prova-fotolibro-pdf`
+2 e 5 le vedono), lo spazio del telefono finito chiamato «foto che non si
+leggono» (`prova-fotolibro` 6), e tre regole del database indebolite una per
+volta (17/19 ciascuna).

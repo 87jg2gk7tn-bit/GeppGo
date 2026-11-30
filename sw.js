@@ -15,7 +15,7 @@
 
    E i pezzi delle mappe gia' guardate, ma solo quanto Esri permette (vedi
    «Le mappe senza rete», in fondo). */
-const CACHE_NAME = 'geppgo-shell-v60';
+const CACHE_NAME = 'geppgo-shell-v61';
 const CACHE_LIBRERIE = CACHE_NAME.replace('-shell-', '-librerie-');
 const SHELL_URLS = ['./', './index.html', './Index%202.1.html', './manifest.webmanifest', './icona.svg'];
 /* Le stesse di LIBRERIE in Index 2.1.html: una prova controlla che restino
@@ -43,7 +43,18 @@ const LIBRERIE_AL_MOMENTO = [
   /* MapLibre, per le mappe: un mega, e arriva la prima volta che a schermo
      c'e' una mappa. Chi una mappa non la guarda non lo scarica. */
   'https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js',
-  'https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css'
+  'https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css',
+  /* exifr, per il fotolibro dalle foto del rullino (quando e dove e' stata
+     scattata una foto): arriva la prima volta che si scelgono le foto. */
+  'https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js'
+];
+/* I dati che l'app prende al momento, non librerie: le sagome dei paesi
+   delle mappe del fotolibro (Natural Earth, SAGOME_URL nell'HTML: una prova
+   li confronta). Si tengono come le librerie al momento: arrivano la prima
+   volta che un libro ha una mappa, e una versione nuova dell'app se le
+   porta dietro invece di riscaricarle. */
+const DATI_AL_MOMENTO = [
+  'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json'
 ];
 /* Quanto si aspetta la rete prima di aprire la copia. Col campo debole
    l'HTML intero vuole parecchi secondi, e prima si aspettava tutto il
@@ -91,7 +102,7 @@ self.addEventListener('activate', (event) => {
     for (const k of keys) {
       if (k === CACHE_LIBRERIE || !k.startsWith('geppgo-librerie-')) continue;
       const vecchia = await caches.open(k);
-      for (const url of LIBRERIE.concat(LIBRERIE_AL_MOMENTO)) {
+      for (const url of LIBRERIE.concat(LIBRERIE_AL_MOMENTO, DATI_AL_MOMENTO)) {
         if (await nuova.match(url)) continue;
         const r = await vecchia.match(url);
         if (r) await nuova.put(url, r);
@@ -158,12 +169,19 @@ async function scaricaCaratteri() {
        Fraunces di prima, novembre 2026) si buttano qui. Solo se tutti e due
        i fogli ci sono: senza uno dei due non si sa cosa serve. */
     if (servono.size > 2 && (await cache.match(CARATTERI_CSS)) && (await cache.match(CARATTERI_DOPO_CSS))) {
-      for (const req of await cache.keys()) if (!servono.has(req.url)) await cache.delete(req);
+      for (const req of await cache.keys()) if (!servono.has(req.url) && !eCarattereDelLibro(req.url)) await cache.delete(req);
     }
   } catch (e) {}
 }
 function eCarattere(url) {
   return url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+}
+/* I caratteri del PDF del fotolibro, gli stessi di CARATTERI_LIBRO nell'HTML
+   (una prova li confronta). Quelli di una versione vecchia non sono in
+   lista, e la pulizia qui sopra li butta. */
+const CARATTERI_LIBRO = ['libro-fraunces-1.ttf', 'libro-fraunces-corsivo-1.ttf', 'libro-jakarta-500-1.ttf', 'libro-jakarta-700-1.ttf', 'libro-caveat-1.ttf'];
+function eCarattereDelLibro(indirizzo) {
+  return CARATTERI_LIBRO.some((f) => indirizzo.endsWith('/caratteri/' + f));
 }
 /* Il foglio si da' dalla copia, subito (anche senza rete), e intanto si
    rinnova; un file si da' dalla copia e basta. Chiesti con CORS come le
@@ -266,6 +284,22 @@ self.addEventListener('fetch', (event) => {
       if (prima && prima !== 'tardi') return prima;
       try { const r = await rete; if (r) return r; } catch (e) {}
       return new Response('Offline e nessuna copia salvata di questa risorsa.', { status: 503, statusText: 'Offline' });
+    })());
+    return;
+  }
+
+  /* I caratteri del PDF del fotolibro (cartella caratteri/): un file rifatto
+     prende un nome nuovo, quindi quello di ora non cambia mai. Stanno coi
+     caratteri di Google, nella cache che non ha la versione nel nome: un
+     aggiornamento dell'app non li butta, e il PDF si fa anche senza rete. */
+  if (eCarattereDelLibro(url.href.split('?')[0])) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_CARATTERI);
+      const c = await cache.match(req.url);
+      if (c) return c;
+      const r = await fetch(req).catch(() => null);
+      if (r && r.ok) { cache.put(req.url, r.clone()).catch(() => {}); return r; }
+      return r || Response.error();
     })());
     return;
   }

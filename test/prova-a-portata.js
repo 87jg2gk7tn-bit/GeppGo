@@ -166,6 +166,8 @@ const FUNZIONI = [
   ['i bagagli', 1, [NOME, VOCE('#vgAzioni .vg-az', /Bagagli/)], 'mPacking'],
   ['i compagni', 1, [NOME, VOCE('#vgAzioni .vg-az', /Compagni/)], 'mPeople'],
   ['condividere il viaggio', 1, [NOME, VOCE('#vgAzioni .vg-az', /Condividi/)], 'mShare'],
+  /* il fotolibro (novembre 2026): nel menu dei viaggi, come le altre cose del viaggio */
+  ['il fotolibro', 1, [NOME, VOCE('#vgAzioni .vg-az', /Fotolibro/)], 'mLibro'],
   ['rinominare il viaggio', 1, [...VIAGGIO, VOCE('#tripZoomBody button', /Rinomina/)], 'spia:renameTrip', SCHEDA],
   ['i giorni del viaggio', 1, [...VIAGGIO, VOCE('#tripZoomBody button', /Giorni/)], 'mTripDates', SCHEDA],
   ['concludere il viaggio', 1, [...VIAGGIO, VOCE('#tripZoomBody button', /Concludi viaggio/)], 'spia:toggleStatus', SCHEDA],
@@ -174,6 +176,7 @@ const FUNZIONI = [
   ['i consigli, dalla scheda del viaggio', 1, [...VIAGGIO, VOCE('#tripZoomBody button', /Consigli/)], 'mSuggest', SCHEDA],
   ['i punti di ripristino, dalla scheda del viaggio', 1, [...VIAGGIO, VOCE('#tripZoomBody button', /Punti di ripristino/)], 'mRestore', SCHEDA],
   ['il ricordo, a viaggio in corso', 1, [...VIAGGIO, VOCE('#tripZoomBody button', /Il ricordo/)], 'mRicordo', SCHEDA],
+  ['il fotolibro, dalla scheda del viaggio, accanto al ricordo', 1, [...VIAGGIO, VOCE('#tripZoomBody button', /Fotolibro/)], 'mLibro', SCHEDA],
   ['il diario in PDF', 1, [...VIAGGIO, VOCE('#tripZoomBody button', /Diario PDF/)], 'spia:openDiary', SCHEDA],
   ['esportare nel calendario', 1, [...VIAGGIO, VOCE('#tripZoomBody button', /Esporta nel calendario/)], 'spia:exportICS', SCHEDA],
   ['il PDF dell\'itinerario, dalla scheda del viaggio', 1, [...VIAGGIO, VOCE('#tripZoomBody button', /PDF dell'itinerario/)], 'mPdfItin', SCHEDA],

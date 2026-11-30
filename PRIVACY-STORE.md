@@ -34,7 +34,7 @@ Ricavato leggendo il codice, non a ricordo.
 | Contact Info → **Email Address** | L'email dell'account | App Functionality |
 | Identifiers → **User ID** | L'id dell'utente su Supabase | App Functionality |
 | User Content → **Photos or Videos** | Le foto del diario, e di ognuna una copia piccola | App Functionality |
-| User Content → **Other User Content** | Viaggi, tappe, spese (coi tetti di spesa del gruppo), note, biglietti; la valigia di ogni viaggio, il proprio tetto di spesa e alcune impostazioni (navigatore, qualità delle foto, avvisi di prossimità, tema, il proprio nome), che legge solo l'utente stesso; il link del calendario che si aggiorna (un codice per persona e per viaggio, tabella `calendari`) | App Functionality |
+| User Content → **Other User Content** | Viaggi, tappe, spese (coi tetti di spesa del gruppo), note, biglietti; la valigia di ogni viaggio, il proprio tetto di spesa e alcune impostazioni (navigatore, qualità delle foto, avvisi di prossimità, tema, il proprio nome), che legge solo l'utente stesso; il link del calendario che si aggiorna (un codice per persona e per viaggio, tabella `calendari`); i fotolibri (tabella `libri`: le pagine, le frasi e quali foto ci sono, una riga per persona e per viaggio, che vede solo chi l'ha fatto finché non lo condivide coi compagni del viaggio) | App Functionality |
 | User Content → **Customer Support** | Le segnalazioni sulle foto | App Functionality |
 
 Per ognuna: **Used for App Functionality**, non per pubblicità, non per
@@ -196,6 +196,13 @@ Stessa sostanza, nomi diversi:
   viaggio o con l'account. Chi ha il link vede l'itinerario: è una
   condivisione che fa l'utente, come mandare un file, non una condivisione
   dell'app con terzi.
+- **Attività nell'app → Altri contenuti generati dall'utente**, anche: il
+  fotolibro (tabella `libri`: le pagine, le frasi, i titoli e quali foto ci
+  sono; le foto stanno dove stavano). Lo vede solo chi l'ha fatto finché non
+  lo condivide coi compagni di quel viaggio; se ne va col viaggio o con
+  l'account. Le foto originali prese dal rullino per il libro restano sul
+  telefono, e vanno nel cloud (alla qualità «Alta», fra le **Foto** già
+  dichiarate) solo se il libro si condivide.
 
 Alla domanda *"i dati sono condivisi con terze parti?"*: sì, con i fornitori
 elencati nella privacy policy (Supabase, Cloudflare Workers AI attraverso il
@@ -338,18 +345,18 @@ Ricavato cercando nel codice ogni indirizzo esterno, il 1 settembre 2026.
 | Google (`maps.app.goo.gl`, `www.google.com`, `maps.google.com`), **dalla funzione `link-mappe`, mai dal telefono** | Il link corto di Google Maps che l'utente ha incollato o condiviso, per sapere dove porta. Niente IP del telefono, niente account |
 | `geppgo-ai.merati-giacomo94.workers.dev` (il ponte su Cloudflare, `worker/ponte-ai.js`, e da lì il modello Gemma su Cloudflare Workers AI) | Quello che si chiede all'assistente, con il pezzo di viaggio che serve a rispondere (tappe con la posizione arrotondata a ~110 m; niente nomi dei compagni né spese); le foto da riconoscere, ridisegnate senza GPS; il testo dei file da leggere, tolti email, carte, IBAN e telefoni; le prime tre pagine di un PDF scansionato, come immagini. Il ponte vede l'indirizzo IP e non conserva niente. Tutte le chiamate passano da `chiediAI` in `Index 2.1.html` |
 | `api.tavily.com` (dal ponte, mai dal telefono) | Una riga di ricerca fatta di nomi di posti del viaggio, la destinazione, una data e l'argomento: niente persone, email o telefoni. Le condizioni di Tavily gli permettono di conservarla e di usarla per migliorare i suoi modelli |
-| `nominatim.openstreetmap.org` | Indirizzi cercati, coordinate |
+| `nominatim.openstreetmap.org` | Indirizzi cercati, coordinate; per il fotolibro dal rullino, le coordinate delle foto che le hanno (lette sul telefono dai dati dello scatto), per il nome dei posti. Non si conservano |
 | `overpass-api.de`, `overpass.kumi.systems`, `overpass.private.coffee` | Coordinate (su una griglia di ~200 m) |
 | `maps.mail.ru/osm/tools/overpass` (Russia) | Coordinate (su una griglia di ~200 m). **Non è di OpenStreetMap**: è una copia della mappa tenuta su da mail.ru, aggiunta perché è l'unica che risponda con dati aggiornati al giorno. Quando il ponte risponde, la richiesta parte dal nostro server; quando il ponte è giù parte dal telefono, e allora vede anche l'IP |
 | `photon.komoot.io` | Testo cercato, coordinate; per «qui intorno» solo il tipo di posto e un punto sulla griglia di ~200 m, e solo quando la mappa non risponde |
 | `routing.openstreetmap.de` (FOSSGIS) | Coordinate di due tappe del viaggio alla volta, non la posizione di chi usa l'app: serve il tempo a piedi, in bici e in auto fra le tappe. La risposta resta nel telefono |
 | `api.open-meteo.com` | Coordinate (anche quelle della destinazione, una volta, per il fuso orario del calendario) |
-| `it.wikipedia.org`, `commons.wikimedia.org`, `www.wikidata.org` | Nomi di luoghi |
+| `it.wikipedia.org`, `commons.wikimedia.org`, `www.wikidata.org` | Nomi di luoghi; per i crediti del fotolibro, il nome del file di una foto di Wikimedia (chi l'ha fatta e la licenza) |
 | `api.mymemory.translated.net` | Il testo da tradurre |
 | `open.er-api.com` | Niente di personale (solo le valute) |
 | `basemapstyles-api.arcgis.com`, `ibasemaps-api.arcgis.com`, `basemaps-api.arcgis.com`, `cdn.arcgis.com` (Esri, ArcGIS Location Platform: le mappe) | Indirizzo IP e la zona della mappa guardata (i pezzi che il telefono chiede, che possono essere quelli intorno alla posizione), con la chiave pubblica dell'app (`ESRI_CHIAVE`). Niente account né tappe. I pezzi restano nel telefono per il tempo delle intestazioni di Esri, al massimo 1.500 (`sw.js`) |
 | `tile.openstreetmap.org` (ripiego provvisorio, `MAPPA_RIPIEGO_OSM`: da togliere prima del lancio) | Indirizzo IP e la zona della mappa guardata, solo quando Esri non risponde |
-| `cdn.jsdelivr.net`, `unpkg.com`, `cdn.sheetjs.com` | Indirizzo IP (scarico librerie; SheetJS legge i file di Excel da importare, fflate fa e legge il file del backup, jsPDF fa il PDF dell'itinerario, MapLibre disegna le mappe) |
+| `cdn.jsdelivr.net`, `unpkg.com`, `cdn.sheetjs.com` | Indirizzo IP (scarico librerie; SheetJS legge i file di Excel da importare, fflate fa e legge il file del backup, jsPDF fa il PDF dell'itinerario, MapLibre disegna le mappe, exifr legge data e luogo delle foto del fotolibro; e i contorni dei paesi di Natural Earth per le mappe del fotolibro) |
 | `fonts.googleapis.com`, `fonts.gstatic.com` | Indirizzo IP (caratteri; dopo la prima volta restano sul telefono) |
 
 Google Maps, Google Calendar e i siti esterni si aprono **solo** quando è
@@ -383,6 +390,21 @@ Open-Meteo, con le coordinate della destinazione (già fra i fornitori). Il
 PDF dell'itinerario si fa sul telefono (jsPDF, da jsDelivr la prima volta) e
 va solo dove lo manda l'utente col foglio Condividi: niente di raccolto.
 Nessuna risposta delle schede cambia.
+
+**Il fotolibro** (novembre 2026). Il libro di un viaggio è una riga della
+tabella `libri` per persona e per viaggio (le pagine, le frasi, i titoli,
+quali foto: non le foto), dichiarata sopra fra gli «Other User Content». Lo
+legge solo chi l'ha fatto; i compagni dello stesso viaggio solo se l'autore
+lo condivide; l'admin del viaggio può toglierlo dai condivisi. Il PDF da
+stampare si fa sul telefono (uno scrittore di PDF dentro l'app, coi caratteri
+nel sito: niente librerie) e va solo dove lo manda l'utente: niente di
+raccolto. Per il libro dalle foto del rullino il telefono legge data e
+posizione dello scatto (exifr, da jsDelivr la prima volta); la posizione va a
+Nominatim per il nome del posto, al momento, e non si conserva: per le schede
+è la stessa «Posizione precisa raccolta ma non conservata» di sopra. Le foto
+originali restano sul telefono; vanno nel cloud solo se il libro si
+condivide, alla qualità «Alta», e sono le foto già dichiarate. Nessuna
+risposta delle schede cambia.
 
 > **Una nota su Google Fonts.** I caratteri arrivano dai server di Google, che
 > quindi vedono l'indirizzo IP di chiunque apra l'app. È dichiarato nella

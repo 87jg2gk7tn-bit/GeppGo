@@ -252,10 +252,11 @@ const scena = (codice, notte) => `(() => { const t = T(), w = t.weather[t.days[0
     });
     ok('3. nel menu dei viaggi c\'è il gruppo del viaggio aperto, col suo nome come titolo', !m.manca && m.titolo === m.nome, m.manca ? 'il gruppo non c\'è' : `«${m.titolo}»`);
     ok('3. sta fra l\'elenco dei viaggi e «Aggiungi viaggio»', !m.manca && m.ordine);
-    ok('3. le cinque azioni: A raccolta, Bagagli, Compagni, Condividi, Viaggio', !m.manca && JSON.stringify(m.parole) === JSON.stringify(['A raccolta', 'Bagagli', 'Compagni', 'Condividi', 'Viaggio']), m.manca ? '' : m.parole.join(', '));
+    /* dal fotolibro (novembre 2026) sono sei: il libro del viaggio aperto */
+    ok('3. le sei azioni: A raccolta, Bagagli, Compagni, Condividi, Viaggio, Fotolibro', !m.manca && JSON.stringify(m.parole) === JSON.stringify(['A raccolta', 'Bagagli', 'Compagni', 'Condividi', 'Viaggio', 'Fotolibro']), m.manca ? '' : m.parole.join(', '));
     ok('3. icona a due toni più parola, tasti beige, almeno 44 × 44', !m.manca && m.icone && m.beige && m.misure.every(([w, h]) => w >= 44 && h >= 44), m.manca ? '' : JSON.stringify(m.misure));
     /* Ognuna apre la sua cosa, col cassetto chiuso. */
-    const apre = [['Bagagli', 'mPacking'], ['Compagni', 'mPeople'], ['Condividi', 'mShare'], ['Viaggio', 'mTripZoom'], ['A raccolta', null]];
+    const apre = [['Bagagli', 'mPacking'], ['Compagni', 'mPeople'], ['Condividi', 'mShare'], ['Viaggio', 'mTripZoom'], ['Fotolibro', 'mLibro'], ['A raccolta', null]];
     const esiti = [];
     for (const [parola, foglio] of apre) {
       const e = await p.evaluate(async ([parola, foglio]) => {

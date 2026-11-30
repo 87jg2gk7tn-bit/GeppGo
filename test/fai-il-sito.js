@@ -49,7 +49,9 @@ const RADICE = path.resolve(__dirname, '..');
 const PAGINE = ['Index 2.1.html', 'index.html', 'privacy.html', 'privacy-en.html', 'privacy-es.html', 'privacy-fr.html', 'privacy-pt.html'];
 const SCRIPT = ['sw.js'];
 const COPIE = ['manifest.webmanifest', 'icona.svg', '_redirects'];
-const CARTELLE = ['icone', 'anteprime'];
+/* caratteri: i TrueType del PDF del fotolibro (test/fai-i-caratteri.py),
+   scaricati solo quando si crea il PDF. */
+const CARTELLE = ['icone', 'anteprime', 'caratteri'];
 
 /* ── togliere dei pezzi senza lasciare righe vuote ────────────────────────
    Un pezzo che sta da solo sulla sua riga (prima e dopo solo spazi) se ne

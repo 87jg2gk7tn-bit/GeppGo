@@ -128,8 +128,8 @@ create index if not exists trips_owner_idx       on public.trips(owner);
 --  Le tabelle sono TUTTE quelle che questo file governa, non solo le prime
 --  due. Il motivo e' preciso: qui sotto si buttano via anche le funzioni
 --  is_trip_member e is_trip_admin, e i permessi di foto, segnalazioni,
---  raccolte, dati personali (la valigia) e link del calendario ci si
---  appoggiano. Lasciandoli in piedi, Postgres rifiuta di
+--  raccolte, dati personali (la valigia), link del calendario e fotolibri ci
+--  si appoggiano. Lasciandoli in piedi, Postgres rifiuta di
 --  togliere la funzione ("cannot drop function ... because other objects
 --  depend on it") e il file si ferma a meta'.
 --  Non e' un caso di scuola: succede la SECONDA volta che si lancia questo
@@ -140,7 +140,7 @@ declare p record;
 begin
   for p in select policyname, tablename from pg_policies
             where schemaname='public'
-              and tablename in ('trips','trip_members','foto','segnalazioni','raccolte','dati_personali','calendari')
+              and tablename in ('trips','trip_members','foto','segnalazioni','raccolte','dati_personali','calendari','libri')
   loop
     execute format('drop policy if exists %I on public.%I', p.policyname, p.tablename);
   end loop;
@@ -1394,3 +1394,81 @@ do $$ begin
     grant execute on function public.calendario_per_codice(text) to service_role;
   end if;
 end $$;
+
+
+-- ════════════════════════════════════════════════════════════════════════════
+--  I FOTOLIBRI
+-- ════════════════════════════════════════════════════════════════════════════
+--  Ognuno fa il suo libro di un viaggio: le pagine, le foto scelte (solo le
+--  loro chiavi: le foto stanno nel magazzino delle foto, con le loro regole)
+--  e le frasi. Il libro si puo' far vedere ai compagni del viaggio.
+--
+--  Fatta cosi', e non altrimenti:
+--  - una riga per persona e per viaggio;
+--  - ognuno legge, scrive e cancella solo il suo libro, e lo lega solo a un
+--    viaggio di cui fa parte;
+--  - i compagni dello stesso viaggio leggono un libro solo se l'autore l'ha
+--    condiviso (condiviso = true); chi non e' nel viaggio non lo vede mai;
+--  - l'admin del viaggio puo' togliere un libro condiviso, come con le foto:
+--    e' il modo di dare seguito a una segnalazione senza aspettare nessuno;
+--  - chi esce dal viaggio (da solo, o tolto da un admin) smette di
+--    condividere il suo (libri_fuori): il libro resta suo;
+--  - se ne va col viaggio e con l'account;
+--  - non e' un magazzino: una riga non supera i 256 KB.
+create table if not exists public.libri (
+  trip_id       uuid        not null references public.trips(id) on delete cascade,
+  autore        uuid        not null default auth.uid()
+                            references auth.users(id) on delete cascade,
+  dati          jsonb       not null default '{}'::jsonb,
+  condiviso     boolean     not null default false,
+  aggiornato_il timestamptz not null default now(),
+  primary key (trip_id, autore),
+  constraint libri_peso check (pg_column_size(dati) <= 262144)
+);
+create index if not exists libri_autore_idx on public.libri(autore);
+
+alter table public.libri enable row level security;
+revoke all on public.libri from anon;
+grant select, insert, update, delete on public.libri to authenticated;
+
+-- LEGGERE: il proprio, e quelli condivisi dei viaggi in cui si è.
+drop policy if exists libri_select on public.libri;
+create policy libri_select on public.libri
+  for select to authenticated
+  using (autore = auth.uid() or (condiviso and public.is_trip_member(trip_id)));
+
+-- SCRIVERE: solo il proprio, e solo per un viaggio in cui si è.
+drop policy if exists libri_insert on public.libri;
+create policy libri_insert on public.libri
+  for insert to authenticated
+  with check (autore = auth.uid() and public.is_trip_member(trip_id));
+
+drop policy if exists libri_update on public.libri;
+create policy libri_update on public.libri
+  for update to authenticated
+  using      (autore = auth.uid())
+  with check (autore = auth.uid() and public.is_trip_member(trip_id));
+
+-- CANCELLARE: il proprio; o, da admin del viaggio, uno condiviso.
+drop policy if exists libri_delete on public.libri;
+create policy libri_delete on public.libri
+  for delete to authenticated
+  using (autore = auth.uid() or (condiviso and public.is_trip_admin(trip_id)));
+
+-- Chi esce dal viaggio smette di condividere il suo libro.
+create or replace function public.libri_fuori()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.libri set condiviso = false
+   where trip_id = old.trip_id and autore = old.user_id and condiviso;
+  return old;
+end;
+$$;
+drop trigger if exists libri_fuori_trg on public.trip_members;
+create trigger libri_fuori_trg
+  after delete on public.trip_members
+  for each row execute function public.libri_fuori();
