@@ -2386,6 +2386,60 @@ di 120. Con la prossima funzione grossa non ci sarebbe più stata.
   testo mandato a un sito) fallisce ancora. E `schermi-grandi` 2 adesso
   dice quale controllo è caduto nelle prove che rifà sulla copia.
 
+### Le copertine del fotolibro (1° dicembre 2026): anteprima
+
+`anteprime/copertine.html`, online su
+`https://87jg2gk7tn-bit.github.io/GeppGo/anteprime/copertine.html`: le
+copertine del fotolibro nel formato quadrato 20 × 20 cm, a tutta larghezza
+del telefono, una sotto l'altra col nome dello stile sopra, e in fondo una
+doppia pagina interna. **Non tocca l'app**: stessa versione, stesso
+`CACHE_NAME`. Dati di esempio fissi: «Giappone», 7–21 agosto 2026, sei
+compagni (Mera, Fede, Cezza, Fra, Marti, Luca), Tokyo, Fujiyoshida,
+Hakone, Kyoto, Nara, Osaka.
+
+- **Com'è fatta**: ogni copertina è un SVG con le misure in millimetri
+  (200 × 200, al taglio), coi caratteri del PDF del libro
+  (`../caratteri/`): quello che si vede è quello che si stamperebbe, e non
+  serve la rete. Stampata (Cmd/Ctrl+P), una copertina per pagina di 20 × 20
+  cm e la doppia pagina su un foglio di 40 × 20. Linee mai sotto il mezzo
+  punto, scritte mai sotto gli 8 punti (lo guarda `prova-copertine`). La
+  pagina la scrive `node test/fai-le-copertine.js`, che calcola anche le
+  sagome del Giappone da Natural Earth: si cambia lì e si rifà, mai a mano
+  (la prova controlla che siano uguali).
+- **La firma comune**: il nome della meta enorme in Fraunces, la frase del
+  viaggio in corsivo oro («quindici giorni di sole velato»), l'etichetta in
+  maiuscolo spaziato con date e persone, il percorso tratteggiato d'oro.
+- **Gli stili**: «Cielo» (il tramonto di Oggi, sotto una striscia di mappa
+  col percorso e le foto sulle città); «Biglietto» (da Milano a Tokyo, le
+  date, i compagni come passeggeri, un timbro); «Diario» (carta con la
+  grana, cinque foto stampate con lo scotch, il titolo a mano, due
+  adesivi); «Passaporto» (blu notte, un timbro dorato per città con la
+  data); «Mappa d'oro» (Natural Earth, il mare tinto, il percorso a curve
+  morbide, le foto sulle città); «Manifesto» col Fuji, con la Torre Eiffel
+  (Parigi) e col Colosseo (Italia), ognuno con la sua coppia di colori, e
+  senza sagoma (il nome enorme e il percorso grande, con città e date).
+  Le sagome le ha disegnate GeppGo, a forme piatte; come si raccoglierebbero
+  nell'app sta in un commento in cima alla pagina (quali mete per prime, e
+  come si sceglie la sagoma per un viaggio con più città).
+- **La doppia pagina**: il giorno 13 di 15 a Kyoto, come Oggi: la fascia di
+  cielo del giorno, «Kyoto» in Fraunces, l'umore in corsivo oro, le foto
+  stampate (una con la carta strappata), il biglietto con le tappe e gli
+  orari, un adesivo. Sul telefono si scorre di lato, una pagina alla volta.
+- **Le foto** (Wikimedia Commons, in `anteprime/foto/`, ridotte e
+  ricompresse): Tokyo, l'incrocio di Shibuya (Benh LIEU SONG, CC BY-SA 2.0);
+  la pagoda Chūreitō col Fuji (Stjepko Krehula, CC BY 4.0); il santuario di
+  Hakone sul lago Ashi (Celuici, CC BY-SA 3.0); Fushimi Inari-taisha e il
+  bosco di bambù di Arashiyama (Basile Morin, CC BY-SA 4.0); Kiyomizu-dera
+  (Martin Falbisoner, CC BY-SA 4.0); i cervi di Nara (Immanuel Giel, CC0);
+  Dōtonbori (Martin Falbisoner, CC BY-SA 4.0, quella delle altre
+  anteprime). Per Nara c'era una foto con una bambina in primo piano: si è
+  presa quella coi soli cervi. Le sagome del Giappone sono di Natural Earth
+  (world-atlas), pubblico dominio. Niente mappe di Esri.
+- **Da decidere**: quali stili entrano nell'app, e per i Manifesti la
+  raccolta delle sagome. Da guardare sul telefono: le scritte piccole delle
+  etichette (in stampa sono 9 punti, a schermo pochi pixel) e la doppia
+  pagina da scorrere.
+
 ### Le foto sfocate su iPhone (1 dicembre 2026): la causa vera
 
 La copertina della scheda dei Giardini del Lussemburgo (viaggio Parigi 26)
