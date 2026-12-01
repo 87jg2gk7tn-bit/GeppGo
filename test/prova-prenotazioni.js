@@ -165,6 +165,19 @@ Fammi sapere. Un abbraccio.`
   const CAMBI = /^https:\/\/open\.er-api\.com\/v6\/latest\/[A-Z]{3}$/;
   const fuori = [];
   page.on('request', q => { if (/^https?:/.test(q.url()) && !CAMBI.test(q.url())) fuori.push(q.url()); });
+  /* Le richieste ancora in volo, per aspettare che la rete sia ferma (vedi
+     «il pannello», qui sotto). */
+  const inVolo = new Set();
+  page.on('request', q => inVolo.add(q));
+  page.on('requestfinished', q => inVolo.delete(q));
+  page.on('requestfailed', q => inVolo.delete(q));
+  const reteFerma = async (calma = 600, massimo = 15000) => {
+    const t0 = Date.now(); let ultima = Date.now();
+    while (Date.now() - t0 < massimo) {
+      if (inVolo.size) ultima = Date.now(); else if (Date.now() - ultima >= calma) return;
+      await page.waitForTimeout(100);
+    }
+  };
 
   await page.addInitScript(s => localStorage.setItem('geppgo2', JSON.stringify(s)), stato);
   await page.goto(APP, { waitUntil: 'domcontentloaded' });
@@ -285,6 +298,23 @@ Fammi sapere. Un abbraccio.`
   ok('né un prezzo', !no.prezzo, String(no.prezzo));
 
   // ── il pannello ─────────────────────────────────────────────────────────
+  /* Prima di guardare la rete, l'app deve aver finito di chiedere i suoi
+     caratteri. Il corsivo di Fraunces e Caveat Brush (CARATTERI_DOPO) li
+     chiede a schermata d'apertura sparita, e il telefono scarica un file solo
+     quando una scritta lo usa: a volte quelle richieste cadevano dentro la
+     finestra qui sotto, e la prova diceva che leggere una prenotazione manda
+     qualcosa fuori (1 dicembre 2026: prenotazioni 57/58 dentro
+     schermi-grandi su GitHub, una volta su dodici qui). Li si fa arrivare
+     prima, tutti: nella finestra resta solo quello che fa la lettura, e la
+     regola resta quella. */
+  await page.waitForFunction(() => !!document.getElementById('caratteriDopo'), null, { timeout: 20000 }).catch(() => {});
+  await reteFerma();
+  await page.evaluate(async () => {
+    const scritta = 'Aa Àà Èè Éé Ìì Òò Ùù Çç Ãã Õõ Ññ € 0123456789';
+    await Promise.all(['italic 500 16px Fraunces', '16px "Caveat Brush"'].map(f => document.fonts.load(f, scritta).catch(() => null)));
+    await document.fonts.ready;
+  });
+  await reteFerma();
   fuori.length = 0;
   const pannello = await page.evaluate(t => {
     document.getElementById('bookText').value = t;

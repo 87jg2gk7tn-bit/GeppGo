@@ -198,16 +198,22 @@ const CONFRONTA = async ([a, b]) => {
       });
       await pg.close();
       ok('2. e la copia si apre e si usa senza errori (pagine, Programma, un foglio)', giro.every(Boolean) && !errCopia.length, JSON.stringify(giro) + ' ' + primi(errCopia, 2));
-      /* Le prove principali, sulla copia. Tutta la batteria la gira il
-         secondo lavoro di prove.yml, a ogni modifica. */
+      /* Le prove principali, sulla copia. Tutta la batteria la girano le
+         parti «copia» di prove.yml, a ogni modifica. */
       const PRINCIPALI = ['prova-versione.js', 'prova-nav.js', 'prova-giornata.js', 'prova-spese.js', 'prova-undo.js', 'prova-prenotazioni.js'];
       const esiti = PRINCIPALI.map(f => {
         const res = spawnSync(process.execPath, [path.join(__dirname, f)], { encoding: 'utf8', timeout: 6 * 60 * 1000,
           env: Object.assign({}, process.env, { APP_URL: pathToFileURL(path.join(dir, 'Index 2.1.html')).href }) });
-        const m = [...((res.stdout || '') + (res.stderr || '')).matchAll(/(\d+)\/(\d+) passati/g)].pop();
-        return { f, bene: res.status === 0 && !!m && m[1] === m[2], conto: m ? m[1] + '/' + m[2] : 'non arrivata in fondo' };
+        const uscita = (res.stdout || '') + (res.stderr || '');
+        const m = [...uscita.matchAll(/(\d+)\/(\d+) passati/g)].pop();
+        /* le righe FALLITO della prova, perche' si sappia quale controllo:
+           il 1° dicembre 2026 qui c'era solo «prenotazioni 57/58», e su
+           GitHub non si puo' rilanciare a mano per vederlo */
+        return { f, bene: res.status === 0 && !!m && m[1] === m[2], conto: m ? m[1] + '/' + m[2] : 'non arrivata in fondo',
+          falliti: uscita.split('\n').filter(l => l.includes('FALLITO')).map(l => l.trim().slice(0, 300)).slice(0, 3) };
       });
-      ok(`2. le prove principali passano anche sulla copia: ${esiti.map(e => e.f.replace(/^prova-|\.js$/g, '') + ' ' + e.conto).join(', ')}`, esiti.every(e => e.bene));
+      ok(`2. le prove principali passano anche sulla copia: ${esiti.map(e => e.f.replace(/^prova-|\.js$/g, '') + ' ' + e.conto).join(', ')}`, esiti.every(e => e.bene),
+        esiti.flatMap(e => e.falliti.map(l => e.f.replace(/^prova-|\.js$/g, '') + ': ' + l)).join(' | '));
       const g = misure.find(x => x.nome === 'Index 2.1.html');
       ok(`2. compressi, i KB dell'app scendono: ${kb(g.gzPrima)} → ${kb(g.gzDopo)} (−${Math.round((1 - g.gzDopo / g.gzPrima) * 100)}%)`, g.gzDopo < g.gzPrima * 0.85);
       const pub = fs.readFileSync(path.join(RADICE, '.github', 'workflows', 'pubblica.yml'), 'utf8');

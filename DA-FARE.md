@@ -2374,6 +2374,17 @@ di 120. Con la prossima funzione grossa non ci sarebbe più stata.
   due corse (push e PR): 24 lavori, e il piano gratuito ne fa girare 20
   insieme, quindi un push nuovo mentre gira la batteria di prima aspetta
   in coda; conviene annullare la corsa superata.
+- **Una prova che dipendeva dai tempi**, trovata dalle corse in parti:
+  `prova-prenotazioni` («leggere una prenotazione non manda niente a
+  nessuno») guarda la rete mentre si legge una mail, e a volte dentro la
+  sua finestra cadevano le richieste dei caratteri che l'app chiede dopo la
+  schermata d'apertura (il corsivo di Fraunces e Caveat Brush): una volta su
+  dodici, su GitHub dentro `schermi-grandi` 2 (prenotazioni 57/58).
+  Ritardando di un secondo e mezzo il foglio di quei caratteri la prova di
+  prima falliva tre volte su tre. Ora aspetta che la rete sia ferma e i
+  caratteri arrivati prima di aprire la finestra; con una fuga vera (il
+  testo mandato a un sito) fallisce ancora. E `schermi-grandi` 2 adesso
+  dice quale controllo è caduto nelle prove che rifà sulla copia.
 
 ### Le foto sfocate su iPhone (1 dicembre 2026): la causa vera
 
