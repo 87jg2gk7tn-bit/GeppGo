@@ -8,7 +8,7 @@
 # controlla token per token contro l'originale, e la si pubblica. Il file
 # nel repo non cambia mai: la copia e' generata, e non si tocca a mano.
 #
-# Le prove girano anche sulla copia (il secondo lavoro di prove.yml): una
+# Le prove girano anche sulla copia (le parti «copia» di prove.yml): una
 # modifica arriva su main dopo che la sua copia ha passato la batteria.
 #
 # COSA SERVE, UNA VOLTA SOLA: in Settings > Pages, alla voce Source, scegliere

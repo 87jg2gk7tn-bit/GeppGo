@@ -10,6 +10,40 @@ npm run test:db   # solo quelle sul database
 `npm test` le lancia tutte e in fondo dice come è andata. Girano anche da sole
 a ogni modifica: `.github/workflows/prove.yml`.
 
+### Su GitHub, in parti (dicembre 2026)
+
+Su una macchina sola la batteria era arrivata a 102 minuti su un limite di
+120. Adesso le prove dell'app girano in **quattro parti insieme**, ognuna su
+una macchina sua, sul file di lavoro e sulla copia che va online; quelle
+sul database a parte:
+
+```sh
+node test/tutte.js --solo-app --parte 2/4 --esito esiti/lavoro-2.json   # una parte
+node test/tutte.js --solo-db --senza-sintassi --esito esiti/database.json
+node test/tutte.js --riassunto esiti --attese app,db                    # il conto
+```
+
+- **Le parti si fanno con le durate misurate su GitHub** (`durate.json`, in
+  secondi): la prova più lunga va alla parte con meno lavoro, poi la
+  seguente, e così via, perché le parti finiscano insieme. Una prova nuova,
+  che lì non c'è, conta un minuto e mezzo; il riassunto la segnala con la
+  sua durata vera. Quando le parti si sbilanciano (una dura molto più delle
+  altre) si rifà `durate.json` con le durate che il riassunto stampa.
+- La sintassi dell'app e i percorsi a mano li guarda la prima parte.
+- **I lavori «prove» e «copia»** (gli stessi nomi di prima) aspettano tutte
+  le loro parti e leggono gli esiti che hanno lasciato: sono verdi solo se
+  ogni prova è girata una volta sola, se non ne manca nessuna (una parte
+  piantata o fermata dal tempo massimo non lascia l'esito, e le sue prove
+  mancano) e se tutte sono andate bene. Dicono quanto è durata ogni parte e
+  quanti controlli ha fatto la batteria. Un controllo obbligatorio prima di
+  unire una PR va messo su quei due nomi.
+- Dipendenze delle prove, browser e le loro librerie di sistema (i
+  pacchetti di apt) stanno nella cache di GitHub: le scarica una volta il
+  lavoro «prepara», prima delle parti (`installa-i-browser.sh`), e le parti
+  le installano senza scaricare niente. Le librerie dal mirror di Ubuntu
+  sono la parte lenta: alla prima corsa in parti una macchina ci ha messo 26
+  minuti, e la sua parte è stata fermata dal tempo massimo.
+
 Prima bisognava ricordarsi quali esistevano e lanciarle una per una. Funziona
 finché qualcuno se le ricorda — cioè finché non se le dimentica, che è
 esattamente il momento in cui servivano.
@@ -1650,8 +1684,8 @@ npm run sito                  # scrive _site/ (test/fai-il-sito.js)
 APP_URL="file://$PWD/_site/Index%202.1.html" npm run test:app
 ```
 
-È quello che fa il secondo lavoro di `prove.yml`, accanto all'altro, a ogni
-modifica. Le prove leggono il file a cui punta `APP_URL`, e dalla stessa
+È quello che fanno le parti «copia» di `prove.yml`, accanto alle altre, a
+ogni modifica. Le prove leggono il file a cui punta `APP_URL`, e dalla stessa
 cartella `sw.js`; quelle che guardano un commento (l'avviso accanto
 all'interruttore della pubblicità) lo cercano nel file di lavoro, perché
 nella copia non c'è. La batteria intera sulla copia, il 26 ottobre: tutte

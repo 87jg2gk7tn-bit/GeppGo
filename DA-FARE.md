@@ -2312,6 +2312,80 @@ due); i colori della mappa nei due temi; la testata di giorno, di sera e
 con la pioggia; l'ultimo giorno con un umore lungo; una giornata con più
 tappe da non perdere; la copertina di una tappa con la foto di Wikipedia.
 
+### Le prove in parallelo (1 dicembre 2026): a che punto è
+
+Su GitHub la batteria girava su una macchina sola: con le foto nitide le
+prove dell'app erano 96 minuti e mezzo, il lavoro intero 98, su un limite
+di 120. Con la prossima funzione grossa non ci sarebbe più stata.
+
+- **Come sono divise**: le prove dell'app in quattro parti che girano
+  insieme, ognuna su una macchina sua, sul file di lavoro («lavoro 1/4» …
+  «lavoro 4/4») e sulla copia che va online («copia 1/4» … «copia 4/4»);
+  quelle sul database in un lavoro a parte («database», un minuto). Nove
+  lavori insieme: il piano gratuito ne fa girare fino a venti per un repo
+  pubblico, e i minuti non si pagano.
+- **Le parti le fa `test/tutte.js --parte k/n`** con le durate misurate su
+  GitHub (`test/durate.json`, in secondi, prese dai log della PR delle foto
+  nitide): la prova più lunga alla parte con meno lavoro, poi la seguente.
+  Con le durate di oggi le quattro parti stimano 23,9 minuti ciascuna. Una
+  prova nuova conta un minuto e mezzo finché `durate.json` non si rifà (il
+  riassunto stampa le durate vere delle prove che lì non ci sono); si rifà
+  quando una parte dura molto più delle altre.
+- **I lavori «prove» e «copia»** hanno gli stessi nomi di prima: aspettano
+  tutte le loro parti (e «prove» anche il database), girano anche quando una
+  parte è rossa, e leggono gli esiti che le parti lasciano (`--esito`, un
+  JSON per parte). Sono verdi solo se ogni prova è girata una volta sola, se
+  non ne manca nessuna e se tutte sono andate bene; la sintassi dell'app e i
+  percorsi a mano li guarda la prima parte, una volta. Una parte fermata dal
+  tempo massimo non lascia l'esito, e le sue prove risultano mancanti.
+- **Il controllo obbligatorio**: `main` oggi non ha regole di protezione
+  (nessun controllo obbligatorio). Se si mettono, vanno su «prove» e
+  «copia», che aspettano tutte le parti. Si usa `if: always()` e non
+  `!cancelled()`: un controllo obbligatorio saltato GitHub lo conta come
+  passato, e una batteria annullata deve restare rossa.
+- **Cache, e il lavoro «prepara»**: le dipendenze delle prove (la cache di
+  npm di `setup-node`), i browser (`~/.cache/ms-playwright`, chiave
+  `package-lock.json`) e **le loro librerie di sistema** (i pacchetti di
+  apt in `~/pacchetti-apt`, chiave l'immagine di Ubuntu della macchina più
+  `package-lock.json`; `test/installa-i-browser.sh`). Alla prima corsa in
+  parti ogni macchina scaricava tutto per conto suo: i browser dal sito di
+  Playwright arrivavano in pochi secondi, ma le librerie (139 MB, quasi
+  tutte di WebKit) dal mirror di Ubuntu, e su una macchina andavano a
+  91 kB/s: 26 minuti di installazione, e quella parte è stata fermata dal
+  tempo massimo dopo quattro prove (le altre installazioni: da 30 secondi a
+  9 minuti). La cache dei browser da sola non bastava, perché le librerie
+  si riscaricavano comunque. Adesso «prepara» le scarica una volta e le
+  mette in cache prima che partano le parti (con la cache piena guarda e
+  basta), e le parti le installano senza scaricare niente: l'orologio dei
+  40 minuti di ogni parte parte a cache pronta.
+- **Durate vere** (1 dicembre 2026, con la cache piena, la corsa del push e
+  quella della PR): «prepara» un minuto; ogni parte fra 24 e 27 minuti, di
+  cui 23–26 di prove (sul file di lavoro 22,8–25,9, sulla copia
+  22,8–25,7) e meno di mezzo minuto per installare browser e librerie; il
+  database mezzo minuto; «prove» e «copia» pochi secondi. **La batteria
+  intera, dal push al verde, 28 minuti** (in fila erano 98–102). I
+  controlli sono gli stessi della batteria in fila: «prove» 83 prove e 2885
+  controlli (2692 dell'app più 193 del database), «copia» 75 prove e 2692
+  controlli. Alla prima corsa, con la cache vuota, le parti stavano fra 24
+  e 32 minuti, e una è stata fermata a 40 dal mirror lento (qui sopra).
+- **Da sapere**: «prove» aspetta anche le parti della copia (in GitHub
+  Actions un lavoro aspetta tutta la matrice, non solo una sua metà), quindi
+  i due verdi arrivano insieme. E ogni push su un ramo con una PR aperta fa
+  due corse (push e PR): 24 lavori, e il piano gratuito ne fa girare 20
+  insieme, quindi un push nuovo mentre gira la batteria di prima aspetta
+  in coda; conviene annullare la corsa superata.
+- **Una prova che dipendeva dai tempi**, trovata dalle corse in parti:
+  `prova-prenotazioni` («leggere una prenotazione non manda niente a
+  nessuno») guarda la rete mentre si legge una mail, e a volte dentro la
+  sua finestra cadevano le richieste dei caratteri che l'app chiede dopo la
+  schermata d'apertura (il corsivo di Fraunces e Caveat Brush): una volta su
+  dodici, su GitHub dentro `schermi-grandi` 2 (prenotazioni 57/58).
+  Ritardando di un secondo e mezzo il foglio di quei caratteri la prova di
+  prima falliva tre volte su tre. Ora aspetta che la rete sia ferma e i
+  caratteri arrivati prima di aprire la finestra; con una fuga vera (il
+  testo mandato a un sito) fallisce ancora. E `schermi-grandi` 2 adesso
+  dice quale controllo è caduto nelle prove che rifà sulla copia.
+
 ### Le foto sfocate su iPhone (1 dicembre 2026): la causa vera
 
 La copertina della scheda dei Giardini del Lussemburgo (viaggio Parigi 26)
@@ -2455,9 +2529,9 @@ permessi, 19 controlli).
   per libro.
 
 - **Il tempo delle prove su GitHub.** Col fotolibro (due prove nuove, una
-  con WebKit) il lavoro «prove» è arrivato a circa 102 minuti su 120 (prima
-  96). Se ci si avvicina ancora, prima di alzare il limite si guarda quale
-  prova è cresciuta.
+  con WebKit) il lavoro «prove» era arrivato a circa 102 minuti su 120
+  (prima 96). Dal 1° dicembre le prove girano in parti: vedi «Le prove in
+  parallelo».
 
 **Da guardare sul telefono**: un libro dalle foto del rullino (con e senza
 posizione), sfogliarlo col dito e coi tasti, una pagina cambiata (modello,
