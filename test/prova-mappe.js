@@ -93,12 +93,26 @@ const giudica = letti => {
     ok('1. Oggi: MapLibre col fondo di Esri, le tre tappe in segnaposto tondi numerati nell\'ordine della giornata', oggi.mappa && oggi.fonte === 'esri' && oggi.segni.map(s => s.n).join() === '1,2,3' && oggi.segni.every(s => s.tondo) && /^1\. Fushimi Inari/.test(oggi.segni[0].nome),
       JSON.stringify(oggi.segni));
     ok('1. e il percorso della giornata tratteggiato in oro (a puntini a piedi)', oggi.percorso && oggi.oro === 'rgb(232, 178, 58)' && oggi.tratteggio.every(x => x && x !== 'none'), `${oggi.oro} ${JSON.stringify(oggi.tratteggio)}`);
-    /* la foto del posto, dove c'e': come nelle anteprime */
-    await page.evaluate(() => { T().days[0].activities[1].photo = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs='; renderAll(); });
+    /* la foto del posto, dove c'e': come nelle anteprime. Una foto vera, da
+       600 x 450: dalle foto nitide (dicembre 2026) una foto troppo piccola
+       per il suo tondo non si ingrandisce, e al suo posto restano il colore
+       e l'icona del tipo (qui prima c'era una GIF da un pixel) */
+    const FOTO_VERA = () => { const c = document.createElement('canvas'); c.width = 600; c.height = 450; const g = c.getContext('2d'); g.fillStyle = '#7A9A6A'; g.fillRect(0, 0, 600, 450); return c.toDataURL('image/jpeg', .8); };
+    await page.evaluate(f => { T().days[0].activities[1].photo = (0, eval)('(' + f + ')')(); renderAll(); }, FOTO_VERA.toString());
     await pronta(page, 'homeMapObj');
     await page.waitForTimeout(400);
     const conFoto = await page.evaluate(() => homeMapMarks.map(mk => !!mk.getElement().querySelector('.sp-foto img')));
     ok('1. la tappa con la foto del posto ha il segnaposto con la foto e il numero', conFoto.join() === 'false,true,false', conFoto.join());
+    /* e con una foto di un pixel solo, che andrebbe ingrandita: il colore e
+       l'icona del tipo, mai una foto stirata */
+    await page.evaluate(() => { T().days[0].activities[1].photo = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs='; renderAll(); });
+    await pronta(page, 'homeMapObj');
+    await page.waitForTimeout(400);
+    const piccola = await page.evaluate(() => { const sp = homeMapMarks[1] && homeMapMarks[1].getElement().querySelector('.sp-foto'); return sp ? { img: !!sp.querySelector('img'), icona: !!sp.querySelector('.s-tipo') } : null; });
+    ok('1. e con una foto di un pixel solo il segnaposto ha il colore e l\'icona del tipo, non la foto ingrandita', !!piccola && !piccola.img && piccola.icona, JSON.stringify(piccola));
+    await page.evaluate(f => { T().days[0].activities[1].photo = (0, eval)('(' + f + ')')(); renderAll(); }, FOTO_VERA.toString());
+    await pronta(page, 'homeMapObj');
+    await page.waitForTimeout(400);
     /* toccando un segnaposto la fila delle schede-foto va alla sua tappa, e il
        segnaposto si accende (niente fumetto: la scheda e' nella fila) */
     await page.evaluate(() => { const f = document.querySelector('#plan .og-tappe'); if (f) f.scrollLeft = 0; });

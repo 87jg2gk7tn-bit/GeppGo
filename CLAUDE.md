@@ -382,7 +382,11 @@ quel file è la memoria.
   `test/fai-i-caratteri.py`, licenza OFL; la service worker li tiene, e un
   carattere rifatto cambia nome); una riga in un altro alfabeto entra come
   immagine; le foto in JPEG alla qualità dello scatto fino a 300 dpi, mai
-  ingrandite, con l'avviso per quelle che restano sotto; una pagina per
+  ingrandite, sempre dal file più grande che c'è (la foto piena del
+  telefono, quella dei compagni dal cloud, per Wikimedia il gradino che
+  basta ai 300 dpi; mai la miniatura: se la foto piena di un compagno non
+  arriva il PDF si ferma e lo dice), con l'avviso per quelle che restano
+  sotto, contato sui pixel veri del file usato; una pagina per
   volta, con la barra; le pagine bianche per la tipografia prima
   dell'ultima. Si consegna in due tempi, come il backup. **Gratis fino a 20
   pagine** (la copertina e le bianche non contano), coi modelli di base e la
@@ -487,14 +491,32 @@ inchiostro, ammassato e di un colore solo.
   livello grafico per ogni elemento che ce l'ha (con 20 tappe un'ottantina,
   ricopiati a ogni fotogramma di qualunque mappa). Si vedono quando la
   schermata o il giorno compaiono, non a ogni ridisegno, e un foglio che si
-  apre chiude quelle della pagina sotto (`chiudiLeEntrate`). Le foto grandi (copertina, schede-foto, altre foto) si
-  scaricano alla misura dello schermo e solo quando servono (`fotoAttr`:
-  le misure fisse di Wikimedia in `srcset`, `sizes`, `loading="lazy"`).
-  Copertina e schede-foto poi chiedono a Wikimedia quanto è grande
-  l'originale e prendono la larghezza a schermo per la densità dei pixel,
-  al massimo 1600 px, sui gradini di Wikimedia (`fotoNitide`): mai
-  ingrandite oltre la loro misura. Una foto troppo piccola abbassa la
-  copertina (non sotto i 300 px) o lascia il colore e l'icona del tipo.
+  apre chiude quelle della pagina sotto (`chiudiLeEntrate`). **Le foto
+  nitide** (dicembre 2026): una foto è nitida se la larghezza a cui è
+  disegnata, in punti CSS, per il `devicePixelRatio` non supera la sua
+  larghezza in pixel. Disegnata, non quella del riquadro: con
+  `object-fit:cover` una foto orizzontale in un riquadro alto si allarga
+  finché ne copre l'altezza (la copertina di un posto su iPhone: 390 × 524
+  punti, una foto 3:2 disegnata larga 786, cioè 2358 pixel). Le foto si
+  scaricano solo quando servono (`fotoAttr`: `srcset`, `sizes`,
+  `loading="lazy"`), poi `fotoNitide` chiede a Wikimedia la misura
+  dell'originale e prende il gradino più piccolo che basta, o l'originale.
+  Wikimedia fa le miniature solo nei suoi gradini (`FOTO_MISURE`, fino a
+  3840; un'altra larghezza, come i vecchi 400 px, risponde 400) e mai più
+  grandi dell'originale; le foto salvate da `thumb.wikimedia.org` (coi
+  parametri «utm_»), da `upload.wikimedia.org` e da `Special:FilePath` si
+  riconoscono tutte (`fotoWiki`). Un file si cambia solo quando quello nuovo
+  è arrivato (`fotoCambia`): in Safari un'immagine che cambia indirizzo a
+  metà caricamento può dare l'errore di quello di prima. Mai ingrandite: un
+  originale troppo piccolo per la copertina diventa una stampa con lo
+  scotch alla sua misura nitida, sopra il colore del tipo di tappa
+  (`fotoStampina`, `.cp-stampa`; sotto i 120 punti il colore e l'icona); sulle
+  schede-foto, sui segnaposto e sulle foto appiccicate resta il colore e
+  l'icona del tipo. Nel fotolibro a schermo vale la stessa regola: la
+  miniatura quando basta, se no la foto piena ridotta a un gradino
+  (`LIBRO_GRADINI`), scaricata dal cloud per quelle dei compagni. Le prove:
+  `test/prova-nitide.js` (WebKit, come un iPhone a densità 3),
+  `prova-dal-telefono` 6, `prova-fotolibro-pdf` 8.
   Colori, spazi, raggi e ombre delle stampe (e del vetro sul cielo di Oggi)
   sono quelli delle anteprime: disegnano carta, nastro, foto e vetro veri,
   come il cielo e il logo, e sono l'unica eccezione ai token qui sotto

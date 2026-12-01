@@ -26,7 +26,14 @@
       telefono (nessun lavoro lungo), la barra va avanti e dice a che punto
       e', e alla fine il file si scarica col nome del libro;
    7. con WebKit, il motore di Safari: il libro coi suoi caratteri, le
-      pagine che girano, il PDF sano e il rullino con data e posizione.
+      pagine che girano, il PDF sano e il rullino con data e posizione;
+   8. le foto alla risoluzione piu' alta che c'e' (le foto sfocate,
+      dicembre 2026): quella di un compagno che sul telefono e' solo una
+      miniatura va nel PDF intera, dal cloud; se non arriva il PDF si ferma
+      e lo dice (mai la miniatura); quella di Wikimedia al gradino che basta
+      ai 300 dpi della sua scatola (non 1280); e l'avviso dei 300 dpi si fa
+      sui pixel veri del file usato: prima del PDF con quelli che si sanno
+      (anche gli originali di Wikimedia), dopo con quelli messi nel PDF.
 
    `node test/prova-fotolibro-pdf.js 2 4` fa solo le prove 2 e 4. */
 const fs = require('fs');
@@ -35,6 +42,7 @@ const { apriBrowser, apriWebKit, APP, RADICE } = require('./browser');
 const { serverFinti } = require('./rete-finta');
 const { apriPagina, att, giornoA, iso } = require('./schermate');
 const { instrada, semina, leggiPdf, conExif, jpegDalBrowser } = require('./fotolibro-aiuti');
+const { wikimediaFinto, miniatura } = require('./wikimedia-finto');
 
 const r = [];
 const ok = (nome, cond, extra = '') => r.push(`${cond ? '  OK  ' : ' FALLITO '} ${nome}${extra ? ' — ' + extra : ''}`);
@@ -341,6 +349,67 @@ const cambia = (page, fn, arg) => page.evaluate(async ([fn, arg]) => { const t =
       ok('7. e dal rullino legge data e posizione dello scatto', !!w && w.nome === 'Roma 2025' && JSON.stringify(w.giorni) === '["2025-06-01","2025-06-02"]' && JSON.stringify(w.tappe) === '[["Fontana di Trevi"],[]]', JSON.stringify(w));
       await q.close();
     } finally { srv.chiudi(); await wk.close(); }
+  });
+
+  /* ── 8. le foto alla risoluzione piu' alta che c'e' ────────────────── */
+  if (fare(8)) await prova('8', async () => {
+    const ORIG = { 'Kinkakuji_inverno.jpg': [4000, 3000], 'Ryoanji_piccola.jpg': [1000, 750] };
+    let wiki = null;
+    /* Wikimedia finto sopra instrada (le sagome, Nominatim): le rotte posate
+       dopo vincono */
+    const p = await apriPagina(browser, { errori, chiave: 'pdf8-' + Math.random(), prima: async q => { await instrada(q, {}); wiki = await wikimediaFinto(q, ORIG); } });
+    /* un cloud finto quanto basta: la foto piena di un compagno da un
+       indirizzo firmato (un data: fatto qui), se c'e' */
+    await p.evaluate(() => {
+      const c = document.createElement('canvas'); c.width = 2000; c.height = 1500;
+      const g = c.getContext('2d'); g.fillStyle = '#4a6b8a'; g.fillRect(0, 0, c.width, c.height);
+      window.__piene = { 'c1/yuri.jpg': c.toDataURL('image/jpeg', 0.8) };
+      const q = { select() { return q; }, eq() { return q; }, then(ok) { return Promise.resolve({ data: [], error: null }).then(ok); } };
+      sb = { from: () => q, storage: { from: () => ({ createSignedUrl: percorso => Promise.resolve({ data: window.__piene[percorso] ? { signedUrl: window.__piene[percorso] } : null }) }) } };
+      session = { user: { id: 'uid-zelda', email: 'q@x.it' } }; myUid = 'uid-zelda';
+    });
+    const ids = await semina(p, [{ giorno: 0, w: 3000, h: 2000 }, { giorno: 1, w: 480, h: 360, chi: 'uid-yuri', cloudId: 'k-yuri', soloMini: true }]);
+    await p.evaluate(async id => {
+      const db = await idbP(), v = await new Promise(ok => { const q = db.transaction('ph').objectStore('ph').get(id); q.onsuccess = e => ok(e.target.result); });
+      v.percorso = 'c1/yuri.jpg';
+      await new Promise(ok => { const q = db.transaction('ph', 'readwrite').objectStore('ph').put(v); q.onsuccess = ok; });
+      const t = T(), l = await libroPrepara(t); libroCambiato(t, l);
+    }, ids[1]);
+    /* la foto del compagno in copertina, a tutta pagina: 206 mm con
+       l'abbondanza vogliono 2433 pixel, il cloud ne ha 2000 */
+    await cambia(p, (t, l) => { l.pagine[0].foto = ['c:k-yuri']; l.pagine[0].mappa = false; });
+    const prima = await p.evaluate(async () => { await apriLibro(1); apriLibroPdf(); await new Promise(r => setTimeout(r, 700)); return document.getElementById('lbdAvvisi').textContent; });
+    const pdf = await pdfDi(p);
+    const cop = fotoDi(pdf.pagine[0]);
+    ok('8. la foto di un compagno che sul telefono è solo una miniatura (480 px) va nel PDF intera, dal cloud (2000 px)', cop.length === 1 && cop[0].w === 2000, cop.map(i => `${i.w} × ${i.h}`).join(','));
+    const dopo = await p.evaluate(async () => { await libroCreaPdfOra(); await new Promise(r => setTimeout(r, 600)); return { avvisi: document.getElementById('lbdAvvisi').textContent, stato: document.getElementById('lbdStato').textContent }; });
+    ok('8. l\'avviso dei 300 dpi si fa sui pixel veri: prima del PDF quella foto non si sa, fatto il PDF dice la copertina (2000 px per 206 mm: 247 dpi)',
+      !/meno nitid/.test(prima) && /1 foto verrebbe meno nitida, sotto i 300 punti per pollice: la copertina\./.test(dopo.avvisi) && /pronto/.test(dopo.stato), JSON.stringify({ prima: prima.slice(0, 90), dopo }));
+    /* senza la foto piena nel cloud (o senza rete): il PDF non si fa con la
+       miniatura, si ferma e lo dice */
+    const senza = await p.evaluate(async () => {
+      const db = await idbP(), tutte = await new Promise(ok => { const q = db.transaction('ph').objectStore('ph').getAll(); q.onsuccess = e => ok(e.target.result); });
+      for (const v of tutte.filter(x => x.cloudId === 'k-yuri')) { delete v.data; await new Promise(ok => { const q = db.transaction('ph', 'readwrite').objectStore('ph').put(v); q.onsuccess = ok; }); }
+      delete window.__piene['c1/yuri.jpg'];
+      apriLibroPdf(); await new Promise(r => setTimeout(r, 400));
+      await libroCreaPdfOra(); await new Promise(r => setTimeout(r, 400));
+      return { stato: document.getElementById('lbdStato').textContent, pronto: !!libroPdfPronto };
+    });
+    ok('8. se la foto piena del compagno non arriva, il PDF non usa la miniatura: si ferma e dice di collegarsi e riprovare', !senza.pronto && senza.stato === 'Le foto dei compagni vanno nel PDF intere, e ora non arrivano: collegati e riprova.', JSON.stringify(senza));
+    /* Wikimedia: in copertina chiede il gradino per i 300 dpi (3840, non
+       1280) e lo riduce alla misura della stampa (la foto del compagno torna
+       nel cloud: e' ancora nelle pagine dei giorni) */
+    await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 2000; c.height = 1500; c.getContext('2d').fillRect(0, 0, 2000, 1500); window.__piene['c1/yuri.jpg'] = c.toDataURL('image/jpeg', 0.8); });
+    await cambia(p, (t, l, u) => { l.pagine[0].foto = ['w:' + u]; }, miniatura('Kinkakuji_inverno.jpg', 400));
+    const da = wiki.richieste.length;
+    const pw = await pdfDi(p), cw = fotoDi(pw.pagine[0]), chieste = wiki.richieste.slice(da).map(u => decodeURIComponent(u.split('/').pop()));
+    ok('8. una foto di Wikimedia a tutta pagina: si chiede il gradino che basta ai 300 dpi (3840 px) e nel PDF è a 300 dpi', chieste.includes('3840px-Kinkakuji_inverno.jpg') && cw.length === 1 && dpiDi(cw[0]) >= 295,
+      `chieste ${chieste.join(', ')} · nel PDF ${cw.map(i => `${i.w} px, ${Math.round(dpiDi(i))} dpi`).join(',')}`);
+    /* l'originale di Wikimedia troppo piccolo: l'avviso c'e' gia' prima del PDF */
+    await cambia(p, (t, l, u) => { l.pagine[0].foto = ['w:' + u]; }, miniatura('Ryoanji_piccola.jpg', 330));
+    const avvisoW = await p.evaluate(async () => { libroPdfPronto = null; await libroPdfDisegna(); return document.getElementById('lbdAvvisi').textContent; });
+    ok('8. e con un originale di Wikimedia troppo piccolo (1000 px) l\'avviso dei 300 dpi c\'è già prima di fare il PDF', /1 foto verrebbe meno nitida, sotto i 300 punti per pollice: la copertina\./.test(avvisoW), avvisoW.slice(0, 160));
+    await p.close();
   });
 
   console.log('\n' + r.join('\n'));

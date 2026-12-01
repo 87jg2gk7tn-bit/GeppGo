@@ -288,11 +288,18 @@ const TEMPI = [[0, 'sereno'], [2, 'velato'], [3, 'nuvoloso'], [45, 'nebbia'], [6
   });
 
   // ── 6. foto nitide: la misura giusta, mai ingrandite oltre la loro ────
+  /* La regola delle foto nitide (dicembre 2026, vedi anche prova-nitide, in
+     WebKit): una foto e' nitida se la larghezza a cui e' disegnata, in punti,
+     per la densita' dello schermo non supera i pixel del file. Disegnata: con
+     object-fit:cover una foto orizzontale in un riquadro alto si allarga
+     finche' ne copre l'altezza. Prima qui si contava l'ingrandimento in punti
+     (senza la densita') e la copertina si fermava a 1600 px. */
   await sezione(6, async () => {
-    /* Wikimedia finto: gli originali hanno la loro misura, le miniature si
-       fanno solo piu' piccole dell'originale (piu' grandi: errore, come quello
-       vero), e l'API dice quanto sono grandi */
+    /* Wikimedia finto come quello vero: le miniature solo nei suoi gradini
+       (un'altra larghezza, come i 320 px salvati qui, risponde 400), mai piu'
+       grandi dell'originale, e l'API dice quanto sono grandi gli originali */
     const ORIG = { 'Grande.jpg': [4000, 3000], 'Media.jpg': [1024, 683], 'Piccola.jpg': [640, 427], 'Minuscola.jpg': [300, 200], 'Microscopica.jpg': [100, 80] };
+    const GRADINI = [20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920, 3840];
     const B = 'https://upload.wikimedia.org/wikipedia/commons';
     const salvata = f => ORIG[f][0] > 320 ? `${B}/thumb/a/ab/${f}/320px-${f}` : `${B}/a/ab/${f}`;
     const fintoWiki = async p => {
@@ -302,28 +309,30 @@ const TEMPI = [[0, 'sereno'], [2, 'velato'], [3, 'nuvoloso'], [45, 'nebbia'], [6
         const f = t ? t[1] : o && o[1], m = ORIG[f];
         if (!m) return r.fulfill({ status: 404, body: '' });
         const w = t ? +t[2] : m[0];
+        if (!GRADINI.includes(w) && t) return r.fulfill({ status: 400, contentType: 'text/html', body: 'Use thumbnail sizes listed on https://w.wiki/GHai' });
         if (w > m[0]) return r.fulfill({ status: 400, contentType: 'text/html', body: 'Image was not scaled, is the requested width bigger than the source?' });
         return r.fulfill({ status: 200, contentType: 'image/png', body: pngPieno(w, Math.round(w * m[1] / m[0])) });
       });
       await p.route(/commons\.wikimedia\.org\/w\/api\.php/, r => {
         const q = new URL(r.request().url()).searchParams, titoli = (q.get('titles') || '').split('|');
-        const pages = {}; titoli.forEach((t, i) => { const f = t.replace(/^File:/, '').replace(/ /g, '_'), m = ORIG[f]; pages[-1 - i] = m ? { title: t, imageinfo: [{ width: m[0], height: m[1] }] } : { title: t, missing: '' }; });
+        const pages = {}; titoli.forEach((t, i) => { const f = t.replace(/^File:/, '').replace(/ /g, '_'), m = ORIG[f]; pages[-1 - i] = m ? { title: t, imageinfo: [{ width: m[0], height: m[1], url: `${B}/a/ab/${f}` }] } : { title: t, missing: '' }; });
         r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ query: { pages } }) });
       });
     };
-    /* quanto e' ingrandita ogni foto a schermo (1 = la sua misura). La misura
-       vera si legge dall'indirizzo (le foto finte sono grandi quanto dice il
-       nome): naturalWidth di Chromium resta «corretto per la densita'» di
-       srcset quando l'indirizzo scelto poi non cambia */
-    const ingrandite = (p, sel) => p.evaluate(([sel, ORIG]) => [...document.querySelectorAll(sel)].filter(img => img.complete && img.naturalWidth).map(img => {
+    /* le foto a schermo: i pixel del file (dall'indirizzo: le foto finte sono
+       grandi quanto dice il nome; naturalWidth di Chromium resta «corretto per
+       la densita'» dello srcset anche quando lo srcset non c'e' piu') e la
+       larghezza a cui sono disegnate, in punti */
+    const foto = (p, sel) => p.evaluate(([sel, ORIG]) => [...document.querySelectorAll(sel)].filter(img => img.complete && img.naturalWidth).map(img => {
       const u = decodeURIComponent(img.currentSrc || img.src), t = /\/(\d+)px-([^/]+)$/.exec(u), f = t ? t[2] : u.split('/').pop(), m = ORIG[f] || [1, 1];
-      const nw = t ? +t[1] : m[0], nh = nw * m[1] / m[0];
-      return { src: u.split('/').pop(), nw, w: img.offsetWidth, h: img.offsetHeight, x: +Math.max(img.offsetWidth / nw, img.offsetHeight / nh).toFixed(2) };
+      const nw = t ? +t[1] : m[0], nh = nw * m[1] / m[0], w = img.clientWidth, h = img.clientHeight, cover = getComputedStyle(img).objectFit === 'cover';
+      const disegnata = cover ? Math.max(w, h * nw / nh) : w;
+      return { src: u.split('/').pop(), f, nw, w, h, disegnata: Math.round(disegnata), x: +(disegnata * devicePixelRatio / nw).toFixed(2) };
     }), [sel, ORIG]);
     const casi = [];
     for (const [larghezza, dpr] of [[390, 3], [320, 2], [430, 3]]) {
-      const p = await apriPagina(browser, { larghezza, errori: err, chiave: 'tel-6-' + Math.random(), opzioni: { deviceScaleFactor: dpr } });
-      await fintoWiki(p);
+      let p;
+      p = await apriPagina(browser, { larghezza, errori: err, chiave: 'tel-6-' + Math.random(), opzioni: { deviceScaleFactor: dpr }, prima: fintoWiki });
       const file = Object.keys(ORIG);
       await p.evaluate(([F, S]) => {
         const d = T().days[0];
@@ -331,41 +340,54 @@ const TEMPI = [[0, 'sereno'], [2, 'velato'], [3, 'nuvoloso'], [45, 'nebbia'], [6
         d.activities.forEach((a, k) => { a.photo = S[k]; delete a.poiId; a.name = F[k].replace('.jpg', ''); });
         renderHomeHero();
       }, [file, file.map(salvata)]);
+      /* la fila si scorre: le schede fuori dallo schermo arrivano quando ci si avvicina */
+      for (let k = 0; k < 6; k++) { await p.evaluate(k => { const f = document.querySelector('#plan .og-tappe'); if (f) f.scrollLeft = k * 260; }, k); await p.waitForTimeout(250); }
       await p.waitForTimeout(1500);
       const schede = await p.evaluate(() => [...document.querySelectorAll('#plan .og-tappe .stampa .lastra')].map(l => ({ nome: (l.querySelector('.s-nome') || {}).textContent, img: !!l.querySelector('img'), tipo: l.classList.contains('senza-foto') })));
-      const xs = await ingrandite(p, '#plan .og-tappe .stampa .lastra img');
+      const xs = await foto(p, '#plan .og-tappe .stampa .lastra img');
       const copertine = {};
-      for (const f of ['Grande', 'Media', 'Piccola', 'Minuscola']) {
-        await p.evaluate(n => { const a = T().days[0].activities.find(x => x.name === n); apriPosto({ di: 0, id: a.id }); }, f);
-        await p.waitForFunction(() => document.querySelector('#mPosto.active .copertina'), null, { timeout: 8000 }).catch(() => {});
-        await p.waitForTimeout(900);
-        const c = await p.evaluate(() => { const c = document.querySelector('#mPosto .copertina'); return c ? { alta: c.offsetHeight, tipo: c.classList.contains('senza-foto') } : null; });
-        if (c) c.img = (await ingrandite(p, '#mPosto .copertina img.cp-foto'))[0] || null;
+      for (const f of ['Grande', 'Media', 'Piccola', 'Minuscola', 'Microscopica']) {
+        await p.evaluate(n => { const a = T().days[0].activities.find(x => x.name === n); try { closeSheet('mPosto'); } catch (e) {} const c = document.querySelector('#mPosto .copertina'); if (c) c.remove(); apriPosto({ di: 0, id: a.id }); }, f);
+        await p.waitForFunction(() => { const c = document.querySelector('#mPosto.active .copertina'); if (!c) return false; const i = c.querySelector('img.cp-foto'); return c.classList.contains('senza-foto') || (i && i.dataset.misurata && i.complete); }, null, { timeout: 10000 }).catch(() => {});
+        await p.waitForTimeout(500);
+        const c = await p.evaluate(() => { const c = document.querySelector('#mPosto .copertina'); return c ? { W: c.clientWidth, H: c.clientHeight, stampa: c.classList.contains('cp-stampa'), scotch: !!c.querySelector('.cp-scotch'), tipo: c.classList.contains('senza-foto') } : null; });
+        if (c) c.img = (await foto(p, '#mPosto .copertina img.cp-foto'))[0] || null;
         copertine[f] = c;
-        await p.evaluate(() => { try { closeSheet('mPosto'); } catch (e) {} });
-        await p.waitForTimeout(300);
       }
+      await p.evaluate(() => { try { closeSheet('mPosto'); } catch (e) {} });
       casi.push({ larghezza, dpr, schede, xs, copertine });
       await p.close();
     }
-    const troppo = casi.flatMap(c => [...c.xs.map(x => ({ ...x, dove: 'scheda' })), ...Object.entries(c.copertine).filter(([, v]) => v && v.img).map(([f, v]) => ({ ...v.img, dove: 'copertina ' + f }))].filter(x => x.x > 1.01).map(x => `${c.larghezza}: ${x.dove} ${x.src} ×${x.x}`));
-    ok('6. nessuna foto, sulle schede di Oggi o in copertina, è mostrata più grande della sua misura (390 e 430 px a densità 3, 320 a densità 2)', casi.length === 3 && !troppo.length, troppo.slice(0, 4).join('; ') || 'tutte alla loro misura o più piccole');
+    const troppo = casi.flatMap(c => [...c.xs.map(x => ({ ...x, dove: 'scheda' })), ...Object.entries(c.copertine).filter(([, v]) => v && v.img).map(([f, v]) => ({ ...v.img, dove: 'copertina ' + f }))].filter(x => x.x > 1.01).map(x => `${c.larghezza}: ${x.dove} ${x.src} ${x.nw} px per ${x.disegnata} punti × ${c.dpr}`));
+    ok('6. nessuna foto, sulle schede di Oggi o in copertina, ha meno pixel di quelli che servono: larghezza disegnata × densità ≤ pixel del file (390 e 430 px a densità 3, 320 a densità 2)',
+      casi.length === 3 && casi.every(c => c.xs.length >= 2) && !troppo.length, troppo.slice(0, 4).join('; ') || casi.map(c => `${c.larghezza}: ${c.xs.length} schede con la foto`).join(', '));
+    /* il gradino che serve alla copertina: il piu' piccolo che copre la
+       larghezza disegnata per la densita', o l'originale se e' piu' grande */
     const misura = casi.map(c => {
-      const g = c.copertine.Grande, m = c.copertine.Media, serve = Math.min(1600, c.larghezza * c.dpr), gradino = [120, 250, 330, 500, 960, 1280].find(n => n >= serve) || 1280;
-      /* Media e' larga 1024: col gradino 1280 si prende l'originale */
-      const media = gradino > 1024 ? 'Media.jpg' : `${gradino}px-Media.jpg`;
-      return { c, ok: !!g && !!g.img && g.img.src === `${gradino}px-Grande.jpg` && !!m && !!m.img && m.img.src === media, gradino };
+      const g = c.copertine.Grande, img = g && g.img, serve = img ? Math.ceil(Math.max(img.w, img.h * 4000 / 3000) * c.dpr) : 0;
+      const gradino = GRADINI.find(n => n >= serve), atteso = !gradino || gradino >= 4000 ? 'Grande.jpg' : `${gradino}px-Grande.jpg`;
+      return { c, ok: !!img && img.src === atteso && !g.stampa, atteso, serve };
     });
-    ok('6. la copertina chiede a Wikimedia la larghezza dello schermo per la densità (sui gradini di Wikimedia, al massimo 1600), e l\'originale quando è più piccolo del gradino',
-      misura.every(x => x.ok), misura.filter(x => !x.ok).map(x => `${x.c.larghezza}: attesa ${x.gradino}px-Grande.jpg, ${JSON.stringify({ g: x.c.copertine.Grande, m: x.c.copertine.Media })}`).join('; ') || misura.map(x => x.c.larghezza + '→' + x.gradino).join(', '));
+    ok('6. la copertina chiede a Wikimedia il gradino che copre la larghezza a cui la foto è disegnata per la densità (anche 3840: niente tetto a 1600)',
+      misura.every(x => x.ok), misura.filter(x => !x.ok).map(x => `${x.c.larghezza}: atteso ${x.atteso} (servono ${x.serve} px), ${JSON.stringify(x.c.copertine.Grande)}`).join('; ') || misura.map(x => `${x.c.larghezza}→${x.atteso}`).join(', '));
+    /* un originale troppo piccolo per la copertina: una stampa con lo scotch,
+       alla sua misura nitida (i pixel divisi per la densita', senza uscire
+       dai tre quarti della copertina ne' dai due quinti della sua altezza);
+       sotto i 120 punti il colore e l'icona del tipo */
+    const stampe = casi.flatMap(c => ['Media', 'Piccola', 'Minuscola'].map(f => {
+      const v = c.copertine[f], [ow, oh] = ORIG[f + '.jpg'], nitida = Math.floor(ow / c.dpr);
+      if (nitida < 120) return { c, f, ok: !!v && v.tipo && !v.img, atteso: 'colore e icona' };
+      const larga = v ? Math.min(nitida, v.W * .74, 468 * .4 * ow / oh) : 0;
+      return { c, f, ok: !!v && v.stampa && v.scotch && !!v.img && Math.abs(v.img.w - larga) <= 1 && v.img.x <= 1.01, atteso: `stampa larga ${Math.round(larga)}` };
+    }));
+    ok('6. un originale troppo piccolo per la copertina diventa una stampa con lo scotch alla sua misura nitida; sotto i 120 punti, il colore e l\'icona del tipo',
+      stampe.every(x => x.ok), stampe.filter(x => !x.ok).map(x => `${x.c.larghezza} ${x.f}: atteso ${x.atteso}, ${JSON.stringify(x.c.copertine[x.f])}`).join('; ') || stampe.map(x => `${x.c.larghezza} ${x.f}: ${x.atteso}`).join(', '));
     const ripiego = casi.filter(c => {
-      const pi = c.copertine.Piccola, mi = c.copertine.Minuscola, normale = c.copertine.Grande && c.copertine.Grande.alta;
-      const scheda = c.schede.find(s => s.nome === 'Microscopica');
-      return !(pi && pi.img && pi.alta < normale && pi.alta >= 300 && mi && mi.tipo && !mi.img && scheda && scheda.tipo && !scheda.img);
+      const mi = c.copertine.Microscopica, scheda = c.schede.find(s => s.nome === 'Microscopica');
+      return !(mi && mi.tipo && !mi.img && scheda && scheda.tipo && !scheda.img);
     });
-    ok('6. con una foto piccola la copertina si abbassa (non sotto i 300 px); con una troppo piccola restano il colore e l\'icona del tipo, in copertina e sulla scheda di Oggi',
-      !ripiego.length, ripiego.map(c => `${c.larghezza}: ${JSON.stringify({ piccola: c.copertine.Piccola, minuscola: c.copertine.Minuscola, scheda: c.schede.find(s => s.nome === 'Microscopica') })}`).join('; ') ||
-        casi.map(c => `${c.larghezza}: copertina ${c.copertine.Grande.alta}→${c.copertine.Piccola.alta}`).join(', '));
+    ok('6. con una foto troppo piccola restano il colore e l\'icona del tipo, in copertina e sulla scheda di Oggi', !ripiego.length,
+      ripiego.map(c => `${c.larghezza}: ${JSON.stringify({ copertina: c.copertine.Microscopica, scheda: c.schede.find(s => s.nome === 'Microscopica') })}`).join('; '));
   });
 
   await browser.close();
