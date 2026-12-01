@@ -457,13 +457,20 @@ const disegno = (page, i, id = 1, extra = {}) => page.evaluate(async ([i, id, ex
     const conf = await p.evaluate(() => document.getElementById('cfMsg').textContent);
     await p.click('#cfOk');
     await p.waitForFunction(() => libroDi(T()).condiviso === true && window.__cloud.upsert.some(x => x.condiviso), null, { timeout: 15000 });
+    /* E che l'app abbia finito: dopo l'upsert la sezione si ridisegna, ma
+       prima rilegge le foto (libroContesto, un giro di IndexedDB), e su una
+       macchina lenta la nota si leggeva quando ancora non c'era (1° dicembre
+       2026, su main). Si aspetta la fine, non la si regala: se la nota non
+       arriva, il controllo qui sotto lo dice. */
+    await p.waitForFunction(() => !libroCondivisione && /vedono questo libro/.test((document.querySelector('#lbBody .lb-cond .lb-nota') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
     const s2 = await p.evaluate(async () => {
       const u = window.__cloud.upsert.filter(x => x.condiviso).pop(), chiavi = u.dati.pagine.flatMap(x => x.foto || []);
       const rec = await fotoUna('orig1');
       return { chiavi, caricate: window.__cloud.caricate, soloQui: rec.soloQui, cloudId: rec.cloudId, nota: (document.querySelector('#lbBody .lb-cond .lb-nota') || {}).textContent };
     });
     ok('7. condividere chiede conferma e dice che le foto solo sul telefono vanno nel cloud, alla qualità Alta', /qualità Alta/.test(conf), conf.slice(0, 90));
-    ok('7. l\'originale solo-qui del libro parte (non più solo qui) e il libro va condiviso con le chiavi del cloud', s2.soloQui === false && !!s2.cloudId && s2.caricate.length >= 2 && s2.chiavi.length >= 1 && s2.chiavi.every(k => /^c:/.test(k)) && /vedono questo libro/.test(s2.nota || ''), JSON.stringify(s2).slice(0, 200));
+    ok('7. l\'originale solo-qui del libro parte (non più solo qui) e il libro va condiviso con le chiavi del cloud', s2.soloQui === false && !!s2.cloudId && s2.caricate.length >= 2 && s2.chiavi.length >= 1 && s2.chiavi.every(k => /^c:/.test(k)) && /vedono questo libro/.test(s2.nota || ''),
+      JSON.stringify({ soloQui: s2.soloQui, cloudId: !!s2.cloudId, nota: s2.nota || null, caricate: s2.caricate.length, chiavi: s2.chiavi }).slice(0, 300));
     /* sfogliare quello di un compagno; l'admin lo toglie */
     await p.click('#lbBody .lb-altro');
     await p.waitForTimeout(600);

@@ -2385,6 +2385,24 @@ di 120. Con la prossima funzione grossa non ci sarebbe più stata.
   caratteri arrivati prima di aprire la finestra; con una fuga vera (il
   testo mandato a un sito) fallisce ancora. E `schermi-grandi` 2 adesso
   dice quale controllo è caduto nelle prove che rifà sulla copia.
+- **E altre due, trovate dalla prima batteria su `main`** (partita alle
+  22:55 UTC del 1° dicembre):
+  - `prova-cielo`, «col sole l'intestazione è un cielo sereno»: la pagina
+    «sempre giorno» ha alba alle 00:01 e tramonto alle 23:59, e l'app stima
+    l'ora del posto dalla longitudine (Praga, un'ora avanti): fra le 22:59 e
+    le 23:01 UTC a Praga è notte, e la batteria ci è passata in mezzo, in
+    quattro parti su quattro. L'alba non può essere 00:00 (per l'app vuol
+    dire che manca, e ripiega sulle 6:30): ora quella pagina ha l'ora ferma
+    alle 11 UTC (`clock.setFixedTime`, come `schermate.js` e
+    `prova-carattere`). Con l'ora ferma alle 23:00:30 UTC la prova di prima
+    fallisce come su `main`.
+  - `prova-fotolibro` 7, «il libro va condiviso con le chiavi del cloud»:
+    dopo l'upsert la sezione si ridisegna, ma prima rilegge le foto
+    (`libroContesto`, un giro di IndexedDB), e la prova leggeva la nota
+    «I compagni di viaggio vedono questo libro» quando ancora non c'era. Ora
+    aspetta che la condivisione sia finita; il controllo resta quello. Con
+    150 ms di ritardo su `libroContesto` la prova di prima fallisce 3 volte
+    su 3, quella nuova passa 3 su 3.
 
 ### Le copertine del fotolibro (1° dicembre 2026): anteprima
 
