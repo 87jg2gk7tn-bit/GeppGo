@@ -2681,6 +2681,24 @@ body.dark .stampa.prima .s-n{background:var(--nastro);color:var(--oro-su);border
 .copertina .cp-nome>span.lungo{font-size:var(--fs-citta)}
 .copertina .cp-nome em{display:block;font-size:var(--fs-nome-sotto);font-weight:500;font-style:italic;letter-spacing:-.02em;line-height:1.05;color:var(--oro-chiaro);margin-top:2px}
 .copertina .strappo{position:absolute;left:-1px;bottom:-1px;width:calc(100% + 2px);height:26px;display:block;fill:var(--paper)}
+/* LA STAMPA SULLA COPERTINA (le foto sfocate su iPhone, dicembre 2026): una
+   foto troppo piccola per riempire la copertina senza ingrandirsi sta in una
+   stampa alla sua misura nitida (--cp-l: i pixel del file divisi per la
+   densita'; --cp-r: la larghezza sull'altezza; le mette fotoStampina), col
+   bordo bianco e lo scotch, sopra il colore e la grana del tipo di tappa.
+   Mai piu' larga di tre quarti della copertina, ne' piu' alta di due quinti
+   (--cp-alta e' l'altezza della copertina): sotto ci sono il nome e il
+   resto. Sta sopra il velo scuro, che serve al nome in basso, e sotto il
+   tasto per tornare. */
+.copertina{--cp-alta:468px}
+.copertina.cp-stampa{background:var(--tipo-c,#B8863C) var(--grana)}
+.copertina.cp-stampa .cp-foto{z-index:1;left:50%;top:calc(66px + env(safe-area-inset-top));width:min(var(--cp-l),74%,calc(var(--cp-alta) * .4 * var(--cp-r)));height:auto;aspect-ratio:var(--cp-r);
+  box-sizing:content-box;border:7px solid var(--bianco-foto);border-radius:2px;object-fit:fill;background:#CDB994;transform:translateX(-50%) rotate(-2deg);
+  box-shadow:0 18px 30px rgba(20,17,11,.38),0 2px 6px rgba(20,17,11,.3)}
+.copertina.cp-stampa .cp-velo{background:linear-gradient(180deg,rgba(20,17,11,.3) 0%,rgba(20,17,11,0) 18%,rgba(20,17,11,0) 52%,rgba(20,17,11,.6) 74%,rgba(20,17,11,.86) 100%)}
+.copertina.cp-stampa .cp-credito,.copertina.cp-stampa .cp-titolo{z-index:2}
+.copertina .cp-scotch{position:absolute;z-index:2;left:50%;top:calc(54px + env(safe-area-inset-top));width:86px;height:24px;margin-left:-43px;background:rgba(231,185,74,.66);transform:rotate(-5deg);
+  clip-path:polygon(0 12%,4% 0,9% 14%,14% 2%,100% 0,97% 16%,100% 34%,96% 52%,100% 70%,97% 88%,100% 100%,6% 100%,2% 84%,5% 62%,0 44%)}
 @keyframes cp-sale{from{opacity:0;transform:translateY(18px)}}
 
 /* ── il cielo che sfuma nella mappa ───────────────────────────────── */
@@ -3211,7 +3229,7 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
   .vm-sheet{max-width:640px}
   /* la scheda di un posto: una scheda al centro come gli altri fogli, la copertina coi suoi angoli */
   #mPosto .ps-foglio{max-width:560px;height:auto;max-height:calc(100svh - var(--sp-6));border-radius:var(--r-card);padding-left:0;padding-right:0;padding-bottom:var(--sp-6)}
-  #mPosto .copertina{height:440px}
+  #mPosto .copertina{height:440px;--cp-alta:440px}
   #mPosto{align-items:center}
   .modal-top{align-items:center}
   .sheet-top{border-radius:var(--r-card);transform:scale(.95)}
@@ -14752,6 +14770,7 @@ const DIZIONARIO_ITINERARIO={
     'Crea il PDF':'Create the PDF',
     'Preparo il PDF…':'Preparing the PDF…',
     'Per fare il PDF serve la rete, la prima volta: collegati e riprova.':'The first time, making the PDF needs a connection: connect and try again.',
+    'Le foto dei compagni vanno nel PDF intere, e ora non arrivano: collegati e riprova.':'Your companions’ photos go into the PDF at full size, and right now they aren’t coming through: connect and try again.',
     'Il PDF non è riuscito: riprova.':'The PDF didn’t work: try again.',
     'Il PDF è pronto: {1} ({2}).':'The PDF is ready: {1} ({2}).',
     'Scarica il PDF':'Download the PDF',
@@ -14808,6 +14827,7 @@ const DIZIONARIO_ITINERARIO={
     'Crea il PDF':'Crear el PDF',
     'Preparo il PDF…':'Preparando el PDF…',
     'Per fare il PDF serve la rete, la prima volta: collegati e riprova.':'La primera vez, para hacer el PDF hace falta conexión: conéctate y vuelve a intentarlo.',
+    'Le foto dei compagni vanno nel PDF intere, e ora non arrivano: collegati e riprova.':'Las fotos de tus compañeros van enteras en el PDF, y ahora no llegan: conéctate y vuelve a intentarlo.',
     'Il PDF non è riuscito: riprova.':'El PDF no ha salido: vuelve a intentarlo.',
     'Il PDF è pronto: {1} ({2}).':'El PDF está listo: {1} ({2}).',
     'Scarica il PDF':'Descargar el PDF',
@@ -14864,6 +14884,7 @@ const DIZIONARIO_ITINERARIO={
     'Crea il PDF':'Créer le PDF',
     'Preparo il PDF…':'Je prépare le PDF…',
     'Per fare il PDF serve la rete, la prima volta: collegati e riprova.':'La première fois, il faut du réseau pour faire le PDF : connecte-toi et réessaie.',
+    'Le foto dei compagni vanno nel PDF intere, e ora non arrivano: collegati e riprova.':'Les photos de tes compagnons vont en entier dans le PDF, et elles n’arrivent pas pour l’instant : connecte-toi et réessaie.',
     'Il PDF non è riuscito: riprova.':'Le PDF n’a pas marché : réessaie.',
     'Il PDF è pronto: {1} ({2}).':'Le PDF est prêt : {1} ({2}).',
     'Scarica il PDF':'Télécharger le PDF',
@@ -14920,6 +14941,7 @@ const DIZIONARIO_ITINERARIO={
     'Crea il PDF':'Criar o PDF',
     'Preparo il PDF…':'A preparar o PDF…',
     'Per fare il PDF serve la rete, la prima volta: collegati e riprova.':'Da primeira vez, para fazer o PDF é preciso rede: liga-te e tenta de novo.',
+    'Le foto dei compagni vanno nel PDF intere, e ora non arrivano: collegati e riprova.':'As fotos dos teus companheiros vão inteiras para o PDF, e agora não estão a chegar: liga-te e tenta de novo.',
     'Il PDF non è riuscito: riprova.':'O PDF não correu bem: tenta de novo.',
     'Il PDF è pronto: {1} ({2}).':'O PDF está pronto: {1} ({2}).',
     'Scarica il PDF':'Descarregar o PDF',
@@ -17191,88 +17213,162 @@ function renameTrip(id){
    dentro come testo normale. */
 
 /* LE FOTO ALLA MISURA GIUSTA. Le foto dei posti sono miniature di Wikimedia
-   da 400 px (vedi findPlacePhoto): poche per una copertina larga quanto lo
-   schermo, troppe per un tondo da 48. Wikimedia le prepara in misure fisse
-   (FOTO_MISURE) e chiede di usare quelle: al telefono si danno tutte
+   da 330 o 400 px (vedi findPlacePhoto): poche per una copertina larga quanto
+   lo schermo, troppe per un tondo da 48. Wikimedia le prepara solo in misure
+   fisse (FOTO_MISURE, i suoi «gradini»): al telefono si danno quelle
    (srcset) e la larghezza a cui la foto si vede (sizes), e lui scarica solo
-   quella che serve al suo schermo. E solo quando serve (loading="lazy"):
-   una scheda-foto in fondo alla fila non si scarica finche' non ci si
-   arriva. Una foto che non e' di Wikimedia resta com'e'. Se la misura
-   chiesta non c'e' (una foto piccola, che Wikimedia non ingrandisce), si
-   torna all'indirizzo di prima (fotoRotta). */
-const FOTO_MISURE=[120,250,330,500,960,1280];
+   quella che serve. E solo quando serve (loading="lazy"). Poi fotoNitide
+   chiede la misura giusta per davvero (vedi LA REGOLA DELLE FOTO NITIDE). Una
+   foto che non e' di Wikimedia resta com'e'. Se la misura chiesta non c'e',
+   si torna all'indirizzo di prima (fotoRotta). */
+/* I gradini di Wikimedia (https://w.wiki/GHai): una misura diversa risponde
+   400 («Use thumbnail sizes listed on…»). 1920 e 3840 servono ai telefoni a
+   densita' 3: la copertina di un posto su iPhone vuole piu' di 2000 pixel. */
+const FOTO_MISURE=[120,250,330,500,960,1280,1920,3840];
+/* Le misure degli originali gia' chieste a Wikimedia (vedi fotoMisure).
+   fotoNonRisponde: quando Wikimedia non ha risposto (niente rete), per un
+   minuto non si richiede: Oggi si ridisegna spesso */
+const fotoOriginali=new Map(),fotoNonRisponde={};
+/* Le foto di Wikimedia arrivano da tre indirizzi: upload.wikimedia.org (le
+   miniature e gli originali di sempre), thumb.wikimedia.org (dove Wikipedia
+   manda le miniature dall'autunno 2026, coi parametri «utm_» in fondo) e
+   commons.wikimedia.org/wiki/Special:FilePath (l'immagine di Wikidata). I
+   parametri in fondo non contano e si tolgono. Le misure nuove si chiedono a
+   upload.wikimedia.org, l'indirizzo di sempre. (Le foto sfocate su iPhone,
+   dicembre 2026: la miniatura dei Giardini del Lussemburgo era su
+   thumb.wikimedia.org, qui non si riconosceva, e la copertina mostrava la
+   miniatura da 330 px ingrandita sette volte.) */
+function fotoCoda(f){return f+(/\.svg$/i.test(f)?'.png':'');}
 function fotoWiki(src){
-  const s=String(src||'');
-  let m=/^(https:\/\/upload\.wikimedia\.org\/[^?#]+?)\/thumb\/([0-9a-f]\/[0-9a-f]{2})\/([^/]+)\/(\d+)px-([^/?#]+)$/.exec(s);
-  if(m)return {base:m[1],cartella:m[2],file:m[3],coda:m[5]};
-  m=/^(https:\/\/upload\.wikimedia\.org\/[^?#]+?)\/([0-9a-f]\/[0-9a-f]{2})\/([^/?#]+)$/.exec(s);
-  if(m)return {base:m[1],cartella:m[2],file:m[3],coda:m[3]+(/\.svg$/i.test(m[3])?'.png':'')};
+  const s=String(src||'').replace(/[?#].*$/,'');
+  let m=/^https:\/\/(?:upload|thumb)\.wikimedia\.org(\/[^?#]+?)\/thumb\/([0-9a-f]\/[0-9a-f]{2})\/([^/]+)\/(\d+)px-([^/?#]+)$/.exec(s);
+  if(m)return {base:'https://upload.wikimedia.org'+m[1],cartella:m[2],file:m[3],coda:m[5]};
+  m=/^https:\/\/(?:upload|thumb)\.wikimedia\.org(\/[^?#]+?)\/([0-9a-f]\/[0-9a-f]{2})\/([^/?#]+)$/.exec(s);
+  if(m)return {base:'https://upload.wikimedia.org'+m[1],cartella:m[2],file:m[3],coda:fotoCoda(m[3])};
+  m=/^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/([^/?#]+)$/i.exec(s);
+  if(m)return {base:'',cartella:'',file:m[1],coda:fotoCoda(m[1]),percorso:true};
   return null;
 }
-function fotoLarga(w,larg){return `${w.base}/thumb/${w.cartella}/${w.file}/${larg}px-${w.coda}`;}
+function fotoLarga(w,larg){return w.percorso?`https://commons.wikimedia.org/wiki/Special:FilePath/${w.file}?width=${larg}`:`${w.base}/thumb/${w.cartella}/${w.file}/${larg}px-${w.coda}`;}
+function fotoOriginale(w){return w.percorso?`https://commons.wikimedia.org/wiki/Special:FilePath/${w.file}`:`${w.base}/${w.cartella}/${w.file}`;}
 /* Gli attributi di un'immagine: sizes e' quanto e' larga a schermo (in px o
    vw), misure le larghezze fra cui il telefono sceglie, pigra se aspetta di
-   essere vicina allo schermo. */
+   essere vicina allo schermo. Quando il file arriva, fotoCaricata ne guarda
+   i pixel veri. Un gradino piu' largo dell'originale Wikimedia non lo fa
+   (risponde 400): se la misura dell'originale si sa gia' (fotoOriginali), i
+   gradini si fermano li' e l'ultimo e' l'originale; se no si arriva a 1280,
+   che quasi ogni foto ha, e il resto lo decide fotoNitide. */
 function fotoAttr(src,{sizes='100vw',misure=FOTO_MISURE,pigra=true}={}){
-  const w=fotoWiki(src),dopo=` decoding="async"${pigra?' loading="lazy"':''} onerror="fotoRotta(this)"`;
+  const w=fotoWiki(src),dopo=` decoding="async"${pigra?' loading="lazy"':''} onload="fotoCaricata(this)" onerror="fotoRotta(this)"`;
   if(!w)return `src="${esc(String(src||''))}"${dopo}`;
-  const media=misure[Math.min(misure.length-1,Math.floor(misure.length/2))];
-  return `src="${esc(fotoLarga(w,media))}" srcset="${esc(misure.map(n=>fotoLarga(w,n)+' '+n+'w').join(', '))}" sizes="${esc(sizes)}" data-orig="${esc(String(src))}"${dopo}`;
+  const o=fotoOriginali.get(fotoDominio(w)+'|'+w.file);
+  let cand;
+  if(o&&o.w&&typeof o.then!=='function'){
+    const ww=o.url&&w.percorso?(fotoWiki(o.url)||w):w;
+    cand=misure.filter(n=>n<o.w).map(n=>[fotoLarga(ww,n),n]);
+    if(misure.some(n=>n>=o.w))cand.push([fotoOriginale(ww),o.w]);
+  }else cand=misure.filter(n=>n<=1280).map(n=>[fotoLarga(w,n),n]);
+  if(!cand.length)cand=[[fotoLarga(w,misure[0]),misure[0]]];
+  const media=cand[Math.min(cand.length-1,Math.floor(cand.length/2))][0];
+  return `src="${esc(media)}" srcset="${esc(cand.map(([u,n])=>u+' '+n+'w').join(', '))}" sizes="${esc(sizes)}" data-orig="${esc(String(src))}"${dopo}`;
+}
+/* Una foto cambia file solo quando quello nuovo e' arrivato: un'immagine
+   che cambia indirizzo a meta' caricamento, in Safari, puo' dare l'errore di
+   quello di prima (e fotoRotta toglieva la foto buona); e intanto si vede
+   quella di prima, non il vuoto. Se il file nuovo non arriva resta quella
+   che c'e'. */
+function fotoCambia(img,url,dopo){
+  const fatto=()=>{if(!img.isConnected)return;if(img.getAttribute('src')!==url)img.src=url;img.removeAttribute('srcset');img.removeAttribute('sizes');if(dopo)dopo();};
+  if(img.getAttribute('src')===url&&!img.hasAttribute('srcset')){if(dopo)dopo();return;}
+  const pre=new Image();
+  pre.onload=fatto;pre.onerror=()=>{};
+  pre.src=url;
+}
+/* Un indirizzo che e' un'immagine: di Wikimedia, o un file .jpg, .png,
+   .webp. Il tag image di OpenStreetMap a volte e' una pagina (un album di
+   Google Foto, «photos.app.goo.gl»), e sulla copertina non si vedeva niente. */
+function fotoImmagine(url){
+  const s=String(url||'');
+  if(/^(data:image\/|blob:)/i.test(s)||fotoWiki(s))return true;
+  return /^https?:\/\/[^?#]+\.(jpe?g|png|webp|gif|avif)([?#]|$)/i.test(s);
 }
 /* Una foto che non arriva: prima l'indirizzo di prima, poi il ripiego del
    componente (il colore e l'icona del tipo), mai un'immagine rotta. */
 function fotoRotta(img){
   if(!img)return;
+  /* l'errore di un file lasciato a meta', mentre quello di adesso c'e' */
+  if(img.complete&&img.naturalWidth&&!img.dataset.troppoPiccola)return;
   const orig=img.dataset&&img.dataset.orig;
-  if(orig&&img.getAttribute('src')!==orig){img.removeAttribute('srcset');img.removeAttribute('sizes');img.src=orig;return;}
+  if(orig&&img.getAttribute('src')!==orig){img.dataset.ripiego='1';img.removeAttribute('srcset');img.removeAttribute('sizes');img.src=orig;return;}
+  const pin=img.closest('.pin');
+  if(pin&&img.closest('.g-foto')){pin.classList.remove('con-foto');img.closest('.g-foto').remove();return;}
   const lastra=img.closest('.lastra,.sp-foto,.copertina');
-  if(lastra){lastra.classList.add('senza-foto');if(lastra.dataset.tipo&&!lastra.querySelector('.s-tipo,.cp-tipo'))lastra.insertAdjacentHTML('afterbegin',`<span class="${lastra.classList.contains('copertina')?'cp-tipo':'s-tipo'}" aria-hidden="true">${ico(lastra.dataset.tipo)}</span>`);}
+  if(lastra){lastra.classList.add('senza-foto');lastra.classList.remove('cp-stampa');const sc=lastra.querySelector('.cp-scotch');if(sc)sc.remove();if(lastra.dataset.tipo&&!lastra.querySelector('.s-tipo,.cp-tipo'))lastra.insertAdjacentHTML('afterbegin',`<span class="${lastra.classList.contains('copertina')?'cp-tipo':'s-tipo'}" aria-hidden="true">${ico(lastra.dataset.tipo)}</span>`);}
   const fig=img.closest('.stampa.appiccicata');
   img.remove();
   if(fig)fig.remove();
 }
-/* LE FOTO NITIDE (correzioni dal telefono: la copertina di «Giardini del
-   Lussemburgo» era una miniatura piccola ingrandita). Con srcset il
-   telefono chiedeva 1280 px; se l'originale e' piu' piccolo Wikimedia non
-   ingrandisce e risponde di no, e fotoRotta tornava alla miniatura salvata,
-   da 320 o 400 px, stirata su tutto lo schermo. Adesso si chiede a
-   Wikimedia quanto e' grande l'originale (una domanda sola per tutte le foto
-   della schermata) e si prende la misura giusta: la larghezza a schermo per
-   la densita' dei pixel, al massimo 1600 px, sui gradini che Wikimedia
-   prepara (FOTO_MISURE; se il gradino e' piu' grande dell'originale,
-   l'originale). Se l'originale e' piu' piccolo di cosi', la foto non si
-   ingrandisce oltre la sua misura: la copertina si abbassa quanto serve
-   (non sotto i 300 px), e se non basta (o e' una scheda di Oggi) resta il
-   colore e l'icona del tipo. Senza rete (o se Wikimedia non risponde) resta
-   com'era. */
-/* fotoNonRisponde: quando Wikimedia non ha risposto (niente rete), per un
-   minuto non si richiede: Oggi si ridisegna spesso */
-const FOTO_MAX=1600,COPERTINA_MIN=300,fotoOriginali=new Map(),fotoNonRisponde={};
+/* LA REGOLA DELLE FOTO NITIDE (le foto sfocate su iPhone, dicembre 2026):
+   una foto e' nitida se ogni suo pixel copre al massimo un pixel dello
+   schermo, cioe' se la larghezza a cui e' DISEGNATA, in punti CSS, per il
+   devicePixelRatio non supera la larghezza del file in pixel. Disegnata, non
+   quella del riquadro: le foto riempiono il riquadro (object-fit:cover), e
+   una foto orizzontale in un riquadro alto si allarga finche' non ne copre
+   l'altezza (la copertina di un posto su iPhone: riquadro 390 x 524 punti,
+   una foto 3:2 si disegna larga 786, e a densita' 3 vuole 2358 pixel).
+   La regola di prima guardava solo la larghezza del riquadro, contava in
+   punti e non in pixel del telefono, e si fermava a 1280.
+   Si chiede a Wikimedia quanto e' grande l'originale (una domanda sola per
+   le foto della schermata) e si prende il gradino piu' piccolo che basta; se
+   il gradino e' piu' grande dell'originale, o non ce n'e' uno abbastanza
+   grande, l'originale. Se nemmeno l'originale basta, la foto non si
+   ingrandisce: la copertina la mostra come una stampa con lo scotch alla sua
+   misura nitida (fotoStampina), e le altre (le schede di Oggi, i tondi sulla
+   mappa, le foto appiccicate) lasciano il colore e l'icona del tipo. Senza
+   rete (o se Wikimedia non risponde) resta com'era, e quando il file arriva
+   fotoCaricata ne guarda i pixel veri. */
+function fotoServe(bw,bh,ow,oh,dpr){return Math.ceil(Math.max(bw,bh*ow/oh)*dpr);}
 function fotoDominio(w){
+  if(w.percorso)return 'commons.wikimedia.org';
   const m=/^https:\/\/upload\.wikimedia\.org\/([a-z]+)\/([a-z-]+)$/.exec(w.base);
   if(!m)return '';
   return m[2]==='commons'?'commons.wikimedia.org':m[2]+'.'+m[1]+'.org';
 }
 function fotoNomeFile(w){try{return decodeURIComponent(w.file).replace(/_/g,' ');}catch(e){return w.file.replace(/_/g,' ');}}
-/* le misure degli originali, una domanda per dominio (le risposte restano) */
+/* le misure degli originali (e il loro indirizzo), una domanda per dominio;
+   le risposte restano */
 function fotoMisure(ww){
   const perDominio={};
   ww.forEach(w=>{const d=fotoDominio(w),k=d+'|'+w.file;if(d&&!fotoOriginali.has(k)&&!(Date.now()-(fotoNonRisponde[d]||0)<60000))(perDominio[d]=perDominio[d]||[]).push(w);});
   return Promise.all(Object.entries(perDominio).map(([d,lista])=>{
     const nomi=[...new Set(lista.map(fotoNomeFile))].slice(0,50);
-    const p=fetch(`https://${d}/w/api.php?action=query&prop=imageinfo&iiprop=size&format=json&origin=*&titles=${encodeURIComponent(nomi.map(n=>'File:'+n).join('|'))}`)
+    const p=fetch(`https://${d}/w/api.php?action=query&prop=imageinfo&iiprop=size%7Curl&format=json&origin=*&titles=${encodeURIComponent(nomi.map(n=>'File:'+n).join('|'))}`)
       .then(r=>r.ok?r.json():null).then(j=>{
         const q=j&&j.query,norm={};((q&&q.normalized)||[]).forEach(x=>{norm[x.from]=x.to;});
-        const per={};Object.values((q&&q.pages)||{}).forEach(pg=>{const ii=pg.imageinfo&&pg.imageinfo[0];if(ii&&ii.width)per[pg.title]={w:ii.width,h:ii.height};});
+        const per={};Object.values((q&&q.pages)||{}).forEach(pg=>{const ii=pg.imageinfo&&pg.imageinfo[0];if(ii&&ii.width)per[pg.title]={w:ii.width,h:ii.height,url:ii.url||''};});
         lista.forEach(w=>{const t='File:'+fotoNomeFile(w);fotoOriginali.set(d+'|'+w.file,per[norm[t]||t]||null);});
       }).catch(()=>{fotoNonRisponde[d]=Date.now();lista.forEach(w=>fotoOriginali.delete(d+'|'+w.file));});
     lista.forEach(w=>{if(!fotoOriginali.has(d+'|'+w.file))fotoOriginali.set(d+'|'+w.file,p);});
     return p;
   })).then(()=>{});
 }
+/* L'originale di una foto di Wikimedia: le misure e l'indirizzo, o null. */
+function fotoOriginaleDi(w){
+  if(!w)return Promise.resolve(null);
+  const k=fotoDominio(w)+'|'+w.file;
+  return fotoMisure([w]).then(()=>Promise.resolve(fotoOriginali.get(k))).then(o=>o||null,()=>null);
+}
+/* Il file giusto per una larghezza che serve (in pixel): il gradino piu'
+   piccolo che basta, o l'originale. rw e rh sono i pixel del file. */
+function fotoScelta(w,o,serve){
+  if(o.url&&w.percorso){const d=fotoWiki(o.url);if(d)w=d;}
+  const g=FOTO_MISURE.find(n=>n>=serve);
+  const intero=!g||g>=o.w;
+  return {url:intero?fotoOriginale(w):fotoLarga(w,g),rw:intero?o.w:g,rh:intero?o.h:Math.round(g*o.h/o.w)};
+}
 function fotoNitide(root){
   if(!root||!root.querySelectorAll)return;
-  const imgs=[...root.querySelectorAll('.copertina img.cp-foto[data-orig],.stampa .lastra img[data-orig]')];
+  const imgs=[...root.querySelectorAll('img[data-orig]')];
   const ww=imgs.map(img=>fotoWiki(img.dataset.orig)).filter(Boolean);
   if(!ww.length)return;
   fotoMisure(ww).then(()=>Promise.all(imgs.map(img=>{
@@ -17283,21 +17379,70 @@ function fotoNitide(root){
 }
 function fotoAllaMisura(img,w,o){
   const cop=img.closest('.copertina');
-  if(cop)cop.style.height='';
-  const bw=img.offsetWidth,bh=img.offsetHeight;if(!bw||!bh)return;
-  const dpr=window.devicePixelRatio||1,serve=Math.min(FOTO_MAX,Math.ceil(bw*dpr));
-  /* il gradino piu' piccolo che basta (al massimo 1600: altrimenti il piu' grande sotto) */
-  const gradini=FOTO_MISURE.filter(n=>n<=FOTO_MAX),g=gradini.find(n=>n>=serve)||gradini[gradini.length-1];
-  const intero=g>=o.w,url=intero?`${w.base}/${w.cartella}/${w.file}`:fotoLarga(w,g);
-  const rw=intero?o.w:g,rh=intero?o.h:g*o.h/o.w;
-  /* piu' grande della sua misura? (le misure a schermo sono in punti) */
-  if(Math.max(bw/rw,bh/rh)>1.01){
-    const alta=cop?Math.floor(rh*cop.offsetHeight/bh):0;
-    if(cop&&bw/rw<=1.01&&alta>=COPERTINA_MIN){cop.style.height=alta+'px';}
-    /* il colore e l'icona del tipo (fotoRotta, senza tornare alla miniatura) */
-    else{img.removeAttribute('data-orig');fotoRotta(img);return;}
+  /* la stampa e' gia' alla sua misura nitida */
+  if(cop&&cop.classList.contains('cp-stampa'))return;
+  const bw=img.clientWidth,bh=img.clientHeight;if(!bw||!bh)return;
+  const dpr=window.devicePixelRatio||1;
+  const serve=fotoServe(bw,bh,o.w,o.h,dpr),x=fotoScelta(w,o,serve);
+  img.dataset.misurata='1';
+  if(x.rw<serve*.99){
+    if(cop){fotoStampina(img,cop,x.url,x.rw,x.rh);return;}
+    fotoTroppoPiccola(img);return;
   }
-  if(img.getAttribute('src')!==url){img.removeAttribute('srcset');img.removeAttribute('sizes');img.src=url;}
+  /* se il telefono ha gia' scaricato dallo srcset una misura che basta, si
+     tiene quella: niente secondo file */
+  const gia=img.complete&&img.naturalWidth?fotoPxDi(img.currentSrc,w,o):0;
+  fotoCambia(img,gia>=serve*.99?img.currentSrc:x.url);
+}
+/* Una foto che non ha i pixel per il suo riquadro: il ripiego del
+   componente, come per una foto che non arriva. */
+function fotoTroppoPiccola(img){img.removeAttribute('data-orig');img.dataset.troppoPiccola='1';fotoRotta(img);}
+/* Quanti pixel ha il file a quell'indirizzo, se e' una misura di quella foto
+   di Wikimedia (un gradino o l'originale); 0 se non si sa. */
+function fotoPxDi(url,w,o){
+  const v=fotoWiki(url);
+  if(!v||v.file!==w.file)return 0;
+  const m=/\/(\d+)px-[^/?#]+$/.exec(String(url).replace(/[?#].*$/,''))||/[?&]width=(\d+)/.exec(String(url));
+  if(m)return Math.min(Number(m[1]),o.w);
+  return /\/thumb\//.test(url)?0:o.w;
+}
+/* La foto troppo piccola per la copertina non si ingrandisce: si mostra
+   intera, alla sua misura nitida (i pixel del file divisi per la densita'),
+   come una stampa col bordo bianco e lo scotch, sopra il colore del tipo di
+   tappa (le misure le tiene il foglio di stile, .cp-stampa). Una stampa
+   piu' stretta di STAMPINA_MIN sarebbe un francobollo: allora il colore e
+   l'icona del tipo, come per le foto che mancano. */
+const STAMPINA_MIN=120;
+function fotoStampina(img,cop,url,rw,rh){
+  const dpr=window.devicePixelRatio||1,l=Math.floor(rw/dpr);
+  if(l<STAMPINA_MIN){fotoTroppoPiccola(img);return;}
+  img.dataset.misurata='1';
+  /* la stampa si fa quando il suo file c'e': prima resta la copertina */
+  fotoCambia(img,url,()=>{
+    cop.classList.add('cp-stampa');
+    img.style.setProperty('--cp-l',l+'px');img.style.setProperty('--cp-r',String(rw/rh));
+    if(!cop.querySelector('.cp-scotch'))img.insertAdjacentHTML('afterend','<i class="cp-scotch" aria-hidden="true"></i>');
+  });
+}
+/* Quando il file arriva, i suoi pixel veri, per le foto che fotoNitide non
+   misura: quelle che non sono di Wikimedia (la foto messa su OpenStreetMap),
+   che non si possono chiedere piu' grandi, e quelle tornate all'indirizzo
+   salvato (fotoRotta). Se sono piccole per il loro riquadro vale lo stesso
+   ripiego. Le altre di Wikimedia no: dopo uno srcset Safari tiene il
+   naturalWidth «corretto» per la densita' anche quando lo srcset non c'e'
+   piu' (la stessa foto, gia' arrivata: 960 pixel letti come 231), e la
+   misura vera la sa fotoNitide, dall'originale. */
+function fotoCaricata(img){
+  if(!img||img.hasAttribute('srcset'))return;
+  if(img.dataset.orig&&!img.dataset.ripiego)return;
+  /* le miniature degli elenchi non hanno un ripiego: restano */
+  if(!img.closest('.lastra,.sp-foto,.copertina,.stampa.appiccicata,.g-foto'))return;
+  const nw=img.naturalWidth,nh=img.naturalHeight,bw=img.clientWidth,bh=img.clientHeight;
+  if(!nw||!nh||!bw||!bh)return;
+  const dpr=window.devicePixelRatio||1,cop=img.closest('.copertina');
+  if(nw>=fotoServe(bw,bh,nw,nh,dpr)*.99)return;
+  if(cop){fotoStampina(img,cop,img.getAttribute('src'),nw,nh);return;}
+  fotoTroppoPiccola(img);
 }
 
 /* IL TIPO DI UNA TAPPA O DI UN POSTO, per quando la foto non c'e': un colore
@@ -17424,7 +17569,7 @@ function schedaFoto({n='',ora='',nome='',foto='',tipo=TIPI_STAMPA.posto,prima=fa
   const conFoto=!!foto;
   return `<li class="stampa${prima?' prima':''}${passata?' passata':''}" style="--r:${r}deg;--i:${i};z-index:${z}"${dataN!==''?` data-n="${dataN}"`:''}>`+
     `<button type="button" class="lastra${conFoto?'':' senza-foto'}" style="--tipo-c:${tipo.c}" data-tipo="${esc(tipo.i)}"${tocco?` onclick="${esc(tocco)}"`:''}${etichetta?` aria-label="${esc(etichetta)}"`:''}>`+
-    `${conFoto?`<img ${fotoAttr(foto,{sizes:'126px',misure:[250,330,500]})} alt="">`:`<span class="s-tipo" aria-hidden="true">${ico(tipo.i)}</span>`}`+
+    `${conFoto?`<img ${fotoAttr(foto,{sizes:'231px',misure:[250,330,500,960]})} alt="">`:`<span class="s-tipo" aria-hidden="true">${ico(tipo.i)}</span>`}`+
     `<span class="s-testo">${ora?`<span class="s-ora">${esc(ora)}</span>`:''}<span class="s-nome" translate="no">${esc(nome)}</span></span></button>`+
     `${n!==''?`<b class="s-n" aria-hidden="true">${esc(String(n))}</b>`:''}${dentro}</li>`;
 }
@@ -17499,7 +17644,7 @@ function nomiFraParole(root){
 function copertina({foto='',alt='',credito='',occhiello='',nome='',sotto='',tipo=TIPI_STAMPA.posto,sopra='',idNome=''}={}){
   const lungo=String(nome).length>9;
   return `<header class="copertina${foto?'':' senza-foto'}" style="--tipo-c:${tipo.c}" data-tipo="${esc(tipo.i)}">`+
-    `${foto?`<img class="cp-foto" ${fotoAttr(foto,{sizes:'(min-width:640px) 560px, 100vw',misure:[500,960,1280],pigra:false})} alt="${esc(alt)}">`:`<span class="cp-tipo" aria-hidden="true">${ico(tipo.i)}</span>`}`+
+    `${foto?`<img class="cp-foto" ${fotoAttr(foto,{sizes:'(min-width:640px) 790px, 202vw',misure:[500,960,1280,1920,3840],pigra:false})} alt="${esc(alt)}">`:`<span class="cp-tipo" aria-hidden="true">${ico(tipo.i)}</span>`}`+
     `<div class="cp-velo"></div>${sopra}${credito?`<p class="cp-credito">${credito}</p>`:''}`+
     `<div class="cp-titolo">${occhiello?`<p class="cp-occhiello">${esc(occhiello)}</p>`:''}<h2 class="cp-nome"${idNome?` id="${idNome}"`:''} translate="no"><span${lungo?' class="lungo"':''}>${esc(nome)}</span>${sotto?` <em>${esc(sotto)}</em>`:''}</h2></div>${STRAPPO}</header>`;
 }
@@ -17887,7 +18032,7 @@ function fotoTappa(t,a){
   return [a&&a.photo,poi&&poi.photo].find(f=>f&&fotoPlausibile(f))||'';
 }
 function htmlTappa(n,foto){
-  return foto?`<span class="g-foto"><img src="${esc(foto)}" alt="" decoding="async" onerror="var p=this.closest('.pin');if(p)p.classList.remove('con-foto');this.parentNode.remove()"></span><b>${n}</b>`:`<b>${n}</b>`;
+  return foto?`<span class="g-foto"><img ${fotoAttr(foto,{sizes:'75px',misure:[120,250]})} alt=""></span><b>${n}</b>`:`<b>${n}</b>`;
 }
 /* il nome di una tappa per VoiceOver (schede e segnaposto di Oggi): senza
    l'indirizzo, come a schermo (nomeDaMostrare) */
@@ -18081,13 +18226,14 @@ function ogDisegna(m,t,day,pts,casa){
   pts.forEach((x,n)=>{
     const foto=fotoTappa(t,x.a),poi=x.a.poiId?(t.pois||[]).find(p=>p.id===x.a.poiId):null,tipo=tipoStampa(x.a,poi);
     const prossima=!!(nx&&nx.a.id===x.a.id);
-    const mk=segno(m,ll(x),`<span class="sp-corpo" style="--k:${n+1}"><span class="sp-foto" style="--tipo-c:${tipo.c}" data-tipo="${tipo.i}">${foto?`<img ${fotoAttr(foto,{sizes:prossima?'58px':'48px',misure:[120,250]})} alt="">`:`<span class="s-tipo" aria-hidden="true">${ico(tipo.i)}</span>`}</span><b>${n+1}</b></span>`,
+    const mk=segno(m,ll(x),`<span class="sp-corpo" style="--k:${n+1}"><span class="sp-foto" style="--tipo-c:${tipo.c}" data-tipo="${tipo.i}">${foto?`<img ${fotoAttr(foto,{sizes:prossima?'87px':'72px',misure:[120,250,330]})} alt="">`:`<span class="s-tipo" aria-hidden="true">${ico(tipo.i)}</span>`}</span><b>${n+1}</b></span>`,
       {classe:'og-spilla'+(prossima?' prossima':''),nome:nomeTappa(n+1,x.a),sopra:prossima?3:2,tocco:()=>ogToccaSegno(x.i)});
     homeMapMarks.push(mk);
     const corpo=mk.getElement().firstChild;
     g.punti.push({ll:ll(x),r:prossima?31:25});
     g.corpi.push({r:prossima?31:25,peso:prossima?5:3,ancora:()=>m.project(ll(x)),posa:(a,b,ax,ay)=>{corpo.style.transform=`translate(${(a-ax).toFixed(1)}px,${(b-ay).toFixed(1)}px)`;}});
   });
+  fotoNitide(m.getContainer());
   if(casa){
     const mk=segno(m,[casa.lng,casa.lat],`<i>${ico('letto')}</i>`,{classe:'og-casa',fermo:true});
     const el=mk.getElement();el.removeAttribute('aria-hidden');el.setAttribute('role','img');el.setAttribute('aria-label',tv('L\'albergo: {1}',casa.nome));
@@ -20072,9 +20218,11 @@ async function jget(url){
   try{const r=await fetch(url,{headers:{'Accept-Language':'it,en'}});if(!r.ok)return null;return await r.json();}catch(e){return null;}
 }
 /* Da "File:Louvre.jpg" all'immagine vera e propria, ridimensionata. */
+/* La larghezza e' uno dei gradini di Wikimedia (FOTO_MISURE): 400, la misura
+   di prima, oggi risponde «400 Bad Request». */
 function commonsFileUrl(file,width){
   const f=String(file).replace(/^File:/i,'').replace(/ /g,'_');
-  return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${width||400}`;
+  return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${width||330}`;
 }
 /* Una foto serve a riconoscere il posto: se al posto dell'edificio arriva il
    logo, lo stemma, una mappa o - peggio - il ritratto di una persona che si
@@ -20129,7 +20277,7 @@ async function wikiPhotoByTitle(lang,title,lat,lng){
    tengono solo le voci che hanno delle coordinate - cioe' parlano di un posto,
    non di una persona - e che stanno davvero li' vicino. */
 async function wikiPhotoBySearch(lang,q,lat,lng){
-  const d=await jget(`https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=5&prop=pageimages%7Ccoordinates&piprop=thumbnail&pithumbsize=400&format=json&origin=*`);
+  const d=await jget(`https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=5&prop=pageimages%7Ccoordinates&piprop=thumbnail&pithumbsize=330&format=json&origin=*`);
   const pages=d&&d.query&&d.query.pages;if(!pages)return null;
   const arr=Object.values(pages).sort((a,b)=>(a.index||99)-(b.index||99));
   for(const pg of arr){
@@ -20144,18 +20292,18 @@ async function wikiPhotoBySearch(lang,q,lat,lng){
 }
 /* Cosa racconta Wikipedia proprio lì attorno: prende chi ha una foto. */
 async function wikiPhotoByGeo(lang,lat,lng,radius){
-  return firstThumb(await jget(`https://${lang}.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${lat}%7C${lng}&ggsradius=${radius||400}&ggslimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=400&format=json&origin=*`));
+  return firstThumb(await jget(`https://${lang}.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${lat}%7C${lng}&ggsradius=${radius||400}&ggslimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=330&format=json&origin=*`));
 }
 /* L'immagine ufficiale dichiarata su Wikidata (proprietà P18). */
 async function wikidataPhoto(qid){
   const d=await jget(`https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=${encodeURIComponent(qid)}&property=P18&format=json&origin=*`);
   const c=d&&d.claims&&d.claims.P18&&d.claims.P18[0];
   const f=c&&c.mainsnak&&c.mainsnak.datavalue&&c.mainsnak.datavalue.value;
-  return f?commonsFileUrl(f,400):null;
+  return f?commonsFileUrl(f,330):null;
 }
 /* Ultima rete: una qualunque foto scattata lì, dall'archivio di Commons. */
 async function commonsPhotoByGeo(lat,lng,radius){
-  return firstThumb(await jget(`https://commons.wikimedia.org/w/api.php?action=query&generator=geosearch&ggsnamespace=6&ggscoord=${lat}%7C${lng}&ggsradius=${radius||250}&ggslimit=5&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*`));
+  return firstThumb(await jget(`https://commons.wikimedia.org/w/api.php?action=query&generator=geosearch&ggsnamespace=6&ggscoord=${lat}%7C${lng}&ggsradius=${radius||250}&ggslimit=5&prop=imageinfo&iiprop=url&iiurlwidth=330&format=json&origin=*`));
 }
 async function findPlacePhoto(place,extra){
   extra=extra||{};
@@ -20169,8 +20317,15 @@ async function findPlacePhoto(place,extra){
   }
   // 2. l'immagine ufficiale su Wikidata
   if(extra.wikidata){const ph=await wikidataPhoto(extra.wikidata);if(fotoPlausibile(ph))return ph;}
-  // 3. la foto messa direttamente sul punto in OpenStreetMap - spesso e' il logo
-  if(extra.image&&/^https?:\/\//i.test(extra.image)&&fotoPlausibile(extra.image))return extra.image;
+  // 3. la foto messa direttamente sul punto in OpenStreetMap - spesso e' il logo.
+  //    A volte e' la pagina di un file di Commons (la sua immagine, allora),
+  //    a volte la pagina di un album (i Giardini del Lussemburgo: un album di
+  //    Google Foto), che non e' un'immagine e sulla copertina non si vede.
+  if(extra.image&&/^https?:\/\//i.test(extra.image)){
+    const pf=/^https?:\/\/commons\.wikimedia\.org\/wiki\/(File:[^?#]+)/i.exec(extra.image);
+    let im=extra.image;if(pf){try{im=commonsFileUrl(decodeURIComponent(pf[1]));}catch(e){im='';}}
+    if(fotoImmagine(im)&&fotoPlausibile(im))return im;
+  }
   // 4. per nome: prima la voce omonima, poi la ricerca vera e propria
   if(name){
     for(const lang of ['it','en']){
@@ -20611,11 +20766,12 @@ async function psAltreFoto(P,ex,giro){
   const el=document.getElementById('psCollage');if(!el||!foto.length)return;
   const STORTE=['-6deg','5deg','-3deg'];
   el.innerHTML=foto.map((f,i)=>`<figure class="stampa appiccicata p${i+1}" style="--f:${f.f>1.15?'4/3':'4/5'}"><i class="scotch" aria-hidden="true"></i>`+
-    `<img ${fotoAttr(f.url,{sizes:i?'170px':'220px',misure:[250,330,500]})} alt="${esc(tv('Una foto di {1}',P.nome))}">`+
+    `<img ${fotoAttr(f.url,{sizes:i?'230px':'300px',misure:[330,500,960,1280]})} alt="${esc(tv('Una foto di {1}',P.nome))}">`+
     `${f.autore?`<figcaption class="a-mano" style="--ra:${STORTE[i]}"><span><a href="${esc(f.pagina)}" target="_blank" rel="noopener">${esc(tv('foto di {1}',f.autore))}</a></span></figcaption>`:''}</figure>`).join('')+
     `<p class="ps-crediti">${esc(tv('Foto da Wikimedia Commons'))}: ${foto.map(f=>esc([f.autore,f.lic.nome].filter(Boolean).join(', '))).filter(Boolean).join(' · ')}</p>`;
   el.dataset.n=String(foto.length);
   el.hidden=false;
+  fotoNitide(el);
 }
 /* «TI PIACERA' PERCHE'…»: una riga dell'assistente, chiesta una volta sola
    per posto (e per lingua) e tenuta nel viaggio, cosi' torna uguale anche
@@ -20728,7 +20884,8 @@ function psCartina(P){
     const NS='http://www.w3.org/2000/svg',cc=m.getCanvasContainer();
     const orlo=document.createElement('div');orlo.className='og-orlo';cc.appendChild(orlo);
     const tipo=P.tipo,foto=psFoto(P,psExtraMemo.get(psChiave(P))||{});
-    segno(m,qui,`<span class="sp-corpo"><span class="sp-foto" style="--tipo-c:${tipo.c}" data-tipo="${tipo.i}">${foto?`<img ${fotoAttr(foto,{sizes:'56px',misure:[120]})} alt="">`:`<span class="s-tipo" aria-hidden="true">${ico(tipo.i)}</span>`}</span></span>`,{classe:'og-spilla prossima ps-spilla',fermo:true});
+    segno(m,qui,`<span class="sp-corpo"><span class="sp-foto" style="--tipo-c:${tipo.c}" data-tipo="${tipo.i}">${foto?`<img ${fotoAttr(foto,{sizes:'84px',misure:[120,250,330]})} alt="">`:`<span class="s-tipo" aria-hidden="true">${ico(tipo.i)}</span>`}</span></span>`,{classe:'og-spilla prossima ps-spilla',fermo:true});
+    fotoNitide(m.getContainer());
     if(!la)return;
     const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','og-tratto');svg.setAttribute('aria-hidden','true');
     svg.innerHTML='<path class="ombra"/><path class="oro'+(pr.modo==='walk'?' passi':'')+'"/>';cc.insertBefore(svg,orlo.nextSibling);
@@ -21465,9 +21622,10 @@ function renderSaved(){
   cnt.textContent=tp(t.pois.length,'{1} luogo','{1} luoghi');
   c.innerHTML=t.pois.map(p=>{
     const pd=JSON.stringify({name:p.name,lat:p.lat,lng:p.lng,address:p.address||'',type:p.type||'',hours:p.hours||'',website:p.website||'',phone:p.phone||'',photo:p.photo||''}).replace(/'/g,'&apos;').replace(/"/g,'&quot;');
-    const thumb=p.photo?`<img src="${esc(p.photo)}" style="width:52px;height:52px;border-radius:var(--r-ctl);object-fit:cover;flex-shrink:0">`:`<div style="width:52px;height:52px;border-radius:var(--r-ctl);background:var(--paper);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:var(--fs-xl)">${placeIcon(p.type,p.type)}</div>`;
+    const thumb=p.photo?`<img ${fotoAttr(p.photo,{sizes:'78px',misure:[120,250,330]})} alt="" style="width:52px;height:52px;border-radius:var(--r-ctl);object-fit:cover;flex-shrink:0">`:`<div style="width:52px;height:52px;border-radius:var(--r-ctl);background:var(--paper);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:var(--fs-xl)">${placeIcon(p.type,p.type)}</div>`;
     return `<div style="padding:var(--sp-3);border:1px solid var(--line-soft);border-radius:var(--r-ctl);margin-bottom:var(--sp-2);cursor:pointer" onclick='openPlaceInfo(${pd})'><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-3)"><div style="flex:1;min-width:0;display:flex;gap:var(--sp-2);align-items:flex-start">${thumb}<div style="flex:1;min-width:0"><span class="pri-badge ${p.priority==='essential'?'ess':'skip'}">${p.priority==='essential'?'Essenziale':'Saltabile'}</span><button class="come-testo" style="font-weight:700;margin-top:var(--sp-1)" onclick='event.stopPropagation();openPlaceInfo(${pd})'>${esc(p.name)}</button>${p.address?`<div style="font-size:var(--fs-xs);color:var(--ink-faint);margin-top:2px">${esc(p.address)}</div>`:''}${p.hours?`<div style="font-size:var(--fs-xs);color:var(--green-deep);margin-top:var(--sp-1)">🕐 ${esc(p.hours)}</div>`:''}</div></div><button class="btn btn-terziario btn-compatto" onclick="event.stopPropagation();openEditPOI(${p.id})">${ico('modifica')}${esc(tv('Modifica'))}</button></div><div class="chips" style="margin-top:var(--sp-2)"><a class="chip" onclick="event.stopPropagation()" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank"><svg class="ico" aria-hidden="true"><use href="#i-mappa"/></svg>Maps</a><a class="chip" onclick="event.stopPropagation()" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank"><svg class="ico" aria-hidden="true"><use href="#i-bussola"/></svg>Indicazioni</a>${p.website?`<a class="chip" onclick="event.stopPropagation()" href="${esc(p.website)}" target="_blank">${ico('globo')}${esc(tv('Sito'))}</a>`:''}</div></div>`;
   }).join('');
+  fotoNitide(c);
 }
 /* ===== NEL PROGRAMMA: i posti che sono gia' in time-table =====
    In "Scopri" c'erano solo i luoghi salvati, cioe' quelli cercati qui dentro:
@@ -21492,7 +21650,7 @@ function renderProgramPlaces(){
   c.innerHTML=voci.map(({a,di,d})=>{
     const poi=a.poiId?(t.pois||[]).find(x=>x.id===a.poiId):null;
     const foto=a.photo||(poi&&poi.photo)||'';
-    const thumb=foto?`<img src="${esc(foto)}" style="width:44px;height:44px;border-radius:var(--r-ctl);object-fit:cover;flex-shrink:0">`
+    const thumb=foto?`<img ${fotoAttr(foto,{sizes:'66px',misure:[120,250,330]})} alt="" style="width:44px;height:44px;border-radius:var(--r-ctl);object-fit:cover;flex-shrink:0">`
                     :`<div style="width:44px;height:44px;border-radius:var(--r-ctl);background:var(--paper);display:flex;align-items:center;justify-content:center;flex-shrink:0">${a.type==='outdoor'?'🌳':a.type==='indoor'?'🏛️':'📍'}</div>`;
     const pri=a.priority||(poi&&poi.priority)||'';
     const lbl=pri==='essential'?ico('stella')+esc(tv('Essenziale')):esc(tv(pri==='skippable'?'Saltabile':'Non indicato'));
@@ -21507,6 +21665,7 @@ function renderProgramPlaces(){
       <button class="chip chip-pri ${cls}" style="flex-shrink:0" onclick="event.stopPropagation();cyclePriority(${di},${a.id})">${lbl}</button>
     </div>`;
   }).join('');
+  fotoNitide(c);
 }
 /* Un tocco sull'etichetta gira fra i tre stati, senza aprire la scheda. */
 function cyclePriority(di,id){
@@ -21950,7 +22109,7 @@ async function fetchFamousPlaces(lat,lng,destName){
   for(let page=0;page<4;page++){
     try{
       const cp=Object.entries(cont).map(([k,v])=>`&${k}=${encodeURIComponent(v)}`).join('');
-      const url=`https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=${lat}%7C${lng}&ggsradius=10000&ggslimit=60&prop=pageimages%7Ccoordinates%7Cextracts%7Ccategories&piprop=thumbnail&pithumbsize=400&exintro=1&explaintext=1&exsentences=2&cllimit=30${cp}`;
+      const url=`https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=${lat}%7C${lng}&ggsradius=10000&ggslimit=60&prop=pageimages%7Ccoordinates%7Cextracts%7Ccategories&piprop=thumbnail&pithumbsize=330&exintro=1&explaintext=1&exsentences=2&cllimit=30${cp}`;
       const r=await fetch(url);
       const d=await r.json();
       const pages=Object.values((d.query&&d.query.pages)||{});
@@ -22039,7 +22198,8 @@ async function openFamousPlaces(t){
   renderFamousPlacesList();
 }
 function renderFamousPlacesList(){
-  document.getElementById('fpList').innerHTML=fpItems.map((p,i)=>`<label class="split-item" style="display:flex;gap:var(--sp-3);align-items:center;padding:var(--sp-2);margin-bottom:var(--sp-2)"><input type="checkbox" data-fp="${i}" onchange="onFpCheck(${i})" style="flex-shrink:0;width:20px;height:20px">${p.photo?`<img src="${esc(p.photo)}" style="width:52px;height:52px;border-radius:var(--r-ctl);object-fit:cover;flex-shrink:0">`:`<div style="width:52px;height:52px;border-radius:var(--r-ctl);background:var(--paper);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:var(--fs-xl)">🏛️</div>`}<div style="min-width:0">${p._simTo?`<div style="font-size:var(--fs-xs);color:var(--green-deep);font-weight:700;margin-bottom:2px">✨ SIMILE A ${esc(p._simTo.toUpperCase())}</div>`:''}<div style="font-weight:700;font-size:var(--fs-m)">${esc(p.name)}</div>${p.extract?`<div style="font-size:var(--fs-xs);color:var(--ink-faint);margin-top:2px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(p.extract)}</div>`:''}</div></label>`).join('');
+  document.getElementById('fpList').innerHTML=fpItems.map((p,i)=>`<label class="split-item" style="display:flex;gap:var(--sp-3);align-items:center;padding:var(--sp-2);margin-bottom:var(--sp-2)"><input type="checkbox" data-fp="${i}" onchange="onFpCheck(${i})" style="flex-shrink:0;width:20px;height:20px">${p.photo?`<img ${fotoAttr(p.photo,{sizes:'78px',misure:[120,250,330]})} alt="" style="width:52px;height:52px;border-radius:var(--r-ctl);object-fit:cover;flex-shrink:0">`:`<div style="width:52px;height:52px;border-radius:var(--r-ctl);background:var(--paper);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:var(--fs-xl)">🏛️</div>`}<div style="min-width:0">${p._simTo?`<div style="font-size:var(--fs-xs);color:var(--green-deep);font-weight:700;margin-bottom:2px">✨ SIMILE A ${esc(p._simTo.toUpperCase())}</div>`:''}<div style="font-weight:700;font-size:var(--fs-m)">${esc(p.name)}</div>${p.extract?`<div style="font-size:var(--fs-xs);color:var(--ink-faint);margin-top:2px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(p.extract)}</div>`:''}</div></label>`).join('');
+  fotoNitide(document.getElementById('fpList'));
 }
 /* Quando si spunta un posto, se in coda ai risultati (non ancora mostrati)
    c'è qualcosa di simile per categoria, lo aggiungiamo in fondo alla
@@ -30362,6 +30522,7 @@ function buildDayMap(){
       mk._n=i2+1;mk._a=a;
       dayMapSegni[a.id]=mk;
     });
+    fotoNitide(dayMapObj.getContainer());
     if(hh)segno(dayMapObj,[hh.lng,hh.lat],'<span class="vm-casa">🏠</span>',{classe:'g-albergo',nome:tv('Albergo: {1}',String(hh.name||'')),offset:20,scheda:`<strong>${esc(hh.name)}</strong>`});
     /* il percorso della giornata, nell'ordine delle tappe */
     datiMappa(dayMapObj,'percorso',[percorsoGeo(pts.map(a=>[Number(a.lng),Number(a.lat)]))]);
@@ -34072,9 +34233,12 @@ function migrateData(){
   app.trips.forEach(t=>{
     /* Le foto gia' scaricate col vecchio criterio possono essere loghi o
        stemmi: si buttano via e si lascia che vengano ricercate. Il numero di
-       versione fa ritentare anche quelle che erano rimaste senza. */
-    (t.pois||[]).forEach(p=>{if(p.photo&&!fotoPlausibile(p.photo)){p.photo='';p._photoTry=0;}});
-    (t.days||[]).forEach(d=>(d.activities||[]).forEach(a=>{if(a.photo&&!fotoPlausibile(a.photo)){a.photo='';a._photoTry=0;}}));
+       versione fa ritentare anche quelle che erano rimaste senza. Lo stesso
+       per un indirizzo che non e' un'immagine (la pagina di un album, dal tag
+       image di OpenStreetMap: fotoImmagine). */
+    const daButtare=f=>f&&(!fotoPlausibile(f)||(/^https?:/i.test(f)&&!fotoImmagine(f)));
+    (t.pois||[]).forEach(p=>{if(daButtare(p.photo)){p.photo='';p._photoTry=0;}});
+    (t.days||[]).forEach(d=>(d.activities||[]).forEach(a=>{if(daButtare(a.photo)){a.photo='';a._photoTry=0;}}));
     if(!Array.isArray(t.hotels))t.hotels=[];
     if(!Array.isArray(t.guests))t.guests=[];
     if(!Array.isArray(t.tickets))t.tickets=[];
@@ -35306,7 +35470,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-01 02:36';
+const VERSIONE_APP='2026-12-01 16:59';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
@@ -37981,34 +38145,77 @@ function libroHtml(pag,ctx,etichetta){
   const d=libroDisegno(pag,ctx);
   return `<svg class="lb-pag" viewBox="0 0 ${libroZ(d.W)} ${libroZ(d.H)}" ${etichetta?`role="img" aria-label="${esc(etichetta)}"`:'aria-hidden="true" focusable="false"'} translate="no">${libroSvgPezzi(d.els)}</svg>`;
 }
-/* Le foto delle pagine a schermo. La miniatura (480 px) basta alle pagine
-   piccole; la pagina grande (sfoglia, la pagina che si cambia) prende la
-   foto piena, se e' sul telefono. Ognuna diventa un indirizzo blob: una
-   volta sola, e la stessa foto in dieci miniature e' un file solo in
-   memoria, non dieci copie di una stringa da cinquanta kilobyte. Le piene
-   sono poche alla volta (le ultime dodici): una foto intera del rullino
-   pesa anche cinque mega. */
-const libroUrlMini=new Map(),libroUrlPiene=new Map();
+/* Le foto delle pagine a schermo, nitide (le foto sfocate su iPhone,
+   dicembre 2026): ogni foto prende il file piu' piccolo che basta alla sua
+   scatola a schermo per la densita' dello schermo (fotoServe, LA REGOLA
+   DELLE FOTO NITIDE). La miniatura (480 px) quando basta; se no la foto
+   piena, ridotta al gradino che basta (LIBRO_GRADINI): una foto intera del
+   rullino pesa anche cinque mega, e decodificata intera per una pagina larga
+   trecento punti ne occuperebbe cinquanta. Le foto dei compagni che sul
+   telefono sono solo miniature si scaricano intere dal cloud (fotoPiena, e
+   da li' restano sul telefono); senza rete resta la miniatura finche' non
+   arrivano. Per Wikimedia il gradino che basta (fotoScelta). Prima la
+   miniatura andava anche sulle pagine grandi, per le foto dei compagni, e
+   quelle di Wikimedia restavano a 330 px. Ogni foto diventa un indirizzo
+   blob una volta sola: la stessa foto in dieci pagine e' un file solo in
+   memoria, non dieci copie di una stringa da cinquanta kilobyte. */
+const LIBRO_GRADINI=[720,1080,1440,2160];
+const libroUrlMini=new Map(),libroUrlMisure=new Map(),libroMiniPx=new Map();
 function libroBlobUrl(dataUrl){try{return URL.createObjectURL(dataUrlABlob(dataUrl));}catch(e){return '';}}
-async function libroFotoUrl(f,grande){
-  if(grande&&f.piena){
-    if(libroUrlPiene.has(f.id)){const u=libroUrlPiene.get(f.id);libroUrlPiene.delete(f.id);libroUrlPiene.set(f.id,u);return u;}
-    const v=await fotoUna(f.id);
-    if(v&&v.data){
-      const u=libroBlobUrl(v.data);
-      if(u){
-        libroUrlPiene.set(f.id,u);
-        while(libroUrlPiene.size>12){const [k,vec]=libroUrlPiene.entries().next().value;libroUrlPiene.delete(k);try{URL.revokeObjectURL(vec);}catch(e){}}
-        return u;
-      }
-    }
+/* I pixel che il file deve avere per quella scatola a schermo: la pagina
+   (SVG) la disegna alla sua scala, le schermate (img) alla loro misura. 0 se
+   non e' ancora a schermo. */
+function libroPxServe(el,iw,ih){
+  let bw=0,bh=0;
+  if(el.tagName.toLowerCase()==='img'){bw=el.clientWidth;bh=el.clientHeight;}
+  else{
+    const svg=el.ownerSVGElement,vb=svg&&svg.viewBox&&svg.viewBox.baseVal,W=svg?(svg.clientWidth||svg.getBoundingClientRect().width):0;
+    if(vb&&vb.width&&W){const k=W/vb.width;bw=Number(el.getAttribute('width'))*k;bh=Number(el.getAttribute('height'))*k;}
   }
+  return bw&&bh&&iw&&ih?fotoServe(bw,bh,iw,ih,window.devicePixelRatio||1):0;
+}
+/* La foto piena ridotta a un gradino (il lato lungo), una alla volta: ognuna
+   va decodificata intera, e due insieme sono cento mega. */
+let libroRiduciCoda=Promise.resolve();
+function libroRiduci(dataUrl,lato){
+  const p=libroRiduciCoda.then(()=>fotoRidotta(dataUrl,{lato,q:0.9}));
+  libroRiduciCoda=p.catch(()=>{});
+  return p;
+}
+/* La miniatura, subito (e' sul telefono). */
+async function libroMiniUrl(f){
   if(libroUrlMini.has(f.id))return libroUrlMini.get(f.id);
-  const m=await libroMini(f);
-  const u=m?libroBlobUrl(m):'';
-  if(u)libroUrlMini.set(f.id,u);
+  const m=await libroMini(f),u=m?libroBlobUrl(m):'';
+  if(u){libroUrlMini.set(f.id,u);if(!libroMiniPx.has(f.id))libroMiniPx.set(f.id,immagineMisure(m));}
   return u;
 }
+/* Il file che basta alla scatola, se la miniatura non basta: '' se basta
+   la miniatura, o se di meglio non c'e' (senza rete). */
+async function libroFotoMeglio(f,el){
+  const mp=libroMiniPx.get(f.id)||null,iw=f.w||(mp&&mp.w),ih=f.h||(mp&&mp.h);
+  const serve=el?libroPxServe(el,iw,ih):0;
+  if(!serve||(mp&&mp.w&&mp.w>=serve*.99))return '';
+  let v=await fotoUna(f.id);
+  if(v&&!v.data&&v.percorso)v=await fotoPiena(v);
+  if(!v||!v.data)return '';
+  const lato=LIBRO_GRADINI.find(g=>g>=Math.ceil(serve*Math.max(iw,ih)/iw))||0,k=f.id+'|'+(lato||'piena');
+  if(libroUrlMisure.has(k)){const u=libroUrlMisure.get(k);libroUrlMisure.delete(k);libroUrlMisure.set(k,u);return u;}
+  const dato=lato?await libroRiduci(v.data,lato).catch(()=>''):v.data;
+  const u=dato?libroBlobUrl(dato):'';
+  if(!u)return '';
+  libroUrlMisure.set(k,u);
+  while(libroUrlMisure.size>48){const [k0,vec]=libroUrlMisure.entries().next().value;libroUrlMisure.delete(k0);try{URL.revokeObjectURL(vec);}catch(e){}}
+  return u;
+}
+/* Una foto di Wikimedia nel libro, al gradino che basta alla sua scatola. */
+async function libroFotoWiki(u,el){
+  const w=fotoWiki(u);if(!w)return u;
+  const o=await fotoOriginaleDi(w);if(!o)return u;
+  const serve=libroPxServe(el,o.w,o.h);
+  return fotoScelta(w,o,serve||330).url;
+}
+/* Le foto che stanno ancora cercando la loro misura (le prove le aspettano). */
+const libroMeglioInCorso=new Set();
 async function libroRiempi(radice,ctx,grande){
   if(!radice)return;
   /* le foto dentro le pagine (SVG, href) e quelle delle schermate (img, src) */
@@ -38016,10 +38223,16 @@ async function libroRiempi(radice,ctx,grande){
   for(const img of [...radice.querySelectorAll('image[data-ref],img[data-ref]')]){
     if(img.dataset.pronta)continue;img.dataset.pronta='1';
     const k=img.dataset.ref;
-    if(k.startsWith('w:')){metti(img,k.slice(2));continue;}
+    if(k.startsWith('w:')){
+      const pw=libroFotoWiki(k.slice(2),img).then(u=>{if(u)metti(img,u);}).finally(()=>libroMeglioInCorso.delete(pw));
+      libroMeglioInCorso.add(pw);continue;
+    }
     const f=ctx.schede.get(k);if(!f)continue;
-    const u=await libroFotoUrl(f,grande&&img.tagName.toLowerCase()!=='img');
+    const u=await libroMiniUrl(f);
     if(u)metti(img,u);
+    /* poi, se la miniatura non basta, il file giusto */
+    const pm=libroFotoMeglio(f,img).then(m=>{if(m&&img.isConnected)metti(img,m);}).catch(()=>{}).finally(()=>libroMeglioInCorso.delete(pm));
+    libroMeglioInCorso.add(pm);
   }
 }
 /* Le miniature di una griglia lunga si riempiono quando arrivano vicino
@@ -38197,49 +38410,78 @@ function libroPagineStampa(libro,parita){
   return pp;
 }
 /* Le foto che stampate a quella misura stanno sotto i 300 dpi: i pixel della
-   parte che si vede, divisi per i pollici della sua scatola. Per le foto dei
-   compagni che sul telefono sono solo miniature si contano i pixel della
-   foto piena come la manda l'app (2560 sul lato lungo), e si sa davvero
-   quando arriva. */
-function libroFotoBasse(libro,ctx){
+   parte che si vede, divisi per i pollici della sua scatola. I pixel sono
+   quelli veri del file che va nel PDF (le foto sfocate, dicembre 2026: prima
+   per le foto dei compagni si contavano 2560 pixel a occhio, e quelle di
+   Wikimedia non si guardavano). Fatto il PDF contano i file usati davvero
+   (vere: la foto e la sua scatola → i pixel); prima, quelli che si sanno: le
+   foto piene sul telefono, quelle di cui c'e' solo la miniatura (e' tutto
+   quello che c'e'), e quelle di Wikimedia di cui si sa l'originale. Le foto
+   dei compagni ancora da scaricare si sanno quando il PDF le scarica. */
+function libroFotoBasse(libro,ctx,vere){
   const out=[],pp=libroPagineStampa(libro,'');let numero=0;
   pp.forEach(pag=>{
     if(pag.tipo!=='copertina')numero++;
     const d=libroDisegno(pag,Object.assign({},ctx,{numero:0,firma:false}));
     const giro=(els)=>els.forEach(e=>{
       if(e.k==='gruppo')return giro(e.figli);
-      if(e.k!=='foto'||String(e.ref).startsWith('w:'))return;
-      const f=ctx.schede.get(e.ref);if(!f||!f.w||!f.h)return;
-      let iw=f.w,ih=f.h;
-      if(!f.misurePiene&&f.cloudId){const k=2560/Math.max(iw,ih);iw*=k;ih*=k;}
-      const ar=e.w/e.h,sw=Math.min(iw,ih*ar),dpi=sw/(e.w/25.4);
+      if(e.k!=='foto')return;
+      const px=libroPxFile(e,ctx,vere);if(!px||!px.w||!px.h)return;
+      const ar=e.w/e.h,sw=Math.min(px.w,px.h*ar),dpi=sw/(e.w/25.4);
       if(dpi<LIBRO_DPI-0.5)out.push({pagina:pag.tipo==='copertina'?0:numero,ref:e.ref,dpi:Math.round(dpi)});
     });
     giro(d.els);
   });
   return out;
 }
+function libroChiaveFile(ref,wMm,hMm){return ref+'|'+Math.round(wMm*10)+'|'+Math.round(hMm*10);}
+/* I pixel per i 300 dpi di una scatola (in mm) che la foto riempie, coperta
+   come a schermo: la foto si allarga finche' non ne copre anche l'altezza. */
+function libroPxStampa(wMm,hMm,ow,oh){return Math.ceil(Math.max(wMm,hMm*ow/oh)/25.4*LIBRO_DPI);}
+/* I pixel del file che va (o e' andato) nel PDF, se si sanno. */
+function libroPxFile(e,ctx,vere){
+  const k=String(e.ref),kf=libroChiaveFile(k,e.w,e.h);
+  if(vere&&vere.has(kf))return vere.get(kf);
+  if(k.startsWith('w:')){
+    const w=fotoWiki(k.slice(2));if(!w)return null;
+    const o=fotoOriginali.get(fotoDominio(w)+'|'+w.file);
+    if(!o||!o.w)return null;
+    const x=fotoScelta(w,o,libroPxStampa(e.w,e.h,o.w,o.h));return {w:x.rw,h:x.rh};
+  }
+  const f=ctx.schede.get(k);if(!f||!f.w||!f.h)return null;
+  return f.misurePiene||!f.cloudId?{w:f.w,h:f.h}:null;
+}
 /* Una foto per il PDF: la parte che si vede, ritagliata come a schermo
    (riempie la scatola, centrata), ridotta ai 300 dpi della sua misura e mai
-   ingrandita. La foto piena dei compagni si scarica qui, se c'e' rete. */
-async function libroImmagineDa(ref,ctx){
+   ingrandita. Sempre dal file piu' grande che c'e' (le foto sfocate,
+   dicembre 2026): la foto piena del telefono (l'originale, per quelle del
+   rullino), quella piena dei compagni dal cloud, e per Wikimedia la misura
+   che basta ai 300 dpi della scatola (un gradino, o l'originale se e' piu'
+   piccolo; prima 1280, poco per una pagina intera). Mai la miniatura che sta
+   sul telefono quando c'e' di meglio: se la foto piena di un compagno non
+   arriva, il PDF si ferma e lo dice (libroCreaPdfOra). */
+async function libroImmagineDa(ref,ctx,wMm,hMm){
   if(ref.startsWith('w:')){
-    const u=ref.slice(2),w=fotoWiki(u),grande=w?fotoLarga(w,1280):u;
-    let r=await fetch(grande,{mode:'cors'}).catch(()=>null);
-    if((!r||!r.ok)&&w)r=await fetch(`${w.base}/${w.cartella}/${w.file}`,{mode:'cors'}).catch(()=>null);
-    return r&&r.ok?createImageBitmap(await r.blob()):null;
+    const u=ref.slice(2),w=fotoWiki(u);
+    const prendi=async url=>{const r=await fetch(url,{mode:'cors'}).catch(()=>null);return r&&r.ok?createImageBitmap(await r.blob()):null;};
+    if(!w)return prendi(u);
+    const o=await fotoOriginaleDi(w);
+    if(o)return (await prendi(fotoScelta(w,o,libroPxStampa(wMm,hMm,o.w,o.h)).url))||prendi(fotoOriginale(w));
+    return (await prendi(fotoOriginale(w)))||prendi(u);
   }
   const f=ctx.schede.get(ref);if(!f)return null;
   let v=await fotoUna(f.id);if(!v)return null;
-  if(!v.data&&v.percorso)v=await fotoPiena(v);
+  if(!v.data&&v.percorso){v=await fotoPiena(v);if(!v.data){const e=new Error('foto piena non arrivata');e.fotoPiena=true;throw e;}}
   const src=v.data||v.mini;if(!src)return null;
   return createImageBitmap(await (await fetch(src)).blob(),{imageOrientation:'from-image'});
 }
 async function libroJpeg(pdf,ref,wMm,hMm,ctx){
   let bm=null;
-  try{bm=await libroImmagineDa(ref,ctx);}catch(e){console.log('Foto del libro non letta:',ref,e);}
+  try{bm=await libroImmagineDa(ref,ctx,wMm,hMm);}catch(e){if(e&&e.fotoPiena)throw e;console.log('Foto del libro non letta:',ref,e);}
   ctx.fotoFatte=(ctx.fotoFatte||0)+1;if(ctx.avanza)ctx.avanza();
   if(!bm)return null;
+  /* i pixel veri del file usato, per l'avviso dei 300 dpi */
+  if(ctx.pxVeri)ctx.pxVeri.set(libroChiaveFile(ref,wMm,hMm),{w:bm.width,h:bm.height});
   const ar=wMm/hMm,iw=bm.width,ih=bm.height;
   let sw=iw,sh=iw/ar;if(sh>ih){sh=ih;sw=ih*ar;}
   const tw=Math.max(1,Math.min(Math.round(sw),Math.ceil(wMm/25.4*LIBRO_DPI))),th=Math.max(1,Math.round(tw/ar));
@@ -38262,6 +38504,7 @@ async function libroCreaPdf(t,libro,{parita='2',avanza=null}={}){
   const pdf=new PdfLibro(),F=LIBRO_FORMATI[ctx.formato]||LIBRO_FORMATI.quadrato,pagine=libroPagineStampa(libro,parita);
   ctx.pdfCar={};Object.entries(car).forEach(([k,c])=>{ctx.pdfCar[k]={info:c.info,font:pdf.carattere(c.ps,c.buf)};});
   ctx.immagine=(ref,w,h)=>libroJpeg(pdf,ref,w,h,ctx);
+  ctx.pxVeri=new Map();
   const fotoTot=pagine.reduce((n,p)=>n+(p.foto||[]).filter(k=>k&&!ctx.fuori(k)).length,0);
   let i=0;
   ctx.avanza=()=>{if(avanza)avanza({pagina:i,pagine:pagine.length,foto:Math.min(ctx.fotoFatte||0,fotoTot),fotoTot});};
@@ -38277,8 +38520,11 @@ async function libroCreaPdf(t,libro,{parita='2',avanza=null}={}){
     await new Promise(r=>setTimeout(r,0));
   }
   ctx.avanza();
+  /* le foto sotto i 300 dpi, contate sui file usati davvero */
+  libroPdfBasse=libroFotoBasse(libro,ctx,ctx.pxVeri);
   return pdf.fine({titolo:libro.titolo||libroTitoloDi(t),lingua:linguaScelta()});
 }
+let libroPdfBasse=null;
 /* Chi ha fatto le foto di Wikimedia messe nel libro: si chiede una volta,
    e resta nel libro (libro.crediti), cosi' la pagina dei crediti si scrive
    anche senza rete. */
@@ -39018,7 +39264,13 @@ async function libroPdfDisegna(){
      le foto dei compagni da scaricare, il limite e la firma del piano
      gratuito. */
   const ctx=await libroContesto(t,l);
-  const basse=libroFotoBasse(l,ctx),av=[];
+  /* per le foto di Wikimedia la misura dell'originale, che si chiede */
+  const ww=libroFotoUsate(l,ctx).filter(k=>k.startsWith('w:')).map(k=>fotoWiki(k.slice(2))).filter(Boolean);
+  if(ww.length)await fotoMisure(ww).catch(()=>{});
+  libroPdfAvvisi(t,l,ctx,libroPdfPronto&&libroPdfBasse?libroPdfBasse:libroFotoBasse(l,ctx));
+}
+function libroPdfAvvisi(t,l,ctx,basse){
+  const n=libroContate(l),premium=!!app.premium,av=[];
   if(!premium&&n>LIBRO_GRATIS)av.push(tp(n-LIBRO_GRATIS,'Col piano gratuito il PDF arriva a {2} pagine: togli {1} pagina, o passa a Premium.','Col piano gratuito il PDF arriva a {2} pagine: togli {1} pagine, o passa a Premium.',LIBRO_GRATIS));
   if(basse.length){
     /* dove sono: «la copertina, pagine 3 e 7» (una pagina sola al singolare) */
@@ -39027,7 +39279,7 @@ async function libroPdfDisegna(){
     if(num.length)dove.push(tp(num.length,'pagina {2}','pagine {2}',elenco(num)));
     av.push(tp(basse.length,'{1} foto verrebbe meno nitida, sotto i 300 punti per pollice: {2}. Mettila più piccola, o scegline una più grande.','{1} foto verrebbero meno nitide, sotto i 300 punti per pollice: {2}. Mettile più piccole, o scegline di più grandi.',dove.join(', ')));
   }
-  const daScaricare=libroFotoUsate(l,ctx).map(k=>ctx.schede.get(k)).filter(f=>f&&!f.piena&&f.cloudId).length;
+  const daScaricare=libroPdfPronto?0:libroFotoUsate(l,ctx).map(k=>ctx.schede.get(k)).filter(f=>f&&!f.piena&&f.cloudId).length;
   if(daScaricare)av.push(tp(daScaricare,'{1} foto dei compagni si scarica intera mentre si fa il PDF: serve la rete.','{1} foto dei compagni si scaricano intere mentre si fa il PDF: serve la rete.'));
   if(!premium)av.push(tv('Sull\'ultima pagina c\'è la firma «Creato con GeppGo»: col Premium no.'));
   const a=document.getElementById('lbdAvvisi');
@@ -39046,6 +39298,7 @@ function libroPdfStato(stato,x){
   const s=document.getElementById('lbdStato'),az=document.getElementById('lbdAzioni'),bar=document.getElementById('lbdBarra');if(!s||!az)return;
   if(bar){bar.hidden=stato!=='lavoro';if(stato!=='lavoro')bar.style.setProperty('--fatto','0%');}
   s.textContent=stato==='prepara'?tv('Preparo il PDF…'):stato==='rete'?tv('Per fare il PDF serve la rete, la prima volta: collegati e riprova.')
+    :stato==='compagni'?tv('Le foto dei compagni vanno nel PDF intere, e ora non arrivano: collegati e riprova.')
     :stato==='rotto'?tv('Il PDF non è riuscito: riprova.'):stato==='lavoro'?(x||''):libroPdfPronto?tv('Il PDF è pronto: {1} ({2}).',libroPdfPronto.name,pesoLeggibile(libroPdfPronto.size)):'';
   if(stato==='lavoro')return;
   az.innerHTML=libroPdfPronto
@@ -39074,7 +39327,9 @@ async function libroCreaPdfOra(){
     const blob=await libroCreaPdf(t,l,{parita:l.parita==='1'?'':(l.parita||'2'),avanza:libroPdfAvanza});
     libroPdfPronto=new File([blob],libroNomeFile(t,l),{type:'application/pdf'});
     libroPdfStato('');
-  }catch(e){console.log('PDF del fotolibro non riuscito:',e);libroPdfStato('rotto');}
+    /* gli avvisi di nuovo, coi pixel veri delle foto messe nel PDF */
+    libroContesto(t,l).then(ctx=>libroPdfAvvisi(t,l,ctx,libroPdfBasse||[])).catch(()=>{});
+  }catch(e){console.log('PDF del fotolibro non riuscito:',e);libroPdfStato(e&&e.fotoPiena?'compagni':'rotto');}
   finally{libroPdfInCorso=false;}
 }
 async function libroConsegnaPdf(){

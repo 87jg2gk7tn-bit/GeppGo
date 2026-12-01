@@ -290,7 +290,12 @@ const scheda = p => p.evaluate(() => {
       ok(`4. ${lingua}: «Un po' di storia» da Wikipedia in quella lingua, corta con «continua», e il link`, w.storia.startsWith(`[${lingua}]`) && w.corta && new RegExp(`${lingua}\\.wikipedia\\.org`).test(w.wiki), w.storia.slice(0, 40));
       ok(`4. ${lingua}: il credito della foto in copertina, da Commons`, /Copertina/.test(w.credito) && /CC BY-SA 4\.0/.test(w.credito), w.credito);
       ok(`4. ${lingua}: tre altre foto appiccicate, con «foto di …» a mano, pigre, e i crediti sotto`, w.foto === 3 && w.etichette.every(e => /Fotografo/.test(e)) && w.pigre && /Wikimedia Commons/.test(w.crediti) && /CC BY-SA/.test(w.crediti), JSON.stringify(w.etichette));
-      ok(`4. ${lingua}: la copertina alla misura dello schermo (le misure di Wikimedia, sizes)`, /500px-/.test(w.srcset || '') && /960px-/.test(w.srcset || '') && /1280px-/.test(w.srcset || '') && /560px/.test(w.sizes || ''), (w.sizes || '') + ' · ' + (w.srcset || '').slice(0, 80));
+      /* sizes e' la larghezza a cui la foto e' disegnata: riempie la
+         copertina alta (object-fit:cover), e una foto orizzontale sul
+         telefono si disegna larga due volte lo schermo (le foto sfocate su
+         iPhone, dicembre 2026; prima 560px e 100vw, la larghezza del
+         riquadro). Il resto lo decide fotoNitide, con le misure vere. */
+      ok(`4. ${lingua}: la copertina alla misura a cui la foto è disegnata (le misure di Wikimedia, sizes)`, /500px-/.test(w.srcset || '') && /960px-/.test(w.srcset || '') && /1280px-/.test(w.srcset || '') && /202vw/.test(w.sizes || '') && /790px/.test(w.sizes || ''), (w.sizes || '') + ' · ' + (w.srcset || '').slice(0, 80));
       ok(`4. ${lingua}: gli orari di OpenStreetMap di oggi`, /09:00–17:00/.test(w.orari), w.orari.slice(0, 120));
       /* una volta per posto: riaprendo, niente si richiede */
       const prima = Object.assign({}, p.__conta);

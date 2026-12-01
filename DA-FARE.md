@@ -2312,6 +2312,72 @@ due); i colori della mappa nei due temi; la testata di giorno, di sera e
 con la pioggia; l'ultimo giorno con un umore lungo; una giornata con più
 tappe da non perdere; la copertina di una tappa con la foto di Wikipedia.
 
+### Le foto sfocate su iPhone (1 dicembre 2026): la causa vera
+
+La copertina della scheda dei Giardini del Lussemburgo (viaggio Parigi 26)
+restava sfocata sull'iPhone anche con la correzione di novembre (versione
+2026-11-29 14:56). I numeri, misurati come su un iPhone (WebKit, 390 × 844,
+`devicePixelRatio` 3):
+- la foto salvata e caricata era
+  `https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/LuxembourgMontparnasse.JPG/330px-LuxembourgMontparnasse.JPG?utm_source=it.wikipedia.org&utm_campaign=api&utm_content=thumbnail`:
+  la miniatura che il riassunto di Wikipedia (`page/summary`) manda ora da
+  `thumb.wikimedia.org`, coi parametri «utm_» in fondo;
+- il file arrivato: 330 × 221 pixel (41.686 byte); il riquadro della foto
+  390 × 524 punti (la copertina è 390 × 468, la foto il 112%), e con
+  `object-fit:cover` la foto disegnata larga 783 punti: a densità 3 ne
+  servivano 2348 × 1572. Ingrandita sette volte;
+- l'originale è 3872 × 2592 (Commons): il gradino giusto è 3840;
+- la service worker non c'entra (le foto di Wikimedia non le tiene), e il
+  viaggio non aveva l'indirizzo di una miniatura vecchia di `upload`: era
+  quello nuovo, che l'app non riconosceva.
+
+La causa vera erano due cose insieme. `fotoWiki` riconosceva solo
+`upload.wikimedia.org` senza niente in fondo: con `thumb.wikimedia.org` e i
+parametri la foto restava quella salvata, e `fotoNitide` non la guardava
+nemmeno. E anche con l'indirizzo giusto la misura si sceglieva sulla
+larghezza del riquadro (390), non su quella a cui la foto è disegnata (783),
+contando in punti invece che in pixel del telefono, e fermandosi a 1280. In
+più Wikimedia oggi fa le miniature **solo nei suoi gradini** (20, 40, 60,
+120, 250, 330, 500, 960, 1280, 1920, 3840: https://w.wiki/GHai): le
+ricerche dell'app chiedevano 400 px, che ora risponde «400 Bad Request»
+(provato), e le miniature degli elenchi, che usavano l'indirizzo salvato
+così com'era, restavano rotte. Ora le ricerche chiedono 330.
+
+Cosa costa: la copertina di un posto, su un iPhone a densità 3, con una
+foto orizzontale chiede il gradino da 3840 px (1–3 MB a foto, la prima
+volta che si apre la scheda; poi resta nella memoria del browser). È il
+prezzo della regola: col gradino da 1920 la foto sarebbe ingrandita di un
+quarto. Le schede di Oggi chiedono 960, i segnaposto 250 o 330.
+
+Due cose scoperte in WebKit, per chi tocca queste funzioni:
+- **dopo uno `srcset`, `naturalWidth` resta «corretto per la densità» anche
+  quando lo `srcset` non c'è più** e l'indirizzo è lo stesso (un file da
+  960 pixel letto come 231): per le foto di Wikimedia i pixel veri li sa
+  `fotoNitide` dall'originale, e `fotoCaricata` guarda `naturalWidth` solo
+  per le altre (e per quelle tornate all'indirizzo salvato);
+- **un'immagine che cambia indirizzo a metà caricamento può dare l'errore
+  di quello di prima**: `fotoRotta` toglieva la foto buona. Ora il file
+  nuovo si carica a parte e si scambia quando è arrivato (`fotoCambia`), e
+  `fotoRotta` ignora l'errore se la foto di adesso c'è.
+
+E una foto sbagliata trovata per strada: il tag `image` di OpenStreetMap
+del punto più vicino al centro dei Giardini era
+`https://photos.app.goo.gl/E5v8CXRzUTqf2na37`, un album di Google Foto e non
+un'immagine. Ora la ricerca prende solo immagini (`fotoImmagine`; la pagina
+di un file di Commons diventa la sua immagine), e all'avvio le foto salvate
+che non sono immagini si buttano e si ricercano.
+
+Nel fotolibro: a schermo la miniatura da 480 px non basta più alle pagine
+grandi (una pagina larga 352 punti ne vuole 1056): si usa la foto piena
+ridotta a un gradino (720, 1080, 1440, 2160), e quella dei compagni si
+scarica dal cloud quando serve, e resta sul telefono. Nel PDF la miniatura
+non va mai: se la foto piena di un compagno non arriva il PDF si ferma e lo
+dice. Le foto di Wikimedia vanno al gradino per i 300 dpi (prima 1280: a
+pagina intera erano 158 dpi). L'avviso dei 300 dpi si conta sui pixel
+veri: prima del PDF quelli che si sanno (anche gli originali di Wikimedia,
+che prima non si guardavano), dopo quelli del file messo nel PDF (prima le
+foto dei compagni si stimavano 2560 px a occhio).
+
 ### Fotolibro (30 novembre 2026): a che punto è
 
 Il libro del viaggio: ognuno fa il suo, lo sfoglia, lo stampa con la
@@ -2348,9 +2414,10 @@ permessi, 19 controlli).
   ritagliata come a schermo e ridotta alla sua misura stampata a 300 punti
   per pollice, mai ingrandita: oltre i 300 dpi una tipografia non vede
   differenza, e il file pesa la metà. Quelle che restano sotto i 300 il
-  foglio della stampa le dice, con la pagina. Le foto dei compagni sul
-  telefono sono miniature: la piena (2560 px) si scarica mentre si fa il PDF,
-  e il foglio dice che serve la rete.
+  foglio della stampa le dice, con la pagina, contate sui pixel veri del
+  file usato (dicembre 2026: vedi «Le foto sfocate su iPhone»). Le foto dei
+  compagni sul telefono sono miniature: la piena si scarica mentre si fa il
+  PDF, e il foglio dice che serve la rete; se non arriva il PDF si ferma.
 - **Il colore in stampa.** Il PDF è in RGB, coi colori come a schermo, e
   senza profilo di stampa (non è un PDF/X): i servizi di stampa online di
   solito lo convertono da soli, ma una tipografia che vuole PDF/X-1a o CMYK

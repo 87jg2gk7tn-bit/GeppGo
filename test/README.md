@@ -1749,15 +1749,67 @@ trascinamenti veri della fila li fa `prova-oggi` 4, in Chromium.
 5. le foto che sono mappe, stemmi, schemi, loghi o SVG si scartano; il
    check-out mostra il colore e il letto, o la foto dell'albergo;
 6. le foto nitide: un Wikimedia finto che sa quanto sono grandi gli
-   originali, fa le miniature solo più piccole (più grandi: errore, come
-   quello vero) e le foto grandi quanto dice il nome. Nessuna foto più
-   grande della sua misura, il gradino giusto per lo schermo, la copertina
-   più bassa o il colore del tipo per una foto piccola.
+   originali, fa le miniature solo nei suoi gradini e solo più piccole
+   (un'altra larghezza, o più grandi: errore, come quello vero) e le foto
+   grandi quanto dice il nome. Dal 1° dicembre con la regola delle foto
+   nitide: nessuna foto disegnata più larga dei suoi pixel divisi per la
+   densità dello schermo (con `object-fit:cover` si conta la larghezza a
+   cui è disegnata, non quella del riquadro), il gradino che serve alla
+   copertina anche oltre i 1600 px, la stampa con lo scotch alla misura
+   nitida per un originale troppo piccolo (al posto della copertina più
+   bassa), il colore del tipo per uno minuscolo.
 
 Controprova (29 novembre), sul codice di prima: `prova-iphone` 14/18 (la
 fila intoccabile), `prova-mappe` 2 4/7 (la foto virata), e
 `prova-dal-telefono` boccia la fascia, l'adesivo a capo, l'adesivo coperto
 e la copertina con la miniatura da 320 px ingrandita due volte e mezzo.
+
+## Le foto nitide su iPhone (dicembre 2026)
+
+```sh
+node test/prova-nitide.js           # con WebKit; o solo alcune parti: node test/prova-nitide.js 2 3
+```
+
+La copertina dei Giardini del Lussemburgo era sfocata sull'iPhone (la
+diagnosi coi numeri sta in `DA-FARE.md`). La regola: una foto è nitida se
+la larghezza a cui è disegnata, in punti, per il `devicePixelRatio` non
+supera i pixel del file. `prova-nitide` gira in **WebKit** come un iPhone
+(390 × 844, densità 3, tocco), con l'app in http dal server di
+`rete-finta.js` e un **Wikimedia finto** (`wikimedia-finto.js`) che fa come
+quello vero: le miniature solo nei suoi gradini (un'altra larghezza
+risponde 400), mai più grandi dell'originale, da `upload` e da `thumb`
+(coi parametri «utm_»), `Special:FilePath`, e l'API con misure, indirizzi,
+foto intorno a un punto e autori. I pixel si leggono dal file arrivato,
+decodificato di nuovo nella pagina:
+
+1. Oggi: le schede-foto (la fila si scorre: le schede fuori dallo schermo
+   arrivano quando ci si avvicina) e i tondi sulla mappa;
+2. le copertine: la tappa dei Giardini salvata come miniatura di
+   `thumb.wikimedia.org` chiede il gradino da 3840 ed è nitida; così una
+   salvata col vecchio indirizzo da 400 px, una di Wikidata e una verticale
+   (a cui basta 1280); nessuna misura fuori dai gradini;
+3. un originale troppo piccolo: la stampa con lo scotch alla sua misura
+   nitida sopra il colore del tipo; uno minuscolo: il colore e l'icona;
+4. le foto appiccicate della scheda e le miniature degli elenchi;
+5. il fotolibro da sfogliare: le proprie foto, quella di un compagno (sul
+   telefono solo la miniatura: si scarica intera, e resta), quella di
+   Wikimedia;
+6. nessun errore in pagina.
+
+Il Wikimedia finto va posato **prima** che l'app parta (`apriPagina`
+accetta `prima`, una funzione con la pagina): se arriva dopo, l'app ha già
+chiesto, ha preso il silenzio per «senza rete» e per un minuto non richiede.
+`prova-fotolibro-pdf` 8 fa la parte del PDF (la foto piena dei compagni,
+mai la miniatura, il gradino di Wikimedia per i 300 dpi, l'avviso sui
+pixel veri) e `prova-dal-telefono` 6 la regola in Chromium a 320, 390 e 430
+px.
+
+Controprova (1° dicembre), sul codice di prima (8683e0c): `prova-nitide`
+4/16 (la copertina dei Giardini a 330 px disegnata larga 782 punti, 1280 al
+posto di 3840, niente stampa, la miniatura da 480 nel libro),
+`prova-dal-telefono` 6 2/5, `prova-fotolibro-pdf` 8 1/5 (il PDF fatto con
+la miniatura del compagno, la foto di Wikimedia a 158 dpi, nessun avviso
+sui pixel veri).
 
 ## Il fotolibro (novembre 2026)
 
@@ -1850,7 +1902,12 @@ scatole, testo, immagini disegnate, la tabella xref):
    alla pagina (i caratteri), quindi l'app si apre in http dal server di
    `rete-finta.js`, come sul sito, e senza service worker, che chiederebbe
    exifr alla CDN vera. Senza WebKit installato (`npx playwright install
-   webkit`) il gruppo si salta, e su GitHub conta come sbagliato.
+   webkit`) il gruppo si salta, e su GitHub conta come sbagliato;
+8. le foto alla risoluzione più alta che c'è (dicembre 2026): la foto di un
+   compagno che sul telefono è solo una miniatura va nel PDF intera, dal
+   cloud (un cloud finto quanto basta a `fotoPiena`); se non arriva il PDF
+   si ferma e lo dice; quella di Wikimedia al gradino per i 300 dpi; e
+   l'avviso dei 300 dpi sui pixel veri, prima e dopo il PDF.
 
 `supabase-prova-libri.sql`: ognuno legge e scrive solo il suo libro, una
 riga per persona e per viaggio; un compagno non vede un libro non

@@ -338,7 +338,7 @@ const MISURA = nomi => {
    - opzioni: quelle di Playwright per la pagina (reducedMotion, ...);
    - esri: come risponde Esri (test/esri-finto.js: { giu }, { rifiuta }...);
      false se la prova lo fa da se'. */
-async function apriPagina(browser, { lingua = 'it', larghezza = 390, altezza = 844, viaggi, tema = 'chiaro', valigia = false, chiave = 'breve', attesa = 300, errori, opzioni = {}, indirizzo = APP, esri = {}, senzaCaratteri = false } = {}) {
+async function apriPagina(browser, { lingua = 'it', larghezza = 390, altezza = 844, viaggi, tema = 'chiaro', valigia = false, chiave = 'breve', attesa = 300, errori, opzioni = {}, indirizzo = APP, esri = {}, senzaCaratteri = false, prima = null } = {}) {
   const page = await browser.newPage(Object.assign({ viewport: { width: larghezza, height: altezza } }, opzioni));
   if (errori) page.on('pageerror', e => errori.push(`PAGEERROR(${lingua}${tema === 'scuro' ? ', scuro' : ''}): ` + e.message.split('\n')[0]));
   page.on('dialog', d => d.dismiss().catch(() => {}));
@@ -351,6 +351,10 @@ async function apriPagina(browser, { lingua = 'it', larghezza = 390, altezza = 8
      versioni dell'app che li chiedono diversi (la disposizione, non il
      disegno delle lettere) */
   if (senzaCaratteri) await page.route(/fonts\.(googleapis|gstatic)\.com/, ro => ro.abort());
+  /* prima: le rotte di chi prova, posate prima che l'app parta (per esempio
+     un Wikimedia finto: se arriva dopo, l'app ha gia' chiesto e preso il
+     silenzio per «senza rete») */
+  if (prima) await prima(page);
   await page.clock.install({ time: giornoA(0) });
   await page.addInitScript(([vv, val, l, scuro, k]) => {
     if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); localStorage.clear();

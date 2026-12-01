@@ -189,7 +189,12 @@ const box = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); i
       const d = document.createElement('div'); d.innerHTML = html; const img = d.querySelector('img');
       return { srcset: img.getAttribute('srcset'), sizes: img.getAttribute('sizes'), lazy: img.getAttribute('loading') };
     });
-    ok('2. le foto delle schede si scaricano alla misura della scheda (srcset di Wikimedia, sizes 126px) e solo quando ci si arriva', /250px-/.test(misure.srcset || '') && /500px-/.test(misure.srcset || '') && misure.sizes === '126px' && misure.lazy === 'lazy', JSON.stringify(misure));
+    /* sizes e' la larghezza a cui la foto e' disegnata, non quella della
+       scheda: la foto la riempie (object-fit:cover) e una foto orizzontale
+       in una scheda alta 154 punti si disegna larga 231 (le foto sfocate su
+       iPhone, dicembre 2026; prima sizes era 126px, e a densita' 3 non c'era
+       il gradino da 960) */
+    ok('2. le foto delle schede si scaricano alla misura a cui sono disegnate nella scheda (srcset di Wikimedia fino a 960, sizes 231px) e solo quando ci si arriva', /250px-/.test(misure.srcset || '') && /500px-/.test(misure.srcset || '') && /960px-/.test(misure.srcset || '') && misure.sizes === '231px' && misure.lazy === 'lazy', JSON.stringify(misure));
     err.push(...p.__errori);
     await p.close();
     /* Riduci movimento: niente animazioni */
