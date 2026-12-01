@@ -1694,6 +1694,28 @@ c'era (su GitHub il lavoro della copia ha il suo Postgres).
 
 ## Le anteprime di stile
 
+### Le copertine del fotolibro (dicembre 2026)
+
+```sh
+node test/fai-le-copertine.js     # rifà la pagina
+node test/prova-copertine.js      # e la prova
+```
+
+`anteprime/copertine.html` non è l'app: le copertine del fotolibro in sei
+stili (il Manifesto in tre varianti e senza sagoma) e una doppia pagina,
+coi dati di esempio del Giappone. Non esce in rete (caratteri del PDF del
+libro e foto accanto alla pagina), quindi sta in `npm test`. A 320, 390 e
+430 px: si apre senza errori, coi caratteri e tutte le foto; ogni
+copertina è quadrata, intera e a tutta larghezza (viewBox 200 × 200, in
+millimetri), la doppia pagina 400 × 200, la pagina non scorre di lato. A
+390 anche la stampa: nessuna linea sotto il mezzo punto (0,18 mm), nessuna
+scritta sotto gli 8 punti, una copertina per pagina di 20 × 20 cm; tutti
+gli stili col nome sopra, la firma comune (il nome in Fraunces, la frase in
+corsivo, il percorso d'oro tratteggiato), i crediti in fondo, niente Esri;
+e che la pagina sia quella del generatore (si rifà da lì, non a mano).
+
+### Le tre anteprime di novembre
+
 ```sh
 node test/anteprime-dal-vivo.js              # controlli e pezzi di mappa
 node test/anteprime-dal-vivo.js controlli    # solo i controlli

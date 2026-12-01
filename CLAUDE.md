@@ -84,7 +84,13 @@ quel file è la memoria.
   `fai-il-sito.js`), e si guardano con `node test/anteprime-dal-vivo.js`,
   che esce in rete apposta e non fa parte di `npm test`. Cosa c'è dentro, da
   dove vengono mappa e foto e quanti pezzi di mappa costano sta in
-  `DA-FARE.md`.
+  `DA-FARE.md`. `anteprime/copertine.html` (dicembre 2026) sono le
+  copertine del fotolibro in sei stili e una doppia pagina, da approvare:
+  SVG in millimetri coi caratteri del PDF del libro (`../caratteri/`),
+  senza rete, stampabili a 20 × 20 cm. Si rifà con
+  `node test/fai-le-copertine.js`, mai a mano; la prova
+  `test/prova-copertine.js` (in `npm test`) guarda che si apra senza errori,
+  che le copertine restino quadrate e che sia quella del generatore.
 - **Backend: Supabase** — account, sincronizzazione dei viaggi, foto, le
   funzioni `vicini` e `geo` (il ponte della mappa), `link-mappe` (apre i
   link corti di Google Maps) e `calendario` (il calendario che si aggiorna:
