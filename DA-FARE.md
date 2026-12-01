@@ -2358,7 +2358,22 @@ di 120. Con la prossima funzione grossa non ci sarebbe più stata.
   mette in cache prima che partano le parti (con la cache piena guarda e
   basta), e le parti le installano senza scaricare niente: l'orologio dei
   40 minuti di ogni parte parte a cache pronta.
-- **Durate vere** (prima corsa in parti): da scrivere quando la PR è verde.
+- **Durate vere** (1 dicembre 2026, con la cache piena, la corsa del push e
+  quella della PR): «prepara» un minuto; ogni parte fra 24 e 27 minuti, di
+  cui 23–26 di prove (sul file di lavoro 22,8–25,9, sulla copia
+  22,8–25,7) e meno di mezzo minuto per installare browser e librerie; il
+  database mezzo minuto; «prove» e «copia» pochi secondi. **La batteria
+  intera, dal push al verde, 28 minuti** (in fila erano 98–102). I
+  controlli sono gli stessi della batteria in fila: «prove» 83 prove e 2885
+  controlli (2692 dell'app più 193 del database), «copia» 75 prove e 2692
+  controlli. Alla prima corsa, con la cache vuota, le parti stavano fra 24
+  e 32 minuti, e una è stata fermata a 40 dal mirror lento (qui sopra).
+- **Da sapere**: «prove» aspetta anche le parti della copia (in GitHub
+  Actions un lavoro aspetta tutta la matrice, non solo una sua metà), quindi
+  i due verdi arrivano insieme. E ogni push su un ramo con una PR aperta fa
+  due corse (push e PR): 24 lavori, e il piano gratuito ne fa girare 20
+  insieme, quindi un push nuovo mentre gira la batteria di prima aspetta
+  in coda; conviene annullare la corsa superata.
 
 ### Le foto sfocate su iPhone (1 dicembre 2026): la causa vera
 
