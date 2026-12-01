@@ -167,7 +167,7 @@ const scheda = p => p.evaluate(() => {
         visibile: rf.height > 0 && st.display !== 'none' && st.visibility !== 'hidden', sopraLaPiega: rf.top >= 0 && rf.bottom <= innerHeight,
         inHome: [...document.querySelectorAll('#homeHero button')].some(b => /^(Bagagli|Compagni|Condividi|Viaggio|A raccolta)$/.test(b.textContent.trim())) };
     });
-    ok('1. nel menu dei viaggi c\'è il gruppo del viaggio, col suo nome, con icona e testo', !!fila && fila.titolo === 'Lisbona' && fila.icone && JSON.stringify(fila.testi) === JSON.stringify(['A raccolta', 'Bagagli', 'Compagni', 'Condividi', 'Viaggio']), fila ? fila.titolo + ': ' + fila.testi.join(' | ') + (fila.icone ? '' : ' (senza icone)') : 'nessun gruppo');
+    ok('1. nel menu dei viaggi c\'è il gruppo del viaggio, col suo nome, con icona e testo', !!fila && fila.titolo === 'Lisbona' && fila.icone && JSON.stringify(fila.testi) === JSON.stringify(['A raccolta', 'Bagagli', 'Compagni', 'Condividi', 'Viaggio', 'Fotolibro']), fila ? fila.titolo + ': ' + fila.testi.join(' | ') + (fila.icone ? '' : ' (senza icone)') : 'nessun gruppo');
     ok('1. il gruppo si vede subito, senza scorrere il menu, e in Home quei tasti non ci sono più', !!fila && fila.visibile && fila.sopraLaPiega && !fila.inHome, JSON.stringify(fila));
     const casi = [['Bagagli', 'mPacking'], ['Compagni', 'mPeople'], ['Condividi', 'mShare'], ['Viaggio', 'mTripZoom']];
     for (const [testo, foglio] of casi) {
@@ -188,7 +188,7 @@ const scheda = p => p.evaluate(() => {
     const p2 = await apri(browser, { viaggioExtra: { days: [], start: '', end: '' } });
     await apriCassetto(p2);
     const senzaGiorni = await p2.evaluate(() => [...document.querySelectorAll('#vgAzioni .vg-az')].map(b => b.textContent.trim()).join(' | '));
-    ok('1. il gruppo c\'è anche in un viaggio senza giorni', senzaGiorni === 'A raccolta | Bagagli | Compagni | Condividi | Viaggio', senzaGiorni || 'nessuno');
+    ok('1. il gruppo c\'è anche in un viaggio senza giorni', senzaGiorni === 'A raccolta | Bagagli | Compagni | Condividi | Viaggio | Fotolibro', senzaGiorni || 'nessuno');
     await p.close(); await p2.close();
   });
 
@@ -205,7 +205,8 @@ const scheda = p => p.evaluate(() => {
         misurati++;
         const tag = `${larghezza}px ${casa.tema}`;
         if (casa.tema !== (scuro ? 'scuro' : 'chiaro')) fuori.push(tag + ': tema sbagliato');
-        if (casa.tasti !== 2 || cass.tasti !== 5) fuori.push(tag + `: ${casa.tasti} tasti nella scheda e ${cass.tasti} nel menu, invece di 2 e 5`);
+        /* nel menu sei: dal fotolibro (novembre 2026) anche «Fotolibro» */
+        if (casa.tasti !== 2 || cass.tasti !== 6) fuori.push(tag + `: ${casa.tasti} tasti nella scheda e ${cass.tasti} nel menu, invece di 2 e 6`);
         [casa, cass].forEach(m => {
           m.fuori.forEach(x => fuori.push(tag + ': ' + x));
           m.piccoli.forEach(x => piccoli.push(tag + ': ' + x));

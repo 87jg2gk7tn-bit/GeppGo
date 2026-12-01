@@ -234,8 +234,9 @@ const fileQR = (page, testo) => page.evaluateHandle(async t => {
     /* Solo le liste di librerie di sw.js: li' c'e' anche l'indirizzo dei
        caratteri, che non e' una libreria. LIBRERIE si scarica in sottofondo,
        LIBRERIE_AL_MOMENTO (SheetJS, dalla miglioria 13b jsPDF per il PDF
-       dell'itinerario, e dalle mappe nuove MapLibre col suo foglio di stile)
-       no: arriva quando serve e poi resta. */
+       dell'itinerario, dalle mappe nuove MapLibre col suo foglio di stile, e
+       dal fotolibro exifr per le foto del rullino) no: arriva quando serve e
+       poi resta. */
     const lista = nome => [...((new RegExp('const ' + nome + ' = \\[([\\s\\S]*?)\\];').exec(SW) || [, ''])[1]).matchAll(/'(https:\/\/[^']+)'/g)].map(m => m[1]);
     const sottofondo = lista('LIBRERIE'), alMomento = lista('LIBRERIE_AL_MOMENTO');
     const nelSw = sottofondo.concat(alMomento);
@@ -251,12 +252,21 @@ const fileQR = (page, testo) => page.evaluateHandle(async t => {
     const daControllare = nellApp.concat(nelSw).filter(u => !/pdfjs-dist/.test(u));
     const mancanti = daControllare.filter(u => { const p = leggiIndirizzo(u); return !p || !filePacchetto(p.nome, p.versione, p.dentro); });
     ok('5. e punta a un file che esiste davvero nel pacchetto di quella versione', !mancanti.length, mancanti.join(' ') || daControllare.length + ' controllati');
-    ok('5. la lista della service worker è la stessa dell\'app', JSON.stringify([...lib].sort()) === JSON.stringify([...nelSw].sort()) && lib.length === 9,
+    ok('5. la lista della service worker è la stessa dell\'app', JSON.stringify([...lib].sort()) === JSON.stringify([...nelSw].sort()) && lib.length === 10,
        lib.length + ' nell\'app, ' + nelSw.length + ' in sw.js');
     const cssAlMomento = [...HTML.matchAll(/alMomento:true,css:'(https:\/\/[^']+)'/g)].map(m => m[1]);
-    ok('5. e quelle solo al momento (SheetJS, jsPDF, MapLibre) non si scaricano in sottofondo', alMomento.length === 4 && alMomento.some(u => /sheetjs/.test(u)) && alMomento.some(u => /jspdf/.test(u))
+    ok('5. e quelle solo al momento (SheetJS, jsPDF, MapLibre, exifr) non si scaricano in sottofondo', alMomento.length === 5 && alMomento.some(u => /sheetjs/.test(u)) && alMomento.some(u => /jspdf/.test(u)) && alMomento.some(u => /exifr@/.test(u))
        && alMomento.filter(u => /maplibre-gl@/.test(u)).length === 2 && !sottofondo.some(u => /maplibre|leaflet/.test(u))
        && JSON.stringify(alMomentoApp.concat(cssAlMomento).sort()) === JSON.stringify([...alMomento].sort()) && sottofondo.length === 5, JSON.stringify({ alMomento, alMomentoApp, cssAlMomento, sottofondo: sottofondo.length }));
+    /* Il fotolibro: le sagome dei paesi (un file di dati, non una libreria) e
+       i caratteri del PDF. La service worker li tiene da parte solo se le sue
+       liste sono quelle dell'app, e i caratteri devono esserci accanto
+       all'app (anche nella copia che va online). */
+    const dati = lista('DATI_AL_MOMENTO'), sagome = (/const SAGOME_URL='([^']+)'/.exec(HTML) || [])[1];
+    ok('5. le sagome dei paesi del fotolibro: lo stesso indirizzo nell\'app (SAGOME_URL) e in sw.js (DATI_AL_MOMENTO)', !!sagome && JSON.stringify(dati) === JSON.stringify([sagome]), JSON.stringify({ sagome, dati }));
+    const caratteri = s => ((/const CARATTERI_LIBRO ?= ?\[([^\]]*)\]/.exec(s) || [, ''])[1].match(/'[^']+'/g) || []).map(x => x.slice(1, -1));
+    const carApp = caratteri(HTML), carSw = caratteri(SW), senzaFile = carApp.filter(f => !fs.existsSync(path.join(path.dirname(FILE_APP), 'caratteri', f)));
+    ok('5. i caratteri del PDF del fotolibro: la stessa lista nell\'app e in sw.js, e i file ci sono', carApp.length === 5 && JSON.stringify(carApp) === JSON.stringify(carSw) && !senzaFile.length, JSON.stringify({ carApp, carSw, senzaFile }));
   });
 
   /* ── 6. dopo il primo avvio, senza rete ──────────────────────────────── */

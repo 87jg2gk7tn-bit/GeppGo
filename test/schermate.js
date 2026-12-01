@@ -133,6 +133,19 @@ const PASSI = [
   ['mappa del viaggio', 'apriMappaViaggio();vmCreaMappa()'], ['mappa del viaggio, un giorno', 'apriMappaViaggio();vmCreaMappa();vmScegli(0)'],
   ['elenco del viaggio', "apriMappaViaggio();vmVista('elenco')", "vmVista('mappa')"],
   ['luogo salvato', 'openDetail(91)'], ['modifica luogo', 'openEditPOI(91)'], ['ricordo', 'apriRicordo(1)'],
+  /* Il fotolibro (novembre 2026): la sezione, una pagina da cambiare, il
+     libro da sfogliare, la stampa, le foto del libro, il libro dalle foto del
+     rullino; e con l'account, dove si condivide coi compagni. Il libro si
+     prepara la prima volta (i caratteri, le schede delle foto): i passi dopo
+     lo ritrovano pronto. */
+  ['fotolibro', 'apriLibro(1)'],
+  ['pagina del libro', "apriLibro(1).then(()=>{const p=libroDi(T()).pagine.find(x=>x.tipo==='giorno');if(p)apriLibroPagina(p.id);})"],
+  ['copertina del libro', 'apriLibro(1).then(()=>apriLibroPagina(libroDi(T()).pagine[0].id))'],
+  ['sfoglia il libro', 'apriLibro(1).then(()=>libroSfoglia(1))'],
+  ['stampa il libro', 'apriLibro(1).then(()=>apriLibroPdf())'],
+  ['foto del libro', 'apriLibro(1).then(()=>apriLibroFoto())'],
+  ['fotolibro dal rullino', 'apriLibroRullino()'],
+  ['fotolibro nel cloud', NEL_CLOUD + 'apriLibro(1)', FUORI_CLOUD],
   ['permessi', "apriPermessi(true,'gps')"], ['avvisi', 'apriPermessi(false)'], ['posizione', "chiediPosizione('cerca')"],
   ['navigatore', "navAsk(34.96,135.77,'Fushimi Inari','walk')"], ['nuovo viaggio', 'openNewTrip()'], ['importa', 'openImport()'],
   ['consigli', 'openSuggestSheet()'], ['nuova password', 'openNewPass()'], ['a raccolta', 'apriRaccolta()'],

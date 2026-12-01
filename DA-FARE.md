@@ -1,6 +1,6 @@
 # GeppGo — a che punto siamo
 
-Aggiornato: 29 novembre 2026.
+Aggiornato: 30 novembre 2026.
 
 Questo file esiste perché le sessioni di lavoro non si ricordano fra loro.
 Chi riprende in mano il progetto — Giacomo o un assistente — legge qui e sa
@@ -51,6 +51,15 @@ Restano queste cose, e non sono codice:
   (licenza ODbL: si possono scaricare e ridistribuire, con la citazione),
   con un costo di spazio e di banda da valutare.
 
+- **Lanciare su Supabase la migrazione dei fotolibri**
+  (`supabase/migrazioni/2026-11-30-fotolibri.sql`, nel SQL Editor come le
+  altre; si rilancia senza danni). Crea la tabella `libri` coi suoi
+  permessi: ognuno legge e scrive solo il suo libro, i compagni dello
+  stesso viaggio leggono quelli condivisi, l'admin del viaggio puo'
+  togliere un libro condiviso, chi esce dal viaggio non ce l'ha piu'.
+  Finché non la si lancia il fotolibro funziona lo stesso sul telefono
+  (si fa, si sfoglia, si stampa) e «Condividi coi compagni» dice che per
+  ora non si può. Dopo, `supabase-prova-libri.sql` dice cosa provare.
 - ~~**Lanciare su Supabase la migrazione del calendario che si aggiorna**~~
   ✅ **fatto**: Giacomo dice (22 ottobre, con la richiesta della Layout 2)
   che `supabase/migrazioni/2026-10-20-calendario.sql` è già stata lanciata.
@@ -2302,6 +2311,93 @@ giorno, tema chiaro). Le prove sono `test/prova-iphone.js` (WebKit) e
 due); i colori della mappa nei due temi; la testata di giorno, di sera e
 con la pioggia; l'ultimo giorno con un umore lungo; una giornata con più
 tappe da non perdere; la copertina di una tappa con la foto di Wikipedia.
+
+### Fotolibro (30 novembre 2026): a che punto è
+
+Il libro del viaggio: ognuno fa il suo, lo sfoglia, lo stampa con la
+tipografia che vuole, e se vuole lo fa vedere ai compagni. Come funziona
+sta in `CLAUDE.md` («Il fotolibro»); qui il perché delle scelte e quello che
+resta. Le prove: `prova-fotolibro` (impaginazione, limite, modifiche,
+sfoglia, compagni, Wikimedia, rullino, condivisione, ingressi, lingue e
+schermi), `prova-fotolibro-pdf` (il file) e `supabase-prova-libri.sql` (i
+permessi, 19 controlli).
+
+- **Le mappe di Esri non vanno nel libro.** Le condizioni (E204 3.1 d) le
+  permettono per guardarle dentro l'app, con la cache che dicono le sue
+  risposte; un libro invece va in tipografia, e il PDF lo si manda a chi si
+  vuole. Le mappe del libro le disegna l'app: le sagome dei paesi di
+  **Natural Earth** (pubblico dominio: `world-atlas` 2.0.2,
+  `countries-50m`, alla scala di 1:50 milioni, dalla CDN la prima volta che
+  serve) e il filo delle tappe, coi giorni nei tondi d'oro. La pagina dei
+  crediti lo dice anche se nessuno lo chiede. Per un viaggio in una città
+  sola la mappa non ha strade: il filo delle tappe e il paese in un
+  riquadro. Le strade in stampa vorrebbero dati che si possono stampare (per
+  esempio OpenStreetMap disegnato da noi, con la citazione che chiede la
+  sua licenza): non le mattonelle di qualcun altro.
+- **Il PDF è scritto dall'app (`PdfLibro`), non da jsPDF.** jsPDF tiene il
+  file intero in memoria come testo, e con duecento foto è troppo per un
+  telefono; qui le foto restano `Blob` e il file si scrive un pezzo per
+  volta. In più: le foto passano in JPEG così come le fa il canvas (niente
+  ricompressione nel PDF), i caratteri TrueType interi dentro il file con la
+  tabella che dice che lettere sono (il testo si cerca e si copia), e le
+  scatole che le tipografie leggono (TrimBox e BleedBox, 3 mm di abbondanza).
+  Provato con `pdfinfo` e `pdffonts` qui (pagine, misure, i cinque caratteri
+  dentro): le prove leggono il file con un lettore loro, e guardano anche
+  la tabella xref.
+- **Le foto alla qualità dello scatto, fino a 300 dpi.** Ogni foto entra
+  ritagliata come a schermo e ridotta alla sua misura stampata a 300 punti
+  per pollice, mai ingrandita: oltre i 300 dpi una tipografia non vede
+  differenza, e il file pesa la metà. Quelle che restano sotto i 300 il
+  foglio della stampa le dice, con la pagina. Le foto dei compagni sul
+  telefono sono miniature: la piena (2560 px) si scarica mentre si fa il PDF,
+  e il foglio dice che serve la rete.
+- **Il colore in stampa.** Il PDF è in RGB, coi colori come a schermo, e
+  senza profilo di stampa (non è un PDF/X): i servizi di stampa online di
+  solito lo convertono da soli, ma una tipografia che vuole PDF/X-1a o CMYK
+  lo dirà. Se succede, la strada è aggiungere al PDF un «output intent» con
+  un profilo (per esempio FOGRA39 o sRGB) e farlo PDF/X-4, che accetta le
+  foto in RGB: lo scrittore è nostro, si può. Le foto dei compagni entrano
+  alla qualità con cui le hanno caricate (di solito Alta, 2560 px sul lato
+  lungo): bastano per la copertina e per le foto dentro le pagine, non per
+  una pagina a tutta foto (sul 20 × 20 circa 240 dpi, sull'A4 fra 160 e
+  215), e il foglio della stampa lo dice.
+- **Il rullino.** Le foto scelte restano intere sul telefono (`soloQui`,
+  qualità «Originale»: 4-6 MB l'una, nel magazzino delle foto del
+  telefono), e nel cloud vanno solo se il libro si condivide, alla qualità
+  Alta (2560 px), come foto del viaggio: le vedono solo i compagni. Se lo
+  spazio che il telefono dà all'app finisce, ci si ferma e lo si dice. Da
+  guardare: **quante originali regge un iPhone** (Safari dà a ogni sito una
+  parte del disco, e la Home ne ha una sua), e se iPhone toglie la
+  posizione alle foto scelte dal foglio di Safari («Opzioni» › «Posizione»
+  nel selettore delle foto): in quel caso i giorni vengono dalle date e i
+  luoghi si scrivono a mano, come previsto.
+- **Il limite gratuito**: 20 pagine (copertina e pagine bianche escluse), i
+  modelli «Una foto», «Due foto» e «Foto e frase», la firma «Creato con
+  GeppGo» sull'ultima pagina. Col Premium pagine e modelli senza limite e
+  niente firma. Tornati al Gratis il libro resta com'è: si vede e si
+  sfoglia, le pagine del Premium si disegnano coi modelli di base, e il PDF
+  oltre le 20 pagine non si fa (lo si dice, con «Scopri Premium»). Un
+  libro condiviso porta il piano di chi l'ha fatto: un compagno lo vede con
+  la firma se il suo autore è al Gratis.
+- **I costi.** Il libro nel cloud è un JSON (al massimo 256 KB, lo controlla
+  il database); le foto dal rullino ci arrivano solo condividendo, come le
+  foto del diario. Il PDF lo fa il telefono: nessun server, nessun costo.
+  Wikimedia, Nominatim e la CDN sono gratuiti; a Nominatim (dal ponte
+  `geo`, come le altre ricerche dei posti, o diretto, in fila: una domanda
+  ogni 1,1 secondi) vanno solo le coordinate delle foto, al massimo trenta
+  per libro.
+
+- **Il tempo delle prove su GitHub.** Col fotolibro (due prove nuove, una
+  con WebKit) il lavoro «prove» è arrivato a circa 102 minuti su 120 (prima
+  96). Se ci si avvicina ancora, prima di alzare il limite si guarda quale
+  prova è cresciuta.
+
+**Da guardare sul telefono**: un libro dalle foto del rullino (con e senza
+posizione), sfogliarlo col dito e coi tasti, una pagina cambiata (modello,
+foto, frase a mano), il PDF in 20 × 20 aperto nell'app File e mandato a una
+tipografia online per vedere se lo accetta così com'è, il libro di un
+compagno condiviso (dopo la migrazione), e il tema scuro (le pagine restano
+carta).
 
 
 ---

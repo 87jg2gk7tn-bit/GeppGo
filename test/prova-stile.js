@@ -102,7 +102,11 @@ const TIPI = {
   'tragitto in Time Table': '.tt-travel-mezzo,.tt-travel-x,.tt-travel-skip,.tt-travel-toggle', 'link da copiare': '.share-link',
   'pubblicità': '.ad-x',
   /* i tasti delle stampe (Oggi e la scheda di un posto, come le anteprime) */
-  'vetro sul cielo': '.og-vetro,.ps-indietro', 'scheda-foto': '.stampa .lastra', 'biglietto': '.biglietto', 'cartellino dell\'albergo': '.og-chiave .cartellino', 'foglietto': '.foglietto'
+  'vetro sul cielo': '.og-vetro,.ps-indietro', 'scheda-foto': '.stampa .lastra', 'biglietto': '.biglietto', 'cartellino dell\'albergo': '.og-chiave .cartellino', 'foglietto': '.foglietto',
+  /* il fotolibro (novembre 2026): le pagine in miniatura e le foto da
+     scegliere si toccano come le schede-foto, e dicono a VoiceOver cosa sono
+     («Cambia la pagina 3: Kyoto», «Foto 2 · Giorno 1 · tua») */
+  'pagina o foto del libro': '.lb-mini,.lb-copertina,.lbc-foto,.lbp-foto'
 };
 /* I comandi dove una scritta ci deve essere: tutto, tranne le schede (che
    portano il loro contenuto: una spesa col suo «🍜», una tappa col tempo),

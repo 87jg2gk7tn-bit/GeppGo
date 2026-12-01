@@ -33,11 +33,12 @@ quel file è la memoria.
   `privacy.html` con le sue traduzioni (`privacy-en/es/fr/pt.html`: l'app
   apre quella della sua lingua, e in caso di dubbio vale l'italiano),
   `index.html`, le icone (`icona.svg` e i PNG in `icone/`, fatti dal logo
-  con `npm run icone`, cioè `test/fai-le-icone.js`), le funzioni Supabase
+  con `npm run icone`, cioè `test/fai-le-icone.js`), i caratteri del PDF
+  del fotolibro (`caratteri/`), le funzioni Supabase
   in `supabase/functions/`, le prove in `test/`. Le librerie arrivano da CDN (MapLibre GL JS per
   le mappe, supabase-js, jsQR, ZXing, bwip-js, SheetJS per i file di Excel,
-  fflate per il file del backup, jsPDF per il PDF dell'itinerario; pdf.js
-  per i PDF),
+  fflate per il file del backup, jsPDF per il PDF dell'itinerario, exifr per
+  le foto del rullino del fotolibro; pdf.js per i PDF),
   **mai bloccanti**: stanno in
   `LIBRERIE` dentro l'HTML, ognuna con la versione esatta e un file che esiste
   davvero nel pacchetto, e si caricano con `caricaLibreria` — supabase-js
@@ -48,7 +49,10 @@ quel file è la memoria.
   `sw.js`; arriva la prima volta che si apre l'importazione, e da lì resta.
   Lo stesso jsPDF (420 KB): arriva la prima volta che si crea il PDF
   dell'itinerario. E MapLibre (un mega, col suo foglio di stile): arriva la
-  prima volta che a schermo c'è una mappa (vedi «Le mappe»).
+  prima volta che a schermo c'è una mappa (vedi «Le mappe»). E exifr, la
+  prima volta che si fa un fotolibro dalle foto del rullino; le sagome dei
+  paesi del fotolibro (`world-atlas`, un file di dati) arrivano la prima
+  volta che un libro ha una mappa, e `sw.js` le tiene in `DATI_AL_MOMENTO`.
   SheetJS viene da `cdn.sheetjs.com` (il pacchetto «xlsx» su npm è fermo
   alla 0.18.5, con falle note): anche le prove lo installano da lì, quindi
   l'ambiente di lavoro deve poter raggiungere quel dominio.
@@ -250,9 +254,9 @@ quel file è la memoria.
   eccezione voluta è mCloud, nascosto di proposito dietro la pressione lunga
   sulla versione nel Profilo. (I bagagli stavano solo dentro la scheda del
   viaggio, e per trovarli bisognava chiederlo all'assistente. Dalla Layout 2
-  stanno, con «A raccolta», «Compagni», «Condividi» e «Viaggio» (la scheda
-  del viaggio), nel menu dei viaggi, sotto il nome del viaggio aperto: le
-  righine o il nome in alto, poi la voce. La barra in basso (sugli schermi
+  stanno, con «A raccolta», «Compagni», «Condividi», «Viaggio» (la scheda
+  del viaggio) e «Fotolibro», nel menu dei viaggi, sotto il nome del viaggio
+  aperto: le righine o il nome in alto, poi la voce. La barra in basso (sugli schermi
   larghi sta di lato, la stessa) ha cinque voci con la parola sotto l'icona: Oggi · Programma · Scopri · Spese ·
   Prenotazioni; Hotel e Biglietti sono le due schede di Prenotazioni,
   Identifica è una riga in cima a Scopri. In francese la barra dice Accueil
@@ -358,6 +362,52 @@ quel file è la memoria.
   `t.fuso`, chiesto a Open-Meteo aprendo il foglio), e restano «fluttuanti»
   finché il fuso non si sa; le note non ci vanno. Senza account, o per un
   viaggio solo sul telefono, resta il file .ics (`exportICS`).
+- **Il fotolibro** (novembre 2026, blocchi «IL FOTOLIBRO», «IL LIBRO E IL
+  CLOUD» e «LE SCHERMATE DEL FOTOLIBRO» nell'HTML): il libro del viaggio,
+  uno per persona e per viaggio, da sfogliare nell'app (le pagine girano;
+  due affiancate da 640 px) e da stampare con una tipografia qualsiasi. Si
+  apre dalla scheda del viaggio (accanto a «Il ricordo»), dal menu dei
+  viaggi, dal foglietto di Oggi a viaggio finito, e senza aver organizzato
+  niente dalla Home senza viaggi e da «Nuovo viaggio» («Crea un fotolibro
+  dalle tue foto», `apriLibroRullino`). L'app lo impagina da sola
+  (`libroImpagina`: copertina, percorso, i giorni, i numeri, i crediti se
+  servono) finché nessuno lo cambia; dalla prima modifica resta com'è. Ogni
+  pagina è un disegno in millimetri (`libroDisegno`) che diventa SVG a
+  schermo e istruzioni nel PDF, con gli stessi caratteri: quello che si vede
+  è quello che si stampa, e il libro resta carta anche nel tema scuro.
+  **Il PDF lo fa il telefono con uno scrittore suo (`PdfLibro`), non con
+  jsPDF**: il formato (20 × 20, A4, 28 × 21) più 3 mm di abbondanza per
+  lato (MediaBox e BleedBox) col taglio segnato (TrimBox); i caratteri
+  TrueType dentro il file (cartella `caratteri/`, fatti da
+  `test/fai-i-caratteri.py`, licenza OFL; la service worker li tiene, e un
+  carattere rifatto cambia nome); una riga in un altro alfabeto entra come
+  immagine; le foto in JPEG alla qualità dello scatto fino a 300 dpi, mai
+  ingrandite, con l'avviso per quelle che restano sotto; una pagina per
+  volta, con la barra; le pagine bianche per la tipografia prima
+  dell'ultima. Si consegna in due tempi, come il backup. **Gratis fino a 20
+  pagine** (la copertina e le bianche non contano), coi modelli di base e la
+  firma «Creato con GeppGo» sull'ultima; col Premium pagine e modelli senza
+  limite e niente firma (`app.premium`; tornati al Gratis le pagine del
+  Premium si disegnano coi modelli di base, `libroModelloVero`). **Le mappe
+  del libro non sono di Esri**: le condizioni (E204 3.1 d) le vogliono solo
+  da guardare dentro l'app, e un libro va in tipografia; le sagome dei paesi
+  sono di Natural Earth (pubblico dominio), il percorso lo disegna l'app, e
+  la pagina dei crediti lo dice. Le foto dei compagni entrano coi loro nomi
+  nei crediti, e si tengono fuori persona per persona o foto per foto;
+  quelle di Wikimedia solo se si vuole, con l'autore. Dal rullino: exifr
+  legge data e posizione, i giorni vengono dalle date, le tappe dalle
+  posizioni (il nome del posto da Nominatim) e dove le foto non la dicono
+  (iPhone spesso la toglie) i luoghi si scrivono a mano; il viaggio nasce
+  concluso, quindi non occupa un posto del piano gratuito; le foto restano
+  intere sul telefono (`soloQui`) e vanno nel cloud, alla qualità Alta, solo
+  se il libro si condivide. Il libro sta in `app.libri` e, con l'account,
+  nella tabella `libri` (una riga per persona e per viaggio, vince l'ultima
+  modifica; i compagni lo leggono solo se è condiviso; l'admin del viaggio
+  può togliere un libro condiviso): la migrazione
+  `supabase/migrazioni/2026-11-30-fotolibri.sql` si lancia a mano, e finché
+  non c'è «Condividi coi compagni» dice che per ora non si può. Le prove:
+  `test/prova-fotolibro.js`, `test/prova-fotolibro-pdf.js`,
+  `test/supabase-prova-libri.sql`.
 
 ## Stile
 
@@ -599,7 +649,9 @@ dell'iPhone Duo, l'iPad, il computer. Sarà la stessa dell'app nativa
   tondo d'inchiostro sulla scelta. Chi misura lo spazio in basso usa
   `sopraLaBarra()`, non il bordo alto della barra.
 - **I fogli** da 640 px sono schede al centro, larghe al massimo 560 px (la
-  mappa del viaggio 640), con l'azione principale in fondo (`.sheet-piede`).
+  mappa del viaggio 640; il fotolibro da sfogliare fino a 1120, perché ci
+  stanno due pagine affiancate), con l'azione principale in fondo
+  (`.sheet-piede`).
 - Una container query non va su un elemento che ha dentro elementi fissi
   (`position:fixed`): su qualche Safari il contenitore se li tiene. Per
   questo il contenitore del Programma è `.tt-sheet`, e «Aggiungi» e
@@ -614,7 +666,10 @@ dell'iPhone Duo, l'iPad, il computer. Sarà la stessa dell'app nativa
 
 - **Le foto si vedono solo dentro il viaggio.** Niente bacheca, niente
   indirizzi pubblici. È la difesa più solida che il progetto ha, e il motivo
-  per cui il resto delle tutele regge. Il perché sta in `DA-FARE.md`.
+  per cui il resto delle tutele regge. Il perché sta in `DA-FARE.md`. Vale
+  anche per il fotolibro: un libro condiviso lo vedono solo i compagni di
+  quel viaggio, e il PDF è un file che chi usa l'app si fa sul suo telefono
+  e si porta dove vuole lui.
 - **Il limite del piano gratuito conta solo i viaggi creati dall'utente.**
   Essere invitati è libero: l'app si diffonde perché chi organizza invita
   cinque persone, e far pagare loro il pedaggio spegne l'unica crescita che

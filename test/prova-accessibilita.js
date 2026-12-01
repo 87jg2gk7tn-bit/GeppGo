@@ -153,7 +153,11 @@ const MISURA_A11Y = unioni => {
   radici.forEach(rad => {
     const w = document.createTreeWalker(rad, NodeFilter.SHOW_TEXT, { acceptNode: t => {
       const p = t.parentElement;
-      if (!p || p.closest('.maplibregl-map,.g-ferma,script,style,select,option,textarea')) return NodeFilter.FILTER_REJECT;
+      /* le pagine del fotolibro (.lb-pag) sono carta disegnata, come le
+         mappe: le scritte stanno sul fondo della pagina dentro l'SVG, che qui
+         non si vede (si leggerebbe il foglio dietro). Il contrasto dei colori
+         del libro lo controlla prova-fotolibro-pdf. */
+      if (!p || p.closest('.maplibregl-map,.g-ferma,.lb-pag,script,style,select,option,textarea')) return NodeFilter.FILTER_REJECT;
       /* le emoji sono disegni a colori, non testo: il contrasto non le riguarda */
       return /[\p{L}\p{N}]/u.test(t.data) || conSegni.test(t.data.trim()) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
     let t;
