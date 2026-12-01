@@ -2343,10 +2343,21 @@ di 120. Con la prossima funzione grossa non ci sarebbe più stata.
   «copia», che aspettano tutte le parti. Si usa `if: always()` e non
   `!cancelled()`: un controllo obbligatorio saltato GitHub lo conta come
   passato, e una batteria annullata deve restare rossa.
-- **Cache**: le dipendenze delle prove (la cache di npm di `setup-node`) e i
-  browser (`~/.cache/ms-playwright`, chiave `package-lock.json`). Le
-  librerie di sistema dei browser non stanno in cache: con la cache piena
-  le installa `playwright install-deps`.
+- **Cache, e il lavoro «prepara»**: le dipendenze delle prove (la cache di
+  npm di `setup-node`), i browser (`~/.cache/ms-playwright`, chiave
+  `package-lock.json`) e **le loro librerie di sistema** (i pacchetti di
+  apt in `~/pacchetti-apt`, chiave l'immagine di Ubuntu della macchina più
+  `package-lock.json`; `test/installa-i-browser.sh`). Alla prima corsa in
+  parti ogni macchina scaricava tutto per conto suo: i browser dal sito di
+  Playwright arrivavano in pochi secondi, ma le librerie (139 MB, quasi
+  tutte di WebKit) dal mirror di Ubuntu, e su una macchina andavano a
+  91 kB/s: 26 minuti di installazione, e quella parte è stata fermata dal
+  tempo massimo dopo quattro prove (le altre installazioni: da 30 secondi a
+  9 minuti). La cache dei browser da sola non bastava, perché le librerie
+  si riscaricavano comunque. Adesso «prepara» le scarica una volta e le
+  mette in cache prima che partano le parti (con la cache piena guarda e
+  basta), e le parti le installano senza scaricare niente: l'orologio dei
+  40 minuti di ogni parte parte a cache pronta.
 - **Durate vere** (prima corsa in parti): da scrivere quando la PR è verde.
 
 ### Le foto sfocate su iPhone (1 dicembre 2026): la causa vera

@@ -37,8 +37,12 @@ node test/tutte.js --riassunto esiti --attese app,db                    # il con
   mancano) e se tutte sono andate bene. Dicono quanto è durata ogni parte e
   quanti controlli ha fatto la batteria. Un controllo obbligatorio prima di
   unire una PR va messo su quei due nomi.
-- Dipendenze delle prove e browser stanno nella cache di GitHub (la chiave
-  è `package-lock.json`): si riscaricano solo quando cambiano.
+- Dipendenze delle prove, browser e le loro librerie di sistema (i
+  pacchetti di apt) stanno nella cache di GitHub: le scarica una volta il
+  lavoro «prepara», prima delle parti (`installa-i-browser.sh`), e le parti
+  le installano senza scaricare niente. Le librerie dal mirror di Ubuntu
+  sono la parte lenta: alla prima corsa in parti una macchina ci ha messo 26
+  minuti, e la sua parte è stata fermata dal tempo massimo.
 
 Prima bisognava ricordarsi quali esistevano e lanciarle una per una. Funziona
 finché qualcuno se le ricorda — cioè finché non se le dimentica, che è

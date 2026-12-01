@@ -15,8 +15,9 @@
 # prove dell'app girano in quattro parti insieme, ognuna su una macchina sua
 # (test/tutte.js, «LE PARTI»: le parti si fanno con le durate misurate qui,
 # test/durate.json, perché finiscano insieme), sul file di lavoro e sulla
-# copia che va online; quelle sul database a parte. Ogni parte sta sotto i
-# 40 minuti, tutta la batteria intorno ai 30.
+# copia che va online; quelle sul database a parte. Prima delle parti,
+# «prepara» mette in cache i browser e le loro librerie di sistema, una volta
+# sola. Ogni parte sta sotto i 40 minuti, tutta la batteria intorno ai 30.
 # I due lavori che si chiamano come prima, «prove» e «copia», aspettano tutte
 # le loro parti, e sono verdi solo se ogni prova è girata una volta sola, se
 # non ne manca nessuna e se tutte sono andate bene: un controllo obbligatorio
@@ -46,12 +47,92 @@ env:
   PARTI: '4'
 
 jobs:
+  # I browser delle prove e le loro librerie di sistema, scaricati una volta
+  # sola e messi nella cache di GitHub prima che partano le parti. Alla prima
+  # corsa in parti (1 dicembre 2026) ogni macchina li scaricava per conto
+  # suo, e su una le librerie (139 MB dal mirror di Ubuntu) sono arrivate a
+  # 91 kB/s: 26 minuti di installazione, e la parte è stata fermata dal tempo
+  # massimo a metà delle prove. Così l'orologio delle parti parte quando
+  # tutto è già in cache, e un mirror lento lo paga una macchina sola, una
+  # volta. Con la cache piena questo lavoro guarda e basta: pochi secondi.
+  prepara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      apt: ${{ steps.chiavi.outputs.apt }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # La chiave delle librerie dice anche quale immagine di Ubuntu ha la
+      # macchina: con un'immagine nuova i pacchetti possono essere cambiati.
+      - name: Le chiavi della cache
+        id: chiavi
+        run: echo "apt=apt-$ImageOS-$ImageVersion-${{ hashFiles('package-lock.json') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Ci sono già i browser?
+        id: browser
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          lookup-only: true
+
+      - name: Ci sono già le librerie?
+        id: librerie
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/pacchetti-apt
+          key: ${{ steps.chiavi.outputs.apt }}
+          lookup-only: true
+
+      - uses: actions/setup-node@v4
+        if: steps.browser.outputs.cache-hit != 'true' || steps.librerie.outputs.cache-hit != 'true'
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Installa le dipendenze delle prove
+        if: steps.browser.outputs.cache-hit != 'true' || steps.librerie.outputs.cache-hit != 'true'
+        run: npm install --no-audit --no-fund
+
+      # Quello che c'è già (anche le librerie di un'immagine di prima: apt
+      # prende i pacchetti con la versione giusta e scarica gli altri)
+      - uses: actions/cache/restore@v4
+        if: steps.browser.outputs.cache-hit != 'true' || steps.librerie.outputs.cache-hit != 'true'
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - uses: actions/cache/restore@v4
+        if: steps.browser.outputs.cache-hit != 'true' || steps.librerie.outputs.cache-hit != 'true'
+        with:
+          path: ~/pacchetti-apt
+          key: ${{ steps.chiavi.outputs.apt }}
+          restore-keys: apt-
+
+      - name: Installa Chromium, WebKit, le loro librerie e psql
+        if: steps.browser.outputs.cache-hit != 'true' || steps.librerie.outputs.cache-hit != 'true'
+        run: bash test/installa-i-browser.sh
+
+      - uses: actions/cache/save@v4
+        if: steps.browser.outputs.cache-hit != 'true'
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - uses: actions/cache/save@v4
+        if: steps.librerie.outputs.cache-hit != 'true'
+        with:
+          path: ~/pacchetti-apt
+          key: ${{ steps.chiavi.outputs.apt }}
+
   # Le prove dell'app, una parte per macchina: sul file di lavoro («lavoro»)
   # e sulla copia senza commenti che va online («copia», test/fai-il-sito.js,
   # Layout 3: il comportamento deve essere identico, e l'unico modo di saperlo
   # è provarla).
   parte:
     name: ${{ matrix.dove }} ${{ matrix.parte }}/4
+    needs: prepara
     runs-on: ubuntu-latest
     # Ogni parte sta intorno ai 25 minuti: 40 lasciano margine senza
     # lasciare che una prova piantata tenga ferma la batteria due ore.
@@ -93,29 +174,26 @@ jobs:
       - name: Installa le dipendenze delle prove
         run: npm install --no-audit --no-fund
 
-      # I browser delle prove dalla cache (la chiave è la versione di
-      # Playwright scritta in package-lock.json): Chromium, con cui si aprono
-      # davvero le schermate, e WebKit, il motore di Safari (la fila delle
-      # schede di Oggi in Chromium scorreva e sull'iPhone no, e le foto
-      # sfocate si vedevano solo lì). Le librerie di sistema che servono loro
-      # non stanno nella cache: --with-deps e install-deps le installano.
-      - name: Cache dei browser delle prove
-        id: browser
-        uses: actions/cache@v4
+      # I browser delle prove e le loro librerie dalla cache che ha riempito
+      # «prepara» (la chiave dei browser è la versione di Playwright scritta
+      # in package-lock.json): Chromium, con cui si aprono davvero le
+      # schermate, e WebKit, il motore di Safari (la fila delle schede di Oggi
+      # in Chromium scorreva e sull'iPhone no, e le foto sfocate si vedevano
+      # solo lì). Lo script poi li installa senza scaricare niente, psql
+      # compreso.
+      - uses: actions/cache/restore@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      - name: Installa Chromium e WebKit
-        if: steps.browser.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium webkit
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/pacchetti-apt
+          key: ${{ needs.prepara.outputs.apt }}
+          restore-keys: apt-
 
-      - name: Le librerie di sistema dei browser
-        if: steps.browser.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium webkit
-
-      - name: psql, per le prove sul database
-        run: sudo apt-get install -y --no-install-recommends postgresql-client
+      - name: Installa Chromium, WebKit, le loro librerie e psql
+        run: bash test/installa-i-browser.sh
 
       - name: Fa la copia senza commenti
         if: matrix.dove == 'copia'
