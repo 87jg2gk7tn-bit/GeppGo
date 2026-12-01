@@ -9,6 +9,12 @@
  *   npm run test:app      solo quelle sull'app (servono Node e Chromium)
  *   npm run test:db       solo quelle sul database (serve Postgres)
  *
+ * Su GitHub le prove dell'app girano in parti, insieme (vedi LE PARTI qui
+ * sotto e .github/workflows/prove.yml):
+ *
+ *   node test/tutte.js --solo-app --parte 2/4 --esito esiti/lavoro-2.json
+ *   node test/tutte.js --riassunto esiti --attese app,db
+ *
  * Le prove sul database vogliono un Postgres. Si dice dove sta con le
  * variabili di sempre (PGHOST, PGPORT, PGUSER, PGDATABASE): se non risponde,
  * quelle prove vengono saltate e detto chiaramente, invece di far finta che
@@ -28,6 +34,39 @@ const path = require('path');
 const QUI = __dirname;
 const soloApp = process.argv.includes('--solo-app');
 const soloDb  = process.argv.includes('--solo-db');
+const opzione = nome => { const i = process.argv.indexOf(nome); return i >= 0 ? process.argv[i + 1] : null; };
+
+/* LE PARTI (dicembre 2026). Su GitHub la batteria intera durava 102 minuti
+   su un limite di 120: con la prossima funzione grossa non ci sarebbe piu'
+   stata. Le prove dell'app si dividono in parti che girano insieme, ognuna
+   su una macchina sua: `--parte 2/4` fa la seconda di quattro. Le parti si
+   fanno con le durate misurate su GitHub (test/durate.json, in secondi): la
+   prova piu' lunga va alla parte che ha meno lavoro, poi la seguente, e cosi'
+   via, perche' le parti finiscano insieme. Una prova nuova, che nelle durate
+   non c'e', conta DURATA_IGNOTA finche' le durate non si rifanno (le stampa
+   --riassunto). Ogni prova sta in una parte sola e tutte stanno in qualcuna:
+   lo garantisce il modo in cui si fanno, e lo controlla --riassunto, che
+   legge l'esito di ogni parte (--esito) e vuole ogni prova una volta sola.
+   La sintassi e i percorsi a mano li guarda la prima parte, e basta. */
+const DURATA_IGNOTA = 90;
+function lePartiDi(file, n) {
+  let durate = {};
+  try { durate = JSON.parse(fs.readFileSync(path.join(QUI, 'durate.json'), 'utf8')); } catch (e) {}
+  const dura = f => { const d = durate[f.replace(/^prova-|\.js$/g, '')]; return typeof d === 'number' ? d : DURATA_IGNOTA; };
+  const ordine = file.slice().sort((a, b) => dura(b) - dura(a) || a.localeCompare(b));
+  const pile = Array.from({ length: n }, () => ({ s: 0, file: [] }));
+  for (const f of ordine) { const p = pile.reduce((m, x) => x.s < m.s ? x : m); p.s += dura(f); p.file.push(f); }
+  return pile.map(p => ({ stimati: p.s, file: p.file.sort() }));
+}
+let parte = null;
+if (opzione('--parte')) {
+  const m = /^(\d+)\/(\d+)$/.exec(opzione('--parte'));
+  if (!m || +m[1] < 1 || +m[1] > +m[2]) { console.log('--parte vuole «k/n», per esempio 2/4'); process.exit(2); }
+  parte = { k: +m[1], n: +m[2] };
+}
+const senzaSintassi = process.argv.includes('--senza-sintassi') || (parte && parte.k > 1);
+const fileEsito = opzione('--esito');
+const inizio = Date.now();
 
 const V = '\x1b[32m', R = '\x1b[31m', G = '\x1b[90m', B = '\x1b[1m', Z = '\x1b[0m';
 const esiti = [];
@@ -45,34 +84,40 @@ function conta(uscita) {
   return m ? { passate: +m[1], tutte: +m[2] } : null;
 }
 
-function riga(nome, esito, nota) {
+function riga(nome, esito, nota, altro = {}) {
   if (esito === 'saltata' && pretendiTutte) {
     esito = 'male';
     nota += ' — e qui non si puo\' saltare (PROVE_TUTTE)';
   }
   const segno = esito === 'ok' ? `${V}✓${Z}` : esito === 'saltata' ? `${G}–${Z}` : `${R}✗${Z}`;
   console.log(`  ${segno} ${nome.padEnd(26)} ${nota}`);
-  esiti.push({ nome, esito });
+  esiti.push(Object.assign({ nome, esito, nota }, altro));
 }
 
 // ── le prove sull'app ───────────────────────────────────────────────────────
 function proveApp() {
-  titolo("Le prove sull'app");
-  const file = fs.readdirSync(QUI)
+  const tutteLeProve = fs.readdirSync(QUI)
     .filter(f => /^prova-.*\.js$/.test(f))
     .sort();
+  let file = tutteLeProve;
+  if (parte) {
+    const pp = lePartiDi(tutteLeProve, parte.n);
+    file = pp[parte.k - 1].file;
+    titolo(`Le prove sull'app, parte ${parte.k} di ${parte.n}: ${file.length} su ${tutteLeProve.length} (stimati ${Math.round(pp[parte.k - 1].stimati / 60)} minuti)`);
+  } else titolo("Le prove sull'app");
   for (const f of file) {
     const nome = f.replace(/^prova-|\.js$/g, '');
+    const t0 = Date.now();
     const res = spawnSync(process.execPath, [path.join(QUI, f)], {
       encoding: 'utf8', timeout: 15 * 60 * 1000,
       env: Object.assign({}, process.env)
     });
     const uscita = (res.stdout || '') + (res.stderr || '');
-    const c = conta(uscita);
-    if (res.status === 0 && c) riga(nome, 'ok', `${c.passate}/${c.tutte}`);
+    const c = conta(uscita), altro = { file: f, secondi: Math.round((Date.now() - t0) / 1000), passate: c ? c.passate : null, tutte: c ? c.tutte : null };
+    if (res.status === 0 && c) riga(nome, 'ok', `${c.passate}/${c.tutte}`, altro);
     else {
       const falliti = uscita.split('\n').filter(l => l.includes('FALLITO'));
-      riga(nome, 'male', c ? `${c.passate}/${c.tutte}` : 'non è arrivata in fondo');
+      riga(nome, 'male', c ? `${c.passate}/${c.tutte}` : 'non è arrivata in fondo', altro);
       /* Quando la prova non arriva in fondo si stampa molto di piu': sei
          righe di coda mostravano il nome dell'errore e non che cosa lo aveva
          causato, e da un guasto sul server delle prove - dove non si puo'
@@ -138,11 +183,11 @@ function proveDb() {
     const nome = f.replace(/^supabase-prova-|\.sql$/g, '');
     const res = spawnSync('psql', ['-q', '-f', path.join(QUI, f)], { encoding: 'utf8' });
     const uscita = (res.stdout || '') + (res.stderr || '');
-    const c = conta(uscita);
+    const c = conta(uscita), altro = { file: f, db: true, passate: c ? c.passate : null, tutte: c ? c.tutte : null };
     const falliti = uscita.split('\n').filter(l => l.includes('FALLITO'));
-    if (c && falliti.length === 0) riga(nome, 'ok', `${c.passate}/${c.tutte}`);
+    if (c && falliti.length === 0) riga(nome, 'ok', `${c.passate}/${c.tutte}`, altro);
     else {
-      riga(nome, 'male', c ? `${c.passate}/${c.tutte}` : 'non è arrivata in fondo');
+      riga(nome, 'male', c ? `${c.passate}/${c.tutte}` : 'non è arrivata in fondo', altro);
       (falliti.length ? falliti : uscita.trim().split('\n').slice(-5))
         .slice(0, 8).forEach(l => console.log(`      ${G}${l.trim()}${Z}`));
     }
@@ -244,11 +289,73 @@ function proveNienteScorciatoie() {
     colpevoli.length ? colpevoli.join(', ') : 'tutte passano da browser.js');
 }
 
+/* ── il riassunto delle parti ───────────────────────────────────────────────
+   Il lavoro che su GitHub aspetta tutte le parti legge i loro esiti
+   (--esito) e guarda che ogni prova sia girata una volta sola, che non ne
+   manchi nessuna, che sia andata bene; e dice quanto e' durata ogni parte e
+   quanti controlli ha fatto la batteria. Con --attese si dice cosa ci deve
+   essere: le prove dell'app (app) e quelle sul database (db). */
+function riassunto(cartella, attese) {
+  titolo('Le parti');
+  let file = [];
+  try { file = fs.readdirSync(cartella).filter(f => /\.json$/.test(f)).sort(); } catch (e) {}
+  const parti = file.map(f => { try { return JSON.parse(fs.readFileSync(path.join(cartella, f), 'utf8')); } catch (e) { return { rotto: f }; } });
+  const rotti = parti.filter(p => p.rotto);
+  const viste = {}, male = [], minuti = s => (s / 60).toFixed(1).replace('.', ',');
+  let controlli = 0, prove = 0, piuLunga = 0;
+  parti.filter(p => !p.rotto).forEach(p => {
+    const app = p.esiti.filter(e => e.file && !e.db), db = p.esiti.filter(e => e.db);
+    const c = p.esiti.reduce((n, e) => n + (e.tutte || 0), 0);
+    controlli += c; prove += app.length + db.length; piuLunga = Math.max(piuLunga, p.secondi || 0);
+    p.esiti.filter(e => e.file).forEach(e => { (viste[e.file] = viste[e.file] || []).push(p.nome); });
+    p.esiti.filter(e => e.esito !== 'ok').forEach(e => male.push(`${p.nome}: ${e.nome} ${e.nota || ''}`));
+    console.log(`  ${p.nome.padEnd(22)} ${String(app.length + db.length).padStart(3)} prove  ${minuti(p.secondi || 0).padStart(5)} minuti  ${String(c).padStart(5)} controlli`);
+  });
+  const deve = [];
+  if (/app/.test(attese)) deve.push(...fs.readdirSync(QUI).filter(f => /^prova-.*\.js$/.test(f)));
+  if (/db/.test(attese)) deve.push(...fs.readdirSync(QUI).filter(f => /^supabase-prova-.*\.sql$/.test(f)));
+  const mancano = deve.filter(f => !viste[f]), doppie = Object.keys(viste).filter(f => viste[f].length > 1);
+  /* e la sintassi dell'app e i percorsi a mano, guardati una volta (dalla
+     prima parte) */
+  const sempre = /app/.test(attese) ? ['Index 2.1.html', 'niente percorsi a mano'] : [];
+  const unaVolta = sempre.filter(n => parti.filter(p => !p.rotto).reduce((k, p) => k + p.esiti.filter(e => e.nome === n).length, 0) !== 1);
+  /* le durate vere, per rifare test/durate.json quando le parti si
+     sbilanciano (e per le prove nuove, che li' non ci sono ancora) */
+  const durate = {};
+  parti.filter(p => !p.rotto).forEach(p => p.esiti.filter(e => e.file && !e.db && e.secondi != null).forEach(e => { durate[e.nome] = e.secondi; }));
+  let note = {};
+  try { note = JSON.parse(fs.readFileSync(path.join(QUI, 'durate.json'), 'utf8')); } catch (e) {}
+  const nuove = Object.keys(durate).filter(n => note[n] == null);
+  console.log('');
+  console.log(`  ${prove} prove, ${controlli} controlli; la parte più lunga ${minuti(piuLunga)} minuti`);
+  if (nuove.length) console.log(`  ${G}prove che in test/durate.json non ci sono ancora: ${nuove.map(n => n + ' ' + durate[n] + ' s').join(', ')}${Z}`);
+  const problemi = [];
+  if (rotti.length) problemi.push('esiti illeggibili: ' + rotti.map(p => p.rotto).join(', '));
+  if (!parti.length) problemi.push('nessun esito in ' + cartella);
+  if (mancano.length) problemi.push('prove che non sono girate: ' + mancano.join(', '));
+  if (doppie.length) problemi.push('prove girate due volte: ' + doppie.join(', '));
+  if (unaVolta.length) problemi.push('non guardati una volta sola: ' + unaVolta.join(', '));
+  if (male.length) problemi.push('prove con qualcosa che non va: ' + male.join('; '));
+  if (problemi.length) { problemi.forEach(x => console.log(`  ${R}✗${Z} ${x}`)); process.exit(1); }
+  console.log(`  ${V}✓${Z} ogni prova è girata una volta sola, e tutte bene`);
+  process.exit(0);
+}
+
 // ── via ─────────────────────────────────────────────────────────────────────
-proveSintassi();
-proveNienteScorciatoie();
+if (opzione('--riassunto')) riassunto(opzione('--riassunto'), opzione('--attese') || 'app,db');
+if (!senzaSintassi) {
+  proveSintassi();
+  proveNienteScorciatoie();
+}
 if (!soloDb) proveApp();
 if (!soloApp) proveDb();
+
+/* l'esito di questa parte, per il riassunto */
+if (fileEsito) {
+  fs.mkdirSync(path.dirname(path.resolve(fileEsito)), { recursive: true });
+  const nome = process.env.NOME_PARTE || (parte ? `parte ${parte.k} di ${parte.n}` : soloDb ? 'database' : 'tutte');
+  fs.writeFileSync(fileEsito, JSON.stringify({ nome, parte, secondi: Math.round((Date.now() - inizio) / 1000), esiti }, null, 1));
+}
 
 const male = esiti.filter(e => e.esito === 'male');
 const saltate = esiti.filter(e => e.esito === 'saltata');

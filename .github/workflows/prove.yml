@@ -7,6 +7,20 @@
 #
 # Vale doppio con l'app negli store: sul link un errore si corregge in trenta
 # secondi, sullo store si aspetta la revisione mentre le recensioni scendono.
+#
+# LE PARTI (dicembre 2026). La batteria intera, su una macchina sola, era
+# arrivata a 102 minuti su un limite di 120 (ottobre 2026: 52; novembre: 66
+# con Leaflet, poi MapLibre che disegna in WebGL col processore, poi il
+# fotolibro): con la prossima funzione grossa non ci sarebbe stata. Adesso le
+# prove dell'app girano in quattro parti insieme, ognuna su una macchina sua
+# (test/tutte.js, «LE PARTI»: le parti si fanno con le durate misurate qui,
+# test/durate.json, perché finiscano insieme), sul file di lavoro e sulla
+# copia che va online; quelle sul database a parte. Ogni parte sta sotto i
+# 40 minuti, tutta la batteria intorno ai 30.
+# I due lavori che si chiamano come prima, «prove» e «copia», aspettano tutte
+# le loro parti, e sono verdi solo se ogni prova è girata una volta sola, se
+# non ne manca nessuna e se tutte sono andate bene: un controllo obbligatorio
+# prima di unire una PR va messo su quei due nomi (Settings › Branches).
 
 name: Prove
 
@@ -16,23 +30,39 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Le stesse cose per ogni macchina delle prove: un Postgres vero (le prove sui
+# permessi non si possono simulare, ed è il database a decidere chi vede cosa;
+# due prove dell'app, cloud-personale e pdf-calendario, guardano anche i
+# permessi veri) e PROVE_TUTTE: qui una prova saltata conta come una prova
+# andata male, perché un Postgres configurato storto passerebbe verde senza
+# che i permessi siano mai stati controllati.
+env:
+  PGHOST: localhost
+  PGPORT: '5432'
+  PGUSER: postgres
+  PGPASSWORD: prove
+  PGDATABASE: geppgo
+  PROVE_TUTTE: '1'
+  PARTI: '4'
+
 jobs:
-  prove:
+  # Le prove dell'app, una parte per macchina: sul file di lavoro («lavoro»)
+  # e sulla copia senza commenti che va online («copia», test/fai-il-sito.js,
+  # Layout 3: il comportamento deve essere identico, e l'unico modo di saperlo
+  # è provarla).
+  parte:
+    name: ${{ matrix.dove }} ${{ matrix.parte }}/4
     runs-on: ubuntu-latest
-    # La batteria intera ci mette circa un'ora su questa macchina (ottobre
-    # 2026: la Layout 1 era già a 52 minuti, e la 1b ha aggiunto
-    # prova-carattere, che gira le schermate in cinque lingue e due temi).
-    # Con 55 le prove venivano fermate a cinque dalla fine, più quelle sul
-    # database, e una batteria fermata non dice niente: né verde né rossa.
-    # Novembre 2026: 66 minuti con Leaflet. Le mappe di adesso (MapLibre)
-    # disegnano con WebGL, che qui fa il processore (SwiftShader), e c'è una
-    # prova nuova (prova-mappe): 120 lascia margine. Con due opzioni di
-    # Chromium di troppo (vedi browser.js) la batteria era arrivata a quasi
-    # due ore: se ci si torna vicino, prima si guarda perché.
-    timeout-minutes: 120
-
-    # Un Postgres vero per le prove sui permessi: quelle non si possono
-    # simulare, perché è proprio il database a decidere chi vede cosa.
+    # Ogni parte sta intorno ai 25 minuti: 40 lasciano margine senza
+    # lasciare che una prova piantata tenga ferma la batteria due ore.
+    timeout-minutes: 40
+    strategy:
+      # una parte rossa non ferma le altre: si vuole sapere tutto quello che
+      # non va, non solo il primo
+      fail-fast: false
+      matrix:
+        dove: [lavoro, copia]
+        parte: [1, 2, 3, 4]
     services:
       postgres:
         image: postgres:16
@@ -45,18 +75,6 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
-
-    env:
-      PGHOST: localhost
-      PGPORT: '5432'
-      PGUSER: postgres
-      PGPASSWORD: prove
-      PGDATABASE: geppgo
-      # Qui una prova saltata conta come una prova andata male: un Postgres
-      # configurato storto passerebbe verde senza che i permessi siano mai
-      # stati controllati, e non lo si verrebbe a sapere.
-      PROVE_TUTTE: '1'
-
     steps:
       # Con tutta la storia: prova-schermi-grandi (prova 9) confronta le
       # schermate del telefono con quelle dell'ultima versione prima della
@@ -65,80 +83,150 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Le dipendenze delle prove dalla cache di npm (la chiave è
+      # package-lock.json): si riscaricano solo quando cambiano.
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: npm
 
       - name: Installa le dipendenze delle prove
         run: npm install --no-audit --no-fund
 
-      # Il browser con cui si aprono davvero le schermate dell'app. --with-deps
-      # tira su anche le librerie di sistema che gli servono, che su una
-      # macchina appena creata non ci sono. WebKit, il motore di Safari, serve
-      # a prova-iphone: la fila delle schede di Oggi in Chromium scorreva e
-      # sull'iPhone no, e solo WebKit lo vede.
-      - name: Installa Chromium e WebKit
-        run: npx playwright install --with-deps chromium webkit
-
-      - name: psql, per le prove sul database
-        run: sudo apt-get install -y --no-install-recommends postgresql-client
-
-      - name: Le prove
-        run: npm test
-
-  # La copia che va online, senza commenti (test/fai-il-sito.js, Layout 3):
-  # le stesse prove dell'app, sulla copia invece che sul file di lavoro. Il
-  # comportamento deve essere identico, e l'unico modo di saperlo è provarla.
-  # Gira accanto all'altro lavoro, quindi non allunga l'attesa. Le prove sul
-  # database non c'entrano con la copia e restano di là; Postgres serve lo
-  # stesso, perché due prove dell'app (cloud-personale e pdf-calendario)
-  # controllano anche i permessi veri.
-  copia:
-    runs-on: ubuntu-latest
-    # come l'altro lavoro: le stesse prove dell'app, con le mappe in WebGL
-    timeout-minutes: 120
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: prove
-          POSTGRES_DB: geppgo
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 20
-    env:
-      PGHOST: localhost
-      PGPORT: '5432'
-      PGUSER: postgres
-      PGPASSWORD: prove
-      PGDATABASE: geppgo
-      PROVE_TUTTE: '1'
-    steps:
-      # Con tutta la storia: prova-schermi-grandi (prova 9) confronta le
-      # schermate del telefono con quelle dell'ultima versione prima della
-      # Layout 3, e quella versione deve esserci.
-      - uses: actions/checkout@v4
+      # I browser delle prove dalla cache (la chiave è la versione di
+      # Playwright scritta in package-lock.json): Chromium, con cui si aprono
+      # davvero le schermate, e WebKit, il motore di Safari (la fila delle
+      # schede di Oggi in Chromium scorreva e sull'iPhone no, e le foto
+      # sfocate si vedevano solo lì). Le librerie di sistema che servono loro
+      # non stanno nella cache: --with-deps e install-deps le installano.
+      - name: Cache dei browser delle prove
+        id: browser
+        uses: actions/cache@v4
         with:
-          fetch-depth: 0
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Installa le dipendenze delle prove
-        run: npm install --no-audit --no-fund
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - name: Installa Chromium e WebKit
+        if: steps.browser.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium webkit
+
+      - name: Le librerie di sistema dei browser
+        if: steps.browser.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium webkit
 
       - name: psql, per le prove sul database
         run: sudo apt-get install -y --no-install-recommends postgresql-client
 
       - name: Fa la copia senza commenti
+        if: matrix.dove == 'copia'
         run: npm run sito
 
-      - name: Le prove dell'app, sulla copia
-        run: APP_URL="file://$GITHUB_WORKSPACE/_site/Index%202.1.html" node test/tutte.js --solo-app
+      - name: Le prove dell'app, la parte ${{ matrix.parte }} di 4
+        env:
+          NOME_PARTE: ${{ matrix.dove }} ${{ matrix.parte }}/4
+        run: |
+          if [ "${{ matrix.dove }}" = copia ]; then export APP_URL="file://$GITHUB_WORKSPACE/_site/Index%202.1.html"; fi
+          node test/tutte.js --solo-app --parte ${{ matrix.parte }}/$PARTI --esito "esiti/${{ matrix.dove }}-${{ matrix.parte }}.json"
+
+      # L'esito va al lavoro che le aspetta tutte, anche quando qualcosa è
+      # andato male: è lì che si vede cosa. Rilanciando una parte rossa il suo
+      # esito nuovo prende il posto di quello vecchio (overwrite): senza, il
+      # caricamento fallirebbe e il riassunto leggerebbe ancora quello rosso.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: esito-${{ matrix.dove }}-${{ matrix.parte }}
+          path: esiti/
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
+
+  # Le prove sul database: lo schema su un database vuoto, i permessi, lo
+  # schema posato sul database di prima e rilanciato tre volte. Non vogliono
+  # browser: un minuto.
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: prove
+          POSTGRES_DB: geppgo
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: psql, per le prove sul database
+        run: sudo apt-get install -y --no-install-recommends postgresql-client
+
+      - name: Le prove sul database
+        env:
+          NOME_PARTE: database
+        run: node test/tutte.js --solo-db --senza-sintassi --esito esiti/database.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: esito-database
+          path: esiti/
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
+
+  # «prove»: il file di lavoro, tutte le sue parti e il database. Si chiama
+  # come il lavoro di prima, cosi' chi guarda (o un controllo obbligatorio)
+  # trova lo stesso nome. Aspetta tutte le parti e gira anche quando una e'
+  # andata male, per dire quale. Legge gli esiti che le parti hanno lasciato:
+  # e' verde solo se ogni prova e' girata una volta sola, se non ne manca
+  # nessuna (una parte piantata o fermata dal tempo massimo non lascia il suo
+  # esito, e le sue prove mancano) e se tutte sono andate bene.
+  prove:
+    needs: [parte, database]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: esito-lavoro-*
+          path: esiti
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: esito-database
+          path: esiti
+
+      - name: Ogni prova una volta sola, e tutte bene
+        run: node test/tutte.js --riassunto esiti --attese app,db
+
+  # «copia»: la copia che va online, tutte le sue parti, allo stesso modo.
+  copia:
+    needs: [parte]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: esito-copia-*
+          path: esiti
+          merge-multiple: true
+
+      - name: Ogni prova una volta sola, e tutte bene
+        run: node test/tutte.js --riassunto esiti --attese app
