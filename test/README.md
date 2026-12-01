@@ -1811,7 +1811,10 @@ dello scatto e, se si vuole, la posizione).
    finito, il riepilogo di un viaggio concluso, la Home senza viaggi e
    «Nuovo viaggio»;
 9. **lingue e schermi**: cinque lingue a 320, 430 e 1024 px, niente fuori
-   schermo, tasti da 44, axe e contrasto, anche nel tema scuro.
+   schermo, tasti da 44, axe e contrasto, anche nel tema scuro; e le parole
+   scritte nella pagina (frase e foglietto) restano come sono con l'app in
+   un'altra lingua: il traduttore dell'app passa anche dentro le caselle,
+   e «Il percorso» scritto da chi usa l'app diventava «The route».
 
 `prova-fotolibro-pdf` legge il file con un lettore piccolo (`leggiPdf`:
 oggetti, flussi compressi, caratteri con la loro ToUnicode, pagine con le
@@ -1864,5 +1867,6 @@ lavoro hanno la loro: il numero della pagina sopra una foto a tutta pagina
 e l'etichetta del giorno che continua sopra la foto (`prova-fotolibro-pdf`
 2 e 5 le vedono), lo spazio del telefono finito chiamato «foto che non si
 leggono» (`prova-fotolibro` 6), una foto di un compagno rimessa dentro che
-si portava dietro tutte le altre sue (`prova-fotolibro` 5), e tre regole del
-database indebolite una per volta (17/19 ciascuna).
+si portava dietro tutte le altre sue (`prova-fotolibro` 5), le parole
+scritte nella pagina tradotte dall'app (`prova-fotolibro` 9), e tre regole
+del database indebolite una per volta (17/19 ciascuna).

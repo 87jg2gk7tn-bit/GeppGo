@@ -594,6 +594,18 @@ const disegno = (page, i, id = 1, extra = {}) => page.evaluate(async ([i, id, ex
     }
     ok('9. anche nel tema scuro (le pagine restano carta)', !scuro.length, scuro.slice(0, 4).join(' | '));
     await s.close();
+    /* le parole di chi scrive non si traducono: con l'app in inglese, una
+       frase uguale a una del dizionario («Il percorso») resta com'e' */
+    const e = await apri(browser, { lingua: 'en' });
+    await semina(e, [{ giorno: 0 }]);
+    const scritto = await e.evaluate(async () => {
+      await apriLibro(1); const l = libroDi(T()), pg = l.pagine.find(x => x.tipo === 'giorno');
+      pg.frase = 'Il percorso'; pg.nota = 'Il viaggio in numeri'; libroCambiato(T(), l);
+      await apriLibroPagina(pg.id); traduciPagina();
+      return { frase: document.getElementById('lbpFrase').value, nota: document.getElementById('lbpNota').value, etichetta: document.querySelector('label[for="lbpFrase"]').textContent };
+    });
+    ok('9. le parole scritte nella pagina restano come sono, anche con l\'app in un\'altra lingua', scritto.frase === 'Il percorso' && scritto.nota === 'Il viaggio in numeri' && scritto.etichetta === 'Handwritten line', JSON.stringify(scritto));
+    await e.close();
   });
 
   console.log('\n' + r.join('\n'));

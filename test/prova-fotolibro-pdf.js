@@ -255,7 +255,11 @@ const cambia = (page, fn, arg) => page.evaluate(async ([fn, arg]) => { const t =
         const v = [], po = new PerformanceObserver(l => l.getEntries().forEach(e => v.push(Math.round(e.duration))));
         po.observe({ type: 'longtask' });
         let x = 0; for (let i = 0; i < 6e8; i++) x = (x + i) % 1000003; window.__x = x;
-        setTimeout(() => { po.disconnect(); ok(v); }, 300);
+        /* la voce del lavoro lungo arriva dopo, quando il browser ha tempo
+           (su GitHub a volte dopo 300 ms): la si aspetta, fino a tre secondi */
+        let n = 0;
+        const guarda = () => { if (v.length || ++n > 30) { po.disconnect(); ok(v); } else setTimeout(guarda, 100); };
+        setTimeout(guarda, 100);
       });
       const lunghi = [], valori = [], stati = [];
       const po = new PerformanceObserver(l => l.getEntries().forEach(e => lunghi.push(Math.round(e.duration))));
@@ -270,7 +274,8 @@ const cambia = (page, fn, arg) => page.evaluate(async ([fn, arg]) => { const t =
       document.querySelector('#lbdAzioni button').click();
       await new Promise(r => setTimeout(r, 300));
       while (libroPdfInCorso && Date.now() - t0 < 600000) await new Promise(r => setTimeout(r, 250));
-      await new Promise(r => setTimeout(r, 300));
+      /* anche qui le voci degli ultimi lavori arrivano dopo: un secondo */
+      await new Promise(r => setTimeout(r, 1000));
       po.disconnect(); mo.disconnect();
       return { misura, lunghi, valori: valori.map(Number), stati, ms: Date.now() - t0, pronto: !!libroPdfPronto, nome: libroPdfPronto && libroPdfPronto.name, peso: libroPdfPronto && libroPdfPronto.size,
         tasto: document.querySelector('#lbdAzioni button').textContent, stato: st.textContent };

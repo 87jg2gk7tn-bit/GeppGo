@@ -35306,7 +35306,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-11-30 20:30';
+const VERSIONE_APP='2026-12-01 02:36';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
@@ -38584,8 +38584,11 @@ function libroCampiGiorno(p,l,t,ctx){
     `<div class="fg"><label id="lbpFotoL">${esc(tv('Le foto'))}</label><ul class="lbp-slots" aria-labelledby="lbpFotoL">${slots.join('')}</ul></div>`+
     (giorni.length>1?`<div class="fg"><label id="lbpGioL">${esc(tv('Il giorno'))}</label><div class="giorni lbp-giorni" role="group" aria-labelledby="lbpGioL">${caselleGiorni(giorni.map(d=>({date:d.date})),{scelto,tocca:j=>`libroGiornoPagina(${j})`})}</div></div>`:'')+
     `<div class="fg"><label for="lbpTitG">${esc(tv('Titolo della pagina'))}</label><input id="lbpTitG" maxlength="50" value="${esc(p.titolo||'')}" placeholder="${esc(d0?libroCittaDi(t,d0):'')}" oninput="libroScrivi('titoloPagina',this.value)"></div>`+
-    `<div class="fg"><label for="lbpFrase">${esc(tv('Frase scritta a mano'))}</label><textarea id="lbpFrase" maxlength="160" rows="2" placeholder="${esc(tv('Due parole da ricordare'))}" oninput="libroScrivi('frase',this.value)">${esc(p.frase||'')}</textarea></div>`+
-    `<div class="fg"><label for="lbpNota">${esc(tv('Foglietto'))}</label><textarea id="lbpNota" maxlength="220" rows="3" placeholder="${esc(tv('Una nota, un ricordo, un nome…'))}" oninput="libroScrivi('nota',this.value)">${esc(p.nota||'')}</textarea></div>`;
+    /* translate="no": dentro ci sono le parole di chi scrive, e il
+       traduttore dell'app passa anche sul testo delle caselle (una frase
+       uguale a una del dizionario cambierebbe lingua, e si salverebbe cosi') */
+    `<div class="fg"><label for="lbpFrase">${esc(tv('Frase scritta a mano'))}</label><textarea id="lbpFrase" translate="no" maxlength="160" rows="2" placeholder="${esc(tv('Due parole da ricordare'))}" oninput="libroScrivi('frase',this.value)">${esc(p.frase||'')}</textarea></div>`+
+    `<div class="fg"><label for="lbpNota">${esc(tv('Foglietto'))}</label><textarea id="lbpNota" translate="no" maxlength="220" rows="3" placeholder="${esc(tv('Una nota, un ricordo, un nome…'))}" oninput="libroScrivi('nota',this.value)">${esc(p.nota||'')}</textarea></div>`;
 }
 /* Si scrive sulla pagina: l'anteprima segue subito, il libro si salva poco
    dopo (non a ogni lettera). */

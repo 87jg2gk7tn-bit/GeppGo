@@ -2387,6 +2387,11 @@ permessi, 19 controlli).
   ogni 1,1 secondi) vanno solo le coordinate delle foto, al massimo trenta
   per libro.
 
+- **Il tempo delle prove su GitHub.** Col fotolibro (due prove nuove, una
+  con WebKit) il lavoro «prove» è arrivato a circa 102 minuti su 120 (prima
+  96). Se ci si avvicina ancora, prima di alzare il limite si guarda quale
+  prova è cresciuta.
+
 **Da guardare sul telefono**: un libro dalle foto del rullino (con e senza
 posizione), sfogliarlo col dito e coi tasti, una pagina cambiata (modello,
 foto, frase a mano), il PDF in 20 × 20 aperto nell'app File e mandato a una
