@@ -59,22 +59,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     outputs:
+      browser: ${{ steps.chiavi.outputs.browser }}
       apt: ${{ steps.chiavi.outputs.apt }}
     steps:
       - uses: actions/checkout@v4
 
-      # La chiave delle librerie dice anche quale immagine di Ubuntu ha la
-      # macchina: con un'immagine nuova i pacchetti possono essere cambiati.
+      # Le chiavi si fanno qui, una volta, e le parti le ricevono da qui:
+      # su GitHub `npm install` riscrive package-lock.json, e una chiave
+      # calcolata dopo non era più quella di prima (la cache dei browser si
+      # cercava con una e si salvava con l'altra). Quella delle librerie dice
+      # anche quale immagine di Ubuntu ha la macchina: con un'immagine nuova
+      # i pacchetti possono essere cambiati.
       - name: Le chiavi della cache
         id: chiavi
-        run: echo "apt=apt-$ImageOS-$ImageVersion-${{ hashFiles('package-lock.json') }}" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "browser=playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}" >> "$GITHUB_OUTPUT"
+          echo "apt=apt-$ImageOS-$ImageVersion-${{ hashFiles('package-lock.json') }}" >> "$GITHUB_OUTPUT"
 
       - name: Ci sono già i browser?
         id: browser
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: ${{ steps.chiavi.outputs.browser }}
           lookup-only: true
 
       - name: Ci sono già le librerie?
@@ -101,7 +108,8 @@ jobs:
         if: steps.browser.outputs.cache-hit != 'true' || steps.librerie.outputs.cache-hit != 'true'
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: ${{ steps.chiavi.outputs.browser }}
+          restore-keys: playwright-${{ runner.os }}-
 
       - uses: actions/cache/restore@v4
         if: steps.browser.outputs.cache-hit != 'true' || steps.librerie.outputs.cache-hit != 'true'
@@ -118,7 +126,7 @@ jobs:
         if: steps.browser.outputs.cache-hit != 'true'
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: ${{ steps.chiavi.outputs.browser }}
 
       - uses: actions/cache/save@v4
         if: steps.librerie.outputs.cache-hit != 'true'
@@ -175,8 +183,8 @@ jobs:
         run: npm install --no-audit --no-fund
 
       # I browser delle prove e le loro librerie dalla cache che ha riempito
-      # «prepara» (la chiave dei browser è la versione di Playwright scritta
-      # in package-lock.json): Chromium, con cui si aprono davvero le
+      # «prepara», con le sue chiavi (quella dei browser viene da
+      # package-lock.json, com'è nel repo): Chromium, con cui si aprono davvero le
       # schermate, e WebKit, il motore di Safari (la fila delle schede di Oggi
       # in Chromium scorreva e sull'iPhone no, e le foto sfocate si vedevano
       # solo lì). Lo script poi li installa senza scaricare niente, psql
@@ -184,7 +192,8 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: ${{ needs.prepara.outputs.browser }}
+          restore-keys: playwright-${{ runner.os }}-
 
       - uses: actions/cache/restore@v4
         with:
