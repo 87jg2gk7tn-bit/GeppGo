@@ -17,9 +17,12 @@
    `node test/prova-copertine.js` */
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const { apriBrowser, RADICE } = require('./browser');
 
-const PAGINA = 'file://' + path.join(RADICE, 'anteprime', 'copertine.html').split(path.sep).map(encodeURIComponent).join('/').replace(/^file:\/\/%2F/, 'file:///');
+/* l'indirizzo lo fa Node dal percorso del progetto (RADICE): niente
+   percorsi scritti a mano, come vuole test/tutte.js */
+const PAGINA = pathToFileURL(path.join(RADICE, 'anteprime', 'copertine.html')).href;
 const r = [];
 const ok = (nome, cond, extra = '') => r.push(`${cond ? '  OK  ' : ' FALLITO '} ${nome}${extra ? ' — ' + extra : ''}`);
 
