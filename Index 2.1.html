@@ -3391,6 +3391,25 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
 .lbp-foto{flex:none;display:flex;align-items:center;justify-content:center;width:76px;height:76px;padding:0;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--sand-tint);color:var(--ink-soft);overflow:hidden;cursor:pointer}
 .lbp-foto img{display:block;width:100%;height:100%;object-fit:cover}
 .lbp-foto.vuota{border:1.5px dashed var(--bordo-campo)}
+/* la copertina (dicembre 2026): i cursori dell'inquadratura, la sagoma, le
+   coppie di colori, le scritte coi loro «Ripristina» */
+.lbp-range{display:block;width:100%;min-height:44px;margin:0;accent-color:var(--scelto)}
+.lbp-cursore{margin-bottom:var(--sp-2)}
+.lbp-centra{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);margin:0 0 var(--sp-5)}
+.lbp-centra .lb-nota{margin:0}
+.lbp-ante.trascina{touch-action:none;cursor:grab}
+.lbp-sagoma{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-2) var(--sp-3);font-size:var(--fs-m);color:var(--ink)}
+.lbp-pallini{display:inline-flex;gap:2px;margin-right:var(--sp-2)}
+.lbp-pallini i{display:block;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.lbp-scritte{margin-top:var(--sp-6)}
+.lbp-sez{font-family:var(--f-tit);font-size:var(--fs-l);font-weight:600;color:var(--ink);margin:0 0 var(--sp-1)}
+.lbp-scritta{position:relative}
+.lbp-ripristina{margin-top:var(--sp-1)}
+.lb-attenzione{color:var(--red);font-weight:600}
+.lbs-griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:var(--sp-3);list-style:none;margin:0;padding:0}
+.lbs-voce{display:flex;flex-direction:column;align-items:stretch;gap:var(--sp-1);width:100%;min-height:44px;padding:var(--sp-1);border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-s);font-weight:600;text-align:center;cursor:pointer}
+.lbs-voce svg{display:block;width:100%;height:auto;border-radius:calc(var(--r-ctl) - 4px)}
+.lbs-voce.on{border-color:var(--scelto);box-shadow:0 0 0 2px var(--scelto)}
 .lbp-slot-c{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-1)}
 .lbp-slot-n{font-size:var(--fs-s);font-weight:600;color:var(--ink)}
 .lbp-giorni{flex-wrap:wrap}
@@ -4255,6 +4274,11 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
   <div class="sheet-grip"></div>
   <div class="sheet-head"><div class="sheet-t">Scegli una foto</div><button class="x x-close" onclick="closeSheet('mLibroScegli')" title="Chiudi" aria-label="Chiudi"><svg class="ico" aria-hidden="true"><use href="#i-chiudi"/></svg></button></div>
   <div id="lbcBody"></div>
+</div></div>
+<div class="modal" id="mLibroSagoma"><div class="sheet lbs-foglio">
+  <div class="sheet-grip"></div>
+  <div class="sheet-head"><div class="sheet-t">Cambia la sagoma</div><button class="x x-close" onclick="closeSheet('mLibroSagoma')" title="Chiudi" aria-label="Chiudi"><svg class="ico" aria-hidden="true"><use href="#i-chiudi"/></svg></button></div>
+  <div id="lbsBody"></div>
 </div></div>
 <div class="modal" id="mLibroFoto"><div class="sheet lbf-foglio">
   <div class="sheet-grip"></div>
@@ -37191,14 +37215,17 @@ class PdfLibro{
     return {nome:'I'+num,num};
   }
   /* Un'immagine coi suoi trasparenti (una riga in un altro alfabeto, il
-     logo): i colori e, a parte, quanto e' trasparente ogni punto (SMask). */
-  async rgba(px,larg,alt){
+     logo, le ombre morbide delle copertine): i colori e, a parte, quanto e'
+     trasparente ogni punto (SMask). liscia: l'immagine si allarga molto (la
+     sfumatura sotto le scritte e' alta 256 punti per tutta la pagina) e chi
+     la stampa la deve ammorbidire, non disegnare a gradini. */
+  async rgba(px,larg,alt,liscia){
     const rgb=new Uint8Array(larg*alt*3),a=new Uint8Array(larg*alt);let traspare=false;
     for(let i=0,j=0,k=0;i<px.length;i+=4){rgb[j++]=px[i];rgb[j++]=px[i+1];rgb[j++]=px[i+2];a[k++]=px[i+3];if(px[i+3]<255)traspare=true;}
-    let sm='';
-    if(traspare){const ns=this.riserva();await this.flusso(ns,`/Type /XObject /Subtype /Image /Width ${larg} /Height ${alt} /ColorSpace /DeviceGray /BitsPerComponent 8`,a,true);sm=` /SMask ${ns} 0 R`;}
+    let sm='';const li=liscia?' /Interpolate true':'';
+    if(traspare){const ns=this.riserva();await this.flusso(ns,`/Type /XObject /Subtype /Image /Width ${larg} /Height ${alt} /ColorSpace /DeviceGray /BitsPerComponent 8${li}`,a,true);sm=` /SMask ${ns} 0 R`;}
     const num=this.riserva();
-    await this.flusso(num,`/Type /XObject /Subtype /Image /Width ${larg} /Height ${alt} /ColorSpace /DeviceRGB /BitsPerComponent 8${sm}`,rgb,true);
+    await this.flusso(num,`/Type /XObject /Subtype /Image /Width ${larg} /Height ${alt} /ColorSpace /DeviceRGB /BitsPerComponent 8${li}${sm}`,rgb,true);
     return {nome:'I'+num,num};
   }
   pagina(w,h,abb){return new PdfPagina(this,w,h,abb);}
@@ -37272,13 +37299,23 @@ class PdfPagina{
   }
   /* Riempie o traccia il percorso fatto da `disegna`, col suo colore e la
      sua trasparenza, senza lasciarli alle istruzioni dopo. */
-  pieno(col,a,disegna){this.q();this.alfa(a);this.ops.push(this.rgb(col)+' rg');disegna();this.ops.push('f');this.Q();}
-  tratto(col,spessoreMm,a,disegna,trattini){
+  pieno(col,a,disegna,pari){this.q();this.alfa(a);this.ops.push(this.rgb(col)+' rg');disegna();this.ops.push(pari?'f*':'f');this.Q();}
+  /* capo e giunto come quelli dell'SVG (butt, round, square; miter, round,
+     bevel): le copertine li vogliono uguali all'anteprima. Senza, tondi,
+     come sono sempre stati i fili del libro. */
+  tratto(col,spessoreMm,a,disegna,trattini,capo,giunto){
     this.q();this.alfa(a);
-    this.ops.push(this.rgb(col)+' RG',pdfNum(spessoreMm*PDF_PT)+' w','1 J','1 j');
+    const J={butt:0,round:1,square:2},G={miter:0,round:1,bevel:2};
+    this.ops.push(this.rgb(col)+' RG',pdfNum(spessoreMm*PDF_PT)+' w',(capo in J?J[capo]:1)+' J',(giunto in G?G[giunto]:1)+' j');
+    if(giunto==='miter')this.ops.push('4 M');
     if(trattini)this.ops.push(`[${trattini.map(v=>pdfNum(v*PDF_PT)).join(' ')}] 0 d`);
     disegna();this.ops.push('S');this.Q();
   }
+  /* Un tracciato gia' fatto a pezzi assoluti (libroPezzi): m, l, c, z. */
+  pezzi(pp){pp.forEach(s=>this.ops.push(s[0]==='z'?'h':s[0]==='c'?`${this.P(s[1],s[2])} ${this.P(s[3],s[4])} ${this.P(s[5],s[6])} c`:this.P(s[1],s[2])+(s[0]==='m'?' m':' l')));}
+  /* Una trasformazione scritta come nell'SVG (matrix(a b c d e f), in mm
+     e con la y che scende), portata nel PDF. */
+  matrice(m){this.ops.push(`${pdfNum(m[0])} ${pdfNum(-m[1])} ${pdfNum(-m[2])} ${pdfNum(m[3])} ${pdfNum(m[4]*PDF_PT)} ${pdfNum(-m[5]*PDF_PT)} cm`);}
   /* Da qui al prossimo Q si disegna solo dentro il percorso. */
   ritaglia(disegna){disegna();this.ops.push('W n');}
   immagine(im,x,y,w,h){
@@ -37751,8 +37788,11 @@ function libroImpagina(t,foto,{premium=false,wiki=false}={}){
       pg.splice(migliore,2,{id:libroNuovoId(),tipo:'giorno',modello:ff.length>=2?'due':'frase',giorni:[...new Set(a.giorni.concat(b.giorni))],foto:ff,frase:'',nota:'',did:{}});
     }
   }
-  const cop=libroFotoCopertina(foto);
-  const pagine=[{id:libroNuovoId(),tipo:'copertina',foto:cop?[libroChiave(cop)]:[],mappa:!cop}];
+  /* la copertina: la Mappa d'oro, con una foto per citta', se il viaggio ha
+     posti sulla mappa; se no «La tua foto», con la foto piu' bella */
+  const cop=libroFotoCopertina(foto),tondi=libroTondiDi(t,foto,{wiki}),mia=cop?libroChiave(cop):'';
+  const conMappa=libroCopTappe(t).some(c=>c.punto);
+  const pagine=[{id:libroNuovoId(),tipo:'copertina',stile:conMappa?'mappa':'foto',tondi,mia,foto:conMappa?tondi.map(x=>x[1]):(mia?[mia]:[])}];
   if(conPercorso)pagine.push({id:libroNuovoId(),tipo:'percorso'});
   pagine.push(...pg);
   pagine.push({id:libroNuovoId(),tipo:'numeri'});
@@ -37779,7 +37819,625 @@ function libroDateDi(t){
   const a=new Date(t.start+'T12:00:00'),b=new Date(t.end+'T12:00:00');
   const stessoAnno=a.getFullYear()===b.getFullYear(),stessoMese=stessoAnno&&a.getMonth()===b.getMonth();
   if(t.start===t.end)return a.toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'});
+  /* nello stesso mese «7–21 agosto 2026», come le copertine delle anteprime
+     (il trattino fra due numeri non vuole spazi); fra due mesi «30 luglio –
+     3 agosto 2026» */
+  if(stessoMese){const fb=b.toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'}),gb=String(b.getDate());if(fb.includes(gb))return fb.replace(gb,a.getDate()+'–'+gb);}
   return a.toLocaleDateString(loc(),stessoMese?{day:'numeric'}:{day:'numeric',month:'long',...(stessoAnno?{}:{year:'numeric'})})+' – '+b.toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'});
+}
+/* Un intervallo di giorni corto, per i timbri: «7–10 ago», «Aug 7–10»,
+   «30 lug – 2 ago» (senza lo zero che il telefono a volte mette davanti). */
+function libroCopIntervallo(d0,d1){
+  const corto=iso=>libroCopData(iso,{day:'numeric',month:'short'});
+  if(!d0)return '';
+  if(!d1||d0===d1)return corto(d0);
+  const a=new Date(d0+'T12:00:00'),b=new Date(d1+'T12:00:00');
+  if(a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()){const fb=corto(d1),gb=String(b.getDate());if(fb.includes(gb))return fb.replace(gb,a.getDate()+'–'+gb);}
+  return corto(d0)+' – '+corto(d1);
+}
+
+/* ===== LE COPERTINE (dicembre 2026) =====
+   Le copertine scelte dalle anteprime (anteprime/copertine.html): «Mappa
+   d'oro» e «La tua foto» col piano gratuito, «Biglietto», «Passaporto» e
+   «Manifesto» col Premium. Misure, colori, caratteri e spaziature sono
+   quelli dell'anteprima (test/fai-le-copertine.js), disegnata sul quadrato
+   di 20 cm: sul quadrato la copertina e' quella. Negli altri formati le
+   parti restano in proporzione (s, il lato corto diviso 200) e si
+   appoggiano dove stavano: in alto, in mezzo o in basso, al centro o ai
+   lati; lo sfondo arriva ai bordi. Quello che l'anteprima aveva sistemato a
+   mano per il Giappone (dove vanno le foto sulla mappa, i timbri, la sagoma)
+   qui lo decide l'app, per qualunque viaggio. Ogni scritta passa da
+   libroScrittaDi: si puo' cambiare, e «Ripristina» la riporta a quella
+   automatica. */
+const LIBRO_COPERTINE={
+  mappa:{gratis:true,nome:"Mappa d'oro"},
+  foto:{gratis:true,nome:'La tua foto'},
+  biglietto:{nome:'Biglietto'},
+  passaporto:{nome:'Passaporto'},
+  manifesto:{nome:'Manifesto'}
+};
+/* i colori dell'anteprima (C di fai-le-copertine.js), fissi come la carta */
+const COP={panna:'#F6EEDD',carta:'#FBF5E7',bianco:'#FFFDF7',ink:'#1E1A12',inkSoft:'#5C5346',oro:'#C9962C',oroTesto:'#7A541E',
+  oroChiaro:'#F0D9A0',oroFrase:'#9C7426',mare:'#CADBD6',mareScuro:'#9FB9B3',notte:'#1C2A45',notte2:'#263A5E',
+  pOro:'#D7A743',pOroT:'#E9C982',vermiglio:'#B4472F',gente:'#E9DCC4'};
+/* i numeri dell'anteprima sono arrotondati al decimo di mm */
+function libroF(n){return (Math.round(n*10)/10).toString();}
+/* Lo stile di una copertina. I libri di prima non lo dicono: quella con la
+   cartina diventa la Mappa d'oro, quella con la foto «La tua foto». */
+function libroStileDi(p){
+  if(p&&LIBRO_COPERTINE[p.stile])return p.stile;
+  return p&&(p.mappa||!(p.foto||[]).length)?'mappa':'foto';
+}
+/* Lo stile che si disegna davvero: col piano gratuito una copertina del
+   Premium (scelta in prova, poi tornati al Gratis) diventa la Mappa d'oro,
+   a schermo come in stampa; la Mappa d'oro senza nessun posto sulla mappa
+   diventa «La tua foto». */
+function libroStileVero(p,ctx){
+  let s=libroStileDi(p);
+  if(!LIBRO_COPERTINE[s].gratis&&!(ctx&&ctx.premium))s='mappa';
+  if(s==='mappa'&&!libroCopTappe(ctx.t||{}).some(c=>c.punto))s='foto';
+  return s;
+}
+/* Le citta' del viaggio nell'ordine in cui ci si passa (due giorni di fila
+   nella stessa citta' sono una tappa sola), coi giorni, le notti, i nomi
+   dei posti e il punto in mezzo alle tappe (i voli no: il loro punto e'
+   l'aeroporto). */
+function libroCopTappe(t){
+  const out=[],dd=t.days||[];
+  dd.forEach((d,i)=>{
+    const nome=libroCittaDi(t,d)||'';if(!nome)return;
+    const aa=(d.activities||[]).filter(a=>a.type!=='flight'),pp=aa.map(a=>actLoc(t,a)).filter(Boolean),nomi=aa.map(a=>String(a.name||''));
+    const u=out[out.length-1];
+    if(u&&u.nome===nome){u.ultimo=i;u.date.push(d.date);u.punti.push(...pp);u.nomi.push(...nomi);}
+    else out.push({nome,primo:i,ultimo:i,date:[d.date],punti:pp,nomi});
+  });
+  out.forEach(c=>{
+    c.punto=c.punti.length?{lat:c.punti.reduce((a,p)=>a+(+p.lat),0)/c.punti.length,lng:c.punti.reduce((a,p)=>a+(+p.lng),0)/c.punti.length}:null;
+    c.notti=c.date.length-(c.ultimo===dd.length-1?1:0);
+  });
+  return out;
+}
+/* Le citta' una volta sola (Tokyo all'andata e al ritorno e' una), con
+   tutte le notti. */
+function libroCopCitta(t){
+  const m=new Map();
+  libroCopTappe(t).forEach(c=>{
+    const u=m.get(c.nome);
+    if(!u)m.set(c.nome,Object.assign({},c,{date:c.date.slice(),punti:c.punti.slice(),nomi:c.nomi.slice()}));
+    else{u.date.push(...c.date);u.punti.push(...c.punti);u.nomi.push(...c.nomi);u.notti+=c.notti;if(!u.punto)u.punto=c.punto;}
+  });
+  return [...m.values()];
+}
+/* La foto di ogni citta' per la Mappa d'oro: la piu' bella fra quelle dei
+   suoi giorni (come la copertina: le tue prima, meglio se orizzontali);
+   senza foto tue, e se il libro prende le foto dei posti, quella di una sua
+   tappa da Wikimedia. foto: le schede del viaggio. */
+function libroTondiDi(t,foto,{wiki=false}={}){
+  const out=[];
+  libroCopCitta(t).forEach(c=>{
+    if(!c.punto)return;
+    const qui=(foto||[]).filter(f=>c.date.includes(f.date));
+    const f=libroFotoCopertina(qui);
+    if(f){out.push([c.nome,libroChiave(f)]);return;}
+    if(wiki)for(const d of (t.days||[]).filter(d=>c.date.includes(d.date))){const u=(d.activities||[]).map(a=>fotoTappa(t,a)).find(Boolean);if(u){out.push([c.nome,'w:'+u]);return;}}
+  });
+  return out;
+}
+/* Le foto sulle citta' di una copertina: quelle scelte, o (i libri di prima
+   del dicembre 2026, cambiati a mano, che non le hanno) le piu' belle. */
+function libroCopTondiDi(p,ctx){
+  if(Array.isArray(p.tondi))return p.tondi;
+  return ctx&&ctx.t&&ctx.lista?libroTondiDi(ctx.t,ctx.lista,{wiki:!!(ctx.libro&&ctx.libro.wiki)}):[];
+}
+/* Le foto che una copertina usa davvero, nel suo stile (per i crediti, le
+   foto tenute fuori, i 300 dpi). */
+function libroCopFotoDi(p,ctx){
+  const st=ctx&&ctx.t?libroStileVero(p,ctx):libroStileDi(p);
+  if(st==='mappa')return libroCopTondiDi(p,ctx).map(x=>x[1]);
+  if(st==='foto')return [p.mia||(p.foto||[])[0]].filter(Boolean);
+  return [];
+}
+/* Dove si appoggiano le parti nei tre formati. Sul quadrato sono tutte
+   l'identita': la copertina e' l'anteprima. */
+function libroCopPosto(W,H){
+  const s=Math.min(W,H)/200,ox=W/2-100*s,G=(dx,dy,figli)=>({k:'gruppo',m:[s,0,0,s,dx,dy],figli});
+  return {s,W,H,
+    alto:f=>G(ox,0,f),mezzo:f=>G(ox,(H-200*s)/2,f),basso:f=>G(ox,H-200*s,f),
+    altoSx:f=>G(0,0,f),bassoSx:f=>G(0,H-200*s,f),bassoDx:f=>G(W-200*s,H-200*s,f)};
+}
+/* La rotazione dell'SVG (rotate(gradi cx cy)) come matrice. */
+function libroRuota(gradi,cx,cy){
+  const r=gradi*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
+  return [c,s,-s,c,cx-c*cx+s*cy,cy-s*cx-c*cy];
+}
+/* Una riga che deve stare in maxW mm: si rimpicciolisce fino a meta', poi
+   finisce coi puntini. */
+function libroCopRiga(car,mm,x,y,testo,col,{ancora='start',spazio=0,maxW=0,a=null,maiuscolo=false}={}){
+  let s=String(testo==null?'':testo).replace(/\s+/g,' ').trim();
+  if(maiuscolo)s=s.toLocaleUpperCase(loc());
+  const larga=m=>libroMisura(car,m*PDF_PT,s)+spazio*m*[...s].length;
+  let m=mm;
+  if(maxW&&larga(m)>maxW){m=Math.max(mm*0.5,mm*maxW/larga(m));if(larga(m)>maxW){while(s.length>1&&larga(m)>maxW)s=s.slice(0,-2)+'…';}}
+  return libroRiga(car,m,x,y,s,col,{ancora,spazio,a});
+}
+const libroEt=(x,y,mm,testo,col,ancora='start',spazio=.2,maxW=0)=>libroCopRiga('etichetta',mm,x,y,testo,col,{ancora,spazio,maxW,maiuscolo:true});
+const libroTit=(x,y,mm,testo,col,ancora='start',maxW=0)=>libroCopRiga('titolo',mm,x,y,testo,col,{ancora,maxW});
+const libroCor=(x,y,mm,testo,col,ancora='start',maxW=0)=>libroCopRiga('corsivo',mm,x,y,testo,col,{ancora,maxW});
+/* Il percorso dell'anteprima: un arco per tratto, piegati a turno di qua e
+   di la', niente linee rette; sotto, un'ombra d'inchiostro perche' l'oro si
+   legga su ogni fondo. */
+function libroCopPercorso(pp,{piega=.22,largo=1.1,ombra=true,colore=COP.oro,trattini=[2.6,1.9],inizio=0}={}){
+  const qq=pp.filter((p,i)=>!i||Math.hypot(p[0]-pp[i-1][0],p[1]-pp[i-1][1])>0.05);
+  if(qq.length<2)return [];
+  let d=`M${libroF(qq[0][0])} ${libroF(qq[0][1])}`;
+  for(let i=0;i<qq.length-1;i++){
+    const a=qq[i],b=qq[i+1],p=(i+inizio)%2?-piega:piega,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1];
+    d+=`Q${libroF(mx-dy*p)} ${libroF(my+dx*p)} ${libroF(b[0])} ${libroF(b[1])}`;
+  }
+  const out=[];
+  if(ombra)out.push({k:'tracciato',d,tratto:{col:COP.ink,a:.28,w:largo+.9,capo:'round'}});
+  out.push({k:'tracciato',d,tratto:{col:colore,w:largo,trattini,capo:'round'}});
+  return out;
+}
+/* Le scritte di una pagina: quella cambiata da chi fa il libro, se c'e',
+   se no quella automatica. Chi disegna la pagina le dice tutte qui, e il
+   foglio della pagina le elenca (ctx.scritte) con «Ripristina». Le scritte
+   di chi fa il libro non si traducono mai: stanno in pag.testi e sulla
+   pagina (translate="no"); quelle automatiche seguono la lingua dell'app. */
+function libroScrittaDi(ctx,pag){
+  return (chiave,auto,etichetta,{lunga=false,vecchio=null}={})=>{
+    const tt=pag&&pag.testi,nuova=!!(tt&&Object.prototype.hasOwnProperty.call(tt,chiave)&&tt[chiave]!=null);
+    const cambiata=nuova||vecchio!=null;
+    const v=nuova?String(tt[chiave]):vecchio!=null?String(vecchio):String(auto==null?'':auto);
+    if(ctx&&ctx.scritte&&!ctx.scritte.some(x=>x.chiave===chiave))ctx.scritte.push({chiave,auto:String(auto==null?'':auto),v,etichetta,lunga,cambiata});
+    return v;
+  };
+}
+/* Le scritte che stanno su tutte le copertine. Il titolo e la frase sono
+   del libro (li usa anche la pagina dei numeri); nei libri di prima stavano
+   in libro.titolo e libro.sotto, e le date in pag.occhiello: valgono ancora,
+   come scritte cambiate, finche' qualcuno non le riscrive o le ripristina. */
+function libroCopComuni(ctx,pag,S){
+  const t=ctx.t||{},l=ctx.libro||{},pp=(t.participants||[]).map(p=>String(p.name||'').trim()).filter(Boolean);
+  const gente=pp.length>6?pp.slice(0,5).concat(tv('+{1}',pp.length-5)):pp;
+  return {
+    titolo:()=>S('titolo',libroTitoloDi(t),tv('Titolo'),{vecchio:l.titolo||null}),
+    frase:()=>S('frase',libroSottoDi(t),tv('Frase'),{lunga:true,vecchio:l.sotto||null}),
+    periodo:()=>S('periodo',libroDateDi(t),tv('Date'),{vecchio:pag.occhiello!=null&&pag.occhiello!==''?pag.occhiello:null}),
+    gente:()=>S('gente',gente.join(' · '),tv('Persone')),
+    n:pp.length||1
+  };
+}
+/* ----- Mappa d'oro ----- */
+/* La mappa di Mercatore della copertina: le citta' occupano il 42% della
+   larghezza (o il 30% dell'altezza), col loro centro al 56% e al 64% della
+   pagina, come il Giappone dell'anteprima; un viaggio in una citta' sola
+   mostra un po' di paese intorno. */
+function libroCopProiezione(punti,W,H){
+  const R=Math.PI/180,my=la=>Math.log(Math.tan(Math.PI/4+Math.max(-80,Math.min(80,la))*Math.PI/360));
+  const xs=punti.map(p=>p.lng*R),ys=punti.map(p=>my(p.lat));
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const spX=Math.max(x1-x0,1.6*R),spY=Math.max(y1-y0,0.9*R);
+  const k=Math.min(0.422*W/spX,0.30*H/spY),cx=(x0+x1)/2,cy=(y0+y1)/2;
+  return (lng,lat)=>[0.56*W+(lng*R-cx)*k,0.638*H-(my(lat)-cy)*k];
+}
+/* Le onde del mare: archetti sottili sparsi, come nell'anteprima (stesso
+   giro di numeri, quindi sul quadrato negli stessi punti). */
+function libroCopOnde(w,h){
+  let s='',seme=3;
+  const caso=()=>{seme=(seme*9301+49297)%233280;return seme/233280;};
+  for(let i=0;i<Math.round(w*h/260);i++){const x=caso()*w,y=caso()*h;s+=`M${libroF(x)} ${libroF(y)}q1.6 -1.2 3.2 0q1.6 1.2 3.2 0`;}
+  return s;
+}
+/* I paesi di Natural Earth che cadono nella pagina, proiettati, senza i
+   punti piu' vicini di 0,35 mm (come l'anteprima). */
+function libroCopPaesi(P,W,H){
+  if(!libroSagome)return '';
+  let d='';
+  libroSagome.forEach(r=>{
+    const pp=r.pts.map(q=>P(q[0],q[1]));
+    if(!pp.some(([x,y])=>x>-20&&x<W+20&&y>-20&&y<H+20))return;
+    const q=[];for(const p of pp){const u=q[q.length-1];if(!u||Math.hypot(p[0]-u[0],p[1]-u[1])>0.35)q.push(p);}
+    if(q.length<4)return;
+    d+='M'+q.map(([x,y])=>x.toFixed(1)+' '+y.toFixed(1)).join('L')+'Z';
+  });
+  return d;
+}
+/* Dove mettere le foto tonde sulle citta': per ogni citta' si prova un giro
+   di posti intorno (dodici direzioni, quattro distanze) e si prende quello
+   che non copre ne' le altre foto coi loro nomi, ne' le citta', ne' il
+   percorso, ne' le scritte della copertina, restando nella pagina; a parita',
+   il piu' vicino e meglio sopra o sotto (come nell'anteprima). */
+function libroCopTondi(cc,P,W,H,s,vietate,segmenti){
+  const r=9*s,fatti=[],dentro=(x0,y0,x1,y1,a)=>!(x1<a[0]||x0>a[2]||y1<a[1]||y0>a[3]);
+  const distSeg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l)):0;return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);};
+  /* le foto vanno verso fuori dal gruppo delle citta', in su o in giu' */
+  const mx=cc.reduce((a,c)=>a+c.xy[0],0)/Math.max(1,cc.length),my=cc.reduce((a,c)=>a+c.xy[1],0)/Math.max(1,cc.length);
+  cc.forEach(c=>{
+    const [px,py]=c.xy,fuori=Math.hypot(px-mx,py-my)>2*s?Math.atan2(py-my,px-mx):null;let meglio=null;
+    for(const d of [22,27,32,38])for(let g=0;g<12;g++){
+      const ang=g*Math.PI/6-Math.PI/2,x=px+Math.cos(ang)*d*s,y=py+Math.sin(ang)*d*s;
+      const lw=c.lw/2,box=[x-Math.max(r+1.2,lw),y-r-1.2,x+Math.max(r+1.2,lw),y+r+17.5*s];
+      if(box[0]<4*s||box[2]>W-4*s||box[1]<4*s||box[3]>H-4*s)continue;
+      let costo=d/s+(Math.abs(Math.sin(ang))<0.5?6:0)+(fuori!=null?10*(1-Math.cos(ang-fuori)):0);
+      vietate.forEach(a=>{if(dentro(...box,a))costo+=400;});
+      fatti.forEach(f=>{if(dentro(...box,f.box))costo+=500;if(Math.hypot(f.x-x,f.y-y)<2*r+3)costo+=500;});
+      cc.forEach(o=>{if(Math.hypot(o.xy[0]-x,o.xy[1]-y)<r+3*s)costo+=120;});
+      segmenti.forEach(([a,b])=>{if(distSeg(x,y,a,b)<r+1.6*s)costo+=60;});
+      if(!meglio||costo<meglio.costo)meglio={x,y,box,costo};
+    }
+    if(meglio){c.tondo=meglio;fatti.push(meglio);}
+  });
+}
+function libroCopMappaDoro(ctx,pag,W,H,S,C){
+  const P=libroCopPosto(W,H),s=P.s,t=ctx.t||{},els=[];
+  els.push({k:'rett',x:-LIBRO_ABB,y:-LIBRO_ABB,w:W+2*LIBRO_ABB,h:H+2*LIBRO_ABB,col:COP.mare});
+  els.push({k:'gruppo',m:[s,0,0,s,0,0],figli:[{k:'tracciato',d:libroCopOnde(W/s,H/s),tratto:{col:COP.mareScuro,w:.35,a:.8,capo:'round'}}]});
+  const tappe=libroCopTappe(t).filter(c=>c.punto),citta=libroCopCitta(t).filter(c=>c.punto);
+  const pr=libroCopProiezione(citta.map(c=>c.punto),W,H);
+  const paesi=libroCopPaesi(pr,W,H);
+  if(paesi)els.push({k:'tracciato',d:paesi,col:COP.carta,tratto:{col:COP.ink,w:.4*s,giunto:'round'}});
+  const seq=tappe.map(c=>pr(c.punto.lng,c.punto.lat));
+  els.push(...libroCopPercorso(seq,{piega:.24,largo:1.7*s,trattini:[3.4*s,2.2*s]}));
+  /* le scritte in alto a sinistra e in basso: prima si sa quanto spazio
+     prendono, poi si mettono le foto */
+  const periodo=C.periodo(),titolo=C.titolo(),frase=C.frase(),gente=C.gente();
+  const sx=[libroEt(12,17,3.4,periodo,COP.oroTesto,'start',.24,W/s-24),libroTit(10,47,31,titolo,COP.ink,'start',W/s-20),libroCor(12,59,6.6,frase,COP.oroFrase,'start',W/s-24)];
+  const giu=libroEt(12,194,3,gente,COP.ink,'start',.14,W/s-44);
+  const largo=Math.max(...sx.map(e=>e.x+(e.w||0)))*s;
+  const vietate=[[0,0,largo+6*s,64*s],[0,H-14*s,(giu.x+(giu.w||0))*s+4*s,H],[W-30*s,H-30*s,W,H]];
+  /* le foto: una per citta' (quella scelta per la copertina), otto al
+     massimo, prima le citta' dove si dorme di piu' */
+  const tondi=new Map(libroCopTondiDi(pag,ctx).filter(x=>x&&x[1]&&!(ctx.fuori&&ctx.fuori(x[1]))));
+  const conFoto=citta.filter(c=>tondi.has(c.nome)).sort((a,b)=>b.notti-a.notti).slice(0,8);
+  const nomi=citta.map(c=>{
+    const xy=pr(c.punto.lng,c.punto.lat),nome=S('citta:'+c.nome,c.nome,tv('Città sulla mappa: {1}',c.nome));
+    const et=libroEt(0,0,2.9,nome,COP.ink,'middle',.12,40);
+    return {c,xy,nome,lw:(et.w||0)*s,foto:tondi.get(c.nome),con:conFoto.includes(c)};
+  });
+  const segmenti=seq.slice(1).map((b,i)=>[seq[i],b]);
+  libroCopTondi(nomi.filter(n=>n.con).sort((a,b)=>a.xy[0]-b.xy[0]),pr,W,H,s,vietate,segmenti);
+  nomi.forEach((n,i)=>{
+    const [px,py]=n.xy,r=9*s;
+    if(n.con&&n.tondo){
+      const {x,y}=n.tondo;
+      els.push({k:'tracciato',d:`M${libroF(px)} ${libroF(py)}L${libroF(x)} ${libroF(y)}`,tratto:{col:COP.ink,w:.35*s}});
+      els.push({k:'tracciato',d:libroCerchioD(px,py,1.5*s),col:COP.oro,tratto:{col:COP.ink,w:.4*s}});
+      els.push({k:'tracciato',d:libroCerchioD(x,y,r+1.2*s),col:COP.bianco,ombra:{dx:0,dy:.8*s,s:.9*s,col:COP.ink,a:.3}});
+      els.push({k:'foto',ref:n.foto,x:x-r,y:y-r,w:2*r,h:2*r,forma:'cerchio'});
+    }else els.push({k:'tracciato',d:libroCerchioD(px,py,1.5*s),col:COP.oro,tratto:{col:COP.ink,w:.4*s}});
+  });
+  nomi.forEach(n=>{
+    if(n.con&&n.tondo)els.push({k:'gruppo',m:[s,0,0,s,n.tondo.x,n.tondo.y+15.4*s],figli:[libroEt(0,0,2.9,n.nome,COP.ink,'middle',.12,40)]});
+    else if(nomi.length<=10)els.push({k:'gruppo',m:[s,0,0,s,n.xy[0]+3*s,n.xy[1]-2.5*s],figli:[libroEt(0,0,2.6,n.nome,COP.ink,'start',.12,40)]});
+  });
+  const nord=S('nord','N',tv('Il nord sulla rosa'));
+  els.push(P.bassoDx([{k:'gruppo',m:[1,0,0,1,182,182],figli:[
+    {k:'tracciato',d:libroCerchioD(0,0,7),col:COP.carta,tratto:{col:COP.ink,w:.35}},
+    {k:'tracciato',d:'M0 -6 L1.6 0 L0 6 L-1.6 0 Z',col:COP.oro,tratto:{col:COP.ink,w:.35}},
+    libroEt(0,-8.6,3,nord,COP.ink,'middle',0)]}]));
+  els.push(P.altoSx(sx),P.bassoSx([giu]));
+  return els;
+}
+/* ----- La tua foto ----- */
+/* La foto a tutta pagina, fino al margine di taglio, inquadrata da chi fa
+   il libro (pag.taglio: il punto al centro e quanto e' ingrandita); le
+   scritte in alto o in basso (pag.posto), sopra una sfumatura d'inchiostro
+   alta quanto serve. Quanto e' scura la sfumatura (pag.velo) lo calcola il
+   telefono sui pixel della foto sotto le scritte (libroVeloDi), perche' le
+   scritte restino leggibili su ogni foto. */
+const LIBRO_VELO=0.62;
+function libroCopFoto(ctx,pag,W,H,S,C){
+  const s=Math.min(W,H)/200,els=[],ref=[pag.mia,...(pag.foto||[])].find(k=>k&&!(ctx.fuori&&ctx.fuori(k)))||'';
+  const alto=pag.posto==='alto',A=Math.max(0.2,Math.min(0.92,pag.velo==null?LIBRO_VELO:+pag.velo));
+  if(ref){
+    const f=ctx.schede&&ctx.schede.get(ref),ar=(pag.taglio&&pag.taglio.ar)||(f&&f.w&&f.h?f.w/f.h:0)||1.5;
+    els.push({k:'foto',ref,x:-LIBRO_ABB,y:-LIBRO_ABB,w:W+2*LIBRO_ABB,h:H+2*LIBRO_ABB,taglio:Object.assign({fx:.5,fy:.5,z:1},pag.taglio||{},{ar}),fondo:COP.notte});
+  }else els.push({k:'rett',x:-LIBRO_ABB,y:-LIBRO_ABB,w:W+2*LIBRO_ABB,h:H+2*LIBRO_ABB,col:COP.notte});
+  if(alto)els.push({k:'sfuma',x:-LIBRO_ABB,y:-LIBRO_ABB,w:W+2*LIBRO_ABB,h:118*s+LIBRO_ABB,col:COP.ink,fermate:[[0,A],[0.55,A],[0.8,A*0.55],[1,0]]});
+  else els.push({k:'sfuma',x:-LIBRO_ABB,y:H-118*s,w:W+2*LIBRO_ABB,h:118*s+LIBRO_ABB,col:COP.ink,fermate:[[0,0],[0.2,A*0.55],[0.45,A],[1,A]]});
+  const periodo=C.periodo(),gente=C.gente(),titolo=C.titolo(),frase=C.frase(),w=W/s-24,c=W/s/2;
+  const testo=alto
+    ?[libroEt(c,18,3.6,periodo,COP.oroChiaro,'middle',.26,w),libroEt(c,24.6,3.1,gente,COP.gente,'middle',.18,w),libroTit(c,62,38,titolo,COP.carta,'middle',w),libroCor(c,76,7.4,frase,COP.oroChiaro,'middle',w)]
+    :[libroTit(c,H/s-47,38,titolo,COP.carta,'middle',w),libroCor(c,H/s-33,7.4,frase,COP.oroChiaro,'middle',w),libroEt(c,H/s-20,3.6,periodo,COP.oroChiaro,'middle',.26,w),libroEt(c,H/s-13.4,3.1,gente,COP.gente,'middle',.18,w)];
+  els.push({k:'gruppo',m:[s,0,0,s,0,0],figli:testo});
+  return els;
+}
+/* ----- Biglietto ----- */
+const LIBRO_AEREO='M0 -1.1 L7 -1.1 L11 -5 L13 -5 L10.5 -1.1 L15 -1.1 L16.6 -3 L18 -3 L17.2 0 L18 3 L16.6 3 L15 1.1 L10.5 1.1 L13 5 L11 5 L7 1.1 L0 1.1 Q-1.4 0 0 -1.1Z';
+/* Da dove si parte e dove si arriva: il primo volo del viaggio, se c'e'; se
+   no la prima e l'ultima citta'. */
+function libroCopViaggio(t){
+  for(const d of (t.days||[]))for(const a of (d.activities||[]))if(a.type==='flight'&&(a.flyFrom||a.flyTo))return {da:String(a.flyFrom||'').trim(),a:String(a.flyTo||'').trim()};
+  const cc=libroCopTappe(t);
+  return {da:cc.length>1?cc[0].nome:'',a:cc.length?cc[cc.length-1].nome:libroTitoloDi(t)};
+}
+function libroCopData(iso,opz){return iso?new Date(iso+'T12:00:00').toLocaleDateString(loc(),opz).replace(/\./g,''):'';}
+function libroCopBiglietto(ctx,pag,W,H,S,C){
+  const P=libroCopPosto(W,H),t=ctx.t||{},els=[];
+  els.push({k:'rett',x:-LIBRO_ABB,y:-LIBRO_ABB,w:W+2*LIBRO_ABB,h:H+2*LIBRO_ABB,col:COP.panna},{k:'grana',x:0,y:0,w:W,h:H});
+  const periodo=C.periodo(),inViaggio=S('inviaggio',tp(C.n,'{1} in viaggio','{1} in viaggio'),tv('Quanti siete'));
+  els.push(P.alto([libroEt(100,17,3.6,[periodo,inViaggio].filter(Boolean).join(' · '),COP.oroTesto,'middle',.24,190),libroTit(100,53,36,C.titolo(),COP.ink,'middle',184)]));
+  const v=libroCopViaggio(t),cc=libroCopTappe(t),gg=(t.days||[]).length;
+  const pp=(t.participants||[]).map(p=>String(p.name||'').trim()).filter(Boolean);
+  const nomi=(pp.length>6?pp.slice(0,5).concat(tv('+{1}',pp.length-5)):pp).map((n,i)=>S('passeggero:'+i,n,tv('Passeggero {1}',i+1)));
+  const et=(k,auto)=>S('et:'+k,auto,tv('Etichetta «{1}»',auto));
+  const codice=[];let bx=146;
+  for(const w of [.6,1.2,.5,.9,.5,1.4,.6,.5,1.1,.7,.5,1.3,.5,.8,1.2,.5,.7,.5,1.1,.6]){codice.push({k:'rett',x:bx,y:146,w,h:16,col:COP.ink});bx+=w+.9;}
+  const biglietto={k:'gruppo',m:libroRuota(-2.4,100,120),figli:[
+    {k:'tracciato',d:'M17 66 H133.4 A4.6 4.6 0 0 0 142.6 66 H183 Q186 66 186 69 V171 Q186 174 183 174 H142.6 A4.6 4.6 0 0 0 133.4 174 H17 Q14 174 14 171 V69 Q14 66 17 66 Z',col:COP.carta,tratto:{col:COP.ink,a:.25,w:.35},ombra:{dx:0,dy:.8,s:.9,col:COP.ink,a:.3}},
+    {k:'tracciato',d:'M138 72L138 168',tratto:{col:COP.inkSoft,w:.5,trattini:[1.4,1.4]}},
+    libroEt(22,79,3,et('testa',tv('Biglietto di viaggio')),COP.oroTesto,'start',.22,110),
+    libroEt(22,91,2.9,et('da',tv('Da')),COP.inkSoft),libroTit(22,103,12,S('da',v.da,tv('Da dove')),COP.ink,'start',40),
+    libroEt(90,91,2.9,et('a',tv('A')),COP.inkSoft),libroTit(90,103,12,S('a',v.a,tv('A dove')),COP.ink,'start',44),
+    {k:'tracciato',d:'M63 99 Q76 86 88 97',tratto:{col:COP.oro,w:1,trattini:[2,1.5],capo:'round'}},
+    {k:'gruppo',m:[.6016,-.15,.15,.6016,71,88.6],figli:[{k:'tracciato',d:LIBRO_AEREO,col:COP.oro,tratto:{col:COP.ink,w:.35,giunto:'round'}}]},
+    libroEt(22,117,2.8,et('partenza',tv('Partenza')),COP.inkSoft),libroEt(22,124.4,4.6,S('partenza',libroCopData(t.start,{day:'numeric',month:'short',year:'numeric'}),tv('Data di partenza')),COP.ink,'start',.06,50),
+    libroEt(76,117,2.8,et('ritorno',tv('Ritorno')),COP.inkSoft),libroEt(76,124.4,4.6,S('ritorno',libroCopData(t.end,{day:'numeric',month:'short',year:'numeric'}),tv('Data di ritorno')),COP.ink,'start',.06,56),
+    libroEt(22,137,2.8,et('passeggeri',tv('Passeggeri')),COP.inkSoft),
+    ...nomi.map((n,i)=>libroCopRiga('testo',4.4,22+36*(i%3),144.6+8*Math.floor(i/3),n,COP.ink,{maxW:34})),
+    libroEt(22,165,2.8,S('classe',tv('Classe {1} · Posti {2}',pp.length>1?tv('amici'):tv('unica'),String(pp.length||1)),tv('Classe e posti')),COP.oroTesto,'start',.16,110),
+    libroEt(162,82,2.8,et('giorni',tp(gg,'giorno','giorni')),COP.inkSoft,'middle'),libroTit(162,102,19,S('giorni',String(gg),tv('Quanti giorni')),COP.ink,'middle',40),
+    libroEt(162,115,2.8,et('tappe',tp(cc.length,'tappa','tappe')),COP.inkSoft,'middle'),libroTit(162,129,11,S('tappe',String(cc.length),tv('Quante tappe')),COP.ink,'middle',40),
+    ...codice]};
+  const mese=libroCopData(t.start,{month:'long',year:'numeric'});
+  const giro=S('timbro',[C.titolo(),mese,'GeppGo'].filter(Boolean).join(' · ')+' ·',tv('Timbro'));
+  const a=.9,v9={col:COP.vermiglio,a};
+  const timbro={k:'gruppo',m:libroRuota(14,150,168),figli:[
+    {k:'tracciato',d:libroCerchioD(150,168,17),tratto:Object.assign({w:.9},v9)},
+    {k:'tracciato',d:libroCerchioD(150,168,13),tratto:Object.assign({w:.5},v9)},
+    ...libroGiro('etichetta',3,150,168,15,180,giro.toLocaleUpperCase(loc()),COP.vermiglio,{lungo:92,a}),
+    {k:'tracciato',d:'M141.5 173.5 L147.6 163 Q150 160.5 152.4 163 L158.5 173.5 Z',tratto:Object.assign({w:.7,giunto:'round'},v9)},
+    {k:'tracciato',d:'M146.2 165.4 L148.2 167 L150 165.6 L151.8 167 L153.8 165.4',tratto:Object.assign({w:.6,giunto:'round'},v9)}]};
+  els.push(P.mezzo([biglietto,timbro]));
+  els.push(P.basso([libroCor(100,192,7,C.frase(),COP.oroFrase,'middle',184)]));
+  return els;
+}
+/* ----- Passaporto ----- */
+/* Le icone dei timbri: dal tipo di posti della citta' (il primo che si
+   riconosce nei nomi delle tappe: un monte, l'acqua, un santuario, un
+   tempio, un castello), se no la torre. */
+const LIBRO_ICONE={
+  torre:[['M0 -6 L0 -4 M-1.2 -4 L1.2 -4 L2.6 4 L-2.6 4 Z M-2 0 L2 0',.5,'','round']],
+  monte:[['M-6 3.5 L-1.6 -3 Q0 -4.4 1.6 -3 L6 3.5 M-2.8 -1.2 L-1.2 0 L0 -1 L1.2 0 L2.8 -1.2',.5,'','round']],
+  acqua:[['M-4.4 -3.4 L4.4 -3.4 M-3.6 -1.6 L3.6 -1.6 M-2.6 -3.4 L-2.6 2 M2.6 -3.4 L2.6 2 M-5 3.6 q1.25 -1 2.5 0 q1.25 1 2.5 0 q1.25 -1 2.5 0 q1.25 1 2.5 0',.5,'round','']],
+  torii:[['M-5 -3.6 Q0 -4.8 5 -3.6 M-3.8 -1.8 L3.8 -1.8 M-2.8 -3.9 L-2.8 4 M2.8 -3.9 L2.8 4',.55,'round','']],
+  pagoda:[['M0 -5 L0 -3.6 M-3 -2.2 L3 -2.2 L1.8 -3.6 L-1.8 -3.6 Z M-3.8 .6 L3.8 .6 L2.4 -.8 L-2.4 -.8 Z M-4.6 3.6 L4.6 3.6 L3 2 L-3 2 Z',.45,'','round']],
+  castello:[['M-4.6 3.8 L4.6 3.8 L4.6 1 L-4.6 1 Z M-5.4 1 L5.4 1 L3.4 -1 L-3.4 -1 Z M-2.6 -1 L2.6 -1 L2.6 -2.6 L-2.6 -2.6 Z M-3.6 -2.6 L3.6 -2.6 L1.4 -4.6 L-1.4 -4.6 Z',.45,'','round']]
+};
+const LIBRO_ICONE_PAROLE=[
+  ['monte',/\b(mont[ei]?|mount|mt\.?|vulcano|volcano|volc[aá]n|vulc[aã]o|fuji|vesuvio|etna|picco|peak|pico|berg|sommet|montaña|montanha|ghiacciaio|glacier)\b/i],
+  ['acqua',/\b(lag[oh]|lake|lac|mare|sea|mer|mar|spiaggia|beach|playa|praia|plage|fiume|river|rio|r[ií]o|porto|port|harbou?r|baia|bay|canal[ei]?|isola|island|[ií]le|ilha|isla|cascata|waterfall)\b/i],
+  ['torii',/\b(shrine|santuario|sanctuaire|jinja|taisha|jing[uū]|torii)\b|-taisha|-jinja/i],
+  ['pagoda',/\b(temple|tempio|templo|pagoda|wat|stupa|monastero|monastery|monast[eè]re|mosteiro|monasterio)\b|-ji\b|-dera\b/i],
+  ['castello',/\b(castle|castello|castillo|ch[aâ]teau|castelo|fortezza|fortress|forteresse|fortaleza|palazzo|palace|palais|pal[aá]cio|alc[aá]zar|burg|schloss|reggia)\b|-j[oō]\b/i]
+];
+function libroIconaDi(c){
+  const testo=(c.nomi||[]).concat(c.nome).join(' · ');
+  for(const [k,re] of LIBRO_ICONE_PAROLE)if(re.test(testo))return k;
+  return 'torre';
+}
+/* I timbri: sul quadrato con sei citta' dove li aveva messi l'anteprima;
+   con meno o piu' citta' (fino a nove, quelle con piu' notti) a file di
+   tre, piu' piccoli se le file sono tre. */
+function libroTimbriPosti(n){
+  if(n===6)return [[42,108],[100,102],[158,110],[44,156],[102,160],[160,156]].map(p=>p.concat(1));
+  const file=n<=3?[n]:n<=6?[Math.ceil(n/2),Math.floor(n/2)]:[3,3,n-6];
+  const yy=file.length===1?[130]:file.length===2?[106,158]:[96,132,168],k=file.length===3?.78:1,out=[];
+  const xx={1:[100],2:[71,129],3:[42,100,158]},salti=[0,-6,2,4,-4,0,-3,3,0];
+  file.forEach((q,r)=>xx[q].forEach((x,i)=>out.push([x+(r%2?2:0),yy[r]+salti[out.length%9]*k,k])));
+  return out;
+}
+function libroCopTimbro(cx,cy,k,forma,nome,data,ico,rot){
+  const o=COP.pOro,n=COP.notte,figli=[];
+  const T=(d,w,extra={})=>({k:'tracciato',d,col:extra.col,tratto:Object.assign({col:o,w},extra.tratto||{})});
+  if(forma==='tondo')figli.push(T(libroCerchioD(0,0,18),.8,{col:n}),T(libroCerchioD(0,0,15.4),.4));
+  else if(forma==='rett')figli.push(T('M-23 -15 H23 A2 2 0 0 1 25 -13 V13 A2 2 0 0 1 23 15 H-23 A2 2 0 0 1 -25 13 V-13 A2 2 0 0 1 -23 -15 Z',.8,{col:n}),T('M-22.6 -12.6 H22.6 V12.6 H-22.6 Z',.4,{tratto:{trattini:[1,.9]}}));
+  else if(forma==='ovale')figli.push(T('M-23 0 A23 15 0 1 0 23 0 A23 15 0 1 0 -23 0 Z',.8,{col:n}),T('M-20.4 0 A20.4 12.6 0 1 0 20.4 0 A20.4 12.6 0 1 0 -20.4 0 Z',.4));
+  else if(forma==='doppio')figli.push(T(libroCerchioD(0,0,19),1,{col:n}),T(libroCerchioD(0,0,16.6),.5),T(libroCerchioD(0,0,15.4),.35));
+  else if(forma==='otto')figli.push(T('M'+[...Array(8)].map((_,i)=>{const a=Math.PI/8+i*Math.PI/4;return libroF(Math.cos(a)*18)+' '+libroF(Math.sin(a)*18);}).join(' L')+' Z',.8,{col:n}));
+  else figli.push(T('M-21 -15 H21 L25 -11 V11 L21 15 H-21 L-25 11 V-11 Z',.8,{col:n}));
+  (LIBRO_ICONE[ico]||LIBRO_ICONE.torre).forEach(([d,w,capo,giunto])=>figli.push({k:'gruppo',m:[1,0,0,1,0,-6.4],figli:[{k:'tracciato',d,tratto:{col:o,w,capo:capo||undefined,giunto:giunto||undefined}}]}));
+  figli.push(libroCopRiga('etichetta',[...nome].length>8?3.2:3.8,0,4.6,nome,COP.pOroT,{ancora:'middle',spazio:.12,maxW:34,maiuscolo:true}));
+  figli.push(libroCopRiga('etichetta',2.9,0,9.8,data,o,{ancora:'middle',spazio:.08,maxW:34,maiuscolo:true}));
+  const r=rot*Math.PI/180,c=Math.cos(r)*k,s=Math.sin(r)*k;
+  return {k:'gruppo',m:[c,s,-s,c,cx,cy],figli};
+}
+function libroCopPassaporto(ctx,pag,W,H,S,C){
+  const P=libroCopPosto(W,H),s=P.s,t=ctx.t||{},els=[];
+  els.push({k:'rett',x:-LIBRO_ABB,y:-LIBRO_ABB,w:W+2*LIBRO_ABB,h:H+2*LIBRO_ABB,col:COP.notte});
+  /* i cerchi del fondo, intorno a un punto sotto la pagina */
+  let giri='';const gx=W/2,gy=H+30*s,fino=Math.hypot(Math.max(gx,W-gx)+LIBRO_ABB,gy+LIBRO_ABB);
+  for(let r=30*s;r<Math.min(300*s,fino);r+=7*s)giri+=libroCerchioD(gx,gy,r);
+  els.push({k:'tracciato',d:giri,tratto:{col:COP.notte2,w:.35*s}});
+  els.push({k:'tracciato',d:`M${libroF(10*s)} ${libroF(7*s)} H${libroF(W-10*s)} A${libroF(3*s)} ${libroF(3*s)} 0 0 1 ${libroF(W-7*s)} ${libroF(10*s)} V${libroF(H-10*s)} A${libroF(3*s)} ${libroF(3*s)} 0 0 1 ${libroF(W-10*s)} ${libroF(H-7*s)} H${libroF(10*s)} A${libroF(3*s)} ${libroF(3*s)} 0 0 1 ${libroF(7*s)} ${libroF(H-10*s)} V${libroF(10*s)} A${libroF(3*s)} ${libroF(3*s)} 0 0 1 ${libroF(10*s)} ${libroF(7*s)} Z`,tratto:{col:COP.pOro,w:.5*s,a:.7}});
+  els.push(P.alto([libroEt(100,22,3.4,S('testa',tv('Passaporto di viaggio'),tv('Intestazione')),COP.pOroT,'middle',.32,180),libroTit(100,58,34,C.titolo(),COP.pOro,'middle',176),libroCor(100,72,7,C.frase(),COP.pOroT,'middle',176)]));
+  /* un timbro per citta': nove al massimo, quelle con piu' notti, ma
+     nell'ordine del viaggio */
+  let cc=libroCopTappe(t);
+  if(cc.length>9){const tenute=cc.slice().sort((a,b)=>b.notti-a.notti||a.primo-b.primo).slice(0,9);cc=cc.filter(c=>tenute.includes(c));}
+  const posti=libroTimbriPosti(cc.length),forme=['tondo','rett','ovale','doppio','otto','tagli'],giri6=[-8,4,-5,6,-6,3];
+  const timbri=cc.map((c,i)=>{
+    const data=libroCopIntervallo(c.date[0],c.date[c.date.length-1]);
+    const nome=S('timbro:'+i+':nome',c.nome,tv('Timbro {1}: città',i+1)),dt=S('timbro:'+i+':data',data,tv('Timbro {1}: date',i+1));
+    const [x,y,k]=posti[i];
+    return {x,y,el:libroCopTimbro(x,y,k,forme[i%6],nome,dt,libroIconaDi(c),giri6[i%6])};
+  });
+  els.push(P.mezzo([...libroCopPercorso(timbri.map(q=>[q.x,q.y]),{piega:.16,largo:1,ombra:false,colore:COP.pOro}),...timbri.map(q=>q.el)]));
+  els.push(P.basso([libroEt(100,188,3.2,[C.periodo(),C.gente()].filter(Boolean).join(' · '),COP.pOroT,'middle',.12,186)]));
+  return els;
+}
+/* ----- Manifesto ----- */
+/* Il nome a tutta larghezza (misura scelta perche' riempia la riga, e lo
+   spazio fra le lettere che la completa), la sagoma della meta sotto, e in
+   fondo una fascia con la frase, il percorso in piccolo, chi e quando. Senza
+   una sagoma che vada d'accordo col nome, il percorso grande al suo posto. */
+function libroCopManifesto(ctx,pag,W,H,S,C){
+  const s=Math.min(W,H)/200,t=ctx.t||{},els=[],D=W/s;
+  els.push({k:'rett',x:-LIBRO_ABB,y:-LIBRO_ABB,w:W+2*LIBRO_ABB,h:H+2*LIBRO_ABB,col:COP.panna});
+  const nome=C.titolo().replace(/\s+/g,' ').trim(),lungo=D-16;
+  const sg=libroSagomaDi(ctx,pag,nome),coppia=libroCoppiaDi(pag,sg);
+  const unMm=libroMisura('titolo',PDF_PT,nome)||1;
+  const misura=Math.max(14,Math.min(70,lungo/unMm)),base=Math.round(misura*.72+10);
+  const tappe=libroCopTappe(t);
+  /* la sagoma: dal riquadro del disegno (base a 180 mm, larga 200) alla
+     pagina, piu' grande se la pagina e' larga ma sempre sotto il nome */
+  const cima=sg?sg.alto:0,spazio=(H/s-20)-(base+misura*.25);
+  const k=sg?Math.max(0.5,Math.min(D/200,spazio/Math.max(1,180-cima))):1;
+  const fig=[libroRiga('titolo',misura,8,base,nome,coppia.nome,{lungo})];
+  if(sg){
+    const col={s:coppia.sagoma,f:COP.panna,n:coppia.nome,o:COP.oro};
+    fig.push({k:'gruppo',m:[k,0,0,k,D/2-100*k,(H/s-20)-180*k],figli:sg.forme.map(f=>({k:'tracciato',d:f.d,col:f.c==='-'?undefined:(col[f.c]||coppia.sagoma),...(f.t?{tratto:{col:col[f.t.c]||COP.panna,w:f.t.w,giunto:'round'}}:{})}))});
+    const x0=10,passo=8,y=H/s-5.6;
+    fig.push(...libroCopPercorso(tappe.map((_,i)=>[x0+i*passo,y]),{piega:.45,largo:.8,ombra:false,trattini:[1.6,1.2]}));
+    tappe.forEach((_,i)=>fig.push({k:'tracciato',d:libroCerchioD(x0+i*passo,y,1.3),col:COP.oro,tratto:{col:COP.ink,w:.35}}));
+  }else fig.push(...libroCopRottaGrande(tappe,coppia.nome,D,H/s,S));
+  fig.push(libroCor(8,H/s-(sg?11.6:6),5.2,C.frase(),COP.oroFrase,'start',D*0.55));
+  fig.push(libroEt(D-8,H/s-12,2.9,C.gente(),COP.inkSoft,'end',.16,D*0.42),libroEt(D-8,H/s-6,2.9,C.periodo(),COP.inkSoft,'end',.16,D*0.42));
+  els.push({k:'gruppo',m:[s,0,0,s,0,0],figli:fig});
+  return els;
+}
+/* Senza sagoma: il percorso grande sulle posizioni vere delle citta',
+   allargate nel riquadro, coi nomi e le date dove non si toccano. */
+function libroCopRottaGrande(tappe,colore,D,Hd,S){
+  const cc=tappe.filter(c=>c.punto);if(!cc.length)return [];
+  const R=Math.PI/180,my=la=>Math.log(Math.tan(Math.PI/4+la*Math.PI/360));
+  const xs=cc.map(c=>c.punto.lng*R),ys=cc.map(c=>-my(c.punto.lat));
+  const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const bw=136*D/200,bh=Hd*0.39,kk=Math.min(bw/Math.max(maxx-minx,1e-6),bh/Math.max(maxy-miny,1e-6));
+  const cx=D*0.52,cy=Hd*0.6,ox=cx-(maxx-minx)*kk/2,oy=cy-(maxy-miny)*kk/2;
+  const pp=cc.map((c,i)=>[maxx-minx<1e-6?cx:ox+(xs[i]-minx)*kk,maxy-miny<1e-6?cy:oy+(ys[i]-miny)*kk]);
+  const out=[...libroCopPercorso(pp,{piega:.22,largo:2.2,ombra:true,trattini:[4.4,3]})];
+  const fatti=[],dentro=(a,b)=>!(a[2]<b[0]||a[0]>b[2]||a[3]<b[1]||a[1]>b[3]);
+  cc.forEach((c,i)=>{
+    const [x,y]=pp[i];
+    out.push({k:'tracciato',d:libroCerchioD(x,y,3.4),col:colore,tratto:{col:COP.ink,w:.5}});
+  });
+  /* i nomi una volta sola, dove si dorme di piu' */
+  const visti=new Set();
+  cc.map((c,i)=>({c,i})).sort((a,b)=>b.c.notti-a.c.notti).forEach(({c,i})=>{
+    if(visti.has(c.nome))return;visti.add(c.nome);
+    const [x,y]=pp[i],nome=S('citta:'+c.nome,c.nome,tv('Città sulla mappa: {1}',c.nome));
+    const data=libroCopIntervallo(c.date[0],c.date[c.date.length-1]);
+    const dt=S('citta:'+c.nome+':data',data,tv('Date della città: {1}',c.nome));
+    let meglio=null;
+    for(const [dx,dy,anc] of [[5,-6,'start'],[-5,-7,'end'],[5,11,'start'],[-2,11,'end'],[-2,-9,'end'],[4,11,'start']]){
+      const n=libroTit(x+dx,y+dy,6.4,nome,COP.ink,anc,60),w=Math.max(n.w||0,libroMisura('etichetta',2.9*PDF_PT,dt)+2.9*.14*[...dt].length);
+      const x0=anc==='end'?x+dx-w:x+dx,box=[x0,y+dy-5,x0+w,y+dy+7];
+      let costo=Math.abs(dy)/10;
+      if(box[0]<6||box[2]>D-6||box[1]<Hd*0.3||box[3]>Hd-22)costo+=50;
+      fatti.forEach(f=>{if(dentro(box,f))costo+=100;});
+      pp.forEach((p,j)=>{if(j!==i&&p[0]>box[0]-3&&p[0]<box[2]+3&&p[1]>box[1]-3&&p[1]<box[3]+3)costo+=40;});
+      if(!meglio||costo<meglio.costo)meglio={costo,box,n,dx,dy,anc};
+    }
+    fatti.push(meglio.box);
+    out.push(meglio.n,libroEt(x+meglio.dx,y+meglio.dy+5.6,2.9,dt,COP.oroTesto,meglio.anc,.14,60));
+  });
+  return out;
+}
+/* ----- le sagome del Manifesto -----
+   Diciannove sagome disegnate per GeppGo (test/fai-le-sagome.js: dodici
+   citta' e sette paesi), in un file di dati dello stesso sito dell'app che
+   arriva la prima volta che un libro ha la copertina Manifesto, e che la
+   service worker tiene (DATI_AL_MOMENTO). Si legge come i caratteri del
+   libro (leggiFile), che va anche da file:// nelle prove. */
+const SAGOME_M_URL='dati/sagome-manifesto.json';
+let libroSagomeM=null,libroSagomeMP=null;
+function caricaSagomeManifesto(){
+  if(libroSagomeM)return Promise.resolve(libroSagomeM);
+  if(libroSagomeMP)return libroSagomeMP;
+  libroSagomeMP=leggiFile(SAGOME_M_URL).then(buf=>{libroSagomeM=JSON.parse(new TextDecoder().decode(buf));return libroSagomeM;}).finally(()=>{libroSagomeMP=null;});
+  return libroSagomeMP;
+}
+/* Un nome nel titolo del libro: parole intere, senza accenti ne' maiuscole
+   («Parigi», «PARIS», «París» sono la stessa cosa). */
+function libroNorm(s){return ' '+String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';}
+function libroCita(titolo,nomi){const t=libroNorm(titolo);return (nomi||[]).some(n=>{const q=libroNorm(n).trim();return q.length>1&&t.includes(' '+q+' ');});}
+/* Il paese di un punto, dalle sagome di Natural Earth (il nome inglese,
+   come in world-atlas); un punto sulla costa che alla scala di 1:50 milioni
+   cade in mare va al paese piu' vicino. */
+function libroPaeseDi(p){
+  if(!libroSagome||!p)return '';
+  const x=+p.lng,y=+p.lat;let vicino='',dmin=0.25;
+  for(const r of libroSagome){
+    const b=r.box;if(x<b[0]-0.3||x>b[2]+0.3||y<b[1]-0.3||y>b[3]+0.3)continue;
+    const q=r.pts;let dentro=false;
+    for(let i=0,j=q.length-1;i<q.length;j=i++){const xi=q[i][0],yi=q[i][1],xj=q[j][0],yj=q[j][1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)dentro=!dentro;}
+    if(dentro)return r.nome;
+    for(const v of q){const d=Math.hypot(v[0]-x,v[1]-y);if(d<dmin){dmin=d;vicino=r.nome;}}
+  }
+  return vicino;
+}
+/* I nomi di un paese nelle lingue dell'app: Natural Earth lo chiama in
+   inglese, il telefono sa dirlo nelle altre (Intl.DisplayNames) dal codice
+   a due lettere, che si ritrova dal nome inglese. */
+let libroIsoMappa=null;
+const LIBRO_ISO_EXTRA={'United States of America':'US','Turkey':'TR','Bosnia and Herz.':'BA','Dominican Rep.':'DO','Dem. Rep. Congo':'CD','Congo':'CG','Central African Rep.':'CF','Eq. Guinea':'GQ','Macedonia':'MK','Myanmar':'MM',"Côte d'Ivoire":'CI','S. Sudan':'SS','W. Sahara':'EH','N. Cyprus':'CY','Hong Kong':'HK','Macao':'MO','Cabo Verde':'CV','Vatican':'VA','Palestine':'PS','Trinidad and Tobago':'TT','Faeroe Is.':'FO','Falkland Is.':'FK','Fr. Polynesia':'PF'};
+function libroIso(nomeEn){
+  if(LIBRO_ISO_EXTRA[nomeEn])return LIBRO_ISO_EXTRA[nomeEn];
+  if(!libroIsoMappa){
+    libroIsoMappa=new Map();
+    try{const en=new Intl.DisplayNames(['en'],{type:'region'}),L='ABCDEFGHIJKLMNOPQRSTUVWXYZ';for(const a of L)for(const b of L){try{const n=en.of(a+b);if(n&&n!==a+b)libroIsoMappa.set(n.toLowerCase(),a+b);}catch(e){}}}catch(e){}
+  }
+  return libroIsoMappa.get(String(nomeEn||'').toLowerCase())||'';
+}
+function libroNomiPaese(nomeEn){
+  const out=[nomeEn],c=libroIso(nomeEn);
+  if(c)['it','en','es','fr','pt'].forEach(l=>{try{out.push(new Intl.DisplayNames([l],{type:'region'}).of(c));}catch(e){}});
+  return out.filter(Boolean);
+}
+/* La sagoma che va d'accordo col nome del libro (non la Torre Eiffel sopra
+   «Provenza»):
+   1. una citta' con la sua sagoma nel nome: quella (fra due, quella dove si
+      dorme di piu');
+   2. un paese solo: la citta' con la sagoma dove si passa almeno un terzo
+      delle notti, se no la sagoma del paese;
+   3. piu' paesi: la sagoma del paese con piu' notti, se il nome del libro
+      non dice gli altri (ne' i paesi ne' le loro citta');
+   4. se no nessuna: il nome enorme e il percorso grande al posto del
+      disegno. Chi fa il libro la cambia con «Cambia la sagoma». */
+function libroSagomaAuto(t,titolo){
+  const D=libroSagomeM;if(!D)return null;
+  const tappe=libroCopTappe(t),tot=tappe.reduce((a,c)=>a+c.notti,0);
+  const notti=sg=>tappe.filter(c=>c.punto&&calcDist(+c.punto.lat,+c.punto.lng,sg.lat,sg.lng)<=30000).reduce((a,c)=>a+c.notti,0);
+  const citta=D.sagome.filter(x=>x.tipo==='citta'),paesi=D.sagome.filter(x=>x.tipo==='paese');
+  const nelNome=citta.filter(x=>libroCita(titolo,x.nomi));
+  if(nelNome.length)return nelNome.sort((a,b)=>notti(b)-notti(a))[0];
+  const perPaese=new Map(),paeseDi=new Map();
+  tappe.forEach(c=>{if(!c.punto)return;const p=libroPaeseDi(c.punto);paeseDi.set(c,p);if(p)perPaese.set(p,(perPaese.get(p)||0)+Math.max(c.notti,0.5));});
+  const pp=[...perPaese].sort((a,b)=>b[1]-a[1]);
+  if(pp.length<=1){
+    const meglio=citta.map(x=>({x,n:notti(x)})).filter(o=>o.n>0).sort((a,b)=>b.n-a.n)[0];
+    if(meglio&&tot&&meglio.n*3>=tot)return meglio.x;
+    return pp.length?paesi.find(x=>x.paese===pp[0][0])||null:null;
+  }
+  const altri=pp.slice(1).map(x=>x[0]);
+  if(altri.some(p=>libroCita(titolo,libroNomiPaese(p))))return null;
+  if(tappe.some(c=>altri.includes(paeseDi.get(c))&&libroCita(titolo,[c.nome])))return null;
+  return paesi.find(x=>x.paese===pp[0][0])||null;
+}
+/* La sagoma della copertina: quella scelta («Cambia la sagoma»), nessuna,
+   o quella della regola. */
+function libroSagomaDi(ctx,pag,titolo){
+  const D=libroSagomeM;if(!D||pag.sagoma==='nessuna')return null;
+  if(pag.sagoma){const s=D.sagome.find(x=>x.id===pag.sagoma);if(s)return s;}
+  return libroSagomaAuto(ctx.t||{},titolo);
+}
+/* La coppia di colori (il nome e la sagoma): quella scelta, se no quella
+   della sagoma; senza sagoma quella del Giappone dell'anteprima. */
+const LIBRO_COPPIA_BASE={id:'vermiglio',nome:'#B9442C',sagoma:'#2A3A5E'};
+function libroCoppiaDi(pag,sg){
+  const cc=(libroSagomeM&&libroSagomeM.coppie)||[LIBRO_COPPIA_BASE],id=pag.coppia||(sg&&sg.coppia)||'vermiglio';
+  return cc.find(c=>c.id===id)||cc[0];
+}
+/* La copertina di una pagina: i suoi pezzi, nello stile che si disegna. */
+function libroCopertina(pag,ctx,W,H){
+  const S=libroScrittaDi(ctx,pag),C=libroCopComuni(ctx,pag,S),stile=libroStileVero(pag,ctx);
+  if(stile==='foto')return libroCopFoto(ctx,pag,W,H,S,C);
+  if(stile==='biglietto')return libroCopBiglietto(ctx,pag,W,H,S,C);
+  if(stile==='passaporto')return libroCopPassaporto(ctx,pag,W,H,S,C);
+  if(stile==='manifesto')return libroCopManifesto(ctx,pag,W,H,S,C);
+  return libroCopMappaDoro(ctx,pag,W,H,S,C);
 }
 
 /* ----- il disegno di una pagina -----
@@ -37796,17 +38454,51 @@ function libroT(k,testo,x,y,w,h,{pt=11,min=7,max=3,col=LIBRO_COL.ink,allinea='sx
   return {k:'testo',car:k,x,y,w,h:a.righe.length*a.lh,righe:a.righe,pt:a.pt,lh:a.lh,col,allinea,spazio:spazio*a.pt};
 }
 /* Il timbro del giorno: due cerchi d'oro, «GIORNO», il numero e la data. */
-function libroTimbro(cx,cy,d,num,data,r,s){
+function libroTimbro(cx,cy,d,num,data,r,s,parola){
   const R=d/2,e=LIBRO_COL.oroTesto;
-  const etich=num.length>3?'GIORNI':'GIORNO';
+  const etich=parola!=null?parola:tv(num.length>3?'GIORNI':'GIORNO');
   return {k:'gruppo',x:cx-R,y:cy-R,w:d,h:d,r,figli:[
     {k:'cerchio',cx:R,cy:R,r:R-0.4,col:LIBRO_COL.carta,a:0.82},
     {k:'cerchio',cx:R,cy:R,r:R-0.4,col:LIBRO_COL.oro,tratto:0.5*s},
     {k:'cerchio',cx:R,cy:R,r:R-1.9*s,col:LIBRO_COL.oro,tratto:0.22*s,trattini:[0.7*s,0.55*s]},
-    libroT('etichetta',tv(etich),0,R*0.42,d,3.5*s,{pt:5.2*s,min:3.5,max:1,col:e,allinea:'centro',spazio:0.12,maiuscolo:true}),
+    libroT('etichetta',etich,0,R*0.42,d,3.5*s,{pt:5.2*s,min:3.5,max:1,col:e,allinea:'centro',spazio:0.12,maiuscolo:true}),
     libroT('titolo',num,0,R*0.62,d,9*s,{pt:(num.length>3?12:17)*s,min:7,max:1,col:e,allinea:'centro'}),
     libroT('etichetta',data,0,R*1.38,d,3.5*s,{pt:4.8*s,min:3.2,max:1,col:e,allinea:'centro',spazio:0.06,maiuscolo:true})
   ]};
+}
+/* L'umore di un giorno del libro: dal tempo che ha fatto (il codice del
+   meteo che l'app ha tenuto per quel giorno), per tutta la giornata, non
+   per l'ora in cui si guarda il libro. Senza meteo, niente (si scrive a
+   mano). */
+const LIBRO_UMORI=['giornata limpida','giornata velata','giornata nebbiosa','giornata piovosa','giornata nevosa','giornata instabile','giornata tempestosa','giornata variabile'];
+function libroUmoreDi(t,d,quanti){
+  if(!d||quanti>1)return '';
+  const w=(t.weather||{})[d.date];if(!w||w.code==null||!isFinite(+w.code))return '';
+  const c=+w.code;
+  return tv(LIBRO_UMORI[c===0?0:c<=3?1:c<=49?2:c<=67?3:c<=77?4:c<=82?5:c<=99?6:7]);
+}
+/* Le tappe dei giorni di una pagina, con l'ora (un giorno solo) o senza
+   (piu' giorni): «09:00 Fushimi Inari · 12:00 Kiyomizu-dera». */
+function libroTappeDi(t,giorni){
+  const uno=giorni.length===1,out=[];
+  giorni.forEach(g=>{
+    const aa=((libroGiorno(t,g)||{}).activities||[]).filter(a=>a.name&&a.type!=='flight').slice().sort((a,b)=>String(a.time||'99').localeCompare(String(b.time||'99')));
+    aa.forEach(a=>{const n=nomeDaMostrare(a.name,t);const x=uno&&/^\d{1,2}:\d{2}$/.test(String(a.time||''))?a.time+' '+n:n;if(!out.includes(x))out.push(x);});
+  });
+  return out.join(' · ');
+}
+/* Il biglietto con le tappe nella testata della pagina (come quello della
+   doppia pagina dell'anteprima e di Oggi): carta bianca, un taglio
+   tratteggiato, l'etichetta e le tappe. */
+function libroBigliettoTappe(x,y,w,testo,s,seme,parola){
+  const pad=2.4*s,lw=13*s;
+  const tx=libroT('testo',testo,lw+pad,pad,w-lw-2*pad,11*s,{pt:8*s,min:6,max:2,col:LIBRO_COL.inkSoft,il:1.3});
+  const h=Math.max(9*s,tx.h+2*pad);
+  const et=libroT('etichetta',parola!=null?parola:tv('Le tappe'),pad*0.8,h/2-2*s,lw-pad,4*s,{pt:5.2*s,min:3.8,max:1,col:LIBRO_COL.oroTesto,spazio:0.12,maiuscolo:true});
+  return {k:'gruppo',x,y,w,h,r:0,figli:[
+    {k:'tracciato',d:`M${libroZ(1.6*s)} 0H${libroZ(w-1.6*s)}Q${libroZ(w)} 0 ${libroZ(w)} ${libroZ(1.6*s)}V${libroZ(h-1.6*s)}Q${libroZ(w)} ${libroZ(h)} ${libroZ(w-1.6*s)} ${libroZ(h)}H${libroZ(1.6*s)}Q0 ${libroZ(h)} 0 ${libroZ(h-1.6*s)}V${libroZ(1.6*s)}Q0 0 ${libroZ(1.6*s)} 0Z`,col:LIBRO_COL.bianco,tratto:{col:LIBRO_COL.ink,a:.22,w:.3}},
+    {k:'tracciato',d:`M${libroZ(lw)} ${libroZ(1.4*s)}V${libroZ(h-1.4*s)}`,tratto:{col:LIBRO_COL.inkSoft,w:.35,trattini:[1.2*s,1.2*s]}},
+    et,tx]};
 }
 /* Il foglietto con lo scotch, come .foglietto: carta, ombra, scotch in
    cima e il testo (a mano se e' corto). */
@@ -37878,31 +38570,19 @@ function libroDisegno(pag,ctx){
   };
   if(pag.tipo==='bianca')return {W,H,els};
   if(pag.tipo==='copertina'){
-    const ref=(pag.foto||[])[0],conFoto=!!ref&&!pag.mappa,altoFoto=H*(largo?0.66:0.6);
-    if(conFoto){
-      els.push({k:'foto',ref,x:-LIBRO_ABB,y:-LIBRO_ABB,w:W+2*LIBRO_ABB,h:altoFoto+LIBRO_ABB,clip:libroStrappo(W+2*LIBRO_ABB,altoFoto+LIBRO_ABB,pag.id,'b').map(p=>[p[0],p[1]])});
-    }else{
-      const m=libroMappa(ricordoRotta(t),cw,altoFoto-M-4*s,libroSagome);
-      if(m)els.push({k:'mappa',x:M,y:M,w:cw,h:altoFoto-M-4*s,m});
-    }
-    const giorni=(t.days||[]).length;
-    if(giorni)els.push(libroAdesivo(W-M-34*s,altoFoto-9*s,tp(giorni,'{1} giorno','{1} giorni'),-4,s));
-    let y=altoFoto+9*s;
-    const occ=pag.occhiello!=null?pag.occhiello:libroDateDi(t);
-    if(occ){const o=libroT('etichetta',occ,M,y,cw,5*s,{pt:8*s,min:6,max:1,col:LIBRO_COL.oroTesto,spazio:0.14,maiuscolo:true});els.push(o);y+=o.h+2.5*s;}
-    const ti=libroT('titolo',ctx.libro&&ctx.libro.titolo||libroTitoloDi(t),M,y,cw,H-y-M-14*s,{pt:(largo?40:44)*s,min:18,max:2,il:1.04});
-    els.push(ti);y+=ti.h+2*s;
-    const sotto=ctx.libro&&ctx.libro.sotto!=null&&ctx.libro.sotto!==''?ctx.libro.sotto:libroSottoDi(t);
-    if(sotto)els.push(libroT('corsivo',sotto,M,y,cw,H-y-M,{pt:15*s,min:9,max:2,col:LIBRO_COL.oroTesto,il:1.15}));
+    /* le copertine scelte dalle anteprime (LE COPERTINE): la vecchia
+       copertina con la cartina e le linee rette e' diventata la Mappa d'oro */
+    els.push(...libroCopertina(pag,ctx,W,H));
     return fine();
   }
+  const S=libroScrittaDi(ctx,pag);
   if(pag.tipo==='percorso'){
-    const occ=libroDateDi(t);let y=M;
+    const occ=S('periodo',libroDateDi(t),tv('Date'));let y=M;
     if(occ){const o=libroT('etichetta',occ,M,y,cw,5*s,{pt:7.5*s,min:5.5,max:1,col:LIBRO_COL.oroTesto,spazio:0.14,maiuscolo:true});els.push(o);y+=o.h+2*s;}
-    const ti=libroT('titolo',tv('Il percorso'),M,y,cw,12*s,{pt:24*s,min:14,max:1});els.push(ti);y+=ti.h+5*s;
+    const ti=libroT('titolo',S('titolo',tv('Il percorso'),tv('Titolo')),M,y,cw,12*s,{pt:24*s,min:14,max:1});els.push(ti);y+=ti.h+5*s;
     /* le citta', un giorno dopo l'altro, sotto la mappa */
     const tappe=[];(t.days||[]).forEach((d,i)=>{const c=libroCittaDi(t,d)||'';const u=tappe[tappe.length-1];if(u&&u.c===c){u.a=i+1;}else tappe.push({c,da:i+1,a:i+1});});
-    const elenco=tappe.filter(x=>x.c).map(x=>(x.da===x.a?x.da:x.da+'–'+x.a)+'  '+x.c).join('   ·   ');
+    const elenco=S('elenco',tappe.filter(x=>x.c).map(x=>(x.da===x.a?x.da:x.da+'–'+x.a)+'  '+x.c).join('   ·   '),tv('Le città sotto la mappa'),{lunga:true});
     const sotto=elenco?libroT('testo',elenco,M,0,cw,24*s,{pt:8.2*s,min:6,max:4,col:LIBRO_COL.inkSoft,il:1.5}):null;
     const hm=H-M-y-(sotto?sotto.h+6*s:0)-6*s;
     const m=libroMappa(ricordoRotta(t),cw,hm,libroSagome);
@@ -37917,40 +38597,42 @@ function libroDisegno(pag,ctx){
   }
   if(pag.tipo==='numeri'){
     const n=ricordoNumeri(t),foto=ctx.quanteFoto||0;let y=M;
-    els.push(libroT('etichetta',tv('Il viaggio in numeri'),M,y,cw,5*s,{pt:7.5*s,min:5.5,max:1,col:LIBRO_COL.oroTesto,spazio:0.14,maiuscolo:true}));y+=7*s;
-    const ti=libroT('titolo',ctx.libro&&ctx.libro.titolo||libroTitoloDi(t),M,y,cw,24*s,{pt:24*s,min:14,max:2});els.push(ti);y+=ti.h+10*s;
-    const celle=[[n.giorni,tp(n.giorni,'giorno','giorni')],[n.tappe,tp(n.tappe,'tappa','tappe')]];
-    if(n.km)celle.push([n.km,tv('km tra le tappe')]);
-    if(n.persone>1)celle.push([n.persone,tp(n.persone,'persona','persone')]);
-    if(foto)celle.push([foto,tp(foto,'foto','foto')]);
+    els.push(libroT('etichetta',S('testa',tv('Il viaggio in numeri'),tv('La riga in cima')),M,y,cw,5*s,{pt:7.5*s,min:5.5,max:1,col:LIBRO_COL.oroTesto,spazio:0.14,maiuscolo:true}));y+=7*s;
+    const ti=libroT('titolo',S('titolo',libroTitolo(t,ctx.libro),tv('Titolo')),M,y,cw,24*s,{pt:24*s,min:14,max:2});els.push(ti);y+=ti.h+10*s;
+    const celle=[[n.giorni,tp(n.giorni,'giorno','giorni'),'giorni'],[n.tappe,tp(n.tappe,'tappa','tappe'),'tappe']];
+    if(n.km)celle.push([n.km,tv('km tra le tappe'),'km']);
+    if(n.persone>1)celle.push([n.persone,tp(n.persone,'persona','persone'),'persone']);
+    if(foto)celle.push([foto,tp(foto,'foto','foto'),'foto']);
     const cc=[...new Set((t.days||[]).map(d=>libroCittaDi(t,d)).filter(Boolean))].length;
-    if(cc>1)celle.push([cc,tp(cc,'città','città')]);
+    if(cc>1)celle.push([cc,tp(cc,'città','città'),'citta']);
     const col=largo?3:2,cl=cw/col,rh=34*s;
     celle.slice(0,6).forEach((c,i)=>{
       const x=M+(i%col)*cl,yy=y+Math.floor(i/col)*rh;
-      els.push(libroT('titolo',fmtNum(c[0]),x,yy,cl-4*s,18*s,{pt:40*s,min:16,max:1,col:LIBRO_COL.ink,il:1}));
-      els.push(libroT('etichetta',c[1],x,yy+17*s,cl-4*s,6*s,{pt:6.8*s,min:5,max:2,col:LIBRO_COL.oroTesto,spazio:0.12,maiuscolo:true}));
+      els.push(libroT('titolo',S('numero:'+c[2],fmtNum(c[0]),tv('Il numero: {1}',c[1])),x,yy,cl-4*s,18*s,{pt:40*s,min:16,max:1,col:LIBRO_COL.ink,il:1}));
+      els.push(libroT('etichetta',S('parola:'+c[2],c[1],tv('Sotto il numero: {1}',c[1])),x,yy+17*s,cl-4*s,6*s,{pt:6.8*s,min:5,max:2,col:LIBRO_COL.oroTesto,spazio:0.12,maiuscolo:true}));
     });
     y+=Math.ceil(Math.min(6,celle.length)/col)*rh+4*s;
     const altri=(t.participants||[]).filter(p=>!p.isMe).map(p=>p.name).filter(Boolean);
-    if(altri.length)els.push(libroT('corsivo',tv('con {1}',elenco(altri.slice(0,8))),M,y,cw,20*s,{pt:14*s,min:9,max:2,col:LIBRO_COL.oroTesto}));
-    els.push(libroAdesivo(W-M-40*s,M+2*s,tv('che viaggio!'),5,s));
+    const con=S('con',altri.length?tv('con {1}',elenco(altri.slice(0,8))):'',tv('Con chi'));
+    if(con)els.push(libroT('corsivo',con,M,y,cw,20*s,{pt:14*s,min:9,max:2,col:LIBRO_COL.oroTesto}));
+    const ades=S('adesivo',tv('che viaggio!'),tv('Adesivo'));
+    if(ades)els.push(libroAdesivo(W-M-40*s,M+2*s,ades,5,s));
     return fine();
   }
   if(pag.tipo==='crediti'){
     let y=M;
-    const ti=libroT('titolo',tv('Le foto di questo libro'),M,y,cw,12*s,{pt:20*s,min:13,max:2});els.push(ti);y+=ti.h+6*s;
+    const ti=libroT('titolo',S('titolo',tv('Le foto di questo libro'),tv('Titolo')),M,y,cw,12*s,{pt:20*s,min:13,max:2});els.push(ti);y+=ti.h+6*s;
     const chi=[...new Set((ctx.autori||[]).filter(Boolean))];
     if(chi.length){
-      els.push(libroT('etichetta',tv('Foto dei compagni di viaggio'),M,y,cw,5*s,{pt:6.8*s,min:5,max:1,col:LIBRO_COL.oroTesto,spazio:0.12,maiuscolo:true}));y+=6*s;
+      els.push(libroT('etichetta',S('et:compagni',tv('Foto dei compagni di viaggio'),tv('Etichetta «{1}»',tv('Foto dei compagni di viaggio'))),M,y,cw,5*s,{pt:6.8*s,min:5,max:1,col:LIBRO_COL.oroTesto,spazio:0.12,maiuscolo:true}));y+=6*s;
       const r=libroT('testo',elenco(chi),M,y,cw,30*s,{pt:9.5*s,min:7,max:4,il:1.4});els.push(r);y+=r.h+6*s;
     }
     const wk=ctx.crediti||[];
     if(wk.length){
-      els.push(libroT('etichetta',tv('Foto da Wikimedia Commons'),M,y,cw,5*s,{pt:6.8*s,min:5,max:1,col:LIBRO_COL.oroTesto,spazio:0.12,maiuscolo:true}));y+=6*s;
+      els.push(libroT('etichetta',S('et:wiki',tv('Foto da Wikimedia Commons'),tv('Etichetta «{1}»',tv('Foto da Wikimedia Commons'))),M,y,cw,5*s,{pt:6.8*s,min:5,max:1,col:LIBRO_COL.oroTesto,spazio:0.12,maiuscolo:true}));y+=6*s;
       const r=libroT('testo',wk.map(c=>[c.autore||tv('autore sconosciuto'),c.licenza].filter(Boolean).join(', ')).join(' · '),M,y,cw,H-y-M-30*s,{pt:8*s,min:5.5,max:14,il:1.4,col:LIBRO_COL.inkSoft});els.push(r);y+=r.h+6*s;
     }
-    els.push(libroT('etichetta',tv('Le mappe'),M,y,cw,5*s,{pt:6.8*s,min:5,max:1,col:LIBRO_COL.oroTesto,spazio:0.12,maiuscolo:true}));y+=6*s;
+    els.push(libroT('etichetta',S('et:mappe',tv('Le mappe'),tv('Etichetta «{1}»',tv('Le mappe'))),M,y,cw,5*s,{pt:6.8*s,min:5,max:1,col:LIBRO_COL.oroTesto,spazio:0.12,maiuscolo:true}));y+=6*s;
     els.push(libroT('testo',tv('Sagome dei paesi: Natural Earth, di pubblico dominio.'),M,y,cw,12*s,{pt:8.5*s,min:6,max:2,il:1.4,col:LIBRO_COL.inkSoft}));
     return fine();
   }
@@ -37958,34 +38640,49 @@ function libroDisegno(pag,ctx){
      tappe; in fondo la frase scritta a mano; in mezzo le foto del modello. */
   const giorni=pag.giorni||[],d0=libroGiorno(t,giorni[0]),dN=libroGiorno(t,giorni[giorni.length-1]);
   const n0=libroNumeroGiorno(t,giorni[0]),nN=libroNumeroGiorno(t,giorni[giorni.length-1]);
-  const num=n0&&nN&&nN!==n0?n0+'–'+nN:String(n0||'');
-  const dataTxt=giorni[0]?new Date(giorni[0]+'T12:00:00').toLocaleDateString(loc(),{day:'numeric',month:'short'}).replace(/\.$/,''):'';
+  /* le scritte della pagina: tutte si cambiano, e «Ripristina» torna a
+     quelle automatiche (libroScrittaDi). Il titolo, la frase e il
+     foglietto dei libri di prima stavano in pag.titolo, pag.frase e
+     pag.nota: valgono ancora. (S e' quella della pagina, sopra.) */
+  const num=S('timbro:num',n0&&nN&&nN!==n0?n0+'–'+nN:String(n0||''),tv('Il numero sul timbro'));
+  const dataTxt=S('timbro:data',giorni[0]?new Date(giorni[0]+'T12:00:00').toLocaleDateString(loc(),{day:'numeric',month:'short'}).replace(/\.$/,''):'',tv('La data sul timbro'));
   const m=libroModelloVero(pag,!!ctx.premium),piena=m==='piena';
-  const titolo=pag.titolo||(d0?libroCittaDi(t,d0):'');
+  const titolo=S('titolo',d0?libroCittaDi(t,d0):'',tv('Titolo della pagina'),{vecchio:pag.titolo||null});
   const tappe=[...new Set(giorni.flatMap(g=>(libroGiorno(t,g)||{activities:[]}).activities.filter(a=>a.name&&a.type!=='flight').map(a=>nomeDaMostrare(a.name,t))))];
   let top=M;
   if(!pag.seguito){
-    const st=24*s;
-    const intesta=[libroTimbro(M+st/2,M+st/2,st,num,dataTxt,-8,s)];
+    const st=24*s,parola=S('timbro:parola',tv(String(num).length>3?'GIORNI':'GIORNO'),tv('La parola sul timbro'));
+    const intesta=[libroTimbro(M+st/2,M+st/2,st,num,dataTxt,-8,s,parola)];
     const tx=M+st+5*s,tw=W-M-tx;
     const ti=titolo?libroT('titolo',titolo,tx,M+1.5*s,tw,10*s,{pt:21*s,min:12,max:1}):null;
     if(ti)intesta.push(ti);
-    if(tappe.length)intesta.push(libroT('testo',tappe.join(' · '),tx,M+(ti?ti.h+3*s:2*s),tw,11*s,{pt:8.4*s,min:6.2,max:2,col:LIBRO_COL.inkSoft,il:1.35}));
+    /* l'umore del giorno, dal tempo che ha fatto (come in Oggi, ma per
+       tutta la giornata), in corsivo d'oro sotto la citta' */
+    const umore=S('umore',libroUmoreDi(t,d0,giorni.length),tv('Umore del giorno'));
+    let y=M+(ti?ti.h+2*s:1.5*s);
+    if(umore){const u=libroT('corsivo',umore,tx,y,tw,6*s,{pt:10.5*s,min:7,max:1,col:LIBRO_COL.oroTesto});intesta.push(u);y+=u.h+1.6*s;}
+    /* il biglietto con le tappe del giorno e le loro ore */
+    const tappeTxt=S('tappe',libroTappeDi(t,giorni),tv('Le tappe'),{lunga:true});
+    if(tappeTxt)intesta.push(libroBigliettoTappe(tx,y,tw,tappeTxt,s,pag.id,S('tappe:parola',tv('Le tappe'),tv('La parola sul biglietto'))));
+    /* la testata e' alta quanto il timbro, o quanto le sue scritte */
+    const alta=Math.max(st,...intesta.map(e=>e.y+(e.h||0)-M));
     if(piena){
       /* a tutta pagina il timbro e il titolo stanno su un foglietto */
-      els.push({k:'gruppo',x:M-3*s,y:M-3*s,w:W-2*M+6*s,h:st+6*s,r:-0.8,ombra:true,figli:[{k:'rett',x:0,y:0,w:W-2*M+6*s,h:st+6*s,col:LIBRO_COL.carta},
+      els.push({k:'gruppo',x:M-3*s,y:M-3*s,w:W-2*M+6*s,h:alta+6*s,r:-0.8,ombra:true,figli:[{k:'rett',x:0,y:0,w:W-2*M+6*s,h:alta+6*s,col:LIBRO_COL.carta},
         ...intesta.map(e=>Object.assign({},e,e.k==='gruppo'?{x:e.x-M+3*s,y:e.y-M+3*s}:{x:e.x-M+3*s,y:e.y-M+3*s}))]});
     }else els.push(...intesta);
-    top=M+st+7*s;
+    top=M+alta+7*s;
   }else{
-    const et=libroT('etichetta',titolo?num+' · '+titolo:tv('Giorno {1}',num),M,M,cw,5*s,{pt:7*s,min:5,max:1,col:LIBRO_COL.oroTesto,spazio:0.12,maiuscolo:true});
+    const et=libroT('etichetta',S('etichetta',titolo?num+' · '+titolo:tv('Giorno {1}',num),tv('La riga in cima')),M,M,cw,5*s,{pt:7*s,min:5,max:1,col:LIBRO_COL.oroTesto,spazio:0.12,maiuscolo:true});
     if(piena){
       const r0=et.righe[0]||'',lw=Math.min(cw,libroMisura('etichetta',et.pt,r0)+(et.spazio||0)*25.4/72*Math.max(0,[...r0].length-1));
       els.push(suCarta([et],M-3*s,M-3*s,lw+6*s,et.h+6*s,-0.8));
     }else els.push(et);
     top=M+9*s;
   }
-  const frase=String(pag.frase||'').trim(),nota=String(pag.nota||'').trim();
+  const autoFrase=giorni.length>1||pag.seguito?'':libroFraseDi(t,d0);
+  const frase=String(S('frase',autoFrase,tv('Frase scritta a mano'),{lunga:true,vecchio:pag.frase!=null&&pag.frase!==autoFrase?pag.frase:null})||'').trim();
+  const nota=String(S('nota','',tv('Foglietto'),{lunga:true,vecchio:pag.nota||null})||'').trim();
   const fraseEl=frase?libroT('mano',frase,M+6*s,0,cw-12*s,22*s,{pt:(m==='frase'?24:18)*s,min:11,max:m==='frase'?5:2,allinea:'centro',il:1.05}):null;
   const basso=H-M-(fraseEl&&m!=='frase'&&!piena?fraseEl.h+6*s:4*s);
   const area={x:M,y:top,w:cw,h:Math.max(30*s,basso-top)};
@@ -38028,7 +38725,7 @@ function libroDisegno(pag,ctx){
   }else if(m==='frase'){
     /* senza foto: la frase grande e le tappe su un foglietto */
     if(fraseEl){const f2=libroT('mano',frase,area.x+6*s,0,area.w-12*s,area.h*0.55,{pt:30*s,min:12,max:5,allinea:'centro',il:1.05});f2.y=area.y+area.h*0.08;els.push({k:'gruppo',x:0,y:0,w:W,h:H,r:-1.5,figli:[f2]});}
-    if(tappe.length)els.push(libroFoglietto(area.x+area.w*0.22,area.y+area.h*0.62,area.w*0.56,tappe.join(' · '),tv('Le tappe'),1.4,s,seme(6)));
+    if(tappe.length)els.push(libroFoglietto(area.x+area.w*0.22,area.y+area.h*0.62,area.w*0.56,S('foglietto:tappe',tappe.join(' · '),tv('Il foglietto delle tappe'),{lunga:true}),S('foglietto:titolo',tv('Le tappe'),tv('Il titolo del foglietto')),1.4,s,seme(6)));
     if(nota)els.push(libroFoglietto(area.x+area.w*0.1,area.y+area.h*0.38,area.w*0.5,nota,'',-2,s,seme(7)));
   }else if(m==='due'){
     const [a,b]=ff;
@@ -38131,15 +38828,36 @@ function libroSvgPezzi(els){
     if(e.k==='foto'){
       /* sotto la foto il colore della carta fotografica: una foto che non
          c'e' (tolta, o di un compagno senza rete) resta una stampa vuota,
-         mai un'immagine rotta */
-      const id=e.clip?'lbc'+(++libroClip):'';
+         mai un'immagine rotta. La foto riempie la sua scatola, centrata;
+         con un taglio (la copertina «La tua foto») la parte scelta, e la
+         foto intera e' piu' grande della scatola e ne esce, ritagliata. */
       const box=`x="${libroZ(e.x)}" y="${libroZ(e.y)}" width="${libroZ(e.w)}" height="${libroZ(e.h)}"`;
-      return (id?`<clipPath id="${id}"><path d="${libroD(e.clip.map(q=>[q[0]+e.x,q[1]+e.y]))}"/></clipPath>`:'')+
-        `<g${id?` clip-path="url(#${id})"`:''}><rect ${box} fill="${LIBRO_COL.foto}"/><image ${box} preserveAspectRatio="xMidYMid slice" data-ref="${esc(e.ref)}"/></g>`;
+      const forma=e.clip?`<path d="${libroD(e.clip.map(q=>[q[0]+e.x,q[1]+e.y]))}"/>`
+        :e.forma==='cerchio'?`<circle cx="${libroZ(e.x+e.w/2)}" cy="${libroZ(e.y+e.h/2)}" r="${libroZ(Math.min(e.w,e.h)/2)}"/>`
+        :e.taglio?`<rect ${box}/>`:'';
+      const id=forma?'lbc'+(++libroClip):'',im=e.taglio?libroTaglio(e,e.taglio.ar):null;
+      const ib=im?`x="${libroZ(im.x)}" y="${libroZ(im.y)}" width="${libroZ(im.w)}" height="${libroZ(im.h)}" preserveAspectRatio="none"`:`${box} preserveAspectRatio="xMidYMid slice"`;
+      return (id?`<clipPath id="${id}">${forma}</clipPath>`:'')+
+        `<g${id?` clip-path="url(#${id})"`:''}><rect ${box} fill="${e.fondo||LIBRO_COL.foto}"/><image ${ib} data-ref="${esc(e.ref)}"/></g>`;
     }
     if(e.k==='testo')return libroTestoSvg(e);
+    if(e.k==='riga')return libroRigaSvg(e);
+    if(e.k==='tracciato')return libroTracciatoSvg(e);
+    if(e.k==='sfuma'){
+      const id='lbs'+(++libroClip);
+      return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${e.fermate.map(([t,a])=>`<stop offset="${libroZ(t)}" stop-color="${e.col}" stop-opacity="${libroZ(a)}"/>`).join('')}</linearGradient>`+
+        `<rect x="${libroZ(e.x)}" y="${libroZ(e.y)}" width="${libroZ(e.w)}" height="${libroZ(e.h)}" fill="url(#${id})"/>`;
+    }
+    if(e.k==='grana'){
+      /* la grana della carta: lo stesso filtro dell'anteprima (feTurbulence),
+         che a schermo costa poco; nel PDF e' un'immagine (libroGranaPdf) */
+      const id='lbg'+(++libroClip);
+      return `<filter id="${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .36  0 0 0 0 .27  0 0 0 0 .14  0 0 0 .14 0"/></filter>`+
+        `<rect x="${libroZ(e.x)}" y="${libroZ(e.y)}" width="${libroZ(e.w)}" height="${libroZ(e.h)}" filter="url(#${id})"/>`;
+    }
     if(e.k==='mappa')return `<svg x="${libroZ(e.x)}" y="${libroZ(e.y)}" width="${libroZ(e.w)}" height="${libroZ(e.h)}" viewBox="0 0 ${libroZ(e.w)} ${libroZ(e.h)}">${libroMappaSvg(e)}</svg>`;
     if(e.k==='logo')return libroLogoSvg(e.x,e.y,e.w,e.h);
+    if(e.k==='gruppo'&&e.m)return `<g transform="matrix(${e.m.map(v=>String(Math.round(v*1e4)/1e4)).join(' ')})">${libroSvgPezzi(e.figli)}</g>`;
     if(e.k==='gruppo'){
       let ombra='';
       if(e.ombra){
@@ -38153,6 +38871,214 @@ function libroSvgPezzi(els){
     }
     return '';
   }).join('');
+}
+/* ----- i pezzi delle copertine (dicembre 2026) -----
+   Le copertine delle anteprime (anteprime/copertine.html) sono fatte di
+   curve, archi, testo intorno a un timbro, ombre morbide e grana della
+   carta: questi pezzi le disegnano uguali a schermo e nel PDF. Un tracciato
+   si scrive come nell'SVG (d); il PDF ha solo linee e curve cubiche, quindi
+   lo si rifa' a pezzi assoluti (m, l, c, z), con archi e curve quadratiche
+   portati a cubiche. */
+const libroPezziMemo=new Map();
+function libroPezzi(d){
+  const k=String(d||'');if(libroPezziMemo.has(k))return libroPezziMemo.get(k);
+  const tok=k.match(/[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g)||[];
+  const out=[],lettera=s=>/^[a-z]$/i.test(s);
+  let i=0,cmd='',x=0,y=0,sx=0,sy=0,c2x=0,c2y=0,qx=0,qy=0,ult='';
+  const n=()=>+tok[i++],cubica=(a,b,c,d,e,f)=>{out.push(['c',a,b,c,d,e,f]);c2x=c;c2y=d;x=e;y=f;};
+  while(i<tok.length){
+    if(lettera(tok[i]))cmd=tok[i++];else if(!cmd){i++;continue;}
+    const r=cmd!==cmd.toUpperCase(),C=cmd.toUpperCase(),ox=r?x:0,oy=r?y:0;
+    if(C==='Z'){out.push(['z']);x=sx;y=sy;ult='Z';cmd='';continue;}
+    if(i>=tok.length||lettera(tok[i]))continue;
+    if(C==='M'){x=ox+n();y=oy+n();sx=x;sy=y;out.push(['m',x,y]);cmd=r?'l':'L';ult='M';continue;}
+    if(C==='L'){x=ox+n();y=oy+n();out.push(['l',x,y]);}
+    else if(C==='H'){x=ox+n();out.push(['l',x,y]);}
+    else if(C==='V'){y=oy+n();out.push(['l',x,y]);}
+    else if(C==='C'){const a=ox+n(),b=oy+n(),c=ox+n(),d=oy+n(),e=ox+n(),f=oy+n();cubica(a,b,c,d,e,f);}
+    else if(C==='S'){const g=ult==='C'||ult==='S',a=g?2*x-c2x:x,b=g?2*y-c2y:y,c=ox+n(),d=oy+n(),e=ox+n(),f=oy+n();cubica(a,b,c,d,e,f);}
+    else if(C==='Q'||C==='T'){
+      const g=ult==='Q'||ult==='T';let qa,qb;
+      if(C==='Q'){qa=ox+n();qb=oy+n();}else{qa=g?2*x-qx:x;qb=g?2*y-qy:y;}
+      const e=ox+n(),f=oy+n(),x0=x,y0=y;qx=qa;qy=qb;
+      cubica(x0+2/3*(qa-x0),y0+2/3*(qb-y0),e+2/3*(qa-e),f+2/3*(qb-f),e,f);
+    }else if(C==='A'){
+      const rx=n(),ry=n(),fi=n(),fa=n(),fs=n(),e=ox+n(),f=oy+n();
+      libroArco(x,y,rx,ry,fi,fa,fs,e,f).forEach(s=>out.push(['c',...s]));x=e;y=f;
+    }else{i++;continue;}
+    ult=C;
+  }
+  libroPezziMemo.set(k,out);if(libroPezziMemo.size>600)libroPezziMemo.delete(libroPezziMemo.keys().next().value);
+  return out;
+}
+/* Un arco dell'SVG (A) in curve cubiche, un quarto di giro al massimo
+   ciascuna: i conti sono quelli dell'appendice F.6 dell'SVG. */
+function libroArco(x1,y1,rx,ry,fi,fa,fs,x2,y2){
+  if(x1===x2&&y1===y2)return [];
+  rx=Math.abs(rx);ry=Math.abs(ry);
+  if(!rx||!ry)return [[x1,y1,x2,y2,x2,y2]];
+  const p=fi*Math.PI/180,cs=Math.cos(p),sn=Math.sin(p),dx=(x1-x2)/2,dy=(y1-y2)/2;
+  const xp=cs*dx+sn*dy,yp=-sn*dx+cs*dy,l=xp*xp/(rx*rx)+yp*yp/(ry*ry);
+  if(l>1){rx*=Math.sqrt(l);ry*=Math.sqrt(l);}
+  const den=rx*rx*yp*yp+ry*ry*xp*xp;
+  let co=den?Math.sqrt(Math.max(0,(rx*rx*ry*ry-den)/den)):0;if(!!+fa===!!+fs)co=-co;
+  const cxp=co*rx*yp/ry,cyp=-co*ry*xp/rx,cx=cs*cxp-sn*cyp+(x1+x2)/2,cy=sn*cxp+cs*cyp+(y1+y2)/2;
+  const ang=(ux,uy,vx,vy)=>Math.atan2(ux*vy-uy*vx,ux*vx+uy*vy);
+  const t1=ang(1,0,(xp-cxp)/rx,(yp-cyp)/ry);
+  let dt=ang((xp-cxp)/rx,(yp-cyp)/ry,(-xp-cxp)/rx,(-yp-cyp)/ry);
+  if(!+fs&&dt>0)dt-=2*Math.PI;else if(+fs&&dt<0)dt+=2*Math.PI;
+  const nn=Math.max(1,Math.ceil(Math.abs(dt)/(Math.PI/2)-1e-9)),d=dt/nn,k=4/3*Math.tan(d/4);
+  const P=(ux,uy)=>[cx+cs*rx*ux-sn*ry*uy,cy+sn*rx*ux+cs*ry*uy],out=[];
+  for(let j=0,a=t1;j<nn;j++,a+=d){
+    const c1=Math.cos(a),s1=Math.sin(a),c2=Math.cos(a+d),s2=Math.sin(a+d);
+    out.push([...P(c1-k*s1,s1+k*c1),...P(c2+k*s2,s2-k*c2),...(j===nn-1?[x2,y2]:P(c2,s2))]);
+  }
+  return out;
+}
+/* Il rettangolo che contiene un tracciato (coi punti di controllo: un po'
+   piu' grande del vero, ed e' quello che serve all'ombra). */
+function libroPezziBox(pp){
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  pp.forEach(s=>{for(let j=1;j<s.length;j+=2){x0=Math.min(x0,s[j]);x1=Math.max(x1,s[j]);y0=Math.min(y0,s[j+1]);y1=Math.max(y1,s[j+1]);}});
+  return isFinite(x0)?[x0,y0,x1,y1]:[0,0,0,0];
+}
+function libroPath2D(pp){
+  const P=new Path2D();
+  pp.forEach(s=>{if(s[0]==='m')P.moveTo(s[1],s[2]);else if(s[0]==='l')P.lineTo(s[1],s[2]);else if(s[0]==='c')P.bezierCurveTo(s[1],s[2],s[3],s[4],s[5],s[6]);else P.closePath();});
+  return P;
+}
+/* Un cerchio come tracciato (due archi). */
+function libroCerchioD(cx,cy,r){return `M${libroZ(cx-r)} ${libroZ(cy)}a${libroZ(r)} ${libroZ(r)} 0 1 0 ${libroZ(2*r)} 0a${libroZ(r)} ${libroZ(r)} 0 1 0 ${libroZ(-2*r)} 0Z`;}
+/* Un tracciato a schermo. L'ombra morbida e' quella dell'anteprima
+   (feDropShadow, scritto coi passi che lo fanno, che ogni Safari conosce). */
+function libroTracciatoSvg(e){
+  const t=e.tratto,o=e.ombra,id=o?'lbo'+(++libroClip):'';
+  const f=o?`<filter id="${id}" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="${libroZ(o.s)}"/><feOffset dx="${libroZ(o.dx||0)}" dy="${libroZ(o.dy||0)}" result="o"/><feFlood flood-color="${o.col||LIBRO_COL.ink}" flood-opacity="${libroZ(o.a)}"/><feComposite in2="o" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>`:'';
+  const tr=t?` stroke="${t.col}" stroke-width="${libroZ(t.w)}"${t.a!=null&&t.a<1?` stroke-opacity="${libroZ(t.a)}"`:''}${t.trattini?` stroke-dasharray="${t.trattini.map(libroZ).join(' ')}"`:''}${t.capo?` stroke-linecap="${t.capo}"`:''}${t.giunto?` stroke-linejoin="${t.giunto}"`:''}`:'';
+  return f+`<path d="${esc(e.d)}" fill="${e.col||'none'}"${e.col&&e.a!=null&&e.a<1?` fill-opacity="${libroZ(e.a)}"`:''}${e.pari?' fill-rule="evenodd"':''}${tr}${o?` filter="url(#${id})"`:''}/>`;
+}
+/* Una riga di testo con la linea di base in (x, y) e la misura in mm, gia'
+   messa al suo posto (libroRiga fa i conti dell'allineamento): a schermo e
+   nel PDF cade nello stesso punto. */
+function libroRigaSvg(e){
+  const c=LIBRO_CAR[e.car],fam=`'${c.css}',${c.riserva}`.replace(/"/g,"'");
+  return `<text x="${libroZ(e.x)}" y="${libroZ(e.y)}" font-family="${esc(fam)}" font-size="${libroZ(e.mm)}"${c.peso?` font-weight="${c.peso}"`:''}${c.stile?` font-style="${c.stile}"`:''} fill="${e.col}"${e.spazio?` letter-spacing="${libroZ(e.spazio)}"`:''}${e.a!=null&&e.a<1?` fill-opacity="${libroZ(e.a)}"`:''}>${esc(e.testo)}</text>`;
+}
+/* La riga: car (titolo, corsivo, testo, etichetta, mano), mm (la misura
+   come il font-size dell'anteprima), spazio in em come il letter-spacing
+   dell'anteprima, ancora start/middle/end. Come l'SVG, gli spazi doppi
+   diventano uno e quelli in cima e in fondo spariscono; lo spazio fra le
+   lettere va dopo ogni lettera, anche l'ultima, e conta per centrare
+   (e' come fa il telefono con l'anteprima). lungo: la riga deve occupare
+   quei mm, e lo spazio fra le lettere si allarga o si stringe (il nome del
+   Manifesto, textLength dell'anteprima). */
+function libroRiga(car,mm,x,y,testo,col,{ancora='start',spazio=0,lungo=0,a=null}={}){
+  const s=String(testo==null?'':testo).replace(/\s+/g,' ').trim(),n=[...s].length;
+  const pt=mm*PDF_PT;let sp=spazio*mm;
+  const w0=libroMisura(car,pt,s);
+  if(lungo&&n>1)sp=Math.round((lungo-w0)/(n-1)*1000)/1000;
+  const w=w0+sp*n;
+  const x0=ancora==='middle'?x-w/2:ancora==='end'?x-w:x;
+  return {k:'riga',car,mm,x:x0,y,testo:s,col,spazio:sp,a,w:lungo&&n>1?lungo:w};
+}
+/* Una scritta intorno a un cerchio (il timbro del Biglietto, textPath
+   dell'anteprima): una lettera per volta, col suo centro sul cerchio e
+   girata come il cerchio. da: l'angolo (in gradi, 0 a destra, in senso
+   orario) dove comincia; lungo: i mm di cerchio che occupa. */
+function libroGiro(car,mm,cx,cy,r,da,testo,col,{lungo=0,a=null}={}){
+  const s=String(testo).replace(/\s+/g,' ').trim(),cc=[...s],pt=mm*PDF_PT;
+  const lw=cc.map(ch=>libroMisura(car,pt,ch)),tot=lw.reduce((x,y)=>x+y,0);
+  const extra=lungo&&cc.length>1?(lungo-tot)/(cc.length-1):0;
+  let pos=0;const out=[];
+  cc.forEach((ch,i)=>{
+    const mezzo=pos+lw[i]/2,ang=(da*Math.PI/180)+mezzo/r;pos+=lw[i]+extra;
+    if(ch===' '||mezzo>2*Math.PI*r)return;
+    const px=cx+r*Math.cos(ang),py=cy+r*Math.sin(ang),rot=ang+Math.PI/2,co=Math.cos(rot),si=Math.sin(rot);
+    out.push({k:'gruppo',m:[co,si,-si,co,px,py],figli:[{k:'riga',car,mm,x:-lw[i]/2,y:0,testo:ch,col,spazio:0,a}]});
+  });
+  return out;
+}
+/* La scatola della foto intera, con un taglio (fx, fy: il punto della foto
+   al centro della scatola, da 0 a 1; z: quanto e' ingrandita), mai con un
+   bordo vuoto: la foto copre sempre la scatola. ar: larghezza / altezza
+   della foto. */
+function libroTaglio(e,ar){
+  const t=e.taglio||{},P=ar||t.ar||1.5,A=e.w/e.h,z=Math.max(1,+t.z||1);
+  let iw,ih;if(P>A){ih=e.h*z;iw=ih*P;}else{iw=e.w*z;ih=iw/P;}
+  const fx=t.fx==null?0.5:+t.fx,fy=t.fy==null?0.5:+t.fy;
+  const x=Math.min(e.x,Math.max(e.x+e.w-iw,e.x+e.w/2-fx*iw)),y=Math.min(e.y,Math.max(e.y+e.h-ih,e.y+e.h/2-fy*ih));
+  return {x,y,w:iw,h:ih};
+}
+/* Nel PDF: l'ombra morbida e' un'immagine (il PDF non sfuma), disegnata dal
+   telefono con la stessa sfocatura del filtro a schermo (shadowBlur e' il
+   doppio della deviazione) a 150 punti per pollice, sotto la forma. La forma
+   si disegna fuori dalla tela, e dentro cade solo la sua ombra. */
+async function libroOmbraPdf(pdf,p,pp,o){
+  const bb=libroPezziBox(pp),m=3*o.s+0.6,k=6;
+  const x0=bb[0]+(o.dx||0)-m,y0=bb[1]+(o.dy||0)-m,x1=bb[2]+(o.dx||0)+m,y1=bb[3]+(o.dy||0)+m;
+  const W=Math.max(1,Math.ceil((x1-x0)*k)),H=Math.max(1,Math.ceil((y1-y0)*k));
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const g=cv.getContext('2d'),via=W+40,c=parseInt(String(o.col||LIBRO_COL.ink).slice(1),16);
+  g.shadowColor=`rgba(${(c>>16)&255},${(c>>8)&255},${c&255},${o.a})`;g.shadowBlur=2*o.s*k;g.shadowOffsetX=via+(o.dx||0)*k;g.shadowOffsetY=(o.dy||0)*k;
+  g.setTransform(k,0,0,k,-x0*k-via,-y0*k);g.fill(libroPath2D(pp));
+  const im=await pdf.rgba(g.getImageData(0,0,W,H).data,W,H);
+  cv.width=cv.height=0;
+  p.immagine(im,x0,y0,W/k,H/k);
+}
+/* La grana della carta nel PDF: un'immagine sola per tutta la pagina, a 150
+   punti per pollice (i grani sono di 0,7 mm: bastano). Non e' il disegno
+   esatto del filtro a schermo (quello lo fa il browser), ma la stessa
+   grana: un velo bruno leggero, in media il 7%. Prima erano tessere
+   ripetute, e chi legge il PDF ne disegnava le giunture: una griglia. */
+function libroGranaPixel(wMm,hMm){
+  const k=150/25.4,W=Math.ceil(wMm*k),H=Math.ceil(hMm*k),rnd=libroCaso('grana');
+  const reticolo=(cw,ch)=>({cw,ch,v:Float32Array.from({length:(cw+2)*(ch+2)},()=>rnd()*2-1)});
+  const r1=reticolo(Math.ceil(wMm*1.4),Math.ceil(hMm*1.4)),r2=reticolo(Math.ceil(wMm*2.8),Math.ceil(hMm*2.8));
+  const val=(R,u,v)=>{
+    const x0=Math.floor(u),y0=Math.floor(v),fx=u-x0,fy=v-y0,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),L=R.v,cw=R.cw+2;
+    const a=L[y0*cw+x0],b=L[y0*cw+x0+1],c=L[(y0+1)*cw+x0],d=L[(y0+1)*cw+x0+1];
+    const s=a+(b-a)*sx,t=c+(d-c)*sx;return s+(t-s)*sy;
+  };
+  const px=new Uint8ClampedArray(W*H*4);
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+    const mmx=i/k,mmy=j/k,v=(val(r1,mmx*1.4,mmy*1.4)+0.5*val(r2,mmx*2.8,mmy*2.8))*0.45;
+    const o=(j*W+i)*4;px[o]=92;px[o+1]=69;px[o+2]=36;px[o+3]=Math.round(0.14*Math.min(1,Math.max(0,(v+1)/2))*255);
+  }
+  return {px,W,H};
+}
+async function libroGranaPdf(pdf,p,e){
+  const g=libroGranaPixel(e.w,e.h);
+  p.immagine(await pdf.rgba(g.px,g.W,g.H),e.x,e.y,e.w,e.h);
+}
+/* La sfumatura nel PDF: un'immagine alta 256 punti e larga uno, col colore
+   fermo e la trasparenza che cambia, allargata sulla scatola. */
+async function libroSfumaPdf(pdf,p,e){
+  const N=256,px=new Uint8ClampedArray(N*4),c=parseInt(String(e.col).slice(1),16),ff=e.fermate;
+  for(let i=0;i<N;i++){
+    const t=i/(N-1);let a=ff[0][1];
+    for(let j=1;j<ff.length;j++){if(t<=ff[j][0]){const [t0,a0]=ff[j-1],[t1,a1]=ff[j];a=t1>t0?a0+(a1-a0)*(t-t0)/(t1-t0):a1;break;}a=ff[j][1];}
+    px.set([(c>>16)&255,(c>>8)&255,c&255,Math.round(Math.max(0,Math.min(1,a))*255)],i*4);
+  }
+  p.immagine(await pdf.rgba(px,1,N,true),e.x,e.y,e.w,e.h);
+}
+/* Una riga nel PDF: col carattere del libro, o, se ha lettere che il
+   carattere non ha, disegnata dal telefono e messa come immagine. */
+async function libroRigaPdf(pdf,p,e,ctx){
+  const c=ctx.pdfCar[e.car],pt=e.mm*PDF_PT,alfa=e.a!=null&&e.a<1;
+  if(alfa){p.q();p.alfa(e.a);}
+  if(libroCopre(e.car,e.testo))p.testo(c.font,pt,e.x,e.y,e.testo,e.col,(e.spazio||0)*PDF_PT);
+  else{
+    const info=c.info,asc=info.hAsc/info.upem*e.mm,disc=-info.hDesc/info.upem*e.mm,d=LIBRO_CAR[e.car];
+    const w=libroMisura(e.car,pt,e.testo)+(e.spazio||0)*[...e.testo].length,sc=600/25.4,cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.ceil((w+e.mm*0.3)*sc));cv.height=Math.max(1,Math.ceil((asc+disc)*sc));
+    const g=cv.getContext('2d');
+    g.font=`${d.stile||'normal'} ${d.peso||400} ${e.mm*sc}px '${d.css}',${d.riserva},${PDF_FONT}`;
+    g.fillStyle=e.col;g.textBaseline='alphabetic';
+    if(e.spazio&&'letterSpacing' in g)g.letterSpacing=(e.spazio*sc)+'px';
+    g.fillText(e.testo,0,asc*sc);
+    p.immagine(await pdf.rgba(g.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height),e.x,e.y-asc,cv.width/sc,cv.height/sc);
+  }
+  if(alfa)p.Q();
 }
 /* Una pagina a schermo. etichetta: quello che VoiceOver legge della pagina;
    senza, la pagina e' muta (sta dentro un tasto che dice gia' tutto). */
@@ -38270,14 +39196,24 @@ async function libroPezzoPdf(pdf,p,e,ctx){
   else if(e.k==='cerchio'){if(e.tratto)p.tratto(e.col,e.tratto,e.a,()=>p.cerchio(e.cx,e.cy,e.r),e.trattini);else p.pieno(e.col,e.a,()=>p.cerchio(e.cx,e.cy,e.r));}
   else if(e.k==='linea')p.tratto(e.col,e.s,e.a,()=>e.pp.forEach((q,i)=>p.ops.push(p.P(q[0],q[1])+(i?' l':' m'))),e.trattini);
   else if(e.k==='foto'){
-    const im=await ctx.immagine(e.ref,e.w,e.h);
-    const contorno=()=>e.clip?p.poligono(e.clip.map(q=>[q[0]+e.x,q[1]+e.y])):p.rett(e.x,e.y,e.w,e.h);
-    if(!im){p.pieno(LIBRO_COL.foto,1,contorno);return;}
+    const im=await ctx.immagine(e.ref,e.w,e.h,e.taglio||null);
+    const contorno=()=>e.clip?p.poligono(e.clip.map(q=>[q[0]+e.x,q[1]+e.y])):e.forma==='cerchio'?p.cerchio(e.x+e.w/2,e.y+e.h/2,Math.min(e.w,e.h)/2):p.rett(e.x,e.y,e.w,e.h);
+    if(!im){p.pieno(e.fondo||LIBRO_COL.foto,1,contorno);return;}
     p.q();p.ritaglia(contorno);p.immagine(im,e.x,e.y,e.w,e.h);p.Q();
   }
   else if(e.k==='testo')await libroTestoPdf(pdf,p,e,ctx);
+  else if(e.k==='riga')await libroRigaPdf(pdf,p,e,ctx);
+  else if(e.k==='tracciato'){
+    const pp=libroPezzi(e.d),t=e.tratto;
+    if(e.ombra)await libroOmbraPdf(pdf,p,pp,e.ombra);
+    if(e.col)p.pieno(e.col,e.a,()=>p.pezzi(pp),e.pari);
+    if(t)p.tratto(t.col,t.w,t.a,()=>p.pezzi(pp),t.trattini,t.capo||'butt',t.giunto||'miter');
+  }
+  else if(e.k==='sfuma')await libroSfumaPdf(pdf,p,e);
+  else if(e.k==='grana')await libroGranaPdf(pdf,p,e);
   else if(e.k==='mappa')libroMappaPdf(p,e);
   else if(e.k==='logo')p.immagine(await libroLogoPdf(pdf),e.x,e.y,e.w,e.h);
+  else if(e.k==='gruppo'&&e.m){p.q();p.matrice(e.m);for(const f of e.figli)await libroPezzoPdf(pdf,p,f,ctx);p.Q();}
   else if(e.k==='gruppo'){
     p.q();p.ruota(e.x+e.w/2,e.y+e.h/2,e.r||0);p.ops.push(`1 0 0 1 ${p.P(-e.w/2,-e.h/2)} cm`);
     if(e.ombra){
@@ -38389,7 +39325,7 @@ function libroNomeDi(chi,t){
 /* Le chiavi delle foto messe nelle pagine (senza quelle tenute fuori). */
 function libroFotoUsate(libro,ctx){
   const out=[];
-  ((libro&&libro.pagine)||[]).forEach(p=>(p.foto||[]).forEach(k=>{if(k&&!(ctx&&ctx.fuori(k))&&!out.includes(k))out.push(k);}));
+  ((libro&&libro.pagine)||[]).forEach(p=>(p.tipo==='copertina'?libroCopFotoDi(p,ctx):(p.foto||[])).forEach(k=>{if(k&&!(ctx&&ctx.fuori(k))&&!out.includes(k))out.push(k);}));
   return out;
 }
 /* Il libro di un viaggio, fatto se non c'e' e rifatto se e' ancora quello
@@ -38401,7 +39337,9 @@ async function libroPrepara(t,{rifai=false}={}){
   /* l'impronta di quello da cui il libro nasce: le foto, i giorni, il
      piano, e quello che chi lo fa ha tenuto fuori */
   const fu=l?Object.keys(l.fuori||{}).filter(k=>l.fuori[k]).sort().join(',')+'/'+Object.keys(l.fuoriChi||{}).filter(k=>l.fuoriChi[k]).sort().join(','):'';
-  const impronta=lista.map(libroChiave).join(',')+'|'+(t.days||[]).map(d=>d.date+':'+(d.activities||[]).length).join(',')+'|'+premium+'|'+(l&&l.wiki?1:0)+'|'+fu;
+  /* c2: le copertine delle anteprime (dicembre 2026): i libri ancora
+     automatici si rifanno una volta, e prendono la Mappa d'oro con le foto */
+  const impronta='c2|'+lista.map(libroChiave).join(',')+'|'+(t.days||[]).map(d=>d.date+':'+(d.activities||[]).length).join(',')+'|'+premium+'|'+(l&&l.wiki?1:0)+'|'+fu;
   if(!l||rifai||(l.auto&&l.impronta!==impronta)){
     const fuori=(l&&l.fuori)||{},fuoriChi=(l&&l.fuoriChi)||{};
     const usabili=lista.filter(f=>!fuori[libroChiave(f)]&&!fuori['l:'+f.id]&&!(f.chi&&f.chi!==myUid&&fuoriChi[f.chi]));
@@ -38442,26 +39380,28 @@ function libroFotoBasse(libro,ctx,vere){
       if(e.k==='gruppo')return giro(e.figli);
       if(e.k!=='foto')return;
       const px=libroPxFile(e,ctx,vere);if(!px||!px.w||!px.h)return;
-      const ar=e.w/e.h,sw=Math.min(px.w,px.h*ar),dpi=sw/(e.w/25.4);
+      /* con un taglio (la foto ingrandita in copertina) si vede solo una
+         parte del file: contano i suoi pixel */
+      const ar=e.w/e.h,sw=e.taglio?px.w*e.w/libroTaglio(e,px.w/px.h).w:Math.min(px.w,px.h*ar),dpi=sw/(e.w/25.4);
       if(dpi<LIBRO_DPI-0.5)out.push({pagina:pag.tipo==='copertina'?0:numero,ref:e.ref,dpi:Math.round(dpi)});
     });
     giro(d.els);
   });
   return out;
 }
-function libroChiaveFile(ref,wMm,hMm){return ref+'|'+Math.round(wMm*10)+'|'+Math.round(hMm*10);}
+function libroChiaveFile(ref,wMm,hMm,taglio){return ref+'|'+Math.round(wMm*10)+'|'+Math.round(hMm*10)+(taglio?'|'+[taglio.fx,taglio.fy,taglio.z].map(v=>Math.round((+v||0)*1000)).join(','):'');}
 /* I pixel per i 300 dpi di una scatola (in mm) che la foto riempie, coperta
    come a schermo: la foto si allarga finche' non ne copre anche l'altezza. */
 function libroPxStampa(wMm,hMm,ow,oh){return Math.ceil(Math.max(wMm,hMm*ow/oh)/25.4*LIBRO_DPI);}
 /* I pixel del file che va (o e' andato) nel PDF, se si sanno. */
 function libroPxFile(e,ctx,vere){
-  const k=String(e.ref),kf=libroChiaveFile(k,e.w,e.h);
+  const k=String(e.ref),kf=libroChiaveFile(k,e.w,e.h,e.taglio);
   if(vere&&vere.has(kf))return vere.get(kf);
   if(k.startsWith('w:')){
     const w=fotoWiki(k.slice(2));if(!w)return null;
     const o=fotoOriginali.get(fotoDominio(w)+'|'+w.file);
     if(!o||!o.w)return null;
-    const x=fotoScelta(w,o,libroPxStampa(e.w,e.h,o.w,o.h));return {w:x.rw,h:x.rh};
+    const z=e.taglio?Math.max(1,+e.taglio.z||1):1,x=fotoScelta(w,o,libroPxStampa(e.w*z,e.h*z,o.w,o.h));return {w:x.rw,h:x.rh};
   }
   const f=ctx.schede.get(k);if(!f||!f.w||!f.h)return null;
   return f.misurePiene||!f.cloudId?{w:f.w,h:f.h}:null;
@@ -38490,19 +39430,22 @@ async function libroImmagineDa(ref,ctx,wMm,hMm){
   const src=v.data||v.mini;if(!src)return null;
   return createImageBitmap(await (await fetch(src)).blob(),{imageOrientation:'from-image'});
 }
-async function libroJpeg(pdf,ref,wMm,hMm,ctx){
+async function libroJpeg(pdf,ref,wMm,hMm,ctx,taglio){
   let bm=null;
-  try{bm=await libroImmagineDa(ref,ctx,wMm,hMm);}catch(e){if(e&&e.fotoPiena)throw e;console.log('Foto del libro non letta:',ref,e);}
+  try{bm=await libroImmagineDa(ref,ctx,wMm*(taglio?Math.max(1,+taglio.z||1):1),hMm*(taglio?Math.max(1,+taglio.z||1):1));}catch(e){if(e&&e.fotoPiena)throw e;console.log('Foto del libro non letta:',ref,e);}
   ctx.fotoFatte=(ctx.fotoFatte||0)+1;if(ctx.avanza)ctx.avanza();
   if(!bm)return null;
   /* i pixel veri del file usato, per l'avviso dei 300 dpi */
-  if(ctx.pxVeri)ctx.pxVeri.set(libroChiaveFile(ref,wMm,hMm),{w:bm.width,h:bm.height});
+  if(ctx.pxVeri)ctx.pxVeri.set(libroChiaveFile(ref,wMm,hMm,taglio),{w:bm.width,h:bm.height});
   const ar=wMm/hMm,iw=bm.width,ih=bm.height;
-  let sw=iw,sh=iw/ar;if(sh>ih){sh=ih;sw=ih*ar;}
+  /* la parte che si vede: centrata, o quella scelta col taglio */
+  let sx,sy,sw,sh;
+  if(taglio){const R=libroTaglio({x:0,y:0,w:wMm,h:hMm,taglio},iw/ih);sw=wMm/R.w*iw;sh=hMm/R.h*ih;sx=-R.x/R.w*iw;sy=-R.y/R.h*ih;}
+  else{sw=iw;sh=iw/ar;if(sh>ih){sh=ih;sw=ih*ar;}sx=(iw-sw)/2;sy=(ih-sh)/2;}
   const tw=Math.max(1,Math.min(Math.round(sw),Math.ceil(wMm/25.4*LIBRO_DPI))),th=Math.max(1,Math.round(tw/ar));
   const cv=document.createElement('canvas');cv.width=tw;cv.height=th;
   const g=cv.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  g.drawImage(bm,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,tw,th);
+  g.drawImage(bm,sx,sy,sw,sh,0,0,tw,th);
   if(bm.close)bm.close();
   const blob=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',0.9));
   cv.width=cv.height=0;
@@ -38513,12 +39456,13 @@ async function libroJpeg(pdf,ref,wMm,hMm,ctx){
 async function libroCreaPdf(t,libro,{parita='2',avanza=null}={}){
   const car=await caricaCaratteriLibro();
   const ctx=await libroContesto(t,libro);
-  if((libro.pagine||[]).some(p=>p.tipo==='percorso'||p.modello==='mappa'||(p.tipo==='copertina'&&(p.mappa||!(p.foto||[]).length))))await caricaSagome().catch(()=>{});
+  if(libroConMappe(libro))await caricaSagome().catch(()=>{});
+  if(libroConManifesto(libro))await caricaSagomeManifesto().catch(()=>{});
   await libroCreditiWiki(t,libro).catch(()=>{});
   ctx.crediti=libroFotoUsate(libro,ctx).filter(k=>k.startsWith('w:')).map(k=>(libro.crediti||{})[k.slice(2)]||{autore:'',licenza:''});
   const pdf=new PdfLibro(),F=LIBRO_FORMATI[ctx.formato]||LIBRO_FORMATI.quadrato,pagine=libroPagineStampa(libro,parita);
   ctx.pdfCar={};Object.entries(car).forEach(([k,c])=>{ctx.pdfCar[k]={info:c.info,font:pdf.carattere(c.ps,c.buf)};});
-  ctx.immagine=(ref,w,h)=>libroJpeg(pdf,ref,w,h,ctx);
+  ctx.immagine=(ref,w,h,taglio)=>libroJpeg(pdf,ref,w,h,ctx,taglio);
   ctx.pxVeri=new Map();
   const fotoTot=pagine.reduce((n,p)=>n+(p.foto||[]).filter(k=>k&&!ctx.fuori(k)).length,0);
   let i=0;
@@ -38642,14 +39586,25 @@ async function libriSync(){
    dalla Home senza viaggi e da Nuovo viaggio). */
 let libroAperto=null;
 function libroViaggio(){return libroAperto?app.trips.find(x=>String(x.id)===String(libroAperto.id))||null:null;}
-function libroTitolo(t,l){return (l&&l.titolo)||libroTitoloDi(t);}
+/* Il titolo del libro: quello scritto in copertina (o, nei libri di prima,
+   libro.titolo), se no quello del viaggio. */
+function libroTitolo(t,l){
+  const c=((l&&l.pagine)||[]).find(p=>p.tipo==='copertina'),tt=c&&c.testi;
+  if(tt&&tt.titolo!=null&&String(tt.titolo).trim())return String(tt.titolo);
+  return (l&&l.titolo)||libroTitoloDi(t);
+}
 function libroNumeroDi(l,p){let n=0;for(const x of (l.pagine||[])){if(x.tipo!=='copertina')n++;if(x===p)return x.tipo==='copertina'?0:n;}return 0;}
 function libroServonoCrediti(ctx){return !!(ctx&&((ctx.autori||[]).length||(ctx.crediti||[]).length));}
-function libroConMappe(l){return ((l&&l.pagine)||[]).some(p=>p.tipo==='percorso'||p.modello==='mappa'||(p.tipo==='copertina'&&(p.mappa||!(p.foto||[]).length)));}
+/* Le pagine che vogliono le sagome dei paesi di Natural Earth: il percorso,
+   la mappa del giorno, la Mappa d'oro e il Manifesto (che ci trova i paesi
+   del viaggio per scegliere la sagoma). */
+function libroConMappe(l){return ((l&&l.pagine)||[]).some(p=>p.tipo==='percorso'||p.modello==='mappa'||(p.tipo==='copertina'&&['mappa','manifesto'].includes(libroStileDi(p))));}
+function libroConManifesto(l){return ((l&&l.pagine)||[]).some(p=>p.tipo==='copertina'&&libroStileDi(p)==='manifesto');}
 /* Le sagome dei paesi arrivano quando arrivano (la prima volta dalla rete,
    poi dalla service worker): intanto la mappa si disegna col solo percorso,
    e quando ci sono il libro si ridisegna. */
 function libroSagomePoi(l){
+  if(!libroSagomeM&&libroConManifesto(l))caricaSagomeManifesto().then(()=>{if(libroAperto)libroRidisegnaTutto();}).catch(e=>console.log('Sagome del Manifesto non arrivate:',e));
   if(libroSagome||!libroConMappe(l))return;
   caricaSagome().then(()=>{if(libroAperto)libroRidisegnaTutto();}).catch(e=>console.log('Sagome dei paesi non arrivate:',e));
 }
@@ -38751,6 +39706,12 @@ function libroToltoVisto(){const t=libroViaggio(),l=libroDi(t);if(l){delete l.to
 /* Il limite del piano gratuito, detto chiaro: cosa c'e' gratis e cosa col
    Premium, e da li' si passa al Premium (la scheda di sempre). */
 function libroSoloPremium(cosa){
+  if(cosa==='copertina'){
+    confirmDo('Questa copertina è del Premium',
+      'Col piano gratuito le copertine sono la Mappa d\'oro e La tua foto. Con Premium anche il Biglietto, il Passaporto e il Manifesto, pagine senza limite, tutti i modelli e niente firma.',
+      openPremium,'✨','Scopri Premium','btn-primario');
+    return;
+  }
   confirmDo(cosa==='modello'?'Questo modello è del Premium':'Fino a 20 pagine col piano gratuito',
     'Col piano gratuito il libro ha fino a 20 pagine (la copertina non conta), i modelli Una foto, Due foto e Foto e frase, e sull\'ultima pagina la firma «Creato con GeppGo». Con Premium: pagine senza limite, tutti i modelli e niente firma.',
     openPremium,'✨','Scopri Premium','btn-primario');
@@ -38790,24 +39751,27 @@ async function libroDisegnaPagina(soloAnteprima){
   if(!t||!l||!p||!box)return;
   const ctx=libroAperto.ctx||await libroContesto(t,l);
   const i=l.pagine.indexOf(p),premium=!!app.premium,numero=libroNumeroDi(l,p);
-  const cx=Object.assign({},ctx,{numero,firma:!premium&&i===l.pagine.length-1});
+  const cx=Object.assign({},ctx,{numero,firma:!premium&&i===l.pagine.length-1,scritte:[]});
   const tit=document.getElementById('lbpTitolo');if(tit)tit.textContent=numero?tv('Pagina {1}',numero):tv('Copertina');
   const desc=libroDescrivi(p,t,ctx);
   const ante=`<div class="lbp-ante" id="lbpAnte">${libroHtml(p,cx,numero?tv('Pagina {1}: {2}',numero,desc):tv('Copertina: {1}',desc))}</div>`;
   if(soloAnteprima){
     const a=document.getElementById('lbpAnte');
-    if(a){a.outerHTML=ante;libroRiempi(document.getElementById('lbpAnte'),ctx,true);return;}
+    if(a){a.outerHTML=ante;libroRiempi(document.getElementById('lbpAnte'),ctx,true);libroTrascinaSu(p);libroDpiAvviso(p,ctx);return;}
   }
   let h=ante;
   if(p.tipo==='copertina')h+=libroCampiCopertina(p,l,t,ctx);
   else if(p.tipo==='giorno')h+=libroCampiGiorno(p,l,t,ctx);
   else if(p.tipo==='crediti')h+=`<p class="lb-nota">${esc(tv('Questa pagina dice chi ha fatto le foto: resta finché nel libro ci sono foto dei compagni o di Wikimedia.'))}</p>`;
+  h+=libroCampiScritte(cx.scritte);
   if(p.tipo!=='copertina'){
     h+=`<div class="lbp-sposta"><button class="btn btn-secondario" onclick="libroSposta(-1)"${i<=1?' disabled':''}>${ico('su')}${esc(tv('Sposta prima'))}</button><button class="btn btn-secondario" onclick="libroSposta(1)"${i>=l.pagine.length-1?' disabled':''}>${ico('giu')}${esc(tv('Sposta dopo'))}</button></div>`;
     if(!(p.tipo==='crediti'&&libroServonoCrediti(ctx)))h+=`<div class="zona-elimina"><button class="btn btn-elimina btn-block" onclick="libroTogliPagina()">${ico('cestino')}${esc(tv('Togli la pagina'))}</button></div>`;
   }
   box.innerHTML=h;
   libroRiempi(box,ctx,true);
+  libroTrascinaSu(p);
+  libroDpiAvviso(p,ctx);
 }
 /* Una foto della pagina: la miniatura (un tocco per cambiarla), di chi e',
    la didascalia e «Togli». In fondo, se il modello ne vuole un'altra, il
@@ -38821,13 +39785,65 @@ function libroSlot(p,i,ctx,conDid){
     ${conDid&&k?`<input class="lbp-did" maxlength="40" value="${esc((p.did||{})[k]||'')}" placeholder="${esc(tv('Didascalia'))}" aria-label="${esc(tv('Didascalia della foto {1}',i+1))}" oninput="libroDidascalia(${i},this.value)">`:''}
     ${k?`<button class="btn btn-terziario btn-compatto" onclick="libroTogliFoto(${i})">${esc(tv('Togli'))}</button>`:''}</div></li>`;
 }
+/* La copertina: lo stile (Mappa d'oro e La tua foto col piano gratuito,
+   Biglietto, Passaporto e Manifesto col Premium), poi le scelte dello stile.
+   Le scritte stanno sotto, in «Le scritte», come per le altre pagine. */
 function libroCampiCopertina(p,l,t,ctx){
-  const conMappa=!!p.mappa;
-  return `<div class="fg"><label id="lbpCopL">${esc(tv('In copertina'))}</label><div class="seg" role="group" aria-labelledby="lbpCopL"><button class="seg-btn${!conMappa?' active':''}" aria-pressed="${!conMappa}" onclick="libroCopertinaCon(false)">${esc(tv('Una foto'))}</button><button class="seg-btn${conMappa?' active':''}" aria-pressed="${conMappa}" onclick="libroCopertinaCon(true)">${esc(tv('La mappa'))}</button></div></div>`+
-    (!conMappa?`<ul class="lbp-slots">${libroSlot(p,0,ctx,false)}</ul>`:'')+
-    `<div class="fg"><label for="lbpTit">${esc(tv('Titolo'))}</label><input id="lbpTit" maxlength="60" value="${esc(l.titolo||'')}" placeholder="${esc(libroTitoloDi(t))}" oninput="libroScrivi('titolo',this.value)"></div>`+
-    `<div class="fg"><label for="lbpSotto">${esc(tv('Sottotitolo'))}</label><input id="lbpSotto" maxlength="80" value="${esc(l.sotto||'')}" placeholder="${esc(libroSottoDi(t))}" oninput="libroScrivi('sotto',this.value)"></div>`+
-    `<div class="fg"><label for="lbpOcc">${esc(tv('Le date'))}</label><input id="lbpOcc" maxlength="60" value="${esc(p.occhiello!=null?p.occhiello:'')}" placeholder="${esc(libroDateDi(t))}" oninput="libroScrivi('occhiello',this.value)"></div>`;
+  const premium=!!app.premium,st=libroStileDi(p),vero=libroStileVero(p,ctx);
+  const stili=Object.keys(LIBRO_COPERTINE).map(k=>{
+    const S=LIBRO_COPERTINE[k],chiuso=!premium&&!S.gratis,on=k===st;
+    return `<button type="button" class="chip lbp-modello${on?' on':''}" aria-pressed="${on}" onclick="libroStile('${k}')">${esc(tv(S.nome))}${chiuso?`<span class="lbp-prem">${esc(tv('Premium'))}</span>`:''}</button>`;
+  }).join('');
+  const perche=vero===st?'':!LIBRO_COPERTINE[st].gratis&&!premium?tv('Col piano gratuito questa copertina si stampa come {1}.',tv(LIBRO_COPERTINE[vero].nome)):tv('Il viaggio non ha posti sulla mappa: questa copertina si stampa come {1}.',tv(LIBRO_COPERTINE[vero].nome));
+  let h=(perche?`<p class="lb-nota">${esc(perche)}</p>`:'')+
+    `<div class="fg"><label id="lbpStiL">${esc(tv('Lo stile della copertina'))}</label><div class="lbp-modelli" role="group" aria-labelledby="lbpStiL">${stili}</div></div>`;
+  if(vero==='foto')h+=libroCampiFoto(p,ctx);
+  else if(vero==='mappa')h+=`<p class="lb-nota">${esc(tv('Sulla mappa, una foto per città: le più belle del viaggio.'))}</p>`;
+  else if(vero==='manifesto')h+=libroCampiManifesto(p,ctx);
+  return h;
+}
+/* «La tua foto»: la foto (dal libro o dal rullino), l'inquadratura (si
+   trascina sull'anteprima, o coi cursori, che si usano anche con
+   VoiceOver), dove stanno le scritte, e l'avviso dei 300 dpi. */
+function libroCampiFoto(p,ctx){
+  const k=p.mia||(p.foto||[])[0]||'',tg=Object.assign({fx:.5,fy:.5,z:1},p.taglio||{}),alto=p.posto==='alto';
+  const f=k&&!String(k).startsWith('w:')?ctx.schede.get(k):null;
+  const nome=!k?tv('Scegli una foto'):String(k).startsWith('w:')?tv('Foto da Wikimedia Commons'):f&&f.chi&&f.chi!==myUid?tv('Foto di {1}',libroNomeDi(f.chi,ctx.t)):tv('La tua foto');
+  const cursore=(id,campo,min,max,v,etich,testo)=>`<div class="fg lbp-cursore"><label for="${id}">${esc(etich)}</label><input type="range" class="lbp-range" id="${id}" min="${min}" max="${max}" step="1" value="${v}" aria-valuetext="${esc(testo)}" oninput="libroInquadra('${campo}',this.value)"></div>`;
+  return `<div class="fg"><label id="lbpFotoL">${esc(tv('La foto'))}</label><ul class="lbp-slots" aria-labelledby="lbpFotoL"><li class="lbp-slot">
+      <button type="button" class="lbp-foto${k?'':' vuota'}" onclick="apriLibroScegli('cop')" aria-label="${esc(k?tv('Cambia la foto della copertina'):tv('Scegli la foto della copertina'))}">${k?`<img alt="" data-ref="${esc(String(k))}">`:ico('piu')}</button>
+      <div class="lbp-slot-c"><span class="lbp-slot-n">${esc(nome)}</span><button class="btn btn-terziario btn-compatto" onclick="apriLibroScegli('cop')">${esc(tv('Dal libro'))}</button><button class="btn btn-terziario btn-compatto" onclick="document.getElementById('lbpRullino').click()">${esc(tv('Dal rullino'))}</button></div></li></ul>
+      <input type="file" id="lbpRullino" accept="image/*" hidden onchange="libroCopDalRullino(this)"></div>`+
+    (k?cursore('lbpZoom','z',100,300,Math.round(tg.z*100),tv('Ingrandisci'),Math.round(tg.z*100)+'%')+
+      cursore('lbpFx','fx',0,100,Math.round(tg.fx*100),tv('In orizzontale'),Math.round(tg.fx*100)+'%')+
+      cursore('lbpFy','fy',0,100,Math.round(tg.fy*100),tv('In verticale'),Math.round(tg.fy*100)+'%')+
+      `<div class="lbp-centra"><button class="btn btn-secondario btn-compatto" onclick="libroInquadra('centro')">${ico('mirino')}${esc(tv('Centra la foto'))}</button><span class="lb-nota">${esc(tv('Si può anche trascinare la foto sull\'anteprima.'))}</span></div>`:'')+
+    `<div class="fg"><label id="lbpPosL">${esc(tv('Dove vanno le scritte'))}</label><div class="seg" role="group" aria-labelledby="lbpPosL"><button class="seg-btn${alto?' active':''}" aria-pressed="${alto}" onclick="libroPosto('alto')">${esc(tv('In alto'))}</button><button class="seg-btn${!alto?' active':''}" aria-pressed="${!alto}" onclick="libroPosto('basso')">${esc(tv('In basso'))}</button></div></div>`+
+    `<p class="lb-nota" id="lbpDpi" role="status" aria-live="polite"></p>`;
+}
+/* Il Manifesto: la sagoma (quella scelta dall'app, un'altra, o nessuna) e
+   la coppia di colori. */
+function libroCampiManifesto(p,ctx){
+  const D=libroSagomeM,sg=libroSagomaDi(ctx,p,libroTitolo(ctx.t,ctx.libro)),cp=libroCoppiaDi(p,sg);
+  const quale=p.sagoma==='nessuna'?tv('Nessuna sagoma'):sg?tv(sg.nome):tv('Nessuna sagoma');
+  const coppie=((D&&D.coppie)||[LIBRO_COPPIA_BASE]).map(c=>{const on=c.id===cp.id;return `<button type="button" class="chip lbp-coppia${on?' on':''}" aria-pressed="${on}" onclick="libroCoppia('${c.id}')"><span class="lbp-pallini" aria-hidden="true"><i style="background:${c.nome}"></i><i style="background:${c.sagoma}"></i></span>${esc(tv(LIBRO_COPPIE_NOMI[c.id]||c.id))}</button>`;}).join('');
+  return `<div class="fg"><label id="lbpSagL">${esc(tv('La sagoma'))}</label><div class="lbp-sagoma" aria-labelledby="lbpSagL"><span>${esc(quale)}${!p.sagoma?` · ${esc(tv('scelta dall\'app'))}`:''}</span><button class="btn btn-secondario btn-compatto" onclick="apriLibroSagoma()">${esc(tv('Cambia la sagoma'))}</button></div></div>`+
+    `<div class="fg"><label id="lbpColL">${esc(tv('I colori'))}</label><div class="lbp-modelli" role="group" aria-labelledby="lbpColL">${coppie}</div></div>`;
+}
+const LIBRO_COPPIE_NOMI={vermiglio:'Vermiglio e blu notte',senna:'Blu e terracotta',oliva:'Oliva e terracotta',notte:'Blu notte e oro',petrolio:'Petrolio e ocra',bordeaux:'Bordeaux e blu'};
+/* Le scritte della pagina, come le disegna libroDisegno (ctx.scritte): una
+   casella per ognuna, col testo che c'e' adesso; «Ripristina» per quelle
+   cambiate. translate="no": dentro ci sono le parole di chi fa il libro, e
+   il traduttore dell'app passa anche sulle caselle. */
+let libroScritteOra=[];
+function libroCampiScritte(ss){
+  libroScritteOra=(ss||[]).slice();
+  if(!libroScritteOra.length)return '';
+  const righe=libroScritteOra.map((x,i)=>{
+    const campo=x.lunga?`<textarea id="lbs${i}" translate="no" rows="2" maxlength="300" oninput="libroScritta(${i},this.value)">${esc(x.v)}</textarea>`:`<input id="lbs${i}" translate="no" maxlength="120" value="${esc(x.v)}" oninput="libroScritta(${i},this.value)">`;
+    return `<div class="fg lbp-scritta"><label for="lbs${i}">${esc(x.etichetta)}</label>${campo}${x.cambiata?`<button class="btn btn-terziario btn-compatto lbp-ripristina" onclick="libroRipristina(${i})" aria-label="${esc(tv('Ripristina: {1}',x.etichetta))}">${esc(tv('Ripristina'))}</button>`:''}</div>`;
+  }).join('');
+  return `<section class="lbp-scritte" aria-labelledby="lbpScrL"><h3 class="lbp-sez" id="lbpScrL">${esc(tv('Le scritte'))}</h3><p class="lb-nota">${esc(tv('Ogni scritta si può cambiare; «Ripristina» torna a quella dell\'app. Il viaggio non cambia.'))}</p>${righe}</section>`;
 }
 function libroCampiGiorno(p,l,t,ctx){
   const premium=!!app.premium,m=LIBRO_MODELLI[p.modello]?p.modello:'una',vero=libroModelloVero(p,premium);
@@ -38844,12 +39860,176 @@ function libroCampiGiorno(p,l,t,ctx){
     `<div class="fg"><label id="lbpModL">${esc(tv('Impaginazione'))}</label><div class="lbp-modelli" role="group" aria-labelledby="lbpModL">${modelli}</div></div>`+
     `<div class="fg"><label id="lbpFotoL">${esc(tv('Le foto'))}</label><ul class="lbp-slots" aria-labelledby="lbpFotoL">${slots.join('')}</ul></div>`+
     (giorni.length>1?`<div class="fg"><label id="lbpGioL">${esc(tv('Il giorno'))}</label><div class="giorni lbp-giorni" role="group" aria-labelledby="lbpGioL">${caselleGiorni(giorni.map(d=>({date:d.date})),{scelto,tocca:j=>`libroGiornoPagina(${j})`})}</div></div>`:'')+
-    `<div class="fg"><label for="lbpTitG">${esc(tv('Titolo della pagina'))}</label><input id="lbpTitG" maxlength="50" value="${esc(p.titolo||'')}" placeholder="${esc(d0?libroCittaDi(t,d0):'')}" oninput="libroScrivi('titoloPagina',this.value)"></div>`+
-    /* translate="no": dentro ci sono le parole di chi scrive, e il
-       traduttore dell'app passa anche sul testo delle caselle (una frase
-       uguale a una del dizionario cambierebbe lingua, e si salverebbe cosi') */
-    `<div class="fg"><label for="lbpFrase">${esc(tv('Frase scritta a mano'))}</label><textarea id="lbpFrase" translate="no" maxlength="160" rows="2" placeholder="${esc(tv('Due parole da ricordare'))}" oninput="libroScrivi('frase',this.value)">${esc(p.frase||'')}</textarea></div>`+
-    `<div class="fg"><label for="lbpNota">${esc(tv('Foglietto'))}</label><textarea id="lbpNota" translate="no" maxlength="220" rows="3" placeholder="${esc(tv('Una nota, un ricordo, un nome…'))}" oninput="libroScrivi('nota',this.value)">${esc(p.nota||'')}</textarea></div>`;
+    /* il titolo, l'umore, le tappe, la frase scritta a mano e il foglietto
+       stanno in «Le scritte», con le altre scritte della pagina */
+    '';
+}
+/* Una scritta cambiata: si salva in pag.testi (il viaggio non cambia).
+   Uguale a quella automatica vuol dire non cambiata. Il titolo e la frase
+   della copertina e le date dei libri di prima avevano il loro posto: quella
+   nuova vince, e «Ripristina» toglie anche il vecchio. */
+function libroScritta(i,v){
+  const t=libroViaggio(),l=libroDi(t),p=libroPagina(),x=libroScritteOra[i];if(!t||!l||!p||!x)return;
+  p.testi=Object.assign({},p.testi||{});
+  const val=String(v==null?'':v);
+  if(val===x.auto&&!libroVecchioDi(p,l,x.chiave))delete p.testi[x.chiave];else p.testi[x.chiave]=val;
+  clearTimeout(libroScriviT);libroScriviT=setTimeout(()=>libroCambiato(t,l),500);
+  clearTimeout(libroAnteT);libroAnteT=setTimeout(()=>libroDisegnaPagina(true),120);
+  libroSezioneDopo();
+}
+function libroVecchioDi(p,l,chiave){
+  if(p.tipo==='copertina')return chiave==='titolo'?!!l.titolo:chiave==='frase'?!!l.sotto:chiave==='periodo'?p.occhiello!=null&&p.occhiello!=='':false;
+  if(p.tipo==='giorno')return chiave==='titolo'?!!p.titolo:chiave==='nota'?!!p.nota:chiave==='frase'?p.frase!=null:false;
+  return false;
+}
+function libroRipristina(i){
+  const t=libroViaggio(),l=libroDi(t),p=libroPagina(),x=libroScritteOra[i];if(!t||!l||!p||!x)return;
+  p.testi=Object.assign({},p.testi||{});delete p.testi[x.chiave];
+  if(p.tipo==='copertina'){if(x.chiave==='titolo')l.titolo='';if(x.chiave==='frase')l.sotto='';if(x.chiave==='periodo')delete p.occhiello;}
+  if(p.tipo==='giorno'){if(x.chiave==='titolo')p.titolo='';if(x.chiave==='nota')p.nota='';if(x.chiave==='frase')delete p.frase;}
+  libroDopoTocco();
+}
+/* Lo stile della copertina. Quelli del Premium, col piano gratuito, aprono
+   il Premium (come i modelli delle pagine). */
+function libroStile(k){
+  const t=libroViaggio(),l=libroDi(t),p=libroPagina();if(!t||!l||!p||!LIBRO_COPERTINE[k])return;
+  if(!app.premium&&!LIBRO_COPERTINE[k].gratis){libroSoloPremium('copertina');return;}
+  const ctx=libroAperto.ctx;
+  p.stile=k;delete p.mappa;
+  if(k==='foto'&&!p.mia){const f=libroFotoCopertina((ctx&&ctx.lista)||[]);if(f)p.mia=libroChiave(f);}
+  if(k==='mappa'&&!Array.isArray(p.tondi))p.tondi=libroCopTondiDi(p,ctx);
+  p.foto=libroCopFotoDi(p,ctx);
+  if(k==='manifesto'||k==='mappa')libroSagomePoi(l);
+  if(k==='foto')libroVeloCalcola(p);
+  libroDopoTocco();
+}
+/* L'inquadratura di «La tua foto»: il punto della foto al centro della
+   copertina (fx, fy) e quanto e' ingrandita (z). */
+function libroInquadra(campo,v){
+  const t=libroViaggio(),l=libroDi(t),p=libroPagina();if(!t||!l||!p)return;
+  const tg=Object.assign({fx:.5,fy:.5,z:1},p.taglio||{});
+  if(campo==='centro'){tg.fx=.5;tg.fy=.5;tg.z=1;}
+  else if(campo==='z')tg.z=Math.max(1,Math.min(3,(+v||100)/100));
+  else if(campo==='fx'||campo==='fy')tg[campo]=Math.max(0,Math.min(1,(+v||0)/100));
+  p.taglio=tg;
+  const r=document.getElementById(campo==='z'?'lbpZoom':campo==='fx'?'lbpFx':'lbpFy');if(r&&campo!=='centro')r.setAttribute('aria-valuetext',Math.round((campo==='z'?tg.z:tg[campo])*100)+'%');
+  if(campo==='centro')[['lbpZoom',100],['lbpFx',50],['lbpFy',50]].forEach(([id,x])=>{const e=document.getElementById(id);if(e){e.value=x;e.setAttribute('aria-valuetext',x+'%');}});
+  clearTimeout(libroScriviT);libroScriviT=setTimeout(()=>{libroCambiato(t,l);libroVeloCalcola(p);},400);
+  clearTimeout(libroAnteT);libroAnteT=setTimeout(()=>libroDisegnaPagina(true),60);
+  libroSezioneDopo();
+}
+function libroPosto(dove){
+  const p=libroPagina();if(!p)return;
+  p.posto=dove==='alto'?'alto':'basso';
+  libroVeloCalcola(p);
+  libroDopoTocco();
+}
+/* Col dito sull'anteprima: la foto segue il dito (il punto al centro si
+   sposta al contrario, di quanto il dito si sposta sulla foto intera). */
+function libroTrascinaSu(p){
+  const a=document.getElementById('lbpAnte');if(!a||!p||p.tipo!=='copertina'||libroStileVero(p,libroAperto&&libroAperto.ctx||{t:libroViaggio()})!=='foto'||!(p.mia||(p.foto||[])[0]))return;
+  a.classList.add('trascina');
+  let da=null;
+  a.onpointerdown=e=>{da={x:e.clientX,y:e.clientY,tg:Object.assign({fx:.5,fy:.5,z:1},p.taglio||{})};try{a.setPointerCapture(e.pointerId);}catch(x){}};
+  a.onpointermove=e=>{
+    if(!da)return;
+    const r=a.getBoundingClientRect(),z=Math.max(1,da.tg.z||1);
+    p.taglio=Object.assign({},da.tg,{fx:Math.max(0,Math.min(1,da.tg.fx-(e.clientX-da.x)/r.width/z)),fy:Math.max(0,Math.min(1,da.tg.fy-(e.clientY-da.y)/r.height/z))});
+    clearTimeout(libroAnteT);libroAnteT=setTimeout(()=>libroDisegnaPagina(true),30);
+  };
+  a.onpointerup=a.onpointercancel=()=>{if(!da)return;da=null;const t=libroViaggio(),l=libroDi(t);if(t&&l){libroCambiato(t,l);libroVeloCalcola(p);}
+    [['lbpFx',p.taglio.fx],['lbpFy',p.taglio.fy]].forEach(([id,v])=>{const e=document.getElementById(id);if(e){e.value=Math.round(v*100);e.setAttribute('aria-valuetext',Math.round(v*100)+'%');}});};
+}
+/* L'avviso dei 300 dpi per «La tua foto»: i pixel veri del file che
+   andra' nel PDF (la foto piena), della parte che si vede, per i pollici
+   della copertina con l'abbondanza. */
+function libroDpiCopertina(p,ctx){
+  if(!p||p.tipo!=='copertina'||libroStileVero(p,ctx)!=='foto')return null;
+  const k=p.mia||(p.foto||[])[0];if(!k)return null;
+  const F=LIBRO_FORMATI[ctx.formato]||LIBRO_FORMATI.quadrato,e={ref:k,x:0,y:0,w:F.w+2*LIBRO_ABB,h:F.h+2*LIBRO_ABB,taglio:Object.assign({fx:.5,fy:.5,z:1},p.taglio||{})};
+  const px=libroPxFile(e,ctx,null);if(!px||!px.w||!px.h)return null;
+  const sw=px.w*e.w/libroTaglio(e,px.w/px.h).w;
+  return Math.round(sw/(e.w/25.4));
+}
+function libroDpiAvviso(p,ctx){
+  const el=document.getElementById('lbpDpi');if(!el)return;
+  const dpi=libroDpiCopertina(p,ctx);
+  el.textContent=dpi!=null&&dpi<LIBRO_DPI?tv('Questa foto è piccola per una stampa nitida a questa misura: circa {1} punti per pollice, ne servono {2}. Ingrandiscila meno o scegline un\'altra.',dpi,LIBRO_DPI):'';
+  el.classList.toggle('lb-attenzione',dpi!=null&&dpi<LIBRO_DPI);
+}
+/* Quanto deve essere scura la sfumatura sotto le scritte: si guardano i
+   pixel della foto dove stanno le scritte (la parte inquadrata, in alto o
+   in basso), e si sceglie il velo d'inchiostro che porta anche i punti piu'
+   chiari (il 95° percentile) sotto la luminosita' che fa leggere l'oro
+   chiaro a 4,5:1. Il risultato resta nella pagina (pag.velo): schermo e
+   PDF usano lo stesso. */
+async function libroVeloCalcola(p){
+  try{
+    const t=libroViaggio(),l=libroDi(t);if(!t||!l||!p)return;
+    const ctx=libroAperto&&libroAperto.ctx||await libroContesto(t,l),k=p.mia||(p.foto||[])[0];if(!k)return;
+    let u='';
+    if(String(k).startsWith('w:'))u=k.slice(2);else{const f=ctx.schede.get(k);u=f?await libroMiniUrl(f):'';}
+    if(!u)return;
+    const im=new Image();im.crossOrigin='anonymous';im.src=u;await im.decode();
+    const F=LIBRO_FORMATI[ctx.formato]||LIBRO_FORMATI.quadrato,W=F.w,H=F.h,sc=Math.min(W,H)/200;
+    const e={x:0,y:0,w:W,h:H,taglio:Object.assign({fx:.5,fy:.5,z:1},p.taglio||{})},R=libroTaglio(e,im.naturalWidth/im.naturalHeight);
+    const cv=document.createElement('canvas'),N=120;cv.width=N;cv.height=Math.round(N*H/W);
+    const g=cv.getContext('2d');g.drawImage(im,R.x/W*N,R.y/H*cv.height,R.w/W*N,R.h/H*cv.height);
+    const y0=p.posto==='alto'?8*sc:H-62*sc,y1=p.posto==='alto'?82*sc:H-8*sc;
+    const d=g.getImageData(0,Math.floor(y0/H*cv.height),N,Math.max(1,Math.ceil((y1-y0)/H*cv.height))).data,lum=[];
+    const lin=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);};
+    for(let i=0;i<d.length;i+=4)lum.push(0.2126*lin(d[i])+0.7152*lin(d[i+1])+0.0722*lin(d[i+2]));
+    lum.sort((a,b)=>a-b);
+    const L95=lum[Math.floor(lum.length*0.95)]||0,Lt=(0.7158+0.05)/4.5-0.05,Li=0.0102;
+    const A=L95<=Lt?0.35:Math.min(0.92,Math.max(0.35,(L95-Lt)/(L95-Li)+0.04));
+    if(Math.abs((p.velo||0)-A)>0.005){p.velo=Math.round(A*100)/100;libroCambiato(t,l);libroDisegnaPagina(true);libroSezioneDopo();}
+  }catch(e){console.log('Il velo della copertina non si calcola:',e);}
+}
+/* Una foto dal rullino per la copertina: entra nel diario del viaggio,
+   intera, su questo telefono (come le originali del libro), e va in
+   copertina. */
+async function libroCopDalRullino(inp){
+  const file=inp&&inp.files&&inp.files[0];if(inp)inp.value='';
+  const t=libroViaggio(),l=libroDi(t),p=libroPagina();if(!file||!t||!l||!p)return;
+  try{
+    const url=await preparaFoto(file,FOTO_QUALITA.originale),mini=await fotoMini(url).catch(()=>'');
+    const rec={id:uid()+'_'+Math.floor(Math.random()*9999),tripId:t.id,date:(t.days&&t.days[0]&&t.days[0].date)||t.start||'',data:url,mini,ts:Date.now(),chi:myUid||null,originale:true,soloQui:true};
+    const db=await idbP();
+    await new Promise((ok,no)=>{const q=db.transaction('ph','readwrite');q.objectStore('ph').put(rec);q.oncomplete=ok;q.onerror=q.onabort=()=>no(q.error);});
+    await libroSchedaMetti(libroSchedaDa(rec));
+    const sc=libroSchedaDa(rec);
+    p.stile='foto';delete p.mappa;p.mia='l:'+rec.id;p.foto=[p.mia];p.taglio={fx:.5,fy:.5,z:1,ar:sc&&sc.w&&sc.h?sc.w/sc.h:1.5};delete p.velo;
+    libroAperto.ctx=await libroContesto(t,l);
+    libroVeloCalcola(p);
+    libroDopoTocco();
+  }catch(e){console.log('La foto dal rullino non si e\' letta:',e);toast(tv('Questa foto non si è potuta leggere. Prova con un\'altra.'));}
+}
+/* La coppia di colori del Manifesto. */
+function libroCoppia(id){const p=libroPagina();if(!p)return;p.coppia=id;libroDopoTocco();}
+/* «Cambia la sagoma»: quella scelta dall'app, quelle delle citta' e dei
+   paesi del viaggio, tutte le altre, o nessuna. Ogni scelta ha il suo
+   disegno piccolo, nei colori della copertina. */
+async function apriLibroSagoma(){
+  const t=libroViaggio(),l=libroDi(t),p=libroPagina();if(!t||!l||!p)return;
+  await caricaSagomeManifesto().catch(()=>{});await caricaSagome().catch(()=>{});
+  const D=libroSagomeM;if(!D){toast(tv('Le sagome non sono arrivate: controlla la rete e riprova.'));return;}
+  const ctx=libroAperto.ctx||await libroContesto(t,l),auto=libroSagomaAuto(t,libroTitolo(t,l)),cp=libroCoppiaDi(p,auto);
+  const tappe=libroCopTappe(t),paesi=new Set(tappe.map(c=>c.punto&&libroPaeseDi(c.punto)).filter(Boolean));
+  const delViaggio=D.sagome.filter(x=>x.tipo==='citta'?tappe.some(c=>c.punto&&calcDist(+c.punto.lat,+c.punto.lng,x.lat,x.lng)<=30000):paesi.has(x.paese));
+  const mini=sg=>`<svg viewBox="0 30 200 155" aria-hidden="true" focusable="false"><rect x="0" y="30" width="200" height="155" fill="${LIBRO_COL.pagina}"/>${sg?sg.forme.map(f=>`<path d="${esc(f.d)}" fill="${f.c==='-'?'none':({s:cp.sagoma,f:LIBRO_COL.pagina,o:LIBRO_COL.oro,n:cp.nome})[f.c]||cp.sagoma}"${f.t?` stroke="${({s:cp.sagoma,f:LIBRO_COL.pagina,o:LIBRO_COL.oro,n:cp.nome})[f.t.c]||LIBRO_COL.pagina}" stroke-width="${f.t.w}" stroke-linejoin="round"`:''}/>`).join(''):''}</svg>`;
+  const scelta=p.sagoma||'';
+  const voce=(id,nome,sg)=>`<li><button type="button" class="lbs-voce${scelta===id?' on':''}" aria-pressed="${scelta===id}" onclick="libroSagomaScegli('${id}')">${mini(sg)}<span>${esc(nome)}</span></button></li>`;
+  let h=`<h3 class="lbc-g">${esc(tv('Scelta dall\'app'))}</h3><ul class="lbs-griglia">${voce('',auto?tv(auto.nome):tv('Nessuna sagoma'),auto)}</ul>`;
+  if(delViaggio.length)h+=`<h3 class="lbc-g">${esc(tv('Del viaggio'))}</h3><ul class="lbs-griglia">${delViaggio.map(x=>voce(x.id,tv(x.nome),x)).join('')}</ul>`;
+  h+=`<h3 class="lbc-g">${esc(tv('Tutte le sagome'))}</h3><ul class="lbs-griglia">${D.sagome.filter(x=>!delViaggio.includes(x)).map(x=>voce(x.id,tv(x.nome),x)).join('')}${voce('nessuna',tv('Nessuna sagoma'),null)}</ul>`;
+  document.getElementById('lbsBody').innerHTML=h;
+  openSheet('mLibroSagoma');
+}
+function libroSagomaScegli(id){
+  const p=libroPagina();if(!p)return;
+  if(id)p.sagoma=id;else delete p.sagoma;
+  closeSheet('mLibroSagoma');
+  libroDopoTocco();
 }
 /* Si scrive sulla pagina: l'anteprima segue subito, il libro si salva poco
    dopo (non a ogni lettera). */
@@ -38896,13 +40076,9 @@ function libroGiornoPagina(j){
   p.giorni=[d.date];
   libroDopoTocco();
 }
-function libroCopertinaCon(mappa){
-  const t=libroViaggio(),l=libroDi(t),p=libroPagina();if(!t||!l||!p)return;
-  p.mappa=!!mappa;
-  if(!mappa&&!(p.foto||[]).length){const f=libroFotoCopertina((libroAperto.ctx&&libroAperto.ctx.lista)||[]);if(f)p.foto=[libroChiave(f)];}
-  if(mappa)libroSagomePoi(l);
-  libroDopoTocco();
-}
+/* Le copertine di prima (la mappa o una foto): oggi la Mappa d'oro e «La
+   tua foto». */
+function libroCopertinaCon(mappa){libroStile(mappa?'mappa':'foto');}
 function libroTogliFoto(i){
   const t=libroViaggio(),p=libroPagina();if(!t||!p)return;
   const k=(p.foto||[])[i];
@@ -38983,6 +40159,12 @@ async function apriLibroScegli(i){
 function libroScegliFoto(n){
   const k=libroScelte[n];
   const t=libroViaggio(),l=libroDi(t),p=libroPagina();if(!k||!t||!l||!p)return;
+  if(libroSlotN==='cop'){
+    /* «La tua foto»: la foto scelta, inquadrata da capo */
+    const f=!String(k).startsWith('w:')&&libroAperto.ctx?libroAperto.ctx.schede.get(k):null;
+    p.stile='foto';delete p.mappa;p.mia=k;p.foto=[k];p.taglio={fx:.5,fy:.5,z:1,ar:f&&f.w&&f.h?f.w/f.h:undefined};delete p.velo;
+    closeSheet('mLibroScegli');libroVeloCalcola(p);libroDopoTocco();return;
+  }
   const ff=(p.foto||[]).filter(Boolean),i=Math.min(libroSlotN,ff.length);
   /* la stessa foto due volte nella stessa pagina no: si scambiano di posto */
   const gia=ff.indexOf(k);
@@ -39094,6 +40276,7 @@ async function libroSfogliaAltrui(autore){
   const r=(libriAltrui[t.cid]||[]).find(x=>String(x.autore)===String(autore));if(!r||!r.dati||!Array.isArray(r.dati.pagine))return;
   const l=r.dati,ctx=await libroContesto(t,l,{autore:r.autore});
   if(libroConMappe(l)&&!libroSagome)await caricaSagome().catch(()=>{});
+  if(libroConManifesto(l)&&!libroSagomeM)await caricaSagomeManifesto().catch(()=>{});
   libroApriVista(t,l,ctx,r.autore,0);
 }
 function libroApriVista(t,l,ctx,autore,da){
