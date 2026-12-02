@@ -112,6 +112,8 @@ const oreFinte = (data) => {
       const d = (u.match(/start_date=(\d{4}-\d{2}-\d{2})/) || [])[1] || oggi;
       ro.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ hourly: oreFinte(d) }) });
     });
+    /* l'ora ferma, per la pagina che la vuole (vedi «Il giorno, sempre») */
+    if (opz.ora) await page.clock.setFixedTime(opz.ora);
     await metti(page, st);
     await page.goto(APP, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => typeof go === 'function', { timeout: 20000 });
@@ -304,8 +306,14 @@ const oreFinte = (data) => {
      dipendeva dall'ora in cui girava la prova: di notte il cielo ha la sua
      sfumatura, di giorno no, e un cielo di giorno sbagliato e' passato su
      GitHub perche' la prova era partita alle cinque del mattino di Praga.
-     La notte si guarda subito dopo, apposta. */
-  page = await apri(stato({ [oggi]: wx(0, 24, 14, 0, '23:59', '00:01') }));
+     La notte si guarda subito dopo, apposta.
+     E l'ora e' ferma a mezzogiorno di Praga (le 11 UTC: l'app stima l'ora
+     del posto dalla longitudine, un'ora avanti). Alba alle 00:01 e tramonto
+     alle 23:59 lasciavano due minuti di notte, e il 1° dicembre 2026 la
+     batteria su main ci e' passata in mezzo: alle 23:00 UTC, mezzanotte a
+     Praga, «c-sereno notte». L'alba non puo' essere 00:00: per l'app vuol
+     dire che manca, e ripiega sulle 6:30. */
+  page = await apri(stato({ [oggi]: wx(0, 24, 14, 0, '23:59', '00:01') }), { ora: new Date(oggi + 'T11:00:00Z') });
 
   /* Lo sfondo dell'intestazione deve essere davvero cambiato: è quello che
      vuol dire «fuso», invece di un rettangolo appiccicato sopra. In Oggi
