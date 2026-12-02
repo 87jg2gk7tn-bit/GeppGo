@@ -190,6 +190,18 @@ const ferme = async (p, sel, ms = 9000) => {
       altre.map(({ n, s }) => `${n}: ${s ? `${s.src} ${s.xs[0] ? s.xs[0].fw + ' px per ' + s.xs[0].disegnata + ' punti' : 'nessuna foto'}` : '?'}`).join(' · '));
     const verticale = S['Sainte-Chapelle'];
     ok('2. alla foto verticale basta il gradino più piccolo che serve (1280), non il più grande', !!verticale && /^1280px-/.test(verticale.src), verticale && verticale.src);
+    /* E quando la misura dell'originale si sa gia' prima che la copertina si
+       disegni (l'hanno chiesta le schede di Oggi): srcset arriva fino
+       all'originale, e con sizes da foto orizzontale («202vw») il telefono
+       scaricava l'originale intero, 2000 px per 390 punti. Il 1° dicembre
+       2026 la prova qui sopra e' caduta cosi' su main, quando le schede di
+       Oggi avevano fatto prima; qui lo si fa apposta. */
+    const { p: p2 } = await apri('nit-2b-');
+    await p2.evaluate(u => fotoMisure([fotoWiki(u)]), TAPPE[3][1]);
+    const nota = await scheda(p2, 503);
+    ok('2. e anche quando la misura dell\'originale si sa già prima della copertina: il gradino da 1280, non l\'originale (sizes dice quanto è larga una foto verticale disegnata)',
+      !!nota && /^1280px-/.test(nota.src), nota && nota.src);
+    await p2.close();
     const n400 = cop.wiki.richieste.filter(u => /\/400px-/.test(u) && !/thumb\.wikimedia/.test(u)).length;
     ok('2. e nessuna misura fuori dai gradini di Wikimedia viene chiesta per le copertine (il vecchio indirizzo da 400 px resta solo come ripiego)', Object.values(S).every(s => !s.chieste.some(c => /^400px-/.test(c))), `${n400} richieste da 400 px in tutto`);
   });

@@ -506,7 +506,10 @@ inchiostro, ammassato e di un colore solo.
   finché ne copre l'altezza (la copertina di un posto su iPhone: 390 × 524
   punti, una foto 3:2 disegnata larga 786, cioè 2358 pixel). Le foto si
   scaricano solo quando servono (`fotoAttr`: `srcset`, `sizes`,
-  `loading="lazy"`), poi `fotoNitide` chiede a Wikimedia la misura
+  `loading="lazy"`; `sizes` della copertina segue la proporzione
+  dell'originale quando si sa, `copertinaSizes`: una foto verticale si
+  disegna larga quanto lo schermo, una orizzontale il doppio), poi
+  `fotoNitide` chiede a Wikimedia la misura
   dell'originale e prende il gradino più piccolo che basta, o l'originale.
   Wikimedia fa le miniature solo nei suoi gradini (`FOTO_MISURE`, fino a
   3840; un'altra larghezza, come i vecchi 400 px, risponde 400) e mai più

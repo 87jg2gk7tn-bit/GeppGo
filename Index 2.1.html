@@ -17258,10 +17258,15 @@ function fotoOriginale(w){return w.percorso?`https://commons.wikimedia.org/wiki/
    (risponde 400): se la misura dell'originale si sa gia' (fotoOriginali), i
    gradini si fermano li' e l'ultimo e' l'originale; se no si arriva a 1280,
    che quasi ogni foto ha, e il resto lo decide fotoNitide. */
+/* sizes puo' essere una funzione della proporzione dell'originale (larghezza
+   / altezza, o null finche' non si sa): con object-fit:cover una foto
+   verticale e una orizzontale nello stesso riquadro si disegnano larghe in
+   modo diverso, e srcset sceglie il file da quello che dice sizes. */
 function fotoAttr(src,{sizes='100vw',misure=FOTO_MISURE,pigra=true}={}){
   const w=fotoWiki(src),dopo=` decoding="async"${pigra?' loading="lazy"':''} onload="fotoCaricata(this)" onerror="fotoRotta(this)"`;
   if(!w)return `src="${esc(String(src||''))}"${dopo}`;
   const o=fotoOriginali.get(fotoDominio(w)+'|'+w.file);
+  if(typeof sizes==='function')sizes=sizes(o&&o.w&&o.h&&typeof o.then!=='function'?o.w/o.h:null);
   let cand;
   if(o&&o.w&&typeof o.then!=='function'){
     const ww=o.url&&w.percorso?(fotoWiki(o.url)||w):w;
@@ -17641,10 +17646,20 @@ function nomiFraParole(root){
     x.el.innerHTML=x.parole.map(p=>lunghe.has(p)?`<span class="parola-lunga">${esc(p)}</span>`:esc(p)).join(' ');
   });
 }
+/* La larghezza a cui e' disegnata la foto della copertina: object-fit:cover
+   in un riquadro largo quanto lo schermo e alto 524 punti (il 112% dei 468
+   della copertina; da 640 px la scheda e' larga 560 e la foto alta 493),
+   cioe' la piu' grande fra la larghezza e l'altezza per la proporzione
+   della foto. Finche' la proporzione non si sa vale quella di una foto
+   orizzontale 3:2 (202vw a 390 punti). Prima valeva sempre quella: a una
+   foto verticale, quando la misura dell'originale era gia' nota, il
+   telefono scaricava l'originale intero (2000 px per 390 punti) invece del
+   gradino da 1280 che bastava. */
+const copertinaSizes=r=>r?`(min-width:640px) max(560px, ${Math.ceil(493*r)}px), max(100vw, ${Math.ceil(524*r)}px)`:'(min-width:640px) 790px, 202vw';
 function copertina({foto='',alt='',credito='',occhiello='',nome='',sotto='',tipo=TIPI_STAMPA.posto,sopra='',idNome=''}={}){
   const lungo=String(nome).length>9;
   return `<header class="copertina${foto?'':' senza-foto'}" style="--tipo-c:${tipo.c}" data-tipo="${esc(tipo.i)}">`+
-    `${foto?`<img class="cp-foto" ${fotoAttr(foto,{sizes:'(min-width:640px) 790px, 202vw',misure:[500,960,1280,1920,3840],pigra:false})} alt="${esc(alt)}">`:`<span class="cp-tipo" aria-hidden="true">${ico(tipo.i)}</span>`}`+
+    `${foto?`<img class="cp-foto" ${fotoAttr(foto,{sizes:copertinaSizes,misure:[500,960,1280,1920,3840],pigra:false})} alt="${esc(alt)}">`:`<span class="cp-tipo" aria-hidden="true">${ico(tipo.i)}</span>`}`+
     `<div class="cp-velo"></div>${sopra}${credito?`<p class="cp-credito">${credito}</p>`:''}`+
     `<div class="cp-titolo">${occhiello?`<p class="cp-occhiello">${esc(occhiello)}</p>`:''}<h2 class="cp-nome"${idNome?` id="${idNome}"`:''} translate="no"><span${lungo?' class="lungo"':''}>${esc(nome)}</span>${sotto?` <em>${esc(sotto)}</em>`:''}</h2></div>${STRAPPO}</header>`;
 }
@@ -35470,7 +35485,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-01 16:59';
+const VERSIONE_APP='2026-12-02 02:56';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
