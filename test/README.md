@@ -1843,7 +1843,9 @@ decodificato di nuovo nella pagina:
 2. le copertine: la tappa dei Giardini salvata come miniatura di
    `thumb.wikimedia.org` chiede il gradino da 3840 ed è nitida; così una
    salvata col vecchio indirizzo da 400 px, una di Wikidata e una verticale
-   (a cui basta 1280); nessuna misura fuori dai gradini;
+   (a cui basta 1280, anche quando la misura dell'originale si sa già
+   prima che la copertina si disegni: `sizes` segue la proporzione);
+   nessuna misura fuori dai gradini;
 3. un originale troppo piccolo: la stampa con lo scotch alla sua misura
    nitida sopra il colore del tipo; uno minuscolo: il colore e l'icona;
 4. le foto appiccicate della scheda e le miniature degli elenchi;

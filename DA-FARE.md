@@ -2524,6 +2524,21 @@ veri: prima del PDF quelli che si sanno (anche gli originali di Wikimedia,
 che prima non si guardavano), dopo quelli del file messo nel PDF (prima le
 foto dei compagni si stimavano 2560 px a occhio).
 
+**Una foto verticale e l'originale intero** (2 dicembre 2026, trovato da
+`prova-nitide` sulla batteria di `main`): `sizes` della copertina valeva
+sempre «202vw», la larghezza di una foto orizzontale 3:2 disegnata in un
+riquadro alto. Quando la misura dell'originale era già nota prima che la
+copertina si disegnasse (l'avevano chiesta le schede di Oggi), `srcset`
+arrivava fino all'originale, e per una foto verticale (2000 × 3000) il
+telefono scaricava l'originale intero invece del gradino da 1280 che
+bastava; `fotoAllaMisura` poi lo teneva, perché era nitido. Ora `sizes` può
+dipendere dalla proporzione dell'originale (`fotoAttr`), e la copertina
+dice quanto è larga davvero la foto disegnata: `max(100vw, 524 × proporzione
+px)`, da 640 px `max(560px, 493 × proporzione px)` (`copertinaSizes`;
+`max()` dentro `sizes` lo capiscono sia Chromium sia WebKit, provato).
+Finché la proporzione non si sa resta «202vw». Sull'app di prima la prova
+nuova (misura chiesta prima della copertina) dà l'originale.
+
 ### Fotolibro (30 novembre 2026): a che punto è
 
 Il libro del viaggio: ognuno fa il suo, lo sfoglia, lo stampa con la
