@@ -15,6 +15,7 @@
 const { apriBrowser } = require('./browser');
 const { apriPagina } = require('./schermate');
 const { PNG_FOTO, pngPieno } = require('./esri-finto');
+const { licenzeFinte, metadati } = require('./wikimedia-finto');
 
 const r = [], err = [];
 const ok = (nome, cond, extra = '') => r.push(`${cond ? '  OK  ' : ' FALLITO '} ${nome}${extra ? ' — ' + extra : ''}`);
@@ -257,6 +258,9 @@ const TEMPI = [[0, 'sereno'], [2, 'velato'], [3, 'nuvoloso'], [45, 'nebbia'], [6
        arriva lascia la scheda col suo tipo da sola (fotoRotta), e non si
        vedrebbe la differenza */
     await p.route(/upload\.wikimedia\.org/, r => r.fulfill({ status: 200, contentType: 'image/png', body: PNG_FOTO }));
+    /* e Commons dice la licenza (CC BY-SA): senza, una foto di Wikimedia non
+       si mostra (le licenze delle foto, dicembre 2026) */
+    await licenzeFinte(p);
     const filtro = await p.evaluate(([S, B]) => ({ passano: S.filter(u => fotoPlausibile(u)), scartate: B.filter(u => !fotoPlausibile(u)) }), [SCARTO, BUONE]);
     ok('5. le immagini che sono mappe, cartine, piante, stemmi, schemi, loghi o disegni vettoriali (anche in PNG) si scartano, nelle cinque lingue; le foto vere no',
       !filtro.passano.length && !filtro.scartate.length, JSON.stringify(filtro));
@@ -297,7 +301,8 @@ const TEMPI = [[0, 'sereno'], [2, 'velato'], [3, 'nuvoloso'], [45, 'nebbia'], [6
   await sezione(6, async () => {
     /* Wikimedia finto come quello vero: le miniature solo nei suoi gradini
        (un'altra larghezza, come i 320 px salvati qui, risponde 400), mai piu'
-       grandi dell'originale, e l'API dice quanto sono grandi gli originali */
+       grandi dell'originale, e l'API dice quanto sono grandi gli originali
+       e con che licenza (CC BY-SA: senza, la foto non si mostra) */
     const ORIG = { 'Grande.jpg': [4000, 3000], 'Media.jpg': [1024, 683], 'Piccola.jpg': [640, 427], 'Minuscola.jpg': [300, 200], 'Microscopica.jpg': [100, 80] };
     const GRADINI = [20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920, 3840];
     const B = 'https://upload.wikimedia.org/wikipedia/commons';
@@ -315,7 +320,7 @@ const TEMPI = [[0, 'sereno'], [2, 'velato'], [3, 'nuvoloso'], [45, 'nebbia'], [6
       });
       await p.route(/commons\.wikimedia\.org\/w\/api\.php/, r => {
         const q = new URL(r.request().url()).searchParams, titoli = (q.get('titles') || '').split('|');
-        const pages = {}; titoli.forEach((t, i) => { const f = t.replace(/^File:/, '').replace(/ /g, '_'), m = ORIG[f]; pages[-1 - i] = m ? { title: t, imageinfo: [{ width: m[0], height: m[1], url: `${B}/a/ab/${f}` }] } : { title: t, missing: '' }; });
+        const pages = {}; titoli.forEach((t, i) => { const f = t.replace(/^File:/, '').replace(/ /g, '_'), m = ORIG[f]; pages[-1 - i] = m ? { title: t, imageinfo: [{ width: m[0], height: m[1], url: `${B}/a/ab/${f}`, extmetadata: metadati(f) }] } : { title: t, missing: '' }; });
         r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ query: { pages } }) });
       });
     };

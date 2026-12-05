@@ -120,4 +120,19 @@ async function wikimediaFinto(page, ORIG, { intorno = [], licenze = {} } = {}) {
   return { richieste };
 }
 
-module.exports = { wikimediaFinto, GRADINI, originale, miniatura, filePath, cartella, LICENZE, curid };
+/* Solo le licenze, per le prove che le immagini le servono da sé: l'API
+   dice chi ha fatto ogni file chiesto e con che licenza (quella di base, CC
+   BY-SA 4.0, o quella di licenze), senza misure. Senza una risposta cosi'
+   l'app non sa la licenza, e una foto di Wikimedia non la mostra. */
+async function licenzeFinte(page, { licenze = {} } = {}) {
+  await page.route(/^https:\/\/commons\.wikimedia\.org\/w\/api\.php/, route => {
+    const q = new URL(route.request().url()).searchParams, pages = {};
+    (q.get('titles') || '').split('|').filter(Boolean).forEach((t, i) => {
+      const f = t.replace(/^File:/, '').replace(/ /g, '_');
+      pages[300 + i] = { title: t, imageinfo: [{ descriptionurl: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f), descriptionshorturl: 'https://commons.wikimedia.org/w/index.php?curid=' + curid(f), extmetadata: metadati(f, licenze) }] };
+    });
+    route.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify({ query: { pages } }) });
+  });
+}
+
+module.exports = { wikimediaFinto, licenzeFinte, metadati, GRADINI, originale, miniatura, filePath, cartella, LICENZE, curid };
