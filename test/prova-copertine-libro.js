@@ -372,6 +372,16 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
     const attese = { 'Buona.jpg': true, 'Nc.jpg': false, 'Nd.jpg': false, 'Senza.jpg': false, 'Fairuse.jpg': false, 'Zero.jpg': true, 'Pd.jpg': true };
     const sbagli = Object.keys(attese).filter(f => libere[f + ',' + miniatura(f, 500)] !== attese[f]);
     ok('7. si usano CC BY-SA, CC0 e pubblico dominio; NC, ND, senza licenza e non libere no', !sbagli.length, sbagli.join(' · '));
+    /* le foto che non vengono da Wikimedia (il tag image di OpenStreetMap):
+       la licenza non si sa, quindi non si usano, e quelle gia' salvate se ne
+       vanno all'avvio (e si ricercano) */
+    const altrove = await page.evaluate(() => {
+      const u = 'https://live.staticflickr.com/65535/12345_abcdef_b.jpg', t = T(), a = t.days[0].activities[t.days[0].activities.length - 1];
+      const prima = a.photo; a.photo = u;
+      const tappa = fotoTappa(t, a); migrateData(); const dopo = a.photo; a.photo = prima;
+      return { plausibile: fotoPlausibile(u), wiki: fotoPlausibile('https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Nishiki.jpg/400px-Nishiki.jpg'), tappa, dopo };
+    });
+    ok('7. una foto che non viene da Wikimedia non si usa, e se era salvata se ne va', !altrove.plausibile && altrove.wiki && !altrove.tappa && altrove.dopo === '', JSON.stringify(altrove));
     /* a schermo: le foto buone arrivano, le altre no, e i loro file non si
        chiedono nemmeno */
     wm.richieste.length = 0;

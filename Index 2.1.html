@@ -20749,6 +20749,11 @@ const FOTO_SCARTO=/(^|[^a-z])(logo|logotype|wordmark|icon|favicon|seal|emblem|cr
 const FOTO_SCARTO_COMPOSTA=/(plan|karte|kaart|map|wappen)([^a-z]|$)/i;
 function fotoPlausibile(url){
   if(!url)return false;
+  /* una foto da un indirizzo che non e' di Wikimedia (il tag image di
+     OpenStreetMap: Flickr, Mapillary, il sito del posto) ha una licenza che
+     non si sa, e quindi non si usa (LE LICENZE DELLE FOTO DI WIKIMEDIA);
+     quelle gia' salvate se ne vanno all'avvio e si ricercano (migrateData) */
+  if(/^https?:/i.test(String(url))&&!fotoWiki(url))return false;
   /* un disegno vettoriale, anche quando Wikimedia ne da' l'anteprima in PNG
      («…/Logo.svg/400px-Logo.svg.png»): la vecchia guardia vedeva solo la
      fine dell'indirizzo, e la cartina passava */
@@ -34779,7 +34784,8 @@ function migrateData(){
        stemmi: si buttano via e si lascia che vengano ricercate. Il numero di
        versione fa ritentare anche quelle che erano rimaste senza. Lo stesso
        per un indirizzo che non e' un'immagine (la pagina di un album, dal tag
-       image di OpenStreetMap: fotoImmagine). */
+       image di OpenStreetMap: fotoImmagine), e per una foto che non viene da
+       Wikimedia, la cui licenza non si sa (fotoPlausibile). */
     const daButtare=f=>f&&(!fotoPlausibile(f)||(/^https?:/i.test(f)&&!fotoImmagine(f)));
     (t.pois||[]).forEach(p=>{if(daButtare(p.photo)){p.photo='';p._photoTry=0;}});
     (t.days||[]).forEach(d=>(d.activities||[]).forEach(a=>{if(daButtare(a.photo)){a.photo='';a._photoTry=0;}}));
@@ -36014,7 +36020,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-02 02:56';
+const VERSIONE_APP='2026-12-05 23:30';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
