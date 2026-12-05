@@ -187,7 +187,10 @@ const box = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); i
       const t = T(); t.days[0].activities[1].photo = 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Nishiki_Market.jpg/400px-Nishiki_Market.jpg';
       const html = schedaFoto({ n: 2, ora: '12:00', nome: 'Nishiki', foto: t.days[0].activities[1].photo });
       const d = document.createElement('div'); d.innerHTML = html; const img = d.querySelector('img');
-      return { srcset: img.getAttribute('srcset'), sizes: img.getAttribute('sizes'), lazy: img.getAttribute('loading') };
+      /* (finché la licenza della foto non si sa, srcset e sizes aspettano in
+         data-srcset e data-sizes: la foto non si scarica prima, vedi LE
+         LICENZE DELLE FOTO DI WIKIMEDIA) */
+      return { srcset: img.getAttribute('srcset') || img.getAttribute('data-srcset'), sizes: img.getAttribute('sizes') || img.getAttribute('data-sizes'), lazy: img.getAttribute('loading') };
     });
     /* sizes e' la larghezza a cui la foto e' disegnata, non quella della
        scheda: la foto la riempie (object-fit:cover) e una foto orizzontale
