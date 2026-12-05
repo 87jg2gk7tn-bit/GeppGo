@@ -3410,6 +3410,9 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
 .lbs-voce{display:flex;flex-direction:column;align-items:stretch;gap:var(--sp-1);width:100%;min-height:44px;padding:var(--sp-1);border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-s);font-weight:600;text-align:center;cursor:pointer}
 .lbs-voce svg{display:block;width:100%;height:auto;border-radius:calc(var(--r-ctl) - 4px)}
 .lbs-voce.on{border-color:var(--scelto);box-shadow:0 0 0 2px var(--scelto)}
+.crediti-foto{margin-top:var(--sp-5)}
+.crediti-lista{list-style:none;margin:var(--sp-3) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--sp-3);font-size:var(--fs-s);color:var(--ink-soft);line-height:1.45}
+.crediti-lista a{color:var(--ink);text-underline-offset:2px}
 .lbp-slot-c{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-1)}
 .lbp-slot-n{font-size:var(--fs-s);font-weight:600;color:var(--ink)}
 .lbp-giorni{flex-wrap:wrap}
@@ -4274,6 +4277,11 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
   <div class="sheet-grip"></div>
   <div class="sheet-head"><div class="sheet-t">Scegli una foto</div><button class="x x-close" onclick="closeSheet('mLibroScegli')" title="Chiudi" aria-label="Chiudi"><svg class="ico" aria-hidden="true"><use href="#i-chiudi"/></svg></button></div>
   <div id="lbcBody"></div>
+</div></div>
+<div class="modal" id="mCreditiFoto"><div class="sheet">
+  <div class="sheet-grip"></div>
+  <div class="sheet-head"><div class="sheet-t">Crediti delle foto</div><button class="x x-close" onclick="closeSheet('mCreditiFoto')" title="Chiudi" aria-label="Chiudi"><svg class="ico" aria-hidden="true"><use href="#i-chiudi"/></svg></button></div>
+  <div id="cfBody"></div>
 </div></div>
 <div class="modal" id="mLibroSagoma"><div class="sheet lbs-foglio">
   <div class="sheet-grip"></div>
@@ -17253,6 +17261,68 @@ const FOTO_MISURE=[120,250,330,500,960,1280,1920,3840];
    fotoNonRisponde: quando Wikimedia non ha risposto (niente rete), per un
    minuto non si richiede: Oggi si ridisegna spesso */
 const fotoOriginali=new Map(),fotoNonRisponde={};
+/* LE LICENZE DELLE FOTO DI WIKIMEDIA (dicembre 2026). In GeppGo entrano solo
+   le foto con una licenza che lo permette: CC0, pubblico dominio, CC BY e CC
+   BY-SA (di ogni versione). Quelle «non commerciali» (NC), «non modificabili»
+   (ND, e l'app le ritaglia), non libere (le foto «fair use» di Wikipedia) o
+   con una licenza che non si sa non si mostrano mai: al loro posto il
+   colore e l'icona del tipo di tappa, come per una foto che non c'e'. La
+   licenza arriva nella stessa richiesta delle misure dell'originale
+   (fotoMisure), e resta sul telefono, foto per foto (geppgo2_licenze):
+   chi l'ha fatta, la licenza col suo indirizzo, l'indirizzo corto della
+   pagina del file, per i crediti. */
+const fotoLicenze=new Map();
+try{const v=JSON.parse(localStorage.getItem('geppgo2_licenze')||'{}')||{};Object.entries(v).forEach(([k,x])=>fotoLicenze.set(k,x));}catch(e){}
+let fotoLicenzeT=null;
+function fotoLicenzeSalva(){
+  clearTimeout(fotoLicenzeT);
+  fotoLicenzeT=setTimeout(()=>{
+    try{const tutte=[...fotoLicenze].sort((a,b)=>(b[1].t||0)-(a[1].t||0)).slice(0,800);localStorage.setItem('geppgo2_licenze',JSON.stringify(Object.fromEntries(tutte)));}catch(e){}
+  },400);
+}
+/* Il giudizio su una licenza, dai campi di Wikimedia (extmetadata). */
+function fotoLicenzaDa(md,pagina){
+  md=md||{};
+  const v=k=>testoSemplice(md[k]&&md[k].value);
+  const nome=v('LicenseShortName'),cod=String(v('License')||'').toLowerCase(),tutto=(nome+' '+cod).toLowerCase();
+  let ok=false;
+  if(/^true$/i.test(v('NonFree')))ok=false;
+  else if(/(^|[^a-z])(nc|nd)([^a-z]|$)|non.?commercial|no.?deriv/.test(tutto))ok=false;
+  else if(/^(cc0|pd|pdm)\b|^pd-|public.domain|pubblico dominio|^cc0/.test(cod)||/^(cc0|public domain|pubblico dominio|pd)\b/i.test(nome))ok=true;
+  else if(/^cc-by(-sa)?-\d/.test(cod)||/^cc[- ]by(-sa)?([- ]\d|$)/i.test(nome))ok=true;
+  const u=v('LicenseUrl');
+  return {ok,n:nome||cod,u:/^https?:\/\//i.test(u)?u:'',a:v('Artist').slice(0,80),p:/^https?:\/\//i.test(String(pagina||''))?String(pagina):'',t:Date.now()};
+}
+/* La licenza di una foto, se si sa: {ok, n (il nome), u, a (l'autore), p
+   (la pagina)}; null se non si sa ancora. */
+function fotoLicenza(src){
+  const w=typeof src==='string'?fotoWiki(src):src;
+  return w?fotoLicenze.get(fotoDominio(w)+'|'+w.file)||null:null;
+}
+/* Una foto di Wikimedia si puo' usare? Chiede, se non si sa. */
+function fotoLibera(url){
+  const w=fotoWiki(url);if(!w)return Promise.resolve(false);
+  const k=fotoDominio(w)+'|'+w.file;
+  if(fotoLicenze.has(k))return Promise.resolve(!!fotoLicenze.get(k).ok);
+  return fotoMisure([w]).then(()=>!!(fotoLicenze.get(k)||{}).ok,()=>false);
+}
+/* Le foto che aspettano la loro licenza: un'immagine senza file, finche'
+   non si sa; poi il file (licenza buona) o il ripiego (no). Chi mette una
+   foto a schermo chiama fotoNitide; se non lo fa, ci pensa questo giro. */
+let fotoAtteseT=null;
+function fotoAtteseProgramma(){clearTimeout(fotoAtteseT);fotoAtteseT=setTimeout(()=>{const n=document.querySelectorAll('img[data-attesa]');if(n.length)fotoNitide(document.body);},60);}
+function fotoSblocca(img){
+  if(!img.dataset.attesa)return;
+  delete img.dataset.attesa;
+  if(img.dataset.sizes)img.setAttribute('sizes',img.dataset.sizes);
+  if(img.dataset.srcset)img.setAttribute('srcset',img.dataset.srcset);
+  if(img.dataset.src)img.setAttribute('src',img.dataset.src);
+}
+function fotoNonLibera(img){
+  delete img.dataset.attesa;img.dataset.senzaLicenza='1';img.dataset.troppoPiccola='1';
+  img.removeAttribute('data-orig');img.removeAttribute('srcset');img.removeAttribute('sizes');img.removeAttribute('src');
+  fotoRotta(img);
+}
 /* Le foto di Wikimedia arrivano da tre indirizzi: upload.wikimedia.org (le
    miniature e gli originali di sempre), thumb.wikimedia.org (dove Wikipedia
    manda le miniature dall'autunno 2026, coi parametri «utm_» in fondo) e
@@ -17289,6 +17359,10 @@ function fotoOriginale(w){return w.percorso?`https://commons.wikimedia.org/wiki/
 function fotoAttr(src,{sizes='100vw',misure=FOTO_MISURE,pigra=true}={}){
   const w=fotoWiki(src),dopo=` decoding="async"${pigra?' loading="lazy"':''} onload="fotoCaricata(this)" onerror="fotoRotta(this)"`;
   if(!w)return `src="${esc(String(src||''))}"${dopo}`;
+  /* la licenza prima di tutto: una foto che non si puo' usare non si
+     scarica nemmeno (LE LICENZE DELLE FOTO DI WIKIMEDIA) */
+  const lic=fotoLicenza(w);
+  if(lic&&!lic.ok)return `src="data:," data-senza-licenza="1" data-troppo-piccola="1"${dopo}`;
   const o=fotoOriginali.get(fotoDominio(w)+'|'+w.file);
   if(typeof sizes==='function')sizes=sizes(o&&o.w&&o.h&&typeof o.then!=='function'?o.w/o.h:null);
   let cand;
@@ -17298,8 +17372,9 @@ function fotoAttr(src,{sizes='100vw',misure=FOTO_MISURE,pigra=true}={}){
     if(misure.some(n=>n>=o.w))cand.push([fotoOriginale(ww),o.w]);
   }else cand=misure.filter(n=>n<=1280).map(n=>[fotoLarga(w,n),n]);
   if(!cand.length)cand=[[fotoLarga(w,misure[0]),misure[0]]];
-  const media=cand[Math.min(cand.length-1,Math.floor(cand.length/2))][0];
-  return `src="${esc(media)}" srcset="${esc(cand.map(([u,n])=>u+' '+n+'w').join(', '))}" sizes="${esc(sizes)}" data-orig="${esc(String(src))}"${dopo}`;
+  const media=cand[Math.min(cand.length-1,Math.floor(cand.length/2))][0],set=cand.map(([u,n])=>u+' '+n+'w').join(', ');
+  if(!lic){fotoAtteseProgramma();return `data-attesa="1" data-src="${esc(media)}" data-srcset="${esc(set)}" data-sizes="${esc(sizes)}" data-orig="${esc(String(src))}"${dopo}`;}
+  return `src="${esc(media)}" srcset="${esc(set)}" sizes="${esc(sizes)}" data-orig="${esc(String(src))}"${dopo}`;
 }
 /* Una foto cambia file solo quando quello nuovo e' arrivato: un'immagine
    che cambia indirizzo a meta' caricamento, in Safari, puo' dare l'errore di
@@ -17368,16 +17443,19 @@ function fotoNomeFile(w){try{return decodeURIComponent(w.file).replace(/_/g,' ')
    le risposte restano */
 function fotoMisure(ww){
   const perDominio={};
-  ww.forEach(w=>{const d=fotoDominio(w),k=d+'|'+w.file;if(d&&!fotoOriginali.has(k)&&!(Date.now()-(fotoNonRisponde[d]||0)<60000))(perDominio[d]=perDominio[d]||[]).push(w);});
+  ww.forEach(w=>{const d=fotoDominio(w),k=d+'|'+w.file;if(d&&(!fotoOriginali.has(k)||!fotoLicenze.has(k))&&!(Date.now()-(fotoNonRisponde[d]||0)<60000)&&!(fotoOriginali.get(k)&&typeof fotoOriginali.get(k).then==='function'))(perDominio[d]=perDominio[d]||[]).push(w);});
   return Promise.all(Object.entries(perDominio).map(([d,lista])=>{
     const nomi=[...new Set(lista.map(fotoNomeFile))].slice(0,50);
-    const p=fetch(`https://${d}/w/api.php?action=query&prop=imageinfo&iiprop=size%7Curl&format=json&origin=*&titles=${encodeURIComponent(nomi.map(n=>'File:'+n).join('|'))}`)
+    /* con le misure, la licenza (LE LICENZE DELLE FOTO DI WIKIMEDIA) */
+    const p=fetch(`https://${d}/w/api.php?action=query&prop=imageinfo&iiprop=size%7Curl%7Cextmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CLicenseUrl%7CArtist%7CNonFree&format=json&origin=*&titles=${encodeURIComponent(nomi.map(n=>'File:'+n).join('|'))}`)
       .then(r=>r.ok?r.json():null).then(j=>{
         const q=j&&j.query,norm={};((q&&q.normalized)||[]).forEach(x=>{norm[x.from]=x.to;});
-        const per={};Object.values((q&&q.pages)||{}).forEach(pg=>{const ii=pg.imageinfo&&pg.imageinfo[0];if(ii&&ii.width)per[pg.title]={w:ii.width,h:ii.height,url:ii.url||''};});
-        lista.forEach(w=>{const t='File:'+fotoNomeFile(w);fotoOriginali.set(d+'|'+w.file,per[norm[t]||t]||null);});
+        const per={},lic={};
+        Object.values((q&&q.pages)||{}).forEach(pg=>{const ii=pg.imageinfo&&pg.imageinfo[0];if(ii&&ii.width)per[pg.title]={w:ii.width,h:ii.height,url:ii.url||''};if(ii&&ii.extmetadata)lic[pg.title]=fotoLicenzaDa(ii.extmetadata,ii.descriptionshorturl||ii.descriptionurl);});
+        lista.forEach(w=>{const t='File:'+fotoNomeFile(w),k=d+'|'+w.file;fotoOriginali.set(k,per[norm[t]||t]||null);if(j&&q)fotoLicenze.set(k,lic[norm[t]||t]||{ok:false,n:'',u:'',a:'',p:'',t:Date.now()});});
+        if(j&&q)fotoLicenzeSalva();
       }).catch(()=>{fotoNonRisponde[d]=Date.now();lista.forEach(w=>fotoOriginali.delete(d+'|'+w.file));});
-    lista.forEach(w=>{if(!fotoOriginali.has(d+'|'+w.file))fotoOriginali.set(d+'|'+w.file,p);});
+    lista.forEach(w=>{if(!fotoOriginali.has(d+'|'+w.file)||!fotoLicenze.has(d+'|'+w.file))fotoOriginali.set(d+'|'+w.file,p);});
     return p;
   })).then(()=>{});
 }
@@ -17402,6 +17480,11 @@ function fotoNitide(root){
   if(!ww.length)return;
   fotoMisure(ww).then(()=>Promise.all(imgs.map(img=>{
     const w=fotoWiki(img.dataset.orig);if(!w)return;
+    /* prima la licenza: buona, la foto arriva; no, il ripiego; non si sa
+       (senza rete), la foto resta in attesa */
+    const lic=fotoLicenza(w);
+    if(img.dataset.attesa){if(!lic){if(Date.now()-(fotoNonRisponde[fotoDominio(w)]||0)<60000)fotoNonLibera(img);return;}if(!lic.ok){fotoNonLibera(img);return;}fotoSblocca(img);}
+    else if(lic&&!lic.ok){fotoNonLibera(img);return;}
     const v=fotoOriginali.get(fotoDominio(w)+'|'+w.file);
     return Promise.resolve(v).then(o=>{if(img.isConnected&&o&&o.w)fotoAllaMisura(img,w,o);});
   })));
@@ -19609,6 +19692,7 @@ function renderHomeHero(){
       <div class="hh-sec-c">${esc(tp(acts.length,'{1} TAPPA','{1} TAPPE'))}</div></div>
       <div class="giorni hh-days">${caselleGiorni(t.days.map(d=>({date:d.date,titolo:tv('Un tocco per vedere la giornata, un altro sullo stesso giorno per aprire il Programma')})),{scelto:i,tocca:j=>`selHomeDay(${j})`})}</div>
       ${actsBar}${valigia}${schedaTettoHtml(t)}
+      ${acts.some(a=>fotoWiki(fotoTappa(t,a)||''))?creditiFotoTasto('#homeHero'):''}
     </section>`);
   const b=document.getElementById('ogBiglietto');
   if(b&&!finito&&acts.length){
@@ -20348,14 +20432,18 @@ async function findPlacePhoto(place,extra){
   extra=extra||{};
   const name=String(place.name||'').trim();
   const lat=place.lat,lng=place.lng,hasLoc=lat!=null&&lng!=null;
+  /* ogni foto trovata passa dalla sua licenza (LE LICENZE DELLE FOTO DI
+     WIKIMEDIA): se non si puo' usare, si prova la strada dopo. Solo foto di
+     Wikimedia: di quelle altrove la licenza non si sa. */
+  const libera=async ph=>ph&&fotoWiki(ph)&&fotoPlausibile(ph)&&await fotoLibera(ph)?ph:null;
   // 1. la voce indicata da OpenStreetMap, in qualsiasi lingua (non solo it)
   if(extra.wiki){
     const ix=String(extra.wiki).indexOf(':');
     const lang=ix>0?extra.wiki.slice(0,ix):'it',title=ix>0?extra.wiki.slice(ix+1):extra.wiki;
-    if(/^[a-z]{2,3}$/.test(lang)){const ph=await wikiPhotoByTitle(lang,title,lat,lng);if(ph)return ph;}
+    if(/^[a-z]{2,3}$/.test(lang)){const ph=await libera(await wikiPhotoByTitle(lang,title,lat,lng));if(ph)return ph;}
   }
   // 2. l'immagine ufficiale su Wikidata
-  if(extra.wikidata){const ph=await wikidataPhoto(extra.wikidata);if(fotoPlausibile(ph))return ph;}
+  if(extra.wikidata){const ph=await libera(await wikidataPhoto(extra.wikidata));if(ph)return ph;}
   // 3. la foto messa direttamente sul punto in OpenStreetMap - spesso e' il logo.
   //    A volte e' la pagina di un file di Commons (la sua immagine, allora),
   //    a volte la pagina di un album (i Giardini del Lussemburgo: un album di
@@ -20363,20 +20451,20 @@ async function findPlacePhoto(place,extra){
   if(extra.image&&/^https?:\/\//i.test(extra.image)){
     const pf=/^https?:\/\/commons\.wikimedia\.org\/wiki\/(File:[^?#]+)/i.exec(extra.image);
     let im=extra.image;if(pf){try{im=commonsFileUrl(decodeURIComponent(pf[1]));}catch(e){im='';}}
-    if(fotoImmagine(im)&&fotoPlausibile(im))return im;
+    if(fotoImmagine(im)&&await libera(im))return im;
   }
   // 4. per nome: prima la voce omonima, poi la ricerca vera e propria
   if(name){
     for(const lang of ['it','en']){
-      let ph=await wikiPhotoByTitle(lang,name,lat,lng);if(ph)return ph;
-      ph=await wikiPhotoBySearch(lang,name,lat,lng);if(ph)return ph;
+      let ph=await libera(await wikiPhotoByTitle(lang,name,lat,lng));if(ph)return ph;
+      ph=await libera(await wikiPhotoBySearch(lang,name,lat,lng));if(ph)return ph;
     }
   }
   // 5. per posizione: il posto non ha una voce sua, ma sta dentro qualcosa
   //    che ce l'ha (un ristorante dentro un parco, un gate in aeroporto)
   if(hasLoc){
-    for(const lang of ['it','en']){const ph=await wikiPhotoByGeo(lang,lat,lng,400);if(fotoPlausibile(ph))return ph;}
-    const ph=await commonsPhotoByGeo(lat,lng,250);if(fotoPlausibile(ph))return ph;
+    for(const lang of ['it','en']){const ph=await libera(await wikiPhotoByGeo(lang,lat,lng,400));if(ph)return ph;}
+    const ph=await libera(await commonsPhotoByGeo(lat,lng,250));if(ph)return ph;
   }
   return null;
 }
@@ -20759,23 +20847,43 @@ function psLicenza(md){
 /* Il credito della foto in copertina: chi l'ha fatta e con che licenza, da
    Wikimedia Commons (solo per le foto che vengono da li'). */
 async function psCredito(P,ex,giro){
-  const foto=psFoto(P,ex),w=fotoWiki(foto);
-  if(!w||!/\/wikipedia\/commons\//.test(w.base+'/'))return;
-  let c=psCreditiMemo.get(w.file);
-  if(c===undefined){
-    c=null;
-    let file=w.file;try{file=decodeURIComponent(file);}catch(e){}
-    const d=await jget(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent('File:'+file)}&prop=imageinfo&iiprop=extmetadata%7Curl&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl&format=json&origin=*`);
-    const pg=d&&d.query&&d.query.pages&&Object.values(d.query.pages)[0],ii=pg&&pg.imageinfo&&pg.imageinfo[0];
-    if(ii){const md=ii.extmetadata||{};c={autore:testoSemplice(md.Artist&&md.Artist.value).slice(0,40),lic:psLicenza(md),pagina:ii.descriptionurl||''};}
-    psCreditiMemo.set(w.file,c);
-  }
-  if(!c||giro!==psGiro)return;
+  const foto=psFoto(P,ex);
+  if(!fotoWiki(foto)||!await fotoLibera(foto))return;
+  const c=fotoLicenza(foto);
+  if(!c||!c.ok||giro!==psGiro)return;
   const el=document.getElementById('psCredito');if(!el)return;
-  const lic=c.lic.nome?(c.lic.url?`<a href="${esc(c.lic.url)}" target="_blank" rel="noopener">${esc(c.lic.nome)}</a>`:esc(c.lic.nome)):'';
-  const di=c.autore?`<a href="${esc(c.pagina)}" target="_blank" rel="noopener">${esc(tv('foto di {1}',c.autore))}</a>`:'';
-  if(!di&&!lic)return;
-  el.innerHTML=[di,lic].filter(Boolean).join(' · ');el.hidden=false;
+  el.innerHTML=fotoCreditoHtml(c,true);el.hidden=false;
+}
+/* Il credito di una foto di Wikimedia, come lo vogliono le licenze CC:
+   chi l'ha fatta (col collegamento alla pagina del file), la licenza (col
+   suo collegamento), e «modificata» se l'app la mostra ritagliata, col
+   bordo strappato o tonda (quasi sempre). */
+/* «Crediti delle foto»: una riga in fondo alle schermate con le foto dei
+   posti (Oggi, Scopri), che apre il foglio coi crediti di quelle a schermo.
+   Nelle schede le foto sono ritagliate: «modificata». */
+function creditiFotoTasto(dove){return `<button class="btn btn-terziario btn-compatto crediti-foto" onclick="apriCreditiFoto('${esc(dove)}')">${ico('info')}${esc(tv('Crediti delle foto'))}</button>`;}
+function creditiFotoSotto(c){
+  if(!c)return;
+  const gia=c.parentNode&&c.parentNode.querySelector(':scope > .crediti-foto[data-di="'+c.id+'"]');
+  const serve=!!c.querySelector('img[data-orig]');
+  if(gia&&!serve)gia.remove();
+  if(!gia&&serve&&c.id){const b=document.createElement('div');b.innerHTML=creditiFotoTasto('#'+c.id);const x=b.firstChild;x.dataset.di=c.id;c.after(x);}
+}
+function apriCreditiFoto(dove){
+  const root=document.querySelector(dove)||document.body,visti=new Set(),righe=[];
+  [...root.querySelectorAll('img[data-orig]')].forEach(img=>{
+    const w=fotoWiki(img.dataset.orig);if(!w)return;
+    const k=fotoDominio(w)+'|'+w.file;if(visti.has(k))return;visti.add(k);
+    const c=fotoLicenze.get(k);if(c&&c.ok)righe.push(`<li>${fotoCreditoHtml(c,true)}</li>`);
+  });
+  document.getElementById('cfBody').innerHTML=`<p class="lb-spiega">${esc(tv('Le foto dei posti vengono da Wikimedia Commons, con licenze libere. Nelle schede sono ritagliate: per questo «modificata».'))}</p>`+
+    (righe.length?`<ul class="crediti-lista">${righe.join('')}</ul>`:`<p class="lb-nota">${esc(tv('Le foto non sono ancora arrivate: riprova fra poco.'))}</p>`);
+  openSheet('mCreditiFoto');
+}
+function fotoCreditoHtml(c,modificata){
+  const a=c.a?(c.p?`<a href="${esc(c.p)}" target="_blank" rel="noopener">${esc(tv('foto di {1}',c.a))}</a>`:esc(tv('foto di {1}',c.a))):(c.p?`<a href="${esc(c.p)}" target="_blank" rel="noopener">${esc(tv('Wikimedia Commons'))}</a>`:'');
+  const l=c.n?(c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.n)}</a>`:esc(c.n)):'';
+  return [a,l,modificata?esc(tv('modificata')):''].filter(Boolean).join(' · ');
 }
 /* LE ALTRE FOTO del posto, da Wikimedia Commons: fino a tre, scattate li'
    intorno, appiccicate col nastro e con «foto di …» scritto a mano. Si
@@ -20786,7 +20894,7 @@ async function psAltreFoto(P,ex,giro){
   let foto=psFotoMemo.get(k);
   if(!foto){
     foto=[];
-    const d=await jget(`https://commons.wikimedia.org/w/api.php?action=query&generator=geosearch&ggsnamespace=6&ggscoord=${P.lat}%7C${P.lng}&ggsradius=150&ggslimit=14&prop=imageinfo&iiprop=url%7Csize%7Cextmetadata&iiurlwidth=500&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl&format=json&origin=*`);
+    const d=await jget(`https://commons.wikimedia.org/w/api.php?action=query&generator=geosearch&ggsnamespace=6&ggscoord=${P.lat}%7C${P.lng}&ggsradius=150&ggslimit=14&prop=imageinfo&iiprop=url%7Csize%7Cextmetadata&iiurlwidth=500&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicense%7CLicenseUrl%7CNonFree&format=json&origin=*`);
     const pagine=Object.values((d&&d.query&&d.query.pages)||{}).sort((a,b)=>(a.index||99)-(b.index||99));
     const copertina=fotoWiki(psFoto(P,ex));
     for(const p of pagine){
@@ -20795,8 +20903,12 @@ async function psAltreFoto(P,ex,giro){
       if(!fotoPlausibile(url)||!/\.(jpe?g|png|webp)$/i.test(String(ii.url||'')))continue;
       if(ii.width<640||ii.height<420)continue;
       const w=fotoWiki(url);if(copertina&&w&&w.file===copertina.file)continue;
-      const md=ii.extmetadata||{};
-      foto.push({url,autore:testoSemplice(md.Artist&&md.Artist.value).slice(0,32),lic:psLicenza(md),pagina:ii.descriptionurl||'',f:ii.width/ii.height});
+      /* solo le foto con una licenza che lo permette (LE LICENZE DELLE
+         FOTO DI WIKIMEDIA); il giudizio resta, cosi' la foto non si chiede due volte */
+      const lic=fotoLicenzaDa(ii.extmetadata,ii.descriptionshorturl||ii.descriptionurl);
+      if(w){fotoLicenze.set(fotoDominio(w)+'|'+w.file,lic);fotoLicenzeSalva();}
+      if(!lic.ok)continue;
+      foto.push({url,autore:lic.a.slice(0,32),lic:{nome:lic.n,url:lic.u},pagina:lic.p,c:lic,f:ii.width/ii.height});
       if(foto.length>=3)break;
     }
     psFotoMemo.set(k,foto);
@@ -20807,7 +20919,7 @@ async function psAltreFoto(P,ex,giro){
   el.innerHTML=foto.map((f,i)=>`<figure class="stampa appiccicata p${i+1}" style="--f:${f.f>1.15?'4/3':'4/5'}"><i class="scotch" aria-hidden="true"></i>`+
     `<img ${fotoAttr(f.url,{sizes:i?'230px':'300px',misure:[330,500,960,1280]})} alt="${esc(tv('Una foto di {1}',P.nome))}">`+
     `${f.autore?`<figcaption class="a-mano" style="--ra:${STORTE[i]}"><span><a href="${esc(f.pagina)}" target="_blank" rel="noopener">${esc(tv('foto di {1}',f.autore))}</a></span></figcaption>`:''}</figure>`).join('')+
-    `<p class="ps-crediti">${esc(tv('Foto da Wikimedia Commons'))}: ${foto.map(f=>esc([f.autore,f.lic.nome].filter(Boolean).join(', '))).filter(Boolean).join(' · ')}</p>`;
+    `<p class="ps-crediti">${esc(tv('Foto da Wikimedia Commons'))}: ${foto.map(f=>fotoCreditoHtml(f.c,true)).filter(Boolean).join(' — ')}</p>`;
   el.dataset.n=String(foto.length);
   el.hidden=false;
   fotoNitide(el);
@@ -21664,7 +21776,7 @@ function renderSaved(){
     const thumb=p.photo?`<img ${fotoAttr(p.photo,{sizes:'78px',misure:[120,250,330]})} alt="" style="width:52px;height:52px;border-radius:var(--r-ctl);object-fit:cover;flex-shrink:0">`:`<div style="width:52px;height:52px;border-radius:var(--r-ctl);background:var(--paper);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:var(--fs-xl)">${placeIcon(p.type,p.type)}</div>`;
     return `<div style="padding:var(--sp-3);border:1px solid var(--line-soft);border-radius:var(--r-ctl);margin-bottom:var(--sp-2);cursor:pointer" onclick='openPlaceInfo(${pd})'><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-3)"><div style="flex:1;min-width:0;display:flex;gap:var(--sp-2);align-items:flex-start">${thumb}<div style="flex:1;min-width:0"><span class="pri-badge ${p.priority==='essential'?'ess':'skip'}">${p.priority==='essential'?'Essenziale':'Saltabile'}</span><button class="come-testo" style="font-weight:700;margin-top:var(--sp-1)" onclick='event.stopPropagation();openPlaceInfo(${pd})'>${esc(p.name)}</button>${p.address?`<div style="font-size:var(--fs-xs);color:var(--ink-faint);margin-top:2px">${esc(p.address)}</div>`:''}${p.hours?`<div style="font-size:var(--fs-xs);color:var(--green-deep);margin-top:var(--sp-1)">🕐 ${esc(p.hours)}</div>`:''}</div></div><button class="btn btn-terziario btn-compatto" onclick="event.stopPropagation();openEditPOI(${p.id})">${ico('modifica')}${esc(tv('Modifica'))}</button></div><div class="chips" style="margin-top:var(--sp-2)"><a class="chip" onclick="event.stopPropagation()" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank"><svg class="ico" aria-hidden="true"><use href="#i-mappa"/></svg>Maps</a><a class="chip" onclick="event.stopPropagation()" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank"><svg class="ico" aria-hidden="true"><use href="#i-bussola"/></svg>Indicazioni</a>${p.website?`<a class="chip" onclick="event.stopPropagation()" href="${esc(p.website)}" target="_blank">${ico('globo')}${esc(tv('Sito'))}</a>`:''}</div></div>`;
   }).join('');
-  fotoNitide(c);
+  fotoNitide(c);creditiFotoSotto(c);
 }
 /* ===== NEL PROGRAMMA: i posti che sono gia' in time-table =====
    In "Scopri" c'erano solo i luoghi salvati, cioe' quelli cercati qui dentro:
@@ -21704,7 +21816,7 @@ function renderProgramPlaces(){
       <button class="chip chip-pri ${cls}" style="flex-shrink:0" onclick="event.stopPropagation();cyclePriority(${di},${a.id})">${lbl}</button>
     </div>`;
   }).join('');
-  fotoNitide(c);
+  fotoNitide(c);creditiFotoSotto(c);
 }
 /* Un tocco sull'etichetta gira fra i tre stati, senza aprire la scheda. */
 function cyclePriority(di,id){
