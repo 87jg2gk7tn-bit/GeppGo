@@ -45,6 +45,8 @@ const errori = [];
 const SCELTE = process.argv.slice(2).filter(a => /^\d+$/.test(a));
 const fare = n => !SCELTE.length || SCELTE.includes(String(n));
 const prova = async (nome, fn) => { try { await fn(); } catch (e) { ok(nome, false, 'si è fermata: ' + e.message.split('\n')[0]); } };
+/* un tocco che, se non riesce, dice dove */
+const tocca = async loc => { try { await loc.click({ timeout: 10000 }); } catch (e) { throw new Error(`non si tocca ${loc}: ${e.message.split("\n")[0]}`); } };
 const PX = 3;
 const FORMATI = { quadrato: [200, 200], verticale: [210, 297], orizzontale: [280, 210] };
 const ANTE = { biglietto: 'biglietto', passaporto: 'passaporto', mappa: 'mappa', manifesto: 'manifesto-giappone' };
@@ -203,7 +205,7 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
     /* la foto dal libro, toccandola */
     await page.evaluate(() => apriLibroScegli('cop')); await page.waitForTimeout(500);
     const n = await page.evaluate(k => libroScelte.indexOf(k), k.bianca);
-    await page.locator('#lbcBody .lbc-foto').nth(n).click(); await page.waitForTimeout(800);
+    await tocca(page.locator('#lbcBody .lbc-foto').nth(n)); await page.waitForTimeout(800);
     const scelta = await page.evaluate(() => { const p = libroDi(T()).pagine[0]; return { mia: p.mia, stile: p.stile, ante: (document.querySelector('#lbpAnte image') || {}).getAttribute && document.querySelector('#lbpAnte image').getAttribute('data-ref') }; });
     ok('3. la foto si sceglie dal libro e va in copertina', scelta.mia === k.bianca && scelta.stile === 'foto' && scelta.ante === k.bianca, JSON.stringify(scelta));
     /* l'inquadratura: il cursore e il dito */
@@ -214,7 +216,7 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 + 60, b.y + b.height / 2, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(600);
     const fx1 = await page.evaluate(() => libroDi(T()).pagine[0].taglio.fx);
     ok('3. «Ingrandisci» ingrandisce e col dito la foto si sposta', z === 2 && fx1 < fx0, JSON.stringify({ z, fx0, fx1 }));
-    await page.locator('#lbpBody .seg-btn', { hasText: 'In alto' }).click(); await page.waitForTimeout(500);
+    await tocca(page.locator('#lbpBody .seg-btn', { hasText: 'In alto' })); await page.waitForTimeout(500);
     const alto = await page.evaluate(async () => { const t = T(), l = libroDi(t), p = l.pagine[0], d = libroDisegno(p, await libroContesto(t, l)); const sf = d.els.find(e => e.k === 'sfuma'); return { posto: p.posto, y: sf && sf.y }; });
     ok('3. «In alto» porta le scritte e la sfumatura in cima', alto.posto === 'alto' && alto.y < 0, JSON.stringify(alto));
     /* la sfumatura: su una foto bianca abbastanza scura da leggere l'oro
@@ -244,7 +246,7 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
     const gratis = g.chip.filter(c => !c.prem).map(c => c.t), premium = g.chip.filter(c => c.prem).length;
     ok('4. col piano gratuito Mappa d\'oro e La tua foto, gli altri tre con l\'etichetta Premium', premium === 3 && gratis.some(x => /Mappa d'oro/.test(x)) && gratis.some(x => /La tua foto/.test(x)), JSON.stringify(g.chip));
     ok('4. col piano gratuito un Biglietto scelto in prova si disegna (e si stampa) come Mappa d\'oro, e lo si dice', g.vero === 'mappa' && !g.biglietto && g.nota, JSON.stringify({ vero: g.vero, b: g.biglietto, nota: g.nota }));
-    await page.locator('#lbpBody .lbp-modello', { hasText: 'Passaporto' }).click(); await page.waitForTimeout(400);
+    await tocca(page.locator('#lbpBody .lbp-modello', { hasText: 'Passaporto' })); await page.waitForTimeout(400);
     const conf = await page.evaluate(() => ({ aperto: document.getElementById('mConfirm').classList.contains('active'), titolo: document.getElementById('cfTitle').textContent, stile: libroDi(T()).pagine[0].stile }));
     ok('4. toccando una copertina del Premium col piano gratuito si apre il Premium, e la copertina non cambia', conf.aperto && /Premium/.test(conf.titolo) && conf.stile === 'biglietto', JSON.stringify(conf));
     const p2 = await page.evaluate(async () => {
@@ -286,13 +288,13 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
     /* «Cambia la sagoma», nessuna, i colori: dal foglio */
     await libroGiappone(page, { stile: 'manifesto', chiavi });
     await page.evaluate(async () => { await apriLibroPagina(libroDi(T()).pagine[0].id); await new Promise(r => setTimeout(r, 300)); });
-    await page.locator('#lbpBody button', { hasText: 'Cambia la sagoma' }).click(); await page.waitForTimeout(500);
-    await page.locator('#lbsBody .lbs-voce', { hasText: 'Praga' }).click(); await page.waitForTimeout(500);
+    await tocca(page.locator('#lbpBody button', { hasText: 'Cambia la sagoma' })); await page.waitForTimeout(500);
+    await tocca(page.locator('#lbsBody .lbs-voce', { hasText: 'Praga' })); await page.waitForTimeout(500);
     const praga = await page.evaluate(async () => { const t = T(), l = libroDi(t), p = l.pagine[0], sg = libroSagomeM.sagome.find(x => x.id === 'praga'); return { scelta: p.sagoma, disegnata: libroHtml(p, await libroContesto(t, l), 'c').includes(sg.forme[2].d.slice(0, 30)) }; });
-    await page.locator('#lbpBody button', { hasText: 'Cambia la sagoma' }).click(); await page.waitForTimeout(500);
-    await page.locator('#lbsBody .lbs-voce', { hasText: 'Nessuna sagoma' }).last().click(); await page.waitForTimeout(500);
+    await tocca(page.locator('#lbpBody button', { hasText: 'Cambia la sagoma' })); await page.waitForTimeout(500);
+    await tocca(page.locator('#lbsBody .lbs-voce', { hasText: 'Nessuna sagoma' }).last()); await page.waitForTimeout(500);
     const nessuna = await page.evaluate(async () => { const t = T(), l = libroDi(t), p = l.pagine[0], svg = libroHtml(p, await libroContesto(t, l), 'c'); return { scelta: p.sagoma, rotta: (svg.match(/a3\.4 3\.4/g) || []).length }; });
-    await page.locator('#lbpBody .lbp-coppia', { hasText: 'Blu e terracotta' }).click(); await page.waitForTimeout(400);
+    await tocca(page.locator('#lbpBody .lbp-coppia', { hasText: 'Blu e terracotta' })); await page.waitForTimeout(400);
     const colori = await page.evaluate(async () => { const t = T(), l = libroDi(t), p = l.pagine[0]; return { coppia: p.coppia, nome: libroHtml(p, await libroContesto(t, l), 'c').includes('fill="#1F3E66"') }; });
     ok('5. «Cambia la sagoma» ne mette un\'altra, «Nessuna sagoma» il percorso grande, «I colori» la coppia scelta', praga.scelta === 'praga' && praga.disegnata && nessuna.scelta === 'nessuna' && nessuna.rotta >= 6 && colori.coppia === 'senna' && colori.nome, JSON.stringify({ praga, nessuna, colori }));
     await page.close();
@@ -302,7 +304,10 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
     const meteo = Object.assign({}, GIAPPONE, { weather: { '2026-08-13': { code: 61 } } });
     const { page, chiavi } = await apriG(browser, { viaggi: [meteo], larghezza: 390, altezza: 844 });
     await libroGiappone(page, { stile: 'biglietto', chiavi });
-    const prima = await page.evaluate(() => JSON.stringify(T()));
+    /* il viaggio, senza _photoTry: quante volte l'app ha cercato la foto di
+       una tappa (lo fa Oggi, da sola, mentre si lavora al libro) */
+    const viaggio = () => page.evaluate(() => JSON.stringify(T(), (k, v) => k === '_photoTry' ? undefined : v));
+    const prima = await viaggio();
     const giro = await page.evaluate(async stili => {
       const t = T(), l = libroDi(t), out = [];
       const testo = async p => { const c = document.createElement('div'); c.innerHTML = libroHtml(p, await libroContesto(t, l), 'c'); return c.textContent.toLowerCase().replace(/\s+/g, ''); };
@@ -313,7 +318,9 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
         const tenuti = Object.assign({}, p.testi || {}); p.testi = {};
         const ctx = await libroContesto(t, l), cx = Object.assign({}, ctx, { scritte: [] }); libroDisegno(p, cx);
         for (const [i, s] of cx.scritte.entries()) {
-          const segno = 'zq' + i + 'xw';
+          /* corto: un campo stretto (il numero dei giorni del Biglietto) stringe le
+             lettere fino a un minimo, poi mette i puntini */
+          const segno = 'q' + i + 'z';
           p.testi = { [s.chiave]: segno };
           const c = (await testo(p)).includes(segno);
           p.testi = {};
@@ -334,10 +341,10 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
     const i = await page.evaluate(() => libroScritteOra.findIndex(x => x.chiave === 'titolo'));
     await page.locator('#lbs' + i).fill('Il nostro Giappone'); await page.waitForTimeout(900);
     const scritto = await page.evaluate(() => ({ testi: libroDi(T()).pagine[0].testi.titolo, ante: document.getElementById('lbpAnte').textContent.includes('Il nostro Giappone'), titolo: libroTitolo(T(), libroDi(T())) }));
-    await page.locator('#lbpBody .lbp-scritta', { has: page.locator('#lbs' + i) }).locator('.lbp-ripristina').click(); await page.waitForTimeout(700);
+    await tocca(page.locator('#lbpBody .lbp-scritta', { has: page.locator('#lbs' + i) }).locator('.lbp-ripristina')); await page.waitForTimeout(700);
     const tornato = await page.evaluate(i => ({ testi: (libroDi(T()).pagine[0].testi || {}).titolo, valore: document.getElementById('lbs' + i).value }), i);
     ok('6. dal foglio: la scritta cambiata va sulla copertina (e nel titolo del libro), «Ripristina» la riporta a quella dell\'app', scritto.testi === 'Il nostro Giappone' && scritto.ante && scritto.titolo === 'Il nostro Giappone' && tornato.testi === undefined && tornato.valore === 'Giappone', JSON.stringify({ scritto, tornato }));
-    const dopo = await page.evaluate(() => JSON.stringify(T()));
+    const dopo = await viaggio();
     ok('6. il viaggio non cambia', prima === dopo);
     await page.close();
     /* in inglese: le parole di chi fa il libro restano, quelle dell'app si traducono */
@@ -374,14 +381,16 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
       fotoNitide(c); await new Promise(r => setTimeout(r, 1500));
       return [...c.querySelectorAll('img')].map(i => i.getAttribute('src') || '');
     }, Object.keys(ORIG).map(f => miniatura(f, 500)));
-    const viste = Object.keys(ORIG).filter((f, i) => vista[i] && vista[i].includes(encodeURIComponent(f)));
+    /* (le foto che non si possono usare lasciano il posto al ripiego: l'img
+       se ne va, quindi si guarda il nome del file, non la posizione) */
+    const viste = Object.keys(ORIG).filter(f => vista.some(s => s.includes('/' + encodeURIComponent(f))));
     const chieste = Object.keys(ORIG).filter(f => wm.richieste.some(u => !/api\.php/.test(u) && u.includes(encodeURIComponent(f))));
     ok('7. a schermo solo le foto buone, e quelle che non si possono usare non si scaricano', viste.sort().join() === ['Buona.jpg', 'Pd.jpg', 'Zero.jpg'].join() && chieste.every(f => attese[f]), JSON.stringify({ viste, chieste }));
     /* Oggi: la scheda della tappa con la foto NC resta senza foto; in fondo
        «Crediti delle foto» */
     await page.evaluate(() => { document.getElementById('provaLic').remove(); renderAll(); }); await page.waitForTimeout(2500);
     const oggi = await page.evaluate(() => { const imgs = [...document.querySelectorAll('#homeHero .og-tappe img')].map(i => i.getAttribute('src') || ''); return { buona: imgs.some(s => s.includes('Buona')), nc: imgs.some(s => s.includes('Nc.jpg')), tasto: !!document.querySelector('.crediti-foto') }; });
-    if (oggi.tasto) { await page.locator('.crediti-foto').first().click(); await page.waitForTimeout(500); }
+    if (oggi.tasto) { await tocca(page.locator('.crediti-foto').first()); await page.waitForTimeout(500); }
     const crediti = await page.evaluate(() => ({ aperto: document.getElementById('mCreditiFoto').classList.contains('active'), righe: [...document.querySelectorAll('#cfBody li')].map(li => li.textContent), link: [...document.querySelectorAll('#cfBody a')].map(a => a.href) }));
     ok('7. in Oggi la scheda con la foto NC resta senza foto, e «Crediti delle foto» dice autore, licenza, pagina e «modificata»', oggi.buona && !oggi.nc && crediti.aperto && crediti.righe.length === 1 && /Zeta Fotografa/.test(crediti.righe[0]) && /CC BY-SA 4\.0/.test(crediti.righe[0]) && /modificata/.test(crediti.righe[0]) && crediti.link.some(h => /curid=/.test(h)) && crediti.link.some(h => /creativecommons/.test(h)), JSON.stringify({ oggi, crediti }).slice(0, 220));
     await page.evaluate(() => closeSheet('mCreditiFoto'));
@@ -411,7 +420,9 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
       for (const stile of ['foto', 'manifesto']) {
         await libroGiappone(page, { stile, chiavi, extra: stile === 'foto' ? { mia: chiavi.Tokyo, foto: [chiavi.Tokyo] } : {} });
         await page.evaluate(async () => { document.querySelectorAll('.modal.active').forEach(m => closeSheet(m.id)); await apriLibro(1); await apriLibroPagina(libroDi(T()).pagine[0].id); await new Promise(r => setTimeout(r, 500)); });
-        const largo = await page.evaluate(() => document.scrollingElement.scrollWidth > innerWidth + 1 || [...document.querySelectorAll('#lbpBody *')].some(e => { const b = e.getBoundingClientRect(); return b.width && b.right > innerWidth + 1; }));
+        /* (dentro il disegno la foto va oltre la pagina, e il disegno la taglia: si
+           guardano le cose della pagina e i disegni interi) */
+        const largo = await page.evaluate(() => document.scrollingElement.scrollWidth > innerWidth + 1 || [...document.querySelectorAll('#lbpBody *')].filter(e => !(e instanceof SVGElement) || e.tagName === 'svg').some(e => { const b = e.getBoundingClientRect(); return b.width && b.right > innerWidth + 1; }));
         if (largo) problemi.push(`${lingua} ${larghezza} ${stile}: qualcosa esce di lato`);
         const mm = await misura(page, { axe: true, contrasto: true, tocchi: true });
         mm.axe.forEach(x => problemi.push(`${lingua} ${larghezza} ${stile}: axe ${x}`));
@@ -422,7 +433,7 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
           ITALIANO.filter(f => testo.includes(f)).forEach(f => italiano.push(`${lingua} ${stile}: «${f}»`));
         }
         if (stile === 'manifesto' && larghezza === 430) {
-          await page.locator('#lbpBody button', { hasText: /./ }).filter({ has: page.locator('xpath=self::*[contains(@onclick,"apriLibroSagoma")]') }).click(); await page.waitForTimeout(500);
+          await tocca(page.locator('#lbpBody button[onclick*="apriLibroSagoma"]')); await page.waitForTimeout(500);
           const nomi = await page.evaluate(() => [...document.querySelectorAll('#lbsBody .lbs-voce span')].map(s => s.textContent));
           const attesi = { it: 'Parigi', en: 'Paris', es: 'París', fr: 'Paris', pt: 'Paris' }, lisbona = { it: 'Lisbona', en: 'Lisbon', es: 'Lisboa', fr: 'Lisbonne', pt: 'Lisboa' };
           if (!nomi.includes(attesi[lingua]) || !nomi.includes(lisbona[lingua])) italiano.push(`${lingua}: i nomi delle sagome ${nomi.slice(0, 6).join(', ')}`);

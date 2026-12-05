@@ -13,7 +13,10 @@
    4. ci sono tutti gli stili chiesti, col loro nome sopra, la firma comune
       (il nome in Fraunces, la frase in corsivo oro, il percorso d'oro
       tratteggiato), i crediti delle foto in fondo, e niente mappe di Esri;
-   5. la pagina e' quella che scrive test/fai-le-copertine.js.
+   5. la pagina e' quella che scrive test/fai-le-copertine.js;
+   6. le sagome del Manifesto (dati/sagome-manifesto-N.json e
+      anteprime/sagome.html) sono quelle che scrive test/fai-le-sagome.js,
+      e l'app e la service worker chiedono quel file.
    `node test/prova-copertine.js` */
 const fs = require('fs');
 const path = require('path');
@@ -91,6 +94,30 @@ const ok = (nome, cond, extra = '') => r.push(`${cond ? '  OK  ' : ' FALLITO '} 
   /* la pagina si rifa' dal generatore, non si cambia a mano */
   const { pagina } = require('./fai-le-copertine');
   ok('5. la pagina è quella che scrive test/fai-le-copertine.js (si rifà da lì, non si cambia a mano)', fs.readFileSync(path.join(RADICE, 'anteprime', 'copertine.html'), 'utf8') === pagina);
+  /* le sagome del Manifesto: il file che l'app scarica e la loro pagina si
+     rifanno da test/fai-le-sagome.js; il nome del file (con la versione:
+     cambiando le sagome cambia nome, e la service worker non tiene quello di
+     prima) e' lo stesso nell'app e nella service worker */
+  const S = require('./fai-le-sagome');
+  const fileDati = path.join(RADICE, 'dati', S.FILE_DATI);
+  ok('6. il file delle sagome e la loro pagina sono quelli che scrive test/fai-le-sagome.js', fs.existsSync(fileDati) && fs.readFileSync(fileDati, 'utf8') === S.json + '\n'
+    && fs.readFileSync(path.join(RADICE, 'anteprime', 'sagome.html'), 'utf8') === S.pagina);
+  const app = fs.readFileSync(path.join(RADICE, 'Index 2.1.html'), 'utf8'), sw = fs.readFileSync(path.join(RADICE, 'sw.js'), 'utf8');
+  ok('6. l\'app e la service worker chiedono quel file', app.includes(`const SAGOME_M_URL='dati/${S.FILE_DATI}'`) && new RegExp(`DATI_LIBRO = \\[[^\\]]*'${S.FILE_DATI.replace(/\./g, '\\.')}'`).test(sw));
+  const D = JSON.parse(S.json), LINGUE = ['it', 'en', 'es', 'fr', 'pt'];
+  const male = D.sagome.filter(s => !LINGUE.every(l => s.etichette && s.etichette[l]) || !s.forme || !s.forme.length || !D.coppie.some(c => c.id === s.coppia));
+  ok(`6. ${D.sagome.length} sagome, ognuna col nome in cinque lingue, le sue forme e una coppia di colori che c'è`, D.sagome.length >= 19 && !male.length, male.map(s => s.id).join(', '));
+  {
+    const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const e = [];
+    p.on('pageerror', x => e.push(x.message.split('\n')[0]));
+    p.on('console', m => { if (m.type() === 'error') e.push(m.text().slice(0, 160)); });
+    await p.goto(pathToFileURL(path.join(RADICE, 'anteprime', 'sagome.html')).href);
+    await p.evaluate(() => document.fonts.ready);
+    const n = await p.evaluate(() => ({ svg: document.querySelectorAll('svg').length, largo: document.scrollingElement.scrollWidth > innerWidth + 1 }));
+    ok('6. la pagina delle sagome si apre senza errori, con tutte le sagome, dentro lo schermo', !e.length && n.svg >= D.sagome.length && !n.largo, JSON.stringify(n) + ' ' + e.slice(0, 2).join(' | '));
+    await p.close();
+  }
   ok('nessun errore in pagina', !errori.length, errori.slice(0, 4).join(' | '));
   await browser.close();
   console.log(r.join('\n'));

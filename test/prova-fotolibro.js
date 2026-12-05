@@ -192,13 +192,15 @@ const disegno = (page, i, id = 1, extra = {}) => page.evaluate(async ([i, id, ex
     await p.waitForTimeout(300);
     const dopo = await p.evaluate(pid => libroDi(T()).pagine.find(x => x.id === pid).foto[0], pid);
     ok('3. toccando una foto si sceglie un\'altra foto dal foglio (quelle già nel libro sono segnate)', scegli.aperto && scegli.n >= 4 && scegli.gia >= 1 && dopo && dopo !== prima, JSON.stringify(scegli));
-    /* scrivere sulla pagina */
-    await p.fill('#lbpFrase', 'Che giornata, ragazzi!');
-    await p.fill('#lbpNota', 'Il ramen più buono del viaggio');
-    await p.fill('#lbpTitG', 'Kyoto di sera');
+    /* scrivere sulla pagina: le caselle di «Le scritte» (#lbs0, #lbs1…,
+       nell'ordine in cui la pagina le disegna) */
+    const casella = chiave => p.evaluate(c => '#lbs' + libroScritteOra.findIndex(x => x.chiave === c), chiave);
+    await p.fill(await casella('frase'), 'Che giornata, ragazzi!');
+    await p.fill(await casella('nota'), 'Il ramen più buono del viaggio');
+    await p.fill(await casella('titolo'), 'Kyoto di sera');
     await p.fill('#lbpBody .lbp-did >> nth=0', 'al tramonto');
     await p.waitForTimeout(900);
-    const scritto = await p.evaluate(pid => { const l = libroDi(T()), x = l.pagine.find(y => y.id === pid); return { frase: x.frase, nota: x.nota, titolo: x.titolo, did: Object.values(x.did || {}), auto: l.auto, svg: document.getElementById('lbpAnte').textContent }; }, pid);
+    const scritto = await p.evaluate(pid => { const l = libroDi(T()), x = l.pagine.find(y => y.id === pid), tt = x.testi || {}; return { frase: tt.frase, nota: tt.nota, titolo: tt.titolo, did: Object.values(x.did || {}), auto: l.auto, svg: document.getElementById('lbpAnte').textContent }; }, pid);
     ok('3. la frase a mano, il foglietto, il titolo e la didascalia si scrivono e si vedono subito sulla pagina',
       scritto.frase === 'Che giornata, ragazzi!' && scritto.nota === 'Il ramen più buono del viaggio' && scritto.titolo === 'Kyoto di sera' && scritto.did.includes('al tramonto')
       && /Che giornata/.test(scritto.svg) && /ramen/.test(scritto.svg) && /Kyoto di sera/.test(scritto.svg) && /al tramonto/.test(scritto.svg), JSON.stringify(scritto).slice(0, 160));
@@ -231,16 +233,16 @@ const disegno = (page, i, id = 1, extra = {}) => page.evaluate(async ([i, id, ex
     });
     ok('3. «Aggiungi una pagina» aggiunge il giorno che non ha ancora una pagina, al suo posto, e la apre', aggiunge.dopo === aggiunge.prima + 1 && aggiunge.aperta && !!aggiunge.giorno && aggiunge.posto > 0, JSON.stringify(aggiunge));
     /* la copertina */
-    const cop = await p.evaluate(async () => {
+    await p.evaluate(async () => {
       closeSheet('mLibroPagina'); const l = libroDi(T());
       await apriLibroPagina(l.pagine[0].id);
-      libroCopertinaCon(true); await new Promise(r => setTimeout(r, 300));
-      const conMappa = libroDi(T()).pagine[0].mappa;
-      libroScrivi('titolo', 'Il nostro Giappone'); libroScrivi('sotto', 'primavera 2026');
-      await new Promise(r => setTimeout(r, 400));
-      return { conMappa, ante: document.getElementById('lbpAnte').textContent, titolo: libroDi(T()).titolo };
+      libroStile('mappa'); await new Promise(r => setTimeout(r, 500));
     });
-    ok('3. la copertina: la mappa al posto della foto, il titolo e il sottotitolo scritti', cop.conMappa === true && cop.titolo === 'Il nostro Giappone' && /Il nostro Giappone/.test(cop.ante) && /primavera 2026/.test(cop.ante), JSON.stringify(cop).slice(0, 120));
+    await p.fill(await casella('titolo'), 'Il nostro Giappone');
+    await p.fill(await casella('frase'), 'primavera 2026');
+    await p.waitForTimeout(900);
+    const cop = await p.evaluate(() => { const l = libroDi(T()); return { stile: l.pagine[0].stile, ante: document.getElementById('lbpAnte').textContent, titolo: libroTitolo(T(), l) }; });
+    ok('3. la copertina: la Mappa d\'oro, il titolo e la frase scritti', cop.stile === 'mappa' && cop.titolo === 'Il nostro Giappone' && /Il nostro Giappone/.test(cop.ante) && /primavera 2026/.test(cop.ante), JSON.stringify(cop).slice(0, 120));
     const capo = await p.evaluate(async () => {
       closeSheet('mLibroPagina');
       libroDaCapo(); await new Promise(r => setTimeout(r, 200));
@@ -609,7 +611,8 @@ const disegno = (page, i, id = 1, extra = {}) => page.evaluate(async ([i, id, ex
       await apriLibro(1); const l = libroDi(T()), pg = l.pagine.find(x => x.tipo === 'giorno');
       pg.frase = 'Il percorso'; pg.nota = 'Il viaggio in numeri'; libroCambiato(T(), l);
       await apriLibroPagina(pg.id); traduciPagina();
-      return { frase: document.getElementById('lbpFrase').value, nota: document.getElementById('lbpNota').value, etichetta: document.querySelector('label[for="lbpFrase"]').textContent };
+      const id = c => 'lbs' + libroScritteOra.findIndex(x => x.chiave === c);
+      return { frase: document.getElementById(id('frase')).value, nota: document.getElementById(id('nota')).value, etichetta: document.querySelector(`label[for="${id('frase')}"]`).textContent };
     });
     ok('9. le parole scritte nella pagina restano come sono, anche con l\'app in un\'altra lingua', scritto.frase === 'Il percorso' && scritto.nota === 'Il viaggio in numeri' && scritto.etichetta === 'Handwritten line', JSON.stringify(scritto));
     await e.close();
