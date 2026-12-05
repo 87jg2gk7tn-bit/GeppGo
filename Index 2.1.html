@@ -15776,6 +15776,396 @@ const DIZIONARIO_FOTOLIBRO={
   }
 };
 Object.keys(DIZIONARIO_FOTOLIBRO).forEach(l=>Object.assign(DIZIONARIO[l],DIZIONARIO_FOTOLIBRO[l]));
+/* LE COPERTINE DEL FOTOLIBRO, LE SCRITTE CHE SI CAMBIANO E I CREDITI DELLE
+   FOTO (dicembre 2026). I nomi delle sagome (citta' e paesi) non stanno
+   qui: sono nomi di posti, nel loro file (dati/sagome-manifesto-1.json). */
+const DIZIONARIO_COPERTINE={
+  en:{
+    'Crediti delle foto':'Photo credits',
+    'Le foto dei posti vengono da Wikimedia Commons, con licenze libere. Nelle schede sono ritagliate: per questo «modificata».':'The photos of places come from Wikimedia Commons, under free licences. In the cards they’re cropped: that’s why “modified”.',
+    'Le foto non sono ancora arrivate: riprova fra poco.':'The photos haven’t arrived yet: try again in a moment.',
+    'modificata':'modified',
+    'Frase':'Tagline',
+    'Date':'Dates',
+    'Città sulla mappa: {1}':'City on the map: {1}',
+    'Il nord sulla rosa':'North on the compass rose',
+    'Quanti siete':'How many of you',
+    'Passeggero {1}':'Passenger {1}',
+    'Etichetta «{1}»':'Label “{1}”',
+    'Biglietto di viaggio':'Travel ticket',
+    'Da dove':'From where',
+    'A':'To',
+    'A dove':'To where',
+    'Partenza':'Departure',
+    'Data di partenza':'Departure date',
+    'Data di ritorno':'Return date',
+    'Passeggeri':'Passengers',
+    'Classe {1} · Posti {2}':'Class {1} · Seats {2}',
+    'amici':'friends',
+    'unica':'single',
+    'Classe e posti':'Class and seats',
+    'Quanti giorni':'How many days',
+    'Quante tappe':'How many stops',
+    'Timbro':'Stamp',
+    'Passaporto di viaggio':'Travel passport',
+    'Intestazione':'Heading',
+    'Timbro {1}: città':'Stamp {1}: city',
+    'Timbro {1}: date':'Stamp {1}: dates',
+    'Date della città: {1}':'Dates of the city: {1}',
+    'Le città sotto la mappa':'The cities under the map',
+    'La riga in cima':'The line at the top',
+    'Il numero: {1}':'The number: {1}',
+    'Sotto il numero: {1}':'Under the number: {1}',
+    'Con chi':'Who with',
+    'Adesivo':'Sticker',
+    'Il numero sul timbro':'The number on the stamp',
+    'La data sul timbro':'The date on the stamp',
+    'La parola sul timbro':'The word on the stamp',
+    'Umore del giorno':'Mood of the day',
+    'La parola sul biglietto':'The word on the ticket',
+    'Il foglietto delle tappe':'The note with the stops',
+    'Il titolo del foglietto':'The title of the note',
+    'Col piano gratuito questa copertina si stampa come {1}.':'On the free plan this cover prints as {1}.',
+    'Il viaggio non ha posti sulla mappa: questa copertina si stampa come {1}.':'The trip has no places on the map: this cover prints as {1}.',
+    'Lo stile della copertina':'Cover style',
+    'Sulla mappa, una foto per città: le più belle del viaggio.':'On the map, one photo per city: the best of the trip.',
+    'La foto':'The photo',
+    'Cambia la foto della copertina':'Change the cover photo',
+    'Scegli la foto della copertina':'Choose the cover photo',
+    'Dal libro':'From the book',
+    'Dal rullino':'From the camera roll',
+    'Ingrandisci':'Zoom',
+    'In orizzontale':'Horizontally',
+    'In verticale':'Vertically',
+    'Centra la foto':'Centre the photo',
+    'Si può anche trascinare la foto sull\'anteprima.':'You can also drag the photo on the preview.',
+    'Dove vanno le scritte':'Where the words go',
+    'In alto':'At the top',
+    'In basso':'At the bottom',
+    'Nessuna sagoma':'No silhouette',
+    'La sagoma':'The silhouette',
+    'scelta dall\'app':'chosen by the app',
+    'Cambia la sagoma':'Change the silhouette',
+    'I colori':'The colours',
+    'Ripristina: {1}':'Restore: {1}',
+    'Le scritte':'The words',
+    'Ogni scritta si può cambiare; «Ripristina» torna a quella dell\'app. Il viaggio non cambia.':'Every piece of text can be changed; “Restore” goes back to the app’s. The trip doesn’t change.',
+    'Questa foto è piccola per una stampa nitida a questa misura: circa {1} punti per pollice, ne servono {2}. Ingrandiscila meno o scegline un\'altra.':'This photo is small for a sharp print at this size: about {1} dots per inch, {2} are needed. Zoom in less or choose another one.',
+    'Questa foto non si è potuta leggere. Prova con un\'altra.':'This photo couldn’t be read. Try another one.',
+    'Le sagome non sono arrivate: controlla la rete e riprova.':'The silhouettes didn’t arrive: check your connection and try again.',
+    'Scelta dall\'app':'Chosen by the app',
+    'Del viaggio':'From the trip',
+    'Tutte le sagome':'All the silhouettes',
+    'giornata limpida':'clear day',
+    'giornata velata':'hazy day',
+    'giornata nebbiosa':'foggy day',
+    'giornata piovosa':'rainy day',
+    'giornata nevosa':'snowy day',
+    'giornata instabile':'changeable day',
+    'giornata tempestosa':'stormy day',
+    'giornata variabile':'mixed day',
+    'Vermiglio e blu notte':'Vermilion and midnight blue',
+    'Blu e terracotta':'Blue and terracotta',
+    'Oliva e terracotta':'Olive and terracotta',
+    'Blu notte e oro':'Midnight blue and gold',
+    'Petrolio e ocra':'Petrol and ochre',
+    'Bordeaux e blu':'Burgundy and blue',
+    'Mappa d\'oro':'Golden map',
+    'Passaporto':'Passport',
+    'Manifesto':'Poster',
+    'Questa copertina è del Premium':'This cover is part of Premium',
+    'Col piano gratuito le copertine sono la Mappa d\'oro e La tua foto. Con Premium anche il Biglietto, il Passaporto e il Manifesto, pagine senza limite, tutti i modelli e niente firma.':'On the free plan the covers are Golden map and Your photo. With Premium also Ticket, Passport and Poster, unlimited pages, all the layouts and no signature.'
+  },
+  es:{
+    'Crediti delle foto':'Créditos de las fotos',
+    'Le foto dei posti vengono da Wikimedia Commons, con licenze libere. Nelle schede sono ritagliate: per questo «modificata».':'Las fotos de los lugares vienen de Wikimedia Commons, con licencias libres. En las fichas están recortadas: por eso «modificada».',
+    'Le foto non sono ancora arrivate: riprova fra poco.':'Las fotos aún no han llegado: vuelve a intentarlo en un momento.',
+    'modificata':'modificada',
+    'Frase':'Frase',
+    'Date':'Fechas',
+    'Città sulla mappa: {1}':'Ciudad en el mapa: {1}',
+    'Il nord sulla rosa':'El norte en la rosa de los vientos',
+    'Quanti siete':'Cuántos sois',
+    'Passeggero {1}':'Pasajero {1}',
+    'Etichetta «{1}»':'Etiqueta «{1}»',
+    'Biglietto di viaggio':'Billete de viaje',
+    'Da dove':'Desde dónde',
+    'A':'A',
+    'A dove':'Hacia dónde',
+    'Partenza':'Salida',
+    'Data di partenza':'Fecha de salida',
+    'Data di ritorno':'Fecha de regreso',
+    'Passeggeri':'Pasajeros',
+    'Classe {1} · Posti {2}':'Clase {1} · Plazas {2}',
+    'amici':'amigos',
+    'unica':'única',
+    'Classe e posti':'Clase y plazas',
+    'Quanti giorni':'Cuántos días',
+    'Quante tappe':'Cuántas etapas',
+    'Timbro':'Sello',
+    'Passaporto di viaggio':'Pasaporte de viaje',
+    'Intestazione':'Encabezado',
+    'Timbro {1}: città':'Sello {1}: ciudad',
+    'Timbro {1}: date':'Sello {1}: fechas',
+    'Date della città: {1}':'Fechas de la ciudad: {1}',
+    'Le città sotto la mappa':'Las ciudades bajo el mapa',
+    'La riga in cima':'La línea de arriba',
+    'Il numero: {1}':'El número: {1}',
+    'Sotto il numero: {1}':'Bajo el número: {1}',
+    'Con chi':'Con quién',
+    'Adesivo':'Pegatina',
+    'Il numero sul timbro':'El número del sello',
+    'La data sul timbro':'La fecha del sello',
+    'La parola sul timbro':'La palabra del sello',
+    'Umore del giorno':'Ánimo del día',
+    'La parola sul biglietto':'La palabra del billete',
+    'Il foglietto delle tappe':'La nota de las etapas',
+    'Il titolo del foglietto':'El título de la nota',
+    'Col piano gratuito questa copertina si stampa come {1}.':'Con el plan gratuito esta portada se imprime como {1}.',
+    'Il viaggio non ha posti sulla mappa: questa copertina si stampa come {1}.':'El viaje no tiene lugares en el mapa: esta portada se imprime como {1}.',
+    'Lo stile della copertina':'Estilo de la portada',
+    'Sulla mappa, una foto per città: le più belle del viaggio.':'En el mapa, una foto por ciudad: las más bonitas del viaje.',
+    'La foto':'La foto',
+    'Cambia la foto della copertina':'Cambiar la foto de la portada',
+    'Scegli la foto della copertina':'Elegir la foto de la portada',
+    'Dal libro':'Del libro',
+    'Dal rullino':'Del carrete',
+    'Ingrandisci':'Ampliar',
+    'In orizzontale':'En horizontal',
+    'In verticale':'En vertical',
+    'Centra la foto':'Centrar la foto',
+    'Si può anche trascinare la foto sull\'anteprima.':'También puedes arrastrar la foto en la vista previa.',
+    'Dove vanno le scritte':'Dónde van los textos',
+    'In alto':'Arriba',
+    'In basso':'Abajo',
+    'Nessuna sagoma':'Ninguna silueta',
+    'La sagoma':'La silueta',
+    'scelta dall\'app':'elegida por la app',
+    'Cambia la sagoma':'Cambiar la silueta',
+    'I colori':'Los colores',
+    'Ripristina: {1}':'Restaurar: {1}',
+    'Le scritte':'Los textos',
+    'Ogni scritta si può cambiare; «Ripristina» torna a quella dell\'app. Il viaggio non cambia.':'Cada texto se puede cambiar; «Restaurar» vuelve al de la app. El viaje no cambia.',
+    'Questa foto è piccola per una stampa nitida a questa misura: circa {1} punti per pollice, ne servono {2}. Ingrandiscila meno o scegline un\'altra.':'Esta foto es pequeña para una impresión nítida a este tamaño: unos {1} puntos por pulgada, hacen falta {2}. Amplíala menos o elige otra.',
+    'Questa foto non si è potuta leggere. Prova con un\'altra.':'No se ha podido leer esta foto. Prueba con otra.',
+    'Le sagome non sono arrivate: controlla la rete e riprova.':'Las siluetas no han llegado: comprueba la conexión y vuelve a intentarlo.',
+    'Scelta dall\'app':'Elegida por la app',
+    'Del viaggio':'Del viaje',
+    'Tutte le sagome':'Todas las siluetas',
+    'giornata limpida':'día despejado',
+    'giornata velata':'día velado',
+    'giornata nebbiosa':'día de niebla',
+    'giornata piovosa':'día lluvioso',
+    'giornata nevosa':'día de nieve',
+    'giornata instabile':'día inestable',
+    'giornata tempestosa':'día tormentoso',
+    'giornata variabile':'día variable',
+    'Vermiglio e blu notte':'Bermellón y azul noche',
+    'Blu e terracotta':'Azul y terracota',
+    'Oliva e terracotta':'Oliva y terracota',
+    'Blu notte e oro':'Azul noche y oro',
+    'Petrolio e ocra':'Petróleo y ocre',
+    'Bordeaux e blu':'Burdeos y azul',
+    'Mappa d\'oro':'Mapa dorado',
+    'Passaporto':'Pasaporte',
+    'Manifesto':'Cartel',
+    'Questa copertina è del Premium':'Esta portada es de Premium',
+    'Col piano gratuito le copertine sono la Mappa d\'oro e La tua foto. Con Premium anche il Biglietto, il Passaporto e il Manifesto, pagine senza limite, tutti i modelli e niente firma.':'Con el plan gratuito las portadas son Mapa dorado y Tu foto. Con Premium también el Billete, el Pasaporte y el Cartel, páginas sin límite, todos los modelos y sin firma.'
+  },
+  fr:{
+    'Crediti delle foto':'Crédits des photos',
+    'Le foto dei posti vengono da Wikimedia Commons, con licenze libere. Nelle schede sono ritagliate: per questo «modificata».':'Les photos des lieux viennent de Wikimedia Commons, sous licence libre. Dans les fiches, elles sont recadrées : d’où « modifiée ».',
+    'Le foto non sono ancora arrivate: riprova fra poco.':'Les photos ne sont pas encore arrivées : réessaie dans un instant.',
+    'modificata':'modifiée',
+    'Frase':'Phrase',
+    'Date':'Dates',
+    'Città sulla mappa: {1}':'Ville sur la carte : {1}',
+    'Il nord sulla rosa':'Le nord sur la rose des vents',
+    'Quanti siete':'Combien vous êtes',
+    'Passeggero {1}':'Passager {1}',
+    'Etichetta «{1}»':'Étiquette « {1} »',
+    'Biglietto di viaggio':'Billet de voyage',
+    'Da dove':'D’où',
+    'A':'À',
+    'A dove':'Vers où',
+    'Partenza':'Départ',
+    'Data di partenza':'Date de départ',
+    'Data di ritorno':'Date de retour',
+    'Passeggeri':'Passagers',
+    'Classe {1} · Posti {2}':'Classe {1} · Places {2}',
+    'amici':'amis',
+    'unica':'unique',
+    'Classe e posti':'Classe et places',
+    'Quanti giorni':'Combien de jours',
+    'Quante tappe':'Combien d’étapes',
+    'Timbro':'Tampon',
+    'Passaporto di viaggio':'Passeport de voyage',
+    'Intestazione':'En-tête',
+    'Timbro {1}: città':'Tampon {1} : ville',
+    'Timbro {1}: date':'Tampon {1} : dates',
+    'Date della città: {1}':'Dates de la ville : {1}',
+    'Le città sotto la mappa':'Les villes sous la carte',
+    'La riga in cima':'La ligne du haut',
+    'Il numero: {1}':'Le nombre : {1}',
+    'Sotto il numero: {1}':'Sous le nombre : {1}',
+    'Con chi':'Avec qui',
+    'Adesivo':'Autocollant',
+    'Il numero sul timbro':'Le nombre sur le tampon',
+    'La data sul timbro':'La date sur le tampon',
+    'La parola sul timbro':'Le mot sur le tampon',
+    'Umore del giorno':'Humeur du jour',
+    'La parola sul biglietto':'Le mot sur le billet',
+    'Il foglietto delle tappe':'Le papier des étapes',
+    'Il titolo del foglietto':'Le titre du papier',
+    'Col piano gratuito questa copertina si stampa come {1}.':'Avec l’offre gratuite, cette couverture s’imprime comme {1}.',
+    'Il viaggio non ha posti sulla mappa: questa copertina si stampa come {1}.':'Le voyage n’a aucun lieu sur la carte : cette couverture s’imprime comme {1}.',
+    'Lo stile della copertina':'Style de la couverture',
+    'Sulla mappa, una foto per città: le più belle del viaggio.':'Sur la carte, une photo par ville : les plus belles du voyage.',
+    'La foto':'La photo',
+    'Cambia la foto della copertina':'Changer la photo de couverture',
+    'Scegli la foto della copertina':'Choisir la photo de couverture',
+    'Dal libro':'Depuis le livre',
+    'Dal rullino':'Depuis la pellicule',
+    'Ingrandisci':'Agrandir',
+    'In orizzontale':'À l’horizontale',
+    'In verticale':'À la verticale',
+    'Centra la foto':'Centrer la photo',
+    'Si può anche trascinare la foto sull\'anteprima.':'Tu peux aussi faire glisser la photo sur l’aperçu.',
+    'Dove vanno le scritte':'Où vont les textes',
+    'In alto':'En haut',
+    'In basso':'En bas',
+    'Nessuna sagoma':'Aucune silhouette',
+    'La sagoma':'La silhouette',
+    'scelta dall\'app':'choisie par l’app',
+    'Cambia la sagoma':'Changer la silhouette',
+    'I colori':'Les couleurs',
+    'Ripristina: {1}':'Restaurer : {1}',
+    'Le scritte':'Les textes',
+    'Ogni scritta si può cambiare; «Ripristina» torna a quella dell\'app. Il viaggio non cambia.':'Chaque texte peut être modifié ; « Restaurer » revient à celui de l’app. Le voyage ne change pas.',
+    'Questa foto è piccola per una stampa nitida a questa misura: circa {1} punti per pollice, ne servono {2}. Ingrandiscila meno o scegline un\'altra.':'Cette photo est petite pour une impression nette à cette taille : environ {1} points par pouce, il en faut {2}. Agrandis-la moins ou choisis-en une autre.',
+    'Questa foto non si è potuta leggere. Prova con un\'altra.':'Impossible de lire cette photo. Essaie avec une autre.',
+    'Le sagome non sono arrivate: controlla la rete e riprova.':'Les silhouettes ne sont pas arrivées : vérifie la connexion et réessaie.',
+    'Scelta dall\'app':'Choisie par l’app',
+    'Del viaggio':'Du voyage',
+    'Tutte le sagome':'Toutes les silhouettes',
+    'giornata limpida':'journée limpide',
+    'giornata velata':'journée voilée',
+    'giornata nebbiosa':'journée brumeuse',
+    'giornata piovosa':'journée pluvieuse',
+    'giornata nevosa':'journée neigeuse',
+    'giornata instabile':'journée instable',
+    'giornata tempestosa':'journée orageuse',
+    'giornata variabile':'journée variable',
+    'Vermiglio e blu notte':'Vermillon et bleu nuit',
+    'Blu e terracotta':'Bleu et terre cuite',
+    'Oliva e terracotta':'Olive et terre cuite',
+    'Blu notte e oro':'Bleu nuit et or',
+    'Petrolio e ocra':'Bleu pétrole et ocre',
+    'Bordeaux e blu':'Bordeaux et bleu',
+    'Mappa d\'oro':'Carte dorée',
+    'Passaporto':'Passeport',
+    'Manifesto':'Affiche',
+    'Questa copertina è del Premium':'Cette couverture fait partie de Premium',
+    'Col piano gratuito le copertine sono la Mappa d\'oro e La tua foto. Con Premium anche il Biglietto, il Passaporto e il Manifesto, pagine senza limite, tutti i modelli e niente firma.':'Avec l’offre gratuite, les couvertures sont Carte dorée et Ta photo. Avec Premium, aussi le Billet, le Passeport et l’Affiche, des pages sans limite, toutes les mises en page et pas de signature.'
+  },
+  pt:{
+    'Crediti delle foto':'Créditos das fotos',
+    'Le foto dei posti vengono da Wikimedia Commons, con licenze libere. Nelle schede sono ritagliate: per questo «modificata».':'As fotos dos sítios vêm da Wikimedia Commons, com licenças livres. Nos cartões estão recortadas: por isso «modificada».',
+    'Le foto non sono ancora arrivate: riprova fra poco.':'As fotos ainda não chegaram: tenta de novo daqui a pouco.',
+    'modificata':'modificada',
+    'Frase':'Frase',
+    'Date':'Datas',
+    'Città sulla mappa: {1}':'Cidade no mapa: {1}',
+    'Il nord sulla rosa':'O norte na rosa dos ventos',
+    'Quanti siete':'Quantos são',
+    'Passeggero {1}':'Passageiro {1}',
+    'Etichetta «{1}»':'Etiqueta «{1}»',
+    'Biglietto di viaggio':'Bilhete de viagem',
+    'Da dove':'De onde',
+    'A':'Para',
+    'A dove':'Para onde',
+    'Partenza':'Partida',
+    'Data di partenza':'Data de partida',
+    'Data di ritorno':'Data de regresso',
+    'Passeggeri':'Passageiros',
+    'Classe {1} · Posti {2}':'Classe {1} · Lugares {2}',
+    'amici':'amigos',
+    'unica':'única',
+    'Classe e posti':'Classe e lugares',
+    'Quanti giorni':'Quantos dias',
+    'Quante tappe':'Quantas etapas',
+    'Timbro':'Carimbo',
+    'Passaporto di viaggio':'Passaporte de viagem',
+    'Intestazione':'Cabeçalho',
+    'Timbro {1}: città':'Carimbo {1}: cidade',
+    'Timbro {1}: date':'Carimbo {1}: datas',
+    'Date della città: {1}':'Datas da cidade: {1}',
+    'Le città sotto la mappa':'As cidades por baixo do mapa',
+    'La riga in cima':'A linha de cima',
+    'Il numero: {1}':'O número: {1}',
+    'Sotto il numero: {1}':'Por baixo do número: {1}',
+    'Con chi':'Com quem',
+    'Adesivo':'Autocolante',
+    'Il numero sul timbro':'O número no carimbo',
+    'La data sul timbro':'A data no carimbo',
+    'La parola sul timbro':'A palavra no carimbo',
+    'Umore del giorno':'Humor do dia',
+    'La parola sul biglietto':'A palavra no bilhete',
+    'Il foglietto delle tappe':'O papel das etapas',
+    'Il titolo del foglietto':'O título do papel',
+    'Col piano gratuito questa copertina si stampa come {1}.':'Com o plano gratuito esta capa imprime-se como {1}.',
+    'Il viaggio non ha posti sulla mappa: questa copertina si stampa come {1}.':'A viagem não tem sítios no mapa: esta capa imprime-se como {1}.',
+    'Lo stile della copertina':'Estilo da capa',
+    'Sulla mappa, una foto per città: le più belle del viaggio.':'No mapa, uma foto por cidade: as mais bonitas da viagem.',
+    'La foto':'A foto',
+    'Cambia la foto della copertina':'Mudar a foto da capa',
+    'Scegli la foto della copertina':'Escolher a foto da capa',
+    'Dal libro':'Do livro',
+    'Dal rullino':'Do rolo da câmara',
+    'Ingrandisci':'Ampliar',
+    'In orizzontale':'Na horizontal',
+    'In verticale':'Na vertical',
+    'Centra la foto':'Centrar a foto',
+    'Si può anche trascinare la foto sull\'anteprima.':'Também podes arrastar a foto na pré-visualização.',
+    'Dove vanno le scritte':'Onde ficam os textos',
+    'In alto':'Em cima',
+    'In basso':'Em baixo',
+    'Nessuna sagoma':'Nenhuma silhueta',
+    'La sagoma':'A silhueta',
+    'scelta dall\'app':'escolhida pela app',
+    'Cambia la sagoma':'Mudar a silhueta',
+    'I colori':'As cores',
+    'Ripristina: {1}':'Restaurar: {1}',
+    'Le scritte':'Os textos',
+    'Ogni scritta si può cambiare; «Ripristina» torna a quella dell\'app. Il viaggio non cambia.':'Cada texto pode ser mudado; «Restaurar» volta ao da app. A viagem não muda.',
+    'Questa foto è piccola per una stampa nitida a questa misura: circa {1} punti per pollice, ne servono {2}. Ingrandiscila meno o scegline un\'altra.':'Esta foto é pequena para uma impressão nítida neste tamanho: cerca de {1} pontos por polegada, são precisos {2}. Amplia-a menos ou escolhe outra.',
+    'Questa foto non si è potuta leggere. Prova con un\'altra.':'Não foi possível ler esta foto. Experimenta outra.',
+    'Le sagome non sono arrivate: controlla la rete e riprova.':'As silhuetas não chegaram: verifica a ligação e tenta de novo.',
+    'Scelta dall\'app':'Escolhida pela app',
+    'Del viaggio':'Da viagem',
+    'Tutte le sagome':'Todas as silhuetas',
+    'giornata limpida':'dia limpo',
+    'giornata velata':'dia encoberto',
+    'giornata nebbiosa':'dia de nevoeiro',
+    'giornata piovosa':'dia chuvoso',
+    'giornata nevosa':'dia de neve',
+    'giornata instabile':'dia instável',
+    'giornata tempestosa':'dia de tempestade',
+    'giornata variabile':'dia variável',
+    'Vermiglio e blu notte':'Vermelhão e azul-noite',
+    'Blu e terracotta':'Azul e terracota',
+    'Oliva e terracotta':'Azeitona e terracota',
+    'Blu notte e oro':'Azul-noite e dourado',
+    'Petrolio e ocra':'Petróleo e ocre',
+    'Bordeaux e blu':'Bordô e azul',
+    'Mappa d\'oro':'Mapa dourado',
+    'Passaporto':'Passaporte',
+    'Manifesto':'Cartaz',
+    'Questa copertina è del Premium':'Esta capa é do Premium',
+    'Col piano gratuito le copertine sono la Mappa d\'oro e La tua foto. Con Premium anche il Biglietto, il Passaporto e il Manifesto, pagine senza limite, tutti i modelli e niente firma.':'Com o plano gratuito as capas são o Mapa dourado e A tua foto. Com Premium também o Bilhete, o Passaporte e o Cartaz, páginas sem limite, todos os modelos e sem assinatura.'
+  }
+};
+Object.keys(DIZIONARIO_COPERTINE).forEach(l=>Object.assign(DIZIONARIO[l],DIZIONARIO_COPERTINE[l]));
 
 /* Le frasi con un simbolo davanti valgono anche senza (Layout 1). I comandi
    hanno lasciato le emoji per le icone a linea (vedi ico): «🗺️ Tutto il
@@ -20881,7 +21271,7 @@ function apriCreditiFoto(dove){
   openSheet('mCreditiFoto');
 }
 function fotoCreditoHtml(c,modificata){
-  const a=c.a?(c.p?`<a href="${esc(c.p)}" target="_blank" rel="noopener">${esc(tv('foto di {1}',c.a))}</a>`:esc(tv('foto di {1}',c.a))):(c.p?`<a href="${esc(c.p)}" target="_blank" rel="noopener">${esc(tv('Wikimedia Commons'))}</a>`:'');
+  const a=c.a?(c.p?`<a href="${esc(c.p)}" target="_blank" rel="noopener">${esc(tv('foto di {1}',c.a))}</a>`:esc(tv('foto di {1}',c.a))):(c.p?`<a href="${esc(c.p)}" target="_blank" rel="noopener" translate="no">Wikimedia Commons</a>`:'');
   const l=c.n?(c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.n)}</a>`:esc(c.n)):'';
   return [a,l,modificata?esc(tv('modificata')):''].filter(Boolean).join(' · ');
 }
@@ -21295,7 +21685,7 @@ const MAPPA_APP=`COM'E' FATTA GEPPGO, per le domande sull'app stessa:
 - Il primo avvio: tre schermate di presentazione (il viaggio giorno per giorno, il gruppo in un'app, i conti in ogni valuta), che si scorrono col dito o con "Avanti", si saltano con "Salta" e non tornano piu'. Chi apre l'app da un invito non le vede e va dritto al suo invito. Poi la schermata di accesso, con tre tasti grandi: "Crea un account", "Accedi" e "Prova senza account". Con l'account i viaggi sono su tutti i propri dispositivi e si condividono con gli amici; senza, restano solo su quel telefono. Per registrarsi si scrivono email, password e conferma e basta un tocco su "Crea account"; se serve confermare l'email l'app lo dice ("Ti abbiamo mandato un'email: apri il link per confermare, poi torna qui") e poi si entra con "Accedi".
 - La posizione: all'apertura l'app non la chiede mai. La chiede la prima volta che si usa una cosa che ne ha bisogno ("Cosa cerchi qui intorno?", "A raccolta", il GPS con gli avvisi vicino alle tappe e il "dove sono" sulla mappa): prima un foglio dice a cosa serve, con "Continua" e "Non ora", e solo dopo "Continua" il telefono chiede il permesso. Chi l'aveva gia' data non vede niente di nuovo. Senza posizione la home resta piena: citta' e meteo vengono dalla destinazione del viaggio. Se il permesso e' stato negato, si riattiva dalle impostazioni del telefono.
 - Home: si chiama "Oggi" (ridisegnata come le anteprime approvate). In cima il CIELO del posto, col tempo che fa e l'ora di la', e sopra il cielo la riga "GIORNO 2 DI 6", il nome della citta' grande, la frase del tempo ("sera limpida") e la riga "alba alle 6:24 · 3 in viaggio" coi tondi delle persone; a destra la luna o il sole e la temperatura ("22° · Meteo ›"), che apre il meteo. In alto a destra "Tutto il viaggio". Il cielo sfuma nella MAPPA DELLA GIORNATA, a tutta larghezza e un po' inclinata: le tappe del giorno sono tondi con la foto del posto (o il colore e l'icona del tipo), il bordo bianco e il numero; la prossima tappa e' piu' grande, d'oro; il letto e' l'albergo; il percorso e' tratteggiato in oro (a puntini a piedi) coi cartellini del mezzo e dei minuti. LA MAPPA SI MUOVE CON DUE DITA: con un dito si scorre la pagina (lo dice la mappa stessa, se ci si prova); sul computer si ingrandisce con Ctrl (o ⌘) e la rotellina. Il tondo col mirino, a destra sulla mappa sopra le schede, mostra dove sei. "Tutto il viaggio" allarga la stessa mappa alle citta' di tutto il viaggio, unite in oro, con quella di oggi evidenziata ("Kyoto · sei qui"); il tasto diventa "Torna a oggi". La mappa con tutte le tappe di tutti i giorni sta nel Programma e nella scheda del viaggio. Sul fondo della mappa c'e' la FILA DELLE SCHEDE-FOTO delle tappe, un po' storte e sovrapposte, con l'ora e il nome sulla foto; si scorre col dito. La scheda piu' a sinistra e' quella "in mano": il suo segnaposto si accende, e toccando un segnaposto la fila va alla sua scheda. In fondo alla fila c'e' il cartellino dell'albergo di stanotte ("STANOTTE"), che apre gli alberghi. Toccando una scheda-foto si apre la SCHEDA DEL POSTO di quella tappa. Su qualche scheda c'e' un adesivo scritto a mano: "da non perdere" sulle tappe essenziali, "prenotato" su quelle col biglietto o la prenotazione fatta, e accanto alla frase del tempo "primo giorno!" o "ultimo giorno!"; mai piu' di tre. Sotto le schede c'e' il BIGLIETTO della tappa in mano, con lo strappo tratteggiato: dice se e' in corso, fra poco, piu' tardi, domani o gia' passata (era il riquadro "Fra poco" con l'anello), il nome, le note e quanto ci vuole a piedi da dove sei; dall'altra parte dello strappo l'ora cerchiata d'oro e "la scheda ›"; toccandolo si apre la scheda del posto. A viaggio finito il biglietto dice "Viaggio concluso" e porta al ricordo; sotto c'e' il foglietto "Fotolibro", che apre il libro del viaggio. Se la giornata e' vuota, al posto delle schede c'e' una stampa bianca, "Questa giornata è ancora vuota · Aggiungi la prima tappa". Prima del viaggio la Home mostra il primo giorno ("primo giorno!"), dopo il viaggio l'ultimo. Senza nessun viaggio il cielo dice "Si parte?" coi tasti "Aggiungi viaggio", "Ho un codice", "Importa da Excel o CSV" e "Crea un fotolibro dalle tue foto". Di notte, col tema scuro, la mappa riempie tutto lo schermo e schede e biglietto ci stanno sopra, di vetro blu. Sugli schermi larghi (un iPad, un computer, l'interno dell'iPhone Duo) la Home ha due colonne, come il Programma: a sinistra il cielo con la citta', le schede e il biglietto; a destra la mappa, alta quanto lo schermo. Sotto il biglietto ci sono "La giornata" con "Aggiungi" accanto (per aggiungere una tappa a quel giorno) e la fila dei giorni (ven 7, sab 8, dom 9...): un tocco cambia la giornata mostrata, due tocchi sullo stesso giorno aprono il Programma su quel giorno. Sotto i giorni c'e' UN TASTO SOLO, "Cosa cerchi qui intorno?": si tocca e si apre l'elenco di quello che si puo' cercare intorno a dove sei, in quest'ordine - stazione dei treni, metropolitana (l'ENTRATA piu' vicina, non il centro della stazione), fermata del bus (con le linee che ci passano, quando la mappa le sa), bagno pubblico, area fumatori, bancomat, supermarket, farmacia, ristorante (con la cucina, quando la mappa la sa) e bar - nel senso di dove bere qualcosa di alcolico: cocktail bar, pub, birrerie; il bar della colazione non c'e'. Cercano col GPS sulla mappa di OpenStreetMap, allargando il giro finche' non trovano qualcosa. Se il servizio della mappa non risponde l'app RIPROVA DA SOLA su server diversi, senza chiedere niente. E se dopo qualche secondo la mappa non ha ancora trovato niente, parte da sola una RICERCA VELOCE su altri due servizi di OpenStreetMap (Photon e Nominatim): i suoi risultati compaiono subito con la scritta "Trovati con la ricerca veloce", e se poi la mappa risponde la sua lista, piu' ricca di dettagli (orari, se si paga), prende il loro posto. Se non risponde proprio nessuno, mostra L'ULTIMA RISPOSTA CHE AVEVA, dicendo di quando e' - e intanto continua a cercare da sola quella di adesso, che prende il suo posto appena arriva. Solo se non c'e' nemmeno quella dice che non ce l'ha fatta, e scrive cosa e' andato storto. Quello che salta fuori solo dal nome viene controllato: una "Stazione Carabinieri" o una "stazione di servizio" non sono la stazione dei treni e non vengono mostrate. QUANTO SI ALLARGANO dipende da cosa si cerca: stazione dei treni e metropolitana arrivano fino a VENTI CHILOMETRI, a scalini (1, 2, 3, 5, 10, 20 km), perche' se stai in un paese fuori citta' il metro sta in citta' ed e' quello che volevi sapere; il bus si ferma a dieci; bagni, aree fumatori e bancomat restano entro cinque, perche' un bagno a venti chilometri non serve a nessuno; supermarket, farmacie, ristoranti e bar arrivano fino a otto, e ristoranti e bar partono da un giro piu' stretto (500 metri) perche' in centro ce ne sono tanti. Ci si ferma al primo giro che trova qualcosa: in centro il primo basta. Per stazione, metro e bus ogni posto compare UNA volta sola: le tre entrate della stessa fermata del metro, i due lati della strada della stessa fermata del bus, la stazione segnata due volte diventano una riga, la piu' vicina. Bagni e bancomat no: due sportelli della stessa banca in due vie diverse sono due bancomat. Supermarket, farmacie, ristoranti e bar stanno in mezzo: lo stesso negozio segnato due volte (l'entrata e l'edificio) diventa una riga, ma due supermercati con lo stesso nome in due vie diverse restano due. Prima erano sei pillole separate in home: adesso no. "Cosa cerchi qui intorno?" sta da solo, largo quanto la riga. "A raccolta", "Bagagli", "Compagni", "Condividi" e "Viaggio" NON sono piu' in Home: stanno nel menu dei viaggi (le tre righine, o il nome del viaggio in alto), sotto il nome del viaggio aperto. I bagagli stanno li', e anche nella scheda del viaggio ("Bagagli"). In cima alla lista bagagli c'e' il tasto "Importa una lista": si tocca e si apre il riquadro dove incollare un elenco o allegare un PDF, che vengono divisi per categoria. Nei 7 giorni prima della partenza e il primo giorno del viaggio, sotto i giorni e la ricerca c'e' anche la scheda "Prepara la valigia": dice quante voci sono pronte (per esempio "12 su 30 pronte") e ha il tasto "Apri la lista"; si chiude con la X e torna il giorno dopo; dal secondo giorno del viaggio non c'e' piu'. "Condividi" c'e' anche di fianco a ogni viaggio nell'elenco del Profilo e dentro la scheda del viaggio. Le cose che governano il viaggio (concludere, rinominare, i giorni, i consigli, il ripristino) stanno nella scheda del viaggio, che si apre dal menu dei viaggi col tasto "Viaggio", toccando il titolo in cima al Programma, oppure dal Profilo toccando il viaggio; in Home la riga in cima ("GIORNO 2 DI 6") e il nome della citta' aprono il Programma su quel giorno, e aprono la scheda del viaggio solo se il viaggio non ha ancora giorni. Nella scheda ci sono anche "Il ricordo" (anche a viaggio in corso), "Diario PDF", "PDF dell'itinerario" e "Calendario che si aggiorna" (per i viaggi nel cloud; senza account al suo posto c'e' "Esporta nel calendario"), e accanto a "Il ricordo" c'e' "Fotolibro". Accanto a "La giornata" c'e' "Aggiungi", per aggiungere una tappa a quel giorno. In un viaggio che non ha ancora giorni, in Home c'e' anche "Su misura": l'assistente prepara l'itinerario.
-- LA SCHEDA DEL POSTO: una scheda sola, uguale da dovunque la si apra - toccando una scheda-foto o il biglietto in Home, una tappa nel Programma, un risultato di Scopri, "Apri la scheda" sotto il risultato di Identifica, un luogo salvato o "Nel programma". Ha preso il posto del menu della tappa (Info, Note, Apri il Programma, Naviga, Biglietto, Modifica attività) e del foglio "Luogo": quelle voci stanno tutte qui. In cima la foto grande del posto col bordo di carta strappata (senza foto, il colore e l'icona del tipo), il tipo e la zona, il nome enorme; il tasto "‹" in alto a sinistra torna dove si era ("Oggi", "Programma", "Scopri"...). Sotto il nome una frase scritta a mano: la descrizione breve di Wikipedia nella lingua dell'app, o se manca quella dell'assistente. Per una tappa: la riga col giorno, l'ora, la durata e con chi (un tocco apre il Programma su quel giorno), e il tasto d'oro "Naviga" (apre Apple Maps o Google Maps col mezzo del tratto); per un posto che non e' ancora nel programma il tasto d'oro e' "+ Aggiungi al programma": con un tocco lo mette nel giorno che stai guardando (o oggi), al primo orario libero dopo l'ultima tappa, e il tasto dice dov'e' finito, con "Cambia" per spostarlo. I biglietti collegati alla tappa hanno la forma di biglietto: toccandoli si apre il biglietto grande col codice. Poi i FOGLIETTI scritti a mano con lo scotch: gli orari di quel giorno (da OpenStreetMap), la prenotazione ("da prenotare", "prenotato"), l'indirizzo (breve: via e numero, quartiere, citta'; un tocco sul foglietto lo mostra completo, un altro lo riaccorcia), il sito, il telefono, e LE NOTE della tappa, ognuna su un foglietto: toccandolo si scrive o si cambia la nota ("Scrivi una nota" se non ce n'e'). La riga in corsivo d'oro "Ti piacerà perché…" la scrive l'assistente una volta sola per posto e la tiene nel viaggio (la vedono anche i compagni); se l'assistente non c'e', o i consigli del viaggio sono spenti, non compare. "Un po' di storia" viene da Wikipedia ("continua" e "Leggi su Wikipedia"). Le altre foto del posto vengono da Wikimedia Commons, con "foto di …" scritto a mano e i crediti sotto. In fondo la cartina ferma col posto e da dove ci si arriva (la tappa prima o l'albergo), la distanza e i minuti, e "Come ci arrivi" col mezzo da scegliere (a piedi, in bici, in macchina, in treno, in metro, in bus, o "non necessario"). Le altre azioni hanno la loro voce: "Modifica", "Sposta" (giorno e ora in un foglio piccolo; la durata resta quella) e "Aggiungi biglietto" (il biglietto nasce gia' attaccato alla tappa); per un posto fuori programma "Naviga" e "Salva tra i luoghi" (il foglio completo, con viaggio, giorno e ora). "Elimina la tappa" e' rosso, in fondo e staccato. Le foto si scaricano alla misura dello schermo e solo quando ci si arriva; una foto piccola non si ingrandisce: la copertina si fa piu' bassa, o resta il colore del tipo. Check-in e check-out mostrano solo la foto dell'albergo (se no il colore e il letto), mai mappe o stemmi. Il nome in cima e' senza l'indirizzo, anche se la tappa lo ha nel nome (il nome salvato resta intero, in "Modifica").
+- LA SCHEDA DEL POSTO: una scheda sola, uguale da dovunque la si apra - toccando una scheda-foto o il biglietto in Home, una tappa nel Programma, un risultato di Scopri, "Apri la scheda" sotto il risultato di Identifica, un luogo salvato o "Nel programma". Ha preso il posto del menu della tappa (Info, Note, Apri il Programma, Naviga, Biglietto, Modifica attività) e del foglio "Luogo": quelle voci stanno tutte qui. In cima la foto grande del posto col bordo di carta strappata (senza foto, il colore e l'icona del tipo), il tipo e la zona, il nome enorme; il tasto "‹" in alto a sinistra torna dove si era ("Oggi", "Programma", "Scopri"...). Sotto il nome una frase scritta a mano: la descrizione breve di Wikipedia nella lingua dell'app, o se manca quella dell'assistente. Per una tappa: la riga col giorno, l'ora, la durata e con chi (un tocco apre il Programma su quel giorno), e il tasto d'oro "Naviga" (apre Apple Maps o Google Maps col mezzo del tratto); per un posto che non e' ancora nel programma il tasto d'oro e' "+ Aggiungi al programma": con un tocco lo mette nel giorno che stai guardando (o oggi), al primo orario libero dopo l'ultima tappa, e il tasto dice dov'e' finito, con "Cambia" per spostarlo. I biglietti collegati alla tappa hanno la forma di biglietto: toccandoli si apre il biglietto grande col codice. Poi i FOGLIETTI scritti a mano con lo scotch: gli orari di quel giorno (da OpenStreetMap), la prenotazione ("da prenotare", "prenotato"), l'indirizzo (breve: via e numero, quartiere, citta'; un tocco sul foglietto lo mostra completo, un altro lo riaccorcia), il sito, il telefono, e LE NOTE della tappa, ognuna su un foglietto: toccandolo si scrive o si cambia la nota ("Scrivi una nota" se non ce n'e'). La riga in corsivo d'oro "Ti piacerà perché…" la scrive l'assistente una volta sola per posto e la tiene nel viaggio (la vedono anche i compagni); se l'assistente non c'e', o i consigli del viaggio sono spenti, non compare. "Un po' di storia" viene da Wikipedia ("continua" e "Leggi su Wikipedia"). Le altre foto del posto vengono da Wikimedia Commons, con "foto di …" scritto a mano e i crediti sotto. Le foto dei posti sono solo quelle di Wikimedia con una licenza libera (CC0, pubblico dominio, CC BY, CC BY-SA): le altre non si mostrano, e al loro posto c'e' il colore del tipo di tappa. I crediti dicono chi ha fatto la foto, la licenza, il collegamento alla pagina del file e "modificata" (nell'app sono ritagliate); in Oggi e in Scopri c'e' la riga "Crediti delle foto" in fondo. In fondo la cartina ferma col posto e da dove ci si arriva (la tappa prima o l'albergo), la distanza e i minuti, e "Come ci arrivi" col mezzo da scegliere (a piedi, in bici, in macchina, in treno, in metro, in bus, o "non necessario"). Le altre azioni hanno la loro voce: "Modifica", "Sposta" (giorno e ora in un foglio piccolo; la durata resta quella) e "Aggiungi biglietto" (il biglietto nasce gia' attaccato alla tappa); per un posto fuori programma "Naviga" e "Salva tra i luoghi" (il foglio completo, con viaggio, giorno e ora). "Elimina la tappa" e' rosso, in fondo e staccato. Le foto si scaricano alla misura dello schermo e solo quando ci si arriva; una foto piccola non si ingrandisce: la copertina si fa piu' bassa, o resta il colore del tipo. Check-in e check-out mostrano solo la foto dell'albergo (se no il colore e il letto), mai mappe o stemmi. Il nome in cima e' senza l'indirizzo, anche se la tappa lo ha nel nome (il nome salvato resta intero, in "Modifica").
 - Programma: la giornata ora per ora (si chiamava Time Table). In cima, grande, c'e' la data del giorno che stai guardando; sotto la striscia dei giorni, dove un tocco cambia giorno. Sulla mappa della giornata c'e' "Tutto il viaggio ›", che apre la mappa di tutto il viaggio (nei giorni senza mappa, una riga al suo posto). Sopra la griglia ci sono QUATTRO tasti, due righe da due: le due cose che si fanno camminando, "Naviga la giornata" (apre il navigatore col giro di tutto il giorno, dalla prima tappa all'ultima e le altre come soste; sta solo qui, non in home) e "Chiedi all'assistente" (una chat su quella giornata, dove "PDF" allega un PDF), e sotto le due che si usano mentre il viaggio si costruisce, "Ordina il giro" (rimette in fila con l'IA le tappe che ci sono gia') e "Autopilota" (gli incolli un elenco di posti e li mette lui in orario). "Costruisci la giornata" non c'e' piu'. Se la giornata e' oggi, una riga color mattone attraversa la griglia all'ora che e' adesso, e si sposta da sola. Tutto quello che si AGGIUNGE a una giornata sta dietro il tasto "Aggiungi", in basso a destra, che apre un menu con cinque voci: "Nuova attività" (da scrivere), "Attività salvata" (pesca dai luoghi salvati che non sono ancora in nessuna giornata, con gli essenziali in cima), "Rientro in hotel", "Foto" e "Importa lista". Le tappe si spostano tenendole premute, e si allungano tirando il bordo di sotto (o con due dita, allargandole sul riquadro). Se lo spostamento o l'allungamento viene male, il tasto "Annulla" rimette gli orari com'erano: compare in basso a sinistra, dalla parte opposta a "Aggiungi", solo subito dopo una modifica e per qualche secondo, poi se ne va. Vale per l'ultima modifica fatta, e si azzera cambiando giorno. Il giorno si cambia anche scorrendo col dito sulla giornata: la prima volta che si apre il Programma, sotto i giorni, una riga lo dice ("Scorri con un dito ← → per cambiare giorno"), e poi non torna. Fra una tappa e l'altra c'e' la striscia del tratto: tempo e distanza, e l'icona del mezzo da toccare per cambiarlo (e' piccola, ma risponde anche un po' intorno). I mezzi sono sei: a piedi, in bici, in macchina, in treno, in metro e in bus. A piedi, in bici e in macchina il tempo e' quello vero sulle strade, calcolato da un servizio di percorsi e tenuto nel telefono (si vede anche senza rete); finche' non arriva, e coi mezzi pubblici sempre, il tempo e' una stima e ha davanti il segno "≈". La stima dei mezzi pubblici conta anche i minuti per arrivare alla fermata, aspettare e uscire. Il navigatore di GeppGo dentro l'app non c'e' piu': ogni tasto per farsi portare apre Apple Maps o Google Maps col mezzo del tratto (in bici Apple Maps apre il percorso a piedi). Quale dei due si sceglie nel Profilo, sotto Impostazioni; chi aveva scelto il navigatore di GeppGo, al primo percorso sceglie fra i due. Sugli schermi larghi (un iPad, un computer, l'interno dell'iPhone Duo) il Programma ha due colonne: le tappe della giornata a sinistra e la mappa grande a destra, che resta ferma mentre la giornata scorre; i giorni stanno sopra tutte e due. Li' toccando una tappa la si vede accesa sulla mappa (il segnaposto diventa scuro con l'anello d'oro, e la mappa ci va), e un altro tocco - o "Apri" nella scheda del segnaposto - apre la sua scheda del posto; toccando un segnaposto si accende la sua tappa, e la giornata scorre fin li'. I giorni affiancati in orizzontale non ci sono piu': al loro posto c'e' la mappa, e un altro giorno si apre toccandolo in cima.
 - Scopri: in cima la riga "Identifica" (si fotografa un monumento o un edificio e l'app dice cos'e', un po' di storia e se serve prenotare; da li' si torna con "Scopri"), poi tre schede. "Cerca" per trovare posti e salvarli, "Assistente" (questa: si puo' scrivere, incollare un itinerario o allegare un PDF col tasto "PDF"), "Importa" che a sua volta ha "Posti da un reel", "Su misura" (farsi costruire l'itinerario; c'e' anche in Home nei viaggi senza giorni e come spunta nel foglio "Nuovo viaggio") e "Prenotazione" (c'e' anche in Prenotazioni › Biglietti, "Prenotazione dalla mail"). In "Cerca", sotto la ricerca, c'e' l'interruttore "Consigli nei dintorni": acceso, l'app propone posti in linea con quelli salvati e avvisa quando ci si passa vicino (e' lo stesso di "Consigli attivi/off" nella scheda del viaggio).
 - "Prenotazione" e' il lettore delle mail di conferma: si incolla il testo della mail (o le arriva da solo col tasto Condividi del telefono) e ne ricava tipo, nome, luoghi, date, orari, codice di prenotazione e totale. Riconosce voli, treni, autobus, traghetti, alloggi, noleggio auto, ristoranti e attivita', e legge le mail scritte in italiano, inglese, spagnolo, francese e portoghese - la mail arriva nella lingua del sito su cui hai prenotato, non nella tua. Se nella mail ci sono andata E ritorno le trova tutte e due e si aggiungono una per volta. Gate, terminal, binario, carrozza e posto finiscono nelle note dell'attivita'. Tutto questo succede dentro il telefono: il testo della prenotazione non viene mandato a nessuno.
@@ -21305,7 +21695,7 @@ const MAPPA_APP=`COM'E' FATTA GEPPGO, per le domande sull'app stessa:
 - Meteo: si apre toccando "22° · Meteo ›" in cima alla Home, a destra sotto la luna o il sole. Scende una tendina dall'alto: prima il giorno che la Home stava mostrando, con le ore una per una, poi tutti gli altri giorni del viaggio - toccandone uno si passa a quello. Le previsioni sono prese sul posto dove sta il grosso delle tappe di quella giornata - non c'e' niente da dire e niente da toccare, lo capisce da solo. Il posto scelto si legge sotto la data nel Programma. Coprono sedici giorni: piu' in la' il riquadro dice fra quanto arriveranno. TUTTI GLI ORARI DEL METEO SONO ORARI DEL POSTO, non del telefono: sul giorno che li' e' oggi il riquadro dice se e' giorno o notte e che ora e' la' ("E' notte - a Tokyo sono le 02:00"), nella fila delle ore la casella "adesso" e' l'ora del posto e le ore prima dell'alba e dopo il tramonto sono disegnate col buio. IL CIELO DISEGNATO SEGUE L'ORA DI ADESSO NEL POSTO SU QUALUNQUE GIORNATA, anche una che deve ancora arrivare: se a Parigi sono le due di notte, il cielo e' notturno anche guardando le previsioni di venerdi'. L'ora del posto NON viene mai dall'orologio del telefono: se la previsione non porta il fuso - perche' e' stata salvata prima - si ricava dalla longitudine del posto, che e' la sua ora solare (ogni quindici gradi un'ora). Cosi' funziona in tutto il mondo anche prima che la previsione si riscarichi. L'orario scritto a parole invece compare solo col fuso vero, perche' la stima puo' sbagliare di un'ora dove il fuso politico non segue il sole. Il tempo che fa - pioggia, nuvole, neve - resta invece quello della giornata che si sta guardando. Anche la frase sotto il nome della citta' ("notte limpida", "mattina piovosa") prende l'ora dal posto. Il fuso lo dice il servizio del meteo insieme alle previsioni; se per qualche motivo non arriva, l'app non scrive che ora e' li' invece di indovinarla.
 - Le foto del diario: da "Aggiungi" nel Programma si aggiunge una foto alla giornata. Restano sul telefono E vanno nel cloud, cosi' cambiando telefono non si perdono; se non c'e' rete partono da sole appena torna. Le vedono SOLO le persone di quel viaggio: non esiste nessuna bacheca pubblica e gli indirizzi con cui si scaricano durano un'ora. Nella striscia del giorno si vede una copia piccola e leggera: la foto vera si scarica quando la si apre, quindi la prima volta puo' metterci un attimo a diventare nitida, e dopo resta sul telefono. Chi la salva nel rullino la salva sempre intera, nella qualita' con cui e' stata caricata. Toccando una foto si legge chi l'ha messa e quando, si puo' eliminare (la propria sempre; quella di un altro solo se sei admin del viaggio) e c'e' "Segnala questa foto" per avvisare chi gestisce GeppGo. In Profilo, sotto "Segnalazioni e contatti", c'e' l'indirizzo per scrivere.
 - Il ricordo del viaggio: quando si conclude un viaggio si apre da solo, e si apre quando si vuole dalla scheda del viaggio col tasto "Il ricordo", anche a viaggio in corso (coi numeri fin li'); per un viaggio concluso, dal Profilo toccando il viaggio e poi "Il ricordo del viaggio". Dentro ci sono i numeri (giorni, tappe, persone, chilometri, luoghi, spesa e spesa a testa), dove e' andata di piu' la spesa, il giorno piu' pieno, e una cartolina da mandare a chi non c'era, col filo delle tappe disegnato. Si puo' scegliere di metterci quattro foto del viaggio. La cartolina si disegna sul telefono e la manda la persona col tasto Condividi del suo telefono: GeppGo non pubblica nessuna pagina del viaggio e il racconto NON contiene il codice d'invito.
-- Il fotolibro: il libro del viaggio con le foto, da sfogliare nell'app e da stampare con una tipografia o un servizio di stampa online qualsiasi. Si apre dal menu dei viaggi ("Fotolibro", sotto il nome del viaggio aperto), dalla scheda del viaggio ("Fotolibro", accanto a "Il ricordo"), in Oggi a viaggio finito (il foglietto "Fotolibro" sotto il biglietto "Viaggio concluso") e, per un viaggio concluso, dal Profilo toccando il viaggio. Ognuno fa il suo libro dello stesso viaggio. L'app lo impagina da sola: la copertina (titolo, date, citta', una foto grande o la mappa), "Il percorso" sulla mappa, una pagina per giorno (il timbro del giorno, la citta', le tappe, le foto con lo scotch o la carta strappata, una frase scritta a mano presa dalle note o dai nomi delle tappe), "Il viaggio in numeri" (giorni, tappe, km, compagni) e, se ci sono foto dei compagni o di Wikimedia, la pagina dei crediti. Nella sezione si tocca una pagina per cambiarla: il modello ("Una foto", "Due foto", "Foto e frase"; col Premium anche "Tre foto", "Quattro foto", "A tutta pagina", "La mappa del giorno" e "Sei foto"), le foto (un tocco per sceglierne un'altra), le didascalie, il titolo della pagina, la frase scritta a mano, il foglietto, il giorno, "Sposta prima" e "Sposta dopo", e in fondo, in rosso, "Togli la pagina"; la copertina ha titolo, sottotitolo, date e "Una foto" o "La mappa". "Aggiungi una pagina" aggiunge un giorno; "Rifai il libro da capo" (in rosso, in fondo) lo rimpagina com'era all'inizio. "Sfoglia il libro" lo apre con le pagine che girano (col dito, o coi tasti "Pagina prima" e "Pagina dopo"; sugli schermi larghi a due pagine). "Le foto" dice quali foto usa: le tue e, nei viaggi condivisi, quelle dei compagni (si tolgono persona per persona o foto per foto), le foto dei posti da Wikimedia per i giorni senza foto (facoltative, con l'autore nei crediti), e "Aggiungi le originali dal rullino" (le foto intere, che restano sul telefono). "Stampa" fa il PDF sul telefono: il formato (quadrato 20 × 20 cm, A4 verticale, orizzontale 28 × 21 cm), 3 mm di abbondanza, i caratteri dentro, le pagine pari o multiplo di 4 se la tipografia li vuole (le bianche prima dell'ultima), l'avviso se una foto stampata viene sotto i 300 punti per pollice; poi "Condividi o salva". Col piano gratuito fino a 20 pagine (la copertina non conta), i tre modelli di base e la firma "Creato con GeppGo" sull'ultima pagina; col Premium pagine senza limite, tutti i modelli e niente firma. Con l'account, "Condividi coi compagni" lo fa vedere alle persone del viaggio, e a nessun altro; in fondo alla sezione ci sono "I libri dei compagni" che l'hanno condiviso, e l'admin del viaggio puo' togliere un libro condiviso. Un fotolibro si fa anche senza aver organizzato il viaggio con GeppGo: "Crea un fotolibro dalle tue foto" (in Home quando non ci sono viaggi, e nel foglio "Nuovo viaggio") prende le foto dal rullino, le mette in ordine per giorno dalla data dello scatto, fa nascere il viaggio (gia' concluso) con le tappe dove le foto dicono dove sono state scattate, e impagina il libro; senza posizione i giorni vengono dalle date e i luoghi si scrivono a mano.
+- Il fotolibro: il libro del viaggio con le foto, da sfogliare nell'app e da stampare con una tipografia o un servizio di stampa online qualsiasi. Si apre dal menu dei viaggi ("Fotolibro", sotto il nome del viaggio aperto), dalla scheda del viaggio ("Fotolibro", accanto a "Il ricordo"), in Oggi a viaggio finito (il foglietto "Fotolibro" sotto il biglietto "Viaggio concluso") e, per un viaggio concluso, dal Profilo toccando il viaggio. Ognuno fa il suo libro dello stesso viaggio. L'app lo impagina da sola: la copertina (la "Mappa d'oro" se il viaggio ha posti sulla mappa, se no "La tua foto"), "Il percorso" sulla mappa, una pagina per giorno (il timbro del giorno, la citta', l'umore del giorno dal tempo che ha fatto, il biglietto con le tappe e le ore, le foto con lo scotch o la carta strappata, una frase scritta a mano presa dalle note o dai nomi delle tappe), "Il viaggio in numeri" (giorni, tappe, km, compagni) e, se ci sono foto dei compagni o di Wikimedia, la pagina dei crediti. Nella sezione si tocca una pagina per cambiarla: il modello ("Una foto", "Due foto", "Foto e frase"; col Premium anche "Tre foto", "Quattro foto", "A tutta pagina", "La mappa del giorno" e "Sei foto"), le foto (un tocco per sceglierne un'altra), le didascalie, il titolo della pagina, la frase scritta a mano, il foglietto, il giorno, "Sposta prima" e "Sposta dopo", e in fondo, in rosso, "Togli la pagina". Ogni pagina ha "Le scritte": ogni testo del libro si cambia (titolo, frase, date, persone, l'umore, le tappe, il timbro, la frase a mano, il foglietto, i numeri, le etichette), e "Ripristina" torna a quello dell'app; il viaggio non cambia e quello che scrivi non viene tradotto. La copertina ha cinque stili: "Mappa d'oro" (il paese disegnato, il percorso d'oro a curve e una foto tonda per citta') e "La tua foto" (una foto a tutta pagina, dal libro o "Dal rullino", che si inquadra trascinandola o coi cursori "Ingrandisci", "In orizzontale", "In verticale" e "Centra la foto"; le scritte "In alto" o "In basso" su una sfumatura scura calcolata perche' si leggano; l'avviso se la foto e' troppo piccola per i 300 punti per pollice) col piano gratuito; "Biglietto" (un biglietto di viaggio coi compagni come passeggeri), "Passaporto" (un timbro d'oro per citta' su fondo blu notte) e "Manifesto" (il nome a tutta pagina e la sagoma della meta: dodici citta' e sette paesi, scelta dall'app secondo il nome del libro e le notti, "Cambia la sagoma" per un'altra o nessuna, e "I colori" fra sei coppie) col Premium; col piano gratuito una copertina del Premium si stampa come Mappa d'oro. "Aggiungi una pagina" aggiunge un giorno; "Rifai il libro da capo" (in rosso, in fondo) lo rimpagina com'era all'inizio. "Sfoglia il libro" lo apre con le pagine che girano (col dito, o coi tasti "Pagina prima" e "Pagina dopo"; sugli schermi larghi a due pagine). "Le foto" dice quali foto usa: le tue e, nei viaggi condivisi, quelle dei compagni (si tolgono persona per persona o foto per foto), le foto dei posti da Wikimedia per i giorni senza foto (facoltative, solo quelle con una licenza libera, con autore, licenza, pagina del file e "modificata" nei crediti), e "Aggiungi le originali dal rullino" (le foto intere, che restano sul telefono). "Stampa" fa il PDF sul telefono: il formato (quadrato 20 × 20 cm, A4 verticale, orizzontale 28 × 21 cm), 3 mm di abbondanza, i caratteri dentro, le pagine pari o multiplo di 4 se la tipografia li vuole (le bianche prima dell'ultima), l'avviso se una foto stampata viene sotto i 300 punti per pollice; poi "Condividi o salva". Col piano gratuito fino a 20 pagine (la copertina non conta), i tre modelli di base e la firma "Creato con GeppGo" sull'ultima pagina; col Premium pagine senza limite, tutti i modelli e niente firma. Con l'account, "Condividi coi compagni" lo fa vedere alle persone del viaggio, e a nessun altro; in fondo alla sezione ci sono "I libri dei compagni" che l'hanno condiviso, e l'admin del viaggio puo' togliere un libro condiviso. Un fotolibro si fa anche senza aver organizzato il viaggio con GeppGo: "Crea un fotolibro dalle tue foto" (in Home quando non ci sono viaggi, e nel foglio "Nuovo viaggio") prende le foto dal rullino, le mette in ordine per giorno dalla data dello scatto, fa nascere il viaggio (gia' concluso) con le tappe dove le foto dicono dove sono state scattate, e impagina il libro; senza posizione i giorni vengono dalle date e i luoghi si scrivono a mano.
 - A raccolta: serve a chiamare i compagni quando bisogna ripartire e non ci si trova. Il tasto "A raccolta" sta nel menu dei viaggi (le tre righine, o il nome del viaggio in alto), sotto il nome del viaggio aperto: c'e' nei viaggi con almeno un'altra persona, e per chiamare bisogna essere admin di un viaggio condiviso (se manca qualcosa, toccandolo lo dice). Si tocca, si puo' scrivere due parole ("Si parte", "Si mangia"), e sui telefoni degli altri compare un avviso con il punto dove sei e il tasto "Portami li'", che apre il navigatore (Apple Maps o Google Maps). La posizione e' quella di chi chiama, presa in quel momento e mai piu' aggiornata: nessuno viene seguito. Dopo due ore la chiamata scade e non la vede piu' nessuno. Con l'app aperta la chiamata compare subito; con GeppGo in secondo piano arriva come notifica del telefono (se le notifiche sono attive) e toccandola si apre la chiamata. Ad app chiusa non arriva ancora: servira' l'app nativa.
 - Chi e' admin di un viaggio puo' togliere un compagno dalla scheda "Compagni di viaggio" (nel menu dei viaggi "Compagni"; la scritta rossa "Togli" accanto al nome; accanto c'e' anche "Rendi admin" o "Togli admin"): quella persona non vede piu' il viaggio ne' le foto. Un admin non puo' togliere un altro admin: prima gli si toglie il ruolo.
 - La lingua: in Profilo c'e' il menu con italiano, inglese, spagnolo, francese e portoghese. Se non la si sceglie, l'app segue quella del telefono: telefono in spagnolo, app in spagnolo. Le date, i numeri, le valute (dove va il simbolo, il separatore delle migliaia) e i plurali seguono la lingua scelta. Sotto il menu una riga dice quanto e' tradotto davvero. La privacy ("Come tratto i tuoi dati" in Profilo, e il link sotto "Crea account") si apre nella lingua dell'app: le versioni tradotte dicono in cima che, se c'e' un dubbio, vale il testo italiano, e hanno i link per passare alle altre lingue.
@@ -37859,7 +38249,7 @@ function libroImpagina(t,foto,{premium=false,wiki=false}={}){
     perData.get(vicino).push(...ff);perData.delete(k);
   });
   perData.forEach(ff=>ff.sort((a,b)=>(a.ts||0)-(b.ts||0)));
-  const wikiDi=d=>wiki?(d.activities||[]).map(a=>fotoTappa(t,a)).filter(Boolean).filter((u,i,a)=>a.indexOf(u)===i).map(u=>({wiki:u})):[];
+  const wikiDi=d=>wiki?(d.activities||[]).map(a=>fotoTappa(t,a)).filter(Boolean).filter((u,i,a)=>a.indexOf(u)===i&&libroWikiLibera(u,null)).map(u=>({wiki:u})):[];
   /* una riga per giorno che ha qualcosa da raccontare */
   let righe=giorni.map(d=>{
     const ff=perData.get(d.date)||[],w=ff.length<2?wikiDi(d).slice(0,2-ff.length):[];
@@ -38031,7 +38421,7 @@ function libroTondiDi(t,foto,{wiki=false}={}){
     const qui=(foto||[]).filter(f=>c.date.includes(f.date));
     const f=libroFotoCopertina(qui);
     if(f){out.push([c.nome,libroChiave(f)]);return;}
-    if(wiki)for(const d of (t.days||[]).filter(d=>c.date.includes(d.date))){const u=(d.activities||[]).map(a=>fotoTappa(t,a)).find(Boolean);if(u){out.push([c.nome,'w:'+u]);return;}}
+    if(wiki)for(const d of (t.days||[]).filter(d=>c.date.includes(d.date))){const u=(d.activities||[]).map(a=>fotoTappa(t,a)).find(x=>x&&libroWikiLibera(x,null));if(u){out.push([c.nome,'w:'+u]);return;}}
   });
   return out;
 }
@@ -38111,7 +38501,7 @@ function libroScrittaDi(ctx,pag){
    come scritte cambiate, finche' qualcuno non le riscrive o le ripristina. */
 function libroCopComuni(ctx,pag,S){
   const t=ctx.t||{},l=ctx.libro||{},pp=(t.participants||[]).map(p=>String(p.name||'').trim()).filter(Boolean);
-  const gente=pp.length>6?pp.slice(0,5).concat(tv('+{1}',pp.length-5)):pp;
+  const gente=pp.length>6?pp.slice(0,5).concat('+'+fmtNum(pp.length-5)):pp;
   return {
     titolo:()=>S('titolo',libroTitoloDi(t),tv('Titolo'),{vecchio:l.titolo||null}),
     frase:()=>S('frase',libroSottoDi(t),tv('Frase'),{lunga:true,vecchio:l.sotto||null}),
@@ -38272,7 +38662,7 @@ function libroCopBiglietto(ctx,pag,W,H,S,C){
   els.push(P.alto([libroEt(100,17,3.6,[periodo,inViaggio].filter(Boolean).join(' · '),COP.oroTesto,'middle',.24,190),libroTit(100,53,36,C.titolo(),COP.ink,'middle',184)]));
   const v=libroCopViaggio(t),cc=libroCopTappe(t),gg=(t.days||[]).length;
   const pp=(t.participants||[]).map(p=>String(p.name||'').trim()).filter(Boolean);
-  const nomi=(pp.length>6?pp.slice(0,5).concat(tv('+{1}',pp.length-5)):pp).map((n,i)=>S('passeggero:'+i,n,tv('Passeggero {1}',i+1)));
+  const nomi=(pp.length>6?pp.slice(0,5).concat('+'+fmtNum(pp.length-5)):pp).map((n,i)=>S('passeggero:'+i,n,tv('Passeggero {1}',i+1)));
   const et=(k,auto)=>S('et:'+k,auto,tv('Etichetta «{1}»',auto));
   const codice=[];let bx=146;
   for(const w of [.6,1.2,.5,.9,.5,1.4,.6,.5,1.1,.7,.5,1.3,.5,.8,1.2,.5,.7,.5,1.1,.6]){codice.push({k:'rett',x:bx,y:146,w,h:16,col:COP.ink});bx+=w+.9;}
@@ -38451,9 +38841,10 @@ function libroCopRottaGrande(tappe,colore,D,Hd,S){
    Diciannove sagome disegnate per GeppGo (test/fai-le-sagome.js: dodici
    citta' e sette paesi), in un file di dati dello stesso sito dell'app che
    arriva la prima volta che un libro ha la copertina Manifesto, e che la
-   service worker tiene (DATI_AL_MOMENTO). Si legge come i caratteri del
-   libro (leggiFile), che va anche da file:// nelle prove. */
-const SAGOME_M_URL='dati/sagome-manifesto.json';
+   service worker tiene coi caratteri del libro (DATI_LIBRO in sw.js: una
+   prova li confronta). Come i caratteri, un file rifatto cambia nome. Si
+   legge come loro (leggiFile), che va anche da file:// nelle prove. */
+const SAGOME_M_URL='dati/sagome-manifesto-1.json';
 let libroSagomeM=null,libroSagomeMP=null;
 function caricaSagomeManifesto(){
   if(libroSagomeM)return Promise.resolve(libroSagomeM);
@@ -38528,6 +38919,9 @@ function libroSagomaAuto(t,titolo){
   if(tappe.some(c=>altri.includes(paeseDi.get(c))&&libroCita(titolo,[c.nome])))return null;
   return paesi.find(x=>x.paese===pp[0][0])||null;
 }
+/* Il nome di una sagoma nella lingua dell'app: dal file delle sagome (e'
+   il nome di un posto, un dato, come quelli delle mappe). */
+function libroSagomaNome(sg){return sg?(sg.etichette&&sg.etichette[linguaScelta()])||sg.nome:'';}
 /* La sagoma della copertina: quella scelta («Cambia la sagoma»), nessuna,
    o quella della regola. */
 function libroSagomaDi(ctx,pag,titolo){
@@ -38742,7 +39136,7 @@ function libroDisegno(pag,ctx){
     const wk=ctx.crediti||[];
     if(wk.length){
       els.push(libroT('etichetta',S('et:wiki',tv('Foto da Wikimedia Commons'),tv('Etichetta «{1}»',tv('Foto da Wikimedia Commons'))),M,y,cw,5*s,{pt:6.8*s,min:5,max:1,col:LIBRO_COL.oroTesto,spazio:0.12,maiuscolo:true}));y+=6*s;
-      const r=libroT('testo',wk.map(c=>[c.autore||tv('autore sconosciuto'),c.licenza].filter(Boolean).join(', ')).join(' · '),M,y,cw,H-y-M-30*s,{pt:8*s,min:5.5,max:14,il:1.4,col:LIBRO_COL.inkSoft});els.push(r);y+=r.h+6*s;
+      const r=libroT('testo',wk.map(libroCreditoRiga).join('\n'),M,y,cw,H-y-M-30*s,{pt:8*s,min:5.5,max:24,il:1.4,col:LIBRO_COL.inkSoft});els.push(r);y+=r.h+6*s;
     }
     els.push(libroT('etichetta',S('et:mappe',tv('Le mappe'),tv('Etichetta «{1}»',tv('Le mappe'))),M,y,cw,5*s,{pt:6.8*s,min:5,max:1,col:LIBRO_COL.oroTesto,spazio:0.12,maiuscolo:true}));y+=6*s;
     els.push(libroT('testo',tv('Sagome dei paesi: Natural Earth, di pubblico dominio.'),M,y,cw,12*s,{pt:8.5*s,min:6,max:2,il:1.4,col:LIBRO_COL.inkSoft}));
@@ -39411,9 +39805,14 @@ function libroDi(t){return t&&app.libri?app.libri[t.id]||null:null;}
    compagni): le foto «degli altri» sono quelle non sue, e la firma e i
    modelli seguono il suo piano, scritto nel libro. */
 async function libroContesto(t,libro,{autore=null}={}){
+  /* prima le licenze delle foto dei posti che il libro usa: senza una
+     licenza buona e saputa non entrano (LE LICENZE DELLE FOTO DI WIKIMEDIA) */
+  const ww=[];((libro&&libro.pagine)||[]).forEach(p=>(p.foto||[]).concat((p.tondi||[]).map(x=>x[1])).forEach(k=>{if(k&&String(k).startsWith('w:')&&!fotoLicenza(String(k).slice(2))){const w=fotoWiki(String(k).slice(2));if(w)ww.push(w);}}));
+  if(ww.length)await fotoMisure(ww).catch(()=>{});
   const lista=await libroFotoDelViaggio(t.id),schede=new Map(),io=autore||myUid;
   lista.forEach(f=>{schede.set('l:'+f.id,f);if(f.cloudId)schede.set('c:'+f.cloudId,f);});
   const fuori=k=>{
+    if(k&&String(k).startsWith('w:')&&!libroWikiLibera(String(k).slice(2),libro))return true;
     if(!libro)return false;
     if(libro.fuori&&libro.fuori[k])return true;
     const f=schede.get(k);if(!f)return false;
@@ -39424,7 +39823,7 @@ async function libroContesto(t,libro,{autore=null}={}){
   const usate=libroFotoUsate(libro,ctx);
   ctx.quanteFoto=usate.length;
   ctx.autori=[...new Set(usate.map(k=>schede.get(k)).filter(f=>f&&f.chi&&f.chi!==io).map(f=>libroNomeDi(f.chi,t)))];
-  ctx.crediti=usate.filter(k=>k.startsWith('w:')).map(k=>((libro&&libro.crediti)||{})[k.slice(2)]||{autore:'',licenza:''});
+  ctx.crediti=usate.filter(k=>k.startsWith('w:')).map(k=>((libro&&libro.crediti)||{})[k.slice(2)]||Object.assign({autore:'',licenza:''},(c=>c?{autore:c.a,licenza:c.n,licenzaUrl:c.u,pagina:c.p}:{})(fotoLicenza(k.slice(2)))));
   return ctx;
 }
 /* Il nome di chi ha fatto una foto, per i crediti del libro. Le tue foto in
@@ -39445,6 +39844,9 @@ function libroFotoUsate(libro,ctx){
 async function libroPrepara(t,{rifai=false}={}){
   app.libri=app.libri||{};
   let l=libroDi(t);
+  /* le foto dei posti entrano solo con una licenza buona: si chiede prima
+     (una richiesta per cinquanta foto), poi si impagina */
+  if(l&&l.wiki){const ww=[];(t.days||[]).forEach(d=>(d.activities||[]).forEach(a=>{const u=fotoTappa(t,a),w=u&&fotoWiki(u);if(w&&!fotoLicenza(w))ww.push(w);}));if(ww.length)await fotoMisure(ww).catch(()=>{});}
   const lista=await libroFotoDelViaggio(t.id),premium=!!app.premium;
   /* l'impronta di quello da cui il libro nasce: le foto, i giorni, il
      piano, e quello che chi lo fa ha tenuto fuori */
@@ -39600,18 +40002,33 @@ let libroPdfBasse=null;
    e resta nel libro (libro.crediti), cosi' la pagina dei crediti si scrive
    anche senza rete. */
 async function libroCreditiWiki(t,libro){
-  const mancano=libroFotoUsate(libro,null).filter(k=>k.startsWith('w:')).map(k=>k.slice(2)).filter(u=>!(libro.crediti||{})[u]);
-  for(const u of mancano.slice(0,40)){
-    const w=fotoWiki(u);if(!w)continue;
-    let file=w.file;try{file=decodeURIComponent(file);}catch(e){}
-    const d=await jget(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent('File:'+file)}&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist%7CLicenseShortName&format=json&origin=*`);
-    const pg=d&&d.query&&d.query.pages&&Object.values(d.query.pages)[0],ii=pg&&pg.imageinfo&&pg.imageinfo[0];
-    if(!ii)continue;
-    const md=ii.extmetadata||{};
-    libro.crediti=libro.crediti||{};
-    libro.crediti[u]={autore:testoSemplice(md.Artist&&md.Artist.value).slice(0,60),licenza:testoSemplice(md.LicenseShortName&&md.LicenseShortName.value)};
-  }
-  if(mancano.length){app.libri[t.id]=libro;save();}
+  /* le licenze delle foto di Wikimedia del libro, chieste tutte insieme
+     (LE LICENZE DELLE FOTO DI WIKIMEDIA), e i crediti che restano nel libro:
+     chi l'ha fatta, la licenza col suo indirizzo, la pagina del file */
+  const uu=libroFotoUsate(libro,null).filter(k=>k.startsWith('w:')).map(k=>k.slice(2));
+  await fotoMisure(uu.map(fotoWiki).filter(Boolean)).catch(()=>{});
+  let cambiati=0;
+  uu.forEach(u=>{
+    const c=fotoLicenza(u);if(!c)return;
+    const nuovo={autore:c.a,licenza:c.n,licenzaUrl:c.u,pagina:c.p,ok:!!c.ok};
+    const vecchio=(libro.crediti||{})[u];
+    if(!vecchio||JSON.stringify(vecchio)!==JSON.stringify(nuovo)){libro.crediti=libro.crediti||{};libro.crediti[u]=nuovo;cambiati++;}
+  });
+  if(cambiati&&app.libri[t.id]===libro)save();
+}
+/* Una foto di Wikimedia si puo' mettere nel libro? Solo con una licenza
+   buona e saputa: dal giudizio sul telefono, o da quello scritto nel libro
+   (i libri dei compagni, senza rete). */
+function libroWikiLibera(u,libro){
+  const c=fotoLicenza(u);if(c)return !!c.ok;
+  const l=libro&&libro.crediti&&libro.crediti[u];
+  return !!(l&&l.ok===true);
+}
+/* Il credito di una foto di Wikimedia sulla carta: gli indirizzi senza
+   https://, «modificata» perche' nel libro le foto sono sempre ritagliate. */
+function libroCreditoRiga(c){
+  const via=u=>String(u||'').replace(/^https?:\/\//,'').replace(/\/$/,'');
+  return [c.autore||tv('autore sconosciuto'),c.licenza?(c.licenzaUrl?c.licenza+' ('+via(c.licenzaUrl)+')':c.licenza):'',via(c.pagina),tv('modificata')].filter(Boolean).join(', ');
 }
 
 /* ===== IL LIBRO E IL CLOUD =====
@@ -39937,9 +40354,9 @@ function libroCampiFoto(p,ctx){
    la coppia di colori. */
 function libroCampiManifesto(p,ctx){
   const D=libroSagomeM,sg=libroSagomaDi(ctx,p,libroTitolo(ctx.t,ctx.libro)),cp=libroCoppiaDi(p,sg);
-  const quale=p.sagoma==='nessuna'?tv('Nessuna sagoma'):sg?tv(sg.nome):tv('Nessuna sagoma');
+  const quale=p.sagoma==='nessuna'||!sg?esc(tv('Nessuna sagoma')):`<span translate="no">${esc(libroSagomaNome(sg))}</span>`;
   const coppie=((D&&D.coppie)||[LIBRO_COPPIA_BASE]).map(c=>{const on=c.id===cp.id;return `<button type="button" class="chip lbp-coppia${on?' on':''}" aria-pressed="${on}" onclick="libroCoppia('${c.id}')"><span class="lbp-pallini" aria-hidden="true"><i style="background:${c.nome}"></i><i style="background:${c.sagoma}"></i></span>${esc(tv(LIBRO_COPPIE_NOMI[c.id]||c.id))}</button>`;}).join('');
-  return `<div class="fg"><label id="lbpSagL">${esc(tv('La sagoma'))}</label><div class="lbp-sagoma" aria-labelledby="lbpSagL"><span>${esc(quale)}${!p.sagoma?` · ${esc(tv('scelta dall\'app'))}`:''}</span><button class="btn btn-secondario btn-compatto" onclick="apriLibroSagoma()">${esc(tv('Cambia la sagoma'))}</button></div></div>`+
+  return `<div class="fg"><label id="lbpSagL">${esc(tv('La sagoma'))}</label><div class="lbp-sagoma" aria-labelledby="lbpSagL"><span>${quale}${!p.sagoma?` · ${esc(tv('scelta dall\'app'))}`:''}</span><button class="btn btn-secondario btn-compatto" onclick="apriLibroSagoma()">${esc(tv('Cambia la sagoma'))}</button></div></div>`+
     `<div class="fg"><label id="lbpColL">${esc(tv('I colori'))}</label><div class="lbp-modelli" role="group" aria-labelledby="lbpColL">${coppie}</div></div>`;
 }
 const LIBRO_COPPIE_NOMI={vermiglio:'Vermiglio e blu notte',senna:'Blu e terracotta',oliva:'Oliva e terracotta',notte:'Blu notte e oro',petrolio:'Petrolio e ocra',bordeaux:'Bordeaux e blu'};
@@ -40130,10 +40547,10 @@ async function apriLibroSagoma(){
   const delViaggio=D.sagome.filter(x=>x.tipo==='citta'?tappe.some(c=>c.punto&&calcDist(+c.punto.lat,+c.punto.lng,x.lat,x.lng)<=30000):paesi.has(x.paese));
   const mini=sg=>`<svg viewBox="0 30 200 155" aria-hidden="true" focusable="false"><rect x="0" y="30" width="200" height="155" fill="${LIBRO_COL.pagina}"/>${sg?sg.forme.map(f=>`<path d="${esc(f.d)}" fill="${f.c==='-'?'none':({s:cp.sagoma,f:LIBRO_COL.pagina,o:LIBRO_COL.oro,n:cp.nome})[f.c]||cp.sagoma}"${f.t?` stroke="${({s:cp.sagoma,f:LIBRO_COL.pagina,o:LIBRO_COL.oro,n:cp.nome})[f.t.c]||LIBRO_COL.pagina}" stroke-width="${f.t.w}" stroke-linejoin="round"`:''}/>`).join(''):''}</svg>`;
   const scelta=p.sagoma||'';
-  const voce=(id,nome,sg)=>`<li><button type="button" class="lbs-voce${scelta===id?' on':''}" aria-pressed="${scelta===id}" onclick="libroSagomaScegli('${id}')">${mini(sg)}<span>${esc(nome)}</span></button></li>`;
-  let h=`<h3 class="lbc-g">${esc(tv('Scelta dall\'app'))}</h3><ul class="lbs-griglia">${voce('',auto?tv(auto.nome):tv('Nessuna sagoma'),auto)}</ul>`;
-  if(delViaggio.length)h+=`<h3 class="lbc-g">${esc(tv('Del viaggio'))}</h3><ul class="lbs-griglia">${delViaggio.map(x=>voce(x.id,tv(x.nome),x)).join('')}</ul>`;
-  h+=`<h3 class="lbc-g">${esc(tv('Tutte le sagome'))}</h3><ul class="lbs-griglia">${D.sagome.filter(x=>!delViaggio.includes(x)).map(x=>voce(x.id,tv(x.nome),x)).join('')}${voce('nessuna',tv('Nessuna sagoma'),null)}</ul>`;
+  const voce=(id,nome,sg)=>`<li><button type="button" class="lbs-voce${scelta===id?' on':''}" aria-pressed="${scelta===id}" onclick="libroSagomaScegli('${id}')">${mini(sg)}<span${sg?' translate="no"':''}>${esc(nome)}</span></button></li>`;
+  let h=`<h3 class="lbc-g">${esc(tv('Scelta dall\'app'))}</h3><ul class="lbs-griglia">${voce('',auto?libroSagomaNome(auto):tv('Nessuna sagoma'),auto)}</ul>`;
+  if(delViaggio.length)h+=`<h3 class="lbc-g">${esc(tv('Del viaggio'))}</h3><ul class="lbs-griglia">${delViaggio.map(x=>voce(x.id,libroSagomaNome(x),x)).join('')}</ul>`;
+  h+=`<h3 class="lbc-g">${esc(tv('Tutte le sagome'))}</h3><ul class="lbs-griglia">${D.sagome.filter(x=>!delViaggio.includes(x)).map(x=>voce(x.id,libroSagomaNome(x),x)).join('')}${voce('nessuna',tv('Nessuna sagoma'),null)}</ul>`;
   document.getElementById('lbsBody').innerHTML=h;
   openSheet('mLibroSagoma');
 }

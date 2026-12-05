@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* LE SAGOME DEL MANIFESTO (dicembre 2026): scrive dati/sagome-manifesto.json,
+/* LE SAGOME DEL MANIFESTO (dicembre 2026): scrive dati/sagome-manifesto-1.json,
    il file che l'app scarica la prima volta che un libro ha la copertina
    «Manifesto», e anteprime/sagome.html, dove si guardano tutte. Si rifanno da
    qui, mai a mano: node test/fai-le-sagome.js (la prova-copertine-libro
@@ -22,6 +22,11 @@
 const fs = require('fs');
 const path = require('path');
 const RADICE = path.join(__dirname, '..');
+/* Il nome ha il numero, come i caratteri del libro: la service worker lo
+   tiene anche dopo un aggiornamento dell'app (DATI_LIBRO in sw.js), quindi
+   se le sagome cambiano, il file cambia nome (-2, -3…) e con lui
+   SAGOME_M_URL nell'HTML e la lista di sw.js. */
+const FILE_DATI = 'sagome-manifesto-1.json';
 const { sagomaFuji, sagomaEiffel, sagomaColosseo, C } = require('./fai-le-copertine.js');
 
 const f = n => (Math.round(n * 10) / 10).toString();
@@ -298,6 +303,18 @@ const SAGOME = [
   ['cina', 'paese', 'Cina', ['cina', 'china', 'chine'], 'China', 35.86, 104.2, 'bordeaux', cina],
   ['india', 'paese', 'India', ['india', 'inde', 'índia'], 'India', 20.6, 78.96, 'petrolio', india]
 ];
+/* il nome della meta nelle lingue dell'app (it, en, es, fr, pt; il
+   portoghese del Portogallo): e' un nome di posto, un dato come quelli che
+   arrivano dalle mappe, non una frase dell'interfaccia */
+const ETICHETTE = {
+  parigi: ['Parigi', 'Paris', 'París', 'Paris', 'Paris'], roma: ['Roma', 'Rome', 'Roma', 'Rome', 'Roma'], londra: ['Londra', 'London', 'Londres', 'Londres', 'Londres'],
+  barcellona: ['Barcellona', 'Barcelona', 'Barcelona', 'Barcelone', 'Barcelona'], amsterdam: ['Amsterdam', 'Amsterdam', 'Ámsterdam', 'Amsterdam', 'Amesterdão'],
+  'new-york': ['New York', 'New York', 'Nueva York', 'New York', 'Nova Iorque'], firenze: ['Firenze', 'Florence', 'Florencia', 'Florence', 'Florença'],
+  venezia: ['Venezia', 'Venice', 'Venecia', 'Venise', 'Veneza'], atene: ['Atene', 'Athens', 'Atenas', 'Athènes', 'Atenas'], lisbona: ['Lisbona', 'Lisbon', 'Lisboa', 'Lisbonne', 'Lisboa'],
+  praga: ['Praga', 'Prague', 'Praga', 'Prague', 'Praga'], napoli: ['Napoli', 'Naples', 'Nápoles', 'Naples', 'Nápoles'], giappone: ['Giappone', 'Japan', 'Japón', 'Japon', 'Japão'],
+  egitto: ['Egitto', 'Egypt', 'Egipto', 'Égypte', 'Egito'], grecia: ['Grecia', 'Greece', 'Grecia', 'Grèce', 'Grécia'], islanda: ['Islanda', 'Iceland', 'Islandia', 'Islande', 'Islândia'],
+  'stati-uniti': ['Stati Uniti', 'United States', 'Estados Unidos', 'États-Unis', 'Estados Unidos'], cina: ['Cina', 'China', 'China', 'Chine', 'China'], india: ['India', 'India', 'India', 'Inde', 'Índia']
+};
 /* il punto piu' alto del disegno: l'app ci fa stare sotto il nome. Le
    curve si seguono (24 punti ciascuna), gli archi sono mezzi giri al
    massimo, piu' alti del loro raggio. */
@@ -329,7 +346,7 @@ function alto(forme) {
 const dati = {
   v: 1,
   coppie: COPPIE,
-  sagome: SAGOME.map(([id, tipo, nome, nomi, paese, lat, lng, coppia, disegna]) => { const forme = disegna(); return { id, tipo, nome, nomi: [...new Set(nomi)], paese, lat, lng, coppia, alto: alto(forme), forme }; })
+  sagome: SAGOME.map(([id, tipo, nome, nomi, paese, lat, lng, coppia, disegna]) => { const forme = disegna(), e = ETICHETTE[id]; return { id, tipo, nome, etichette: { it: e[0], en: e[1], es: e[2], fr: e[3], pt: e[4] }, nomi: [...new Set(nomi.concat(e.map(x => x.toLowerCase())))], paese, lat, lng, coppia, alto: alto(forme), forme }; })
 };
 const json = JSON.stringify(dati);
 
@@ -357,7 +374,7 @@ const pagina = `<!doctype html>
 <title>GeppGo · le sagome del Manifesto</title>
 <!--
   ANTEPRIMA, non e' l'app: le sagome della copertina «Manifesto» del
-  fotolibro, come stanno nel file dati/sagome-manifesto.json che l'app
+  fotolibro, come stanno nel file dati/${FILE_DATI} che l'app
   scarica quando serve. Si rifa' con node test/fai-le-sagome.js, mai a mano.
   Ogni sagoma e' nel riquadro della copertina (200 mm di larghezza, la base
   a 180 mm, qui la riga tratteggiata), nei colori della sua coppia.
@@ -397,7 +414,7 @@ ${schede}
 </body>
 </html>
 `;
-const DOVE_DATI = path.join(RADICE, 'dati', 'sagome-manifesto.json');
+const DOVE_DATI = path.join(RADICE, 'dati', FILE_DATI);
 const DOVE_PAGINA = path.join(RADICE, 'anteprime', 'sagome.html');
 if (require.main === module) {
   fs.mkdirSync(path.dirname(DOVE_DATI), { recursive: true });
@@ -405,4 +422,4 @@ if (require.main === module) {
   fs.writeFileSync(DOVE_PAGINA, pagina);
   console.log('scritte ' + path.relative(RADICE, DOVE_DATI) + ' (' + Math.round(json.length / 1024) + ' KB, ' + dati.sagome.length + ' sagome) e ' + path.relative(RADICE, DOVE_PAGINA));
 }
-module.exports = { dati, json, pagina };
+module.exports = { dati, json, pagina, FILE_DATI };
