@@ -674,7 +674,10 @@ const SPIA_AVVISI = permesso => {
       let visti = [], esito = false;
       try {
         visti = await percorri(page, passi);
-        esito = meta ? await aspetta(page, id => document.getElementById(id).classList.contains('active'), meta, 3000)
+        /* fino a 8 secondi, come le altre attese: la mappa del viaggio arriva
+           con MapLibre, e su GitHub con le parti che girano insieme 3 secondi
+           a volte non bastavano (si apriva dopo) */
+        esito = meta ? await aspetta(page, id => document.getElementById(id).classList.contains('active'), meta)
           : await aspetta(page, () => document.querySelector('#plan .og-palco.mondo') && document.getElementById('ogTutto').getAttribute('aria-pressed') === 'true', null, 3000);
       } catch (e) { visti.push('si ferma: ' + e.message.split('\n')[0]); }
       ok(`9. ${nome}: ${passi.length} ${passi.length === 1 ? 'tocco' : 'tocchi'}${limite > 2 ? ' (azione rara, dietro la scheda del viaggio: fino a 3)' : ''}, ogni voce con la scritta`, esito && passi.length <= limite && visti.length === passi.length && visti.every(v => /[a-zA-Zà-ú]/.test(v)), visti.join(' › '));

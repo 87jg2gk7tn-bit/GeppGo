@@ -2000,17 +2000,19 @@ PDF Poppler (`pdftoppm`, pacchetto poppler-utils: lo mette
 di un pacchetto nuovo riscarica anche SheetJS da cdn.sheetjs.com). Gli
 otto gruppi:
 
-1. Biglietto, Passaporto e Manifesto fatti dall'app accanto alle anteprime,
-   a quadretti di un millimetro (3 punti per mm, la media del quadretto:
-   il disegno delle lettere e la grana non contano): al massimo l'1,5% di
-   quadretti diversi (oggi 0–0,03%). La Mappa d'oro: titolo, frase, date,
-   persone e rosa dei venti come nell'anteprima (al 3%), il resto vicino
-   (al 15%: le foto sulle città, che nell'anteprima stavano a mano, le
-   sistema l'app);
+1. Biglietto, Passaporto e Manifesto fatti dall'app accanto alle anteprime:
+   le stesse scritte, lettera per lettera, e l'immagine a quadretti di 2 mm
+   (3 punti per mm, la media del quadretto: il disegno delle lettere, che
+   su GitHub è un po' diverso, e la grana non contano), al massimo l'1,5%
+   di quadretti diversi (qui 0%). La Mappa d'oro: le stesse scritte, e
+   titolo, frase, date, persone e rosa dei venti come nell'anteprima (al
+   3%), il resto vicino (al 15%: le foto sulle città, che nell'anteprima
+   stavano a mano, le sistema l'app). Se una copertina non va, la prova dice
+   anche dove (in mm);
 2. il PDF di ogni stile in ogni formato (20 × 20, A4, 28 × 21), disegnato
-   da Poppler, accanto alla copertina a schermo (al 2%); le scatole (3 mm
-   di abbondanza, il taglio), i caratteri dentro, nessun tratto sotto il
-   mezzo punto;
+   da Poppler, accanto alla copertina a schermo (al 2%, qui al massimo
+   0,3%); le scatole (3 mm di abbondanza, il taglio), i caratteri dentro,
+   nessun tratto sotto il mezzo punto;
 3. «La tua foto»: la foto dal libro, «Ingrandisci» e il dito, «In alto», la
    sfumatura (su una foto bianca l'oro chiaro a 4,5:1), l'avviso dei 300
    dpi (foto piccola, foto ingrandita troppo; quella che basta no);

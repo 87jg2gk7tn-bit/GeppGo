@@ -70,6 +70,7 @@ async function fotoCopertina(page, formato) {
     await libroRiempi(c, ctx, true);
     await Promise.all([...libroMeglioInCorso]);
     await Promise.all([...c.querySelectorAll('image')].map(im => new Promise(ok => { const u = im.getAttribute('href'); if (!u) return ok(); const i = new Image(); i.onload = i.onerror = ok; i.src = u; })));
+    await Promise.all([...document.fonts].filter(f => /^Libro /.test(f.family)).map(f => f.load().catch(() => {})));
     await document.fonts.ready;
   }, [svg, W * PX, H * PX]);
   await page.waitForTimeout(300);
@@ -80,7 +81,7 @@ async function fotoCopertina(page, formato) {
 async function fotoAnteprima(browser, id) {
   const p = await browser.newPage({ viewport: { width: 900, height: 900 } });
   await p.goto(pathToFileURL(path.join(RADICE, 'anteprime', 'copertine.html')).href);
-  await p.evaluate(() => document.fonts.ready);
+  await p.evaluate(async () => { await Promise.all([...document.fonts].map(f => f.load().catch(() => {}))); await document.fonts.ready; });
   await p.waitForTimeout(400);
   await p.evaluate(([id, w]) => { const f = document.querySelector('#' + id + ' figure'); f.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${w}px;z-index:9999;box-shadow:none`; }, [id, 200 * PX]);
   await p.waitForTimeout(200);
@@ -88,28 +89,41 @@ async function fotoAnteprima(browser, id) {
   await p.close();
   return png;
 }
-/* Due immagini a quadretti di blocco × blocco punti: la quota di quadretti
-   che differiscono piu' di soglia (su 255) in un colore. zone: dove guardare
-   (in punti), taglia: i punti da togliere in cima e a sinistra alla seconda
+/* Le scritte di una copertina dell'anteprima */
+async function testoAnteprima(browser, id) {
+  const p = await browser.newPage();
+  await p.goto(pathToFileURL(path.join(RADICE, 'anteprime', 'copertine.html')).href);
+  const t = await p.evaluate(id => document.querySelector('#' + id + ' figure svg').textContent, id);
+  await p.close();
+  return t;
+}
+/* Due immagini a quadretti di blocco × blocco punti (2 mm): la quota di
+   quadretti che differiscono piu' di soglia (su 255) in un colore, e dove
+   stanno (in mm), per capire cosa non va. Quadretti di 2 mm perche' il
+   disegno delle lettere cambia da macchina a macchina (su GitHub il bordo
+   delle lettere piccole e' un po' diverso, e a quadretti di 1 mm il
+   Passaporto arrivava al 2%): una scritta spostata, un colore sbagliato o un
+   pezzo che manca restano ben sopra. zone: dove guardare (in punti),
+   taglia: i punti da togliere in cima e a sinistra alla seconda
    (l'abbondanza del PDF). */
 let tela = null;
-async function confronta(browser, a, b, { taglia = 0, zone = null, blocco = 3, soglia = 40 } = {}) {
+async function confronta(browser, a, b, { taglia = 0, zone = null, blocco = 2 * PX, soglia = 40 } = {}) {
   if (!tela) tela = await browser.newPage();
-  return tela.evaluate(async ([a, b, taglia, zone, blocco, soglia]) => {
+  return tela.evaluate(async ([a, b, taglia, zone, blocco, soglia, pxmm]) => {
     const img = s => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = 'data:image/png;base64,' + s; });
     const A = await img(a), B = await img(b), w = A.width, h = A.height;
     const dati = (I, dx) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(I, dx, dx, w, h, 0, 0, w, h); return g.getImageData(0, 0, w, h).data; };
     const da = dati(A, 0), db = dati(B, taglia);
     const dentro = (x, y) => !zone || zone.some(([x0, y0, x1, y1]) => x >= x0 && x < x1 && y >= y0 && y < y1);
-    let n = 0, diversi = 0;
+    let n = 0, diversi = 0, box = null;
     for (let y = 0; y + blocco <= h; y += blocco) for (let x = 0; x + blocco <= w; x += blocco) {
       if (!dentro(x, y)) continue;
       let d = 0;
       for (let c = 0; c < 3; c++) { let sa = 0, sb = 0; for (let j = 0; j < blocco; j++) for (let i = 0; i < blocco; i++) { const o = ((y + j) * w + x + i) * 4 + c; sa += da[o]; sb += db[o]; } d = Math.max(d, Math.abs(sa - sb) / (blocco * blocco)); }
-      n++; if (d > soglia) diversi++;
+      n++; if (d > soglia) { diversi++; box = box ? [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x + blocco), Math.max(box[3], y + blocco)] : [x, y, x + blocco, y + blocco]; }
     }
-    return { quota: diversi / Math.max(1, n), n };
-  }, [a.toString('base64'), b.toString('base64'), taglia, zone, blocco, soglia]);
+    return { quota: diversi / Math.max(1, n), n, dove: box ? box.map(v => Math.round(v / pxmm)).join(',') + ' mm' : '' };
+  }, [a.toString('base64'), b.toString('base64'), taglia, zone, blocco, soglia, PX]);
 }
 async function pdfCopertina(page) {
   const b64 = await page.evaluate(async () => {
@@ -140,16 +154,22 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
     for (const stile of ['biglietto', 'passaporto', 'manifesto', 'mappa']) {
       await libroGiappone(page, { stile, chiavi });
       const app = await fotoCopertina(page, 'quadrato'), ante = await fotoAnteprima(browser, ANTE[stile]);
+      /* le scritte, lettera per lettera (senza spazi e maiuscole: il testo sul
+         cerchio l'app lo scrive lettera per lettera): nessuna in piu' o in meno */
+      const norm = x => x.toLowerCase().replace(/\s+/g, '');
+      const scrApp = norm(await page.evaluate(svg => { const d = document.createElement('div'); d.innerHTML = svg; return d.textContent; }, await svgCopertina(page)));
+      const scrAnte = norm(await testoAnteprima(browser, ANTE[stile]));
+      ok(`1. ${stile}: le stesse scritte dell'anteprima`, scrApp === scrAnte, scrApp === scrAnte ? '' : `app «${scrApp.slice(0, 80)}» · anteprima «${scrAnte.slice(0, 80)}»`);
       if (stile !== 'mappa') {
         const c = await confronta(browser, app, ante);
-        ok(`1. ${stile}: uguale all'anteprima (quadretti diversi ${(c.quota * 100).toFixed(2)}%)`, c.quota <= 0.015);
+        ok(`1. ${stile}: uguale all'anteprima (quadretti diversi ${(c.quota * 100).toFixed(2)}%)`, c.quota <= 0.015, c.dove);
       } else {
         /* il titolo, la frase e le date in alto a sinistra, le persone in
            basso, la rosa dei venti: dove li mette l'anteprima */
         const zone = [[0, 0, 160 * PX, 64 * PX], [0, 186 * PX, 120 * PX, 200 * PX], [172 * PX, 172 * PX, 200 * PX, 200 * PX]];
         const c = await confronta(browser, app, ante, { zone });
         const tutta = await confronta(browser, app, ante);
-        ok(`1. Mappa d'oro: titolo, frase, date, persone e rosa come nell'anteprima (${(c.quota * 100).toFixed(2)}%), e il resto vicino (${(tutta.quota * 100).toFixed(1)}%)`, c.quota <= 0.03 && tutta.quota <= 0.15);
+        ok(`1. Mappa d'oro: titolo, frase, date, persone e rosa come nell'anteprima (${(c.quota * 100).toFixed(2)}%), e il resto vicino (${(tutta.quota * 100).toFixed(1)}%)`, c.quota <= 0.03 && tutta.quota <= 0.15, c.dove);
       }
     }
     await page.close();
@@ -159,11 +179,13 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
     if (!haPoppler) { ok('2. manca pdftoppm (poppler-utils): il PDF non si puo\' guardare', false); return; }
     const { page, chiavi } = await apriG(browser);
     const fuori = [], scatole = [], sottili = [];
+    let piu = 0;
     for (const formato of Object.keys(FORMATI)) for (const stile of STILI) {
       await libroGiappone(page, { stile, formato, chiavi });
       const schermo = await fotoCopertina(page, formato), pdf = await pdfCopertina(page);
       const c = await confronta(browser, schermo, rasterizza(pdf), { taglia: 3 * PX });
-      if (c.quota > 0.02) fuori.push(`${stile} ${formato} ${(c.quota * 100).toFixed(2)}%`);
+      if (c.quota > 0.02) fuori.push(`${stile} ${formato} ${(c.quota * 100).toFixed(2)}% (${c.dove})`);
+      piu = Math.max(piu, c.quota);
       const L = leggiPdf(pdf), p0 = L.pagine[0], [W, H] = FORMATI[formato], pt = v => Math.round(v * 72 / 25.4);
       const m = p0.media.map(Math.round), t = p0.trim.map(Math.round);
       if (m[2] !== pt(W + 6) || m[3] !== pt(H + 6) || t[0] !== pt(3) || t[2] !== pt(W + 3) || !L.caratteri.length || L.caratteri.some(x => !x.incorporato && x.incorporato !== undefined)) scatole.push(`${stile} ${formato} ${JSON.stringify({ m, t, car: L.caratteri.length })}`);
@@ -182,7 +204,7 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
       });
       if (!(min >= 0.5 * 25.4 / 72 - 1e-6)) sottili.push(`${stile} ${formato} ${min.toFixed(3)} mm`);
     }
-    ok('2. il PDF disegnato da Poppler e\' la copertina a schermo, nei tre formati e nei cinque stili', !fuori.length, fuori.join(' · '));
+    ok(`2. il PDF disegnato da Poppler e' la copertina a schermo, nei tre formati e nei cinque stili (al massimo ${(piu * 100).toFixed(2)}% di quadretti diversi)`, !fuori.length, fuori.join(' · '));
     ok('2. ogni PDF ha 3 mm di abbondanza, il taglio segnato e i caratteri dentro', !scatole.length, scatole.slice(0, 3).join(' · '));
     ok('2. nessun tratto sotto il mezzo punto (0,18 mm)', !sottili.length, sottili.join(' · '));
     await page.close();

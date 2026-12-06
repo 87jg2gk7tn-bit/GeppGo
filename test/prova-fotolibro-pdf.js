@@ -329,6 +329,10 @@ const cambia = (page, fn, arg) => page.evaluate(async ([fn, arg]) => { const t =
       await semina(p, [{ giorno: 0, w: 2400, h: 1600 }, { giorno: 0, w: 1200, h: 1600 }, { giorno: 1 }]);
       const v = await p.evaluate(async () => {
         await apriLibro(1); await new Promise(r => setTimeout(r, 500));
+        /* la copertina (la Mappa d'oro) mette le foto tonde quando le ha lette
+           dal telefono: si aspetta che ci siano, fino a 8 secondi (su GitHub
+           WebKit ci mette piu' di mezzo secondo) */
+        for (let i = 0; i < 80 && !document.querySelector('#lbBody .lb-copertina image[href]'); i++) await new Promise(r => setTimeout(r, 100));
         const car = [...document.fonts].filter(f => /^Libro /.test(f.family) && f.status === 'loaded').length;
         const pagine = document.querySelectorAll('#lbBody svg.lb-pag').length, foto = !!document.querySelector('#lbBody .lb-copertina image[href]');
         await libroSfoglia(0); await new Promise(r => setTimeout(r, 600));
