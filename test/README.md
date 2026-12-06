@@ -2046,3 +2046,33 @@ dopo il passaggio al Premium (5, «Cambia la sagoma» non c'era).
 `prova-posto` 4 ha un Commons finto che risponde come quello vero (una
 pagina per file, col titolo, e la licenza): quello di prima rispondeva
 senza titolo, e con le licenze la copertina restava senza foto.
+
+### Il recupero della password e gli errori delle email (dicembre 2026)
+
+```sh
+node test/prova-recupero.js        # sei gruppi; o solo alcuni: node test/prova-recupero.js 1 4
+```
+
+supabase-js è quello vero, la stessa versione dell'app (dal pacchetto
+installato): legge le risposte e fa gli errori, con codice e stato, come sul
+telefono. Finto è il servizio (GoTrue), che risponde come quello vero, con
+l'intestazione della versione dell'API; il canale in tempo reale non si
+collega. I gruppi:
+
+1. ogni errore dell'invio ha la sua frase, nelle cinque lingue: servizio
+   email che non arriva all'indirizzo (`email_address_not_authorized`),
+   invio fallito, limite (un'ora), richiesta ripetuta (i secondi), troppe
+   richieste, email non valida, servizio giù, rete;
+2. in console resta il perché intero;
+3. un'email senza account non si distingue da un invio riuscito (anche con
+   `user_not_found`);
+4. il codice a 6 cifre: invio col ritorno all'indirizzo pubblico, verifica,
+   «Nuova password» obbligatorio, password salvata e uscita dagli altri
+   dispositivi, poi fuori e dentro con la password nuova;
+5. il link della mail: dentro, il foglio obbligatorio, la password salvata;
+6. il link d'accesso e la conferma della registrazione: gli stessi errori,
+   e l'email senza account come un invio riuscito.
+
+Controprova (6 dicembre): sul codice di prima 0 su 6 («Questa email non
+sembra valida» per il servizio email, «aspetta un minuto» per il limite di
+un'ora, un errore per l'email senza account nel link d'accesso).

@@ -152,6 +152,14 @@ quel file è la memoria.
   lei. I link delle email usano il flusso
   «implicit»: si aprono in Safari anche quando la richiesta parte dall'app
   sulla Home, quindi un flusso che pretende la stessa memoria (PKCE) non va.
+  Le email di accesso (recupero, link d'accesso, conferma) le spedisce
+  Supabase: col servizio di serie arrivano solo agli indirizzi del team del
+  progetto, due all'ora, quindi per chi usa l'app serve un servizio SMTP
+  collegato (`DA-FARE.md`). Gli errori dell'invio passano tutti da
+  `erroreEmail`, che legge codice e stato dell'errore (non il messaggio
+  inglese) e dice il perché senza dare la colpa a chi usa l'app; un'email
+  senza account risponde come un invio riuscito, per non dire chi ha un
+  account (`test/prova-recupero.js`).
 - **Le mappe** (novembre 2026): **MapLibre GL JS** (5.24.0, l'ultima che si
   carica con un `<script>`: dalla 6 è solo a moduli) con le mappe di base di
   **Esri** (ArcGIS Location Platform, account gratuito, permesso

@@ -16166,6 +16166,46 @@ const DIZIONARIO_COPERTINE={
   }
 };
 Object.keys(DIZIONARIO_COPERTINE).forEach(l=>Object.assign(DIZIONARIO[l],DIZIONARIO_COPERTINE[l]));
+/* Gli errori delle email di accesso (vedi GLI ERRORI DELLE EMAIL DI ACCESSO). */
+const DIZIONARIO_EMAIL={
+  en:{
+    'Senza rete non posso mandare l\'email: controlla la connessione e riprova.':'I can’t send the email without a connection: check your connection and try again.',
+    'Hai appena chiesto un\'email: riprova fra {1} secondo.':'You’ve just asked for an email: try again in {1} second.',
+    'Hai appena chiesto un\'email: riprova fra {1} secondi.':'You’ve just asked for an email: try again in {1} seconds.',
+    'Troppe richieste: riprova fra qualche minuto.':'Too many requests: try again in a few minutes.',
+    'Troppe richieste: riprova fra un\'ora.':'Too many requests: try again in an hour.',
+    'Per ora le email di GeppGo non riescono ad arrivare a questo indirizzo. Non dipende da te né dalla tua email: riprova più tardi.':'For now, GeppGo emails can’t reach this address. It’s not you or your email: try again later.',
+    'Il servizio non risponde: riprova fra qualche minuto.':'The service isn’t responding: try again in a few minutes.'
+  },
+  es:{
+    'Senza rete non posso mandare l\'email: controlla la connessione e riprova.':'Sin conexión no puedo enviar el correo: revisa la conexión y vuelve a intentarlo.',
+    'Hai appena chiesto un\'email: riprova fra {1} secondo.':'Acabas de pedir un correo: vuelve a intentarlo dentro de {1} segundo.',
+    'Hai appena chiesto un\'email: riprova fra {1} secondi.':'Acabas de pedir un correo: vuelve a intentarlo dentro de {1} segundos.',
+    'Troppe richieste: riprova fra qualche minuto.':'Demasiadas solicitudes: vuelve a intentarlo dentro de unos minutos.',
+    'Troppe richieste: riprova fra un\'ora.':'Demasiadas solicitudes: vuelve a intentarlo dentro de una hora.',
+    'Per ora le email di GeppGo non riescono ad arrivare a questo indirizzo. Non dipende da te né dalla tua email: riprova più tardi.':'Por ahora los correos de GeppGo no consiguen llegar a esta dirección. No depende de ti ni de tu correo: vuelve a intentarlo más tarde.',
+    'Il servizio non risponde: riprova fra qualche minuto.':'El servicio no responde: vuelve a intentarlo dentro de unos minutos.'
+  },
+  fr:{
+    'Senza rete non posso mandare l\'email: controlla la connessione e riprova.':'Sans réseau je ne peux pas envoyer l’e-mail : vérifie la connexion et réessaie.',
+    'Hai appena chiesto un\'email: riprova fra {1} secondo.':'Tu viens de demander un e-mail : réessaie dans {1} seconde.',
+    'Hai appena chiesto un\'email: riprova fra {1} secondi.':'Tu viens de demander un e-mail : réessaie dans {1} secondes.',
+    'Troppe richieste: riprova fra qualche minuto.':'Trop de demandes : réessaie dans quelques minutes.',
+    'Troppe richieste: riprova fra un\'ora.':'Trop de demandes : réessaie dans une heure.',
+    'Per ora le email di GeppGo non riescono ad arrivare a questo indirizzo. Non dipende da te né dalla tua email: riprova più tardi.':'Pour l’instant, les e-mails de GeppGo n’arrivent pas à cette adresse. Ça ne vient ni de toi ni de ton e-mail : réessaie plus tard.',
+    'Il servizio non risponde: riprova fra qualche minuto.':'Le service ne répond pas : réessaie dans quelques minutes.'
+  },
+  pt:{
+    'Senza rete non posso mandare l\'email: controlla la connessione e riprova.':'Sem rede não consigo enviar o e-mail: verifica a ligação e tenta outra vez.',
+    'Hai appena chiesto un\'email: riprova fra {1} secondo.':'Acabaste de pedir um e-mail: tenta outra vez dentro de {1} segundo.',
+    'Hai appena chiesto un\'email: riprova fra {1} secondi.':'Acabaste de pedir um e-mail: tenta outra vez dentro de {1} segundos.',
+    'Troppe richieste: riprova fra qualche minuto.':'Demasiados pedidos: tenta outra vez dentro de alguns minutos.',
+    'Troppe richieste: riprova fra un\'ora.':'Demasiados pedidos: tenta outra vez dentro de uma hora.',
+    'Per ora le email di GeppGo non riescono ad arrivare a questo indirizzo. Non dipende da te né dalla tua email: riprova più tardi.':'Por agora os e-mails do GeppGo não conseguem chegar a este endereço. Não depende de ti nem do teu e-mail: tenta outra vez mais tarde.',
+    'Il servizio non risponde: riprova fra qualche minuto.':'O serviço não responde: tenta outra vez dentro de alguns minutos.'
+  }
+};
+Object.keys(DIZIONARIO_EMAIL).forEach(l=>Object.assign(DIZIONARIO[l],DIZIONARIO_EMAIL[l]));
 
 /* Le frasi con un simbolo davanti valgono anche senza (Layout 1). I comandi
    hanno lasciato le emoji per le icone a linea (vedi ico): «🗺️ Tutto il
@@ -21710,7 +21750,7 @@ const MAPPA_APP=`COM'E' FATTA GEPPGO, per le domande sull'app stessa:
 - La mappa senza rete: le mappe sono la foto dal satellite di Esri, che le fornisce, e da vicino ci sono sopra strade e nomi. Le zone che guardi sulla mappa restano nel telefono e si rivedono anche senza campo, ma solo per il tempo che Esri permette (lo scrive nelle sue risposte) e al massimo 1.500 pezzi. Non esiste "scarica tutta la citta'": scaricare in anticipo una zona non e' permesso dalle condizioni di Esri, si tiene solo quello che si e' gia' guardato. In Profilo, sotto "La mappa senza rete", si legge quanti pezzi di mappa sono da parte, quanto pesano e per quanto restano, e c'e' il tasto "Libera lo spazio della mappa"; se Esri smette di accettare l'app, si buttano da soli. Se la mappa satellitare non risponde (niente rete, o il servizio ora non disponibile), la mappa lo dice con un avviso e il tasto "Riprova", e sotto restano i segnaposto, il percorso e le schede. In un angolo di ogni mappa c'e' la citazione "Powered by Esri · © OpenStreetMap · Fonti": "Fonti" mostra chi ha fatto le immagini e i dati.
 - L'assistente (questa chat, "Su misura", i posti da un reel, "Che posto e'", le proposte per sistemare la giornata, la lettura di un itinerario o della mail di un albergo): risponde nella lingua scelta per l'app, e i nomi dei posti restano quelli originali. Ha bisogno della rete, e senza lo dice subito. Mentre aspetta, il tasto che l'ha chiamato resta spento, cosi' un secondo tocco non fa partire un'altra richiesta; se ci mette piu' di dieci secondi in alto compare "Ci sta mettendo più del solito…" con il tasto "Annulla". Dopo 30 secondi (60 con una foto o un PDF) si ferma e dice di riprovare; se e' molto richiesto dice di riprovare fra qualche minuto. C'e' un limite di richieste al giorno, uguale per tutti: quando finisce, l'assistente dice a che ora (del telefono) torna disponibile. Il modello gira su Cloudflare (Workers AI). Per i fatti che cambiano (orari, prezzi, se serve prenotare) cerca sul web con Tavily, a cui vanno solo nomi di posti, la destinazione e le date, mai nomi di persone o recapiti; se la ricerca sul web non e' attiva o ha finito i crediti del mese, risponde lo stesso con quello che sa e lo dice in una riga piccola. Gli orari di apertura per "Ordina il giro con l'IA" e i posti di una lista incollata ("Aggiungi così come sono") li controlla la mappa di OpenStreetMap, non l'assistente: dove la mappa non li sa, restano vuoti. Un PDF scansionato (pagine fotografate, senza testo) si legge lo stesso: le prime tre pagine vanno all'assistente come immagini, e da un'immagine nomi e numeri non si possono togliere. Niente dati sensibili (salute, documenti, numeri di carta, password). Dettagli nella privacy.
 - Le parti che arrivano al momento: la mappa, lo scanner dei biglietti e i codici a barre si scaricano la prima volta che servono, e dopo la prima apertura con la rete l'app li tiene da parte, cosi' funzionano anche senza campo. Il lettore dei file di Excel arriva la prima volta che si apre l'importazione da Excel, e da li' resta anche lui. Lo stesso il pezzo che fa il file del backup: dopo la prima apertura con la rete c'e' anche senza. E quello che fa il PDF dell'itinerario arriva la prima volta che si tocca "Crea il PDF", e da li' resta: i PDF dopo si fanno anche senza campo. Se non arrivano (niente rete e mai scaricati prima) l'app lo dice al posto loro, col tasto "Riprova"; il numero del biglietto resta comunque in chiaro, da far battere a mano. Se il cloud non risponde, chi non ha ancora un account vede la schermata d'accesso con "Il cloud non risponde" e i tasti "Riprova" e "Prova senza account"; chi l'account ce l'ha entra coi dati del telefono, e la sincronizzazione riparte da sola quando il cloud torna.
-- Le email di accesso: "Password dimenticata?", "Entra con un link via email" e la conferma dopo "Crea un account" mandano una mail con un link e un codice a 6 cifre. Toccare il link apre l'app gia' dentro: dopo il recupero si apre subito il foglio per la password nuova, ed e' obbligatorio: copre tutto, non si chiude, e se l'app viene chiusa torna alla riapertura; "Annulla" fa uscire dall'account, e salvata la password nuova sugli altri dispositivi bisogna accedere di nuovo. Dopo la conferma compare "Account confermato". Se il link era gia' stato usato o e' scaduto, l'app lo dice e c'e' il tasto "Chiedi un link nuovo". Su iPhone, chi usa l'app dall'icona sulla Home deve fare cosi': nella schermata d'accesso "Ho un codice o un link di recupero", poi incollare il link della mail (tenendolo premuto, senza aprirlo) o scrivere le 6 cifre. Vale per tutte e tre le email.
+- Le email di accesso: "Password dimenticata?", "Entra con un link via email" e la conferma dopo "Crea un account" mandano una mail con un link e un codice a 6 cifre. Toccare il link apre l'app gia' dentro: dopo il recupero si apre subito il foglio per la password nuova, ed e' obbligatorio: copre tutto, non si chiude, e se l'app viene chiusa torna alla riapertura; "Annulla" fa uscire dall'account, e salvata la password nuova sugli altri dispositivi bisogna accedere di nuovo. Dopo la conferma compare "Account confermato". Se il link era gia' stato usato o e' scaduto, l'app lo dice e c'e' il tasto "Chiedi un link nuovo". Su iPhone, chi usa l'app dall'icona sulla Home deve fare cosi': nella schermata d'accesso "Ho un codice o un link di recupero", poi incollare il link della mail (tenendolo premuto, senza aprirlo) o scrivere le 6 cifre. Vale per tutte e tre le email. Se l'email non parte l'app dice perche': il servizio delle email per ora non arriva a quell'indirizzo (non dipende dalla persona: riprovare piu' tardi), troppe richieste (riprovare fra un'ora, o fra i secondi che dice se la stessa email e' appena stata chiesta), l'email non sembra valida, o manca la rete. Se per quell'email non c'e' un account l'app risponde come per un invio riuscito, per non dire chi ha un account.
 - Eliminare il proprio account: Profilo, in fondo alla scheda dell'account, staccato dal resto, il tasto rosso "Elimina il mio account". Prima di procedere l'app dice cosa succede a ogni viaggio: quelli dove sei solo tu se ne vanno con te, quelli dove c'e' ancora qualcuno restano a loro (e se ne eri l'admin il ruolo passa a chi c'era). Le foto che hai messo spariscono anche ai compagni. I dati su questo telefono restano finche' non si fa un reset da Backup. Bisogna scrivere ELIMINA per confermare.
 - In Profilo, sotto "Versione", si legge di che giorno e' la versione che si sta usando, e c'e' il tasto "Cerca la versione più recente": l'app tiene da parte una copia di se' per funzionare senza campo, e quel tasto la butta via e riscarica. Serve quando si sa che c'e' una novita' e non la si vede. I dati dei viaggi non si toccano.
 - I dati al sicuro: il backup sta nel Profilo, nella scheda "Backup" ("Esporta dati" e "Importa dati"); senza account i viaggi stanno solo su quel telefono, e si perdono cambiandolo, perdendolo o cancellando i dati del browser. Dopo il primo viaggio, e poi al massimo una volta a settimana, chi non ha l'account vede il foglio "I tuoi viaggi sono solo su questo telefono" con "Crea un account" e "Più tardi": creando l'account i viaggi gia' fatti vanno nel cloud, foto comprese, e sul telefono non si perde niente (nemmeno la valigia). Su iPhone, chi usa l'app in Safari senza averla messa sulla Home dopo il primo viaggio vede come aggiungerla - Condividi (a volte dentro il menu "…"), poi "Aggiungi alla schermata Home" - e perche': in Safari, dopo 7 giorni senza visite, i dati possono essere cancellati. La stessa spiegazione resta nel Profilo, nella scheda "Backup", col tasto "Aggiungi alla schermata Home". L'app sulla Home ha una memoria sua, separata da Safari: aperta la prima volta e vuota chiede "Avevi già dei viaggi in Safari?", con "Accedi" e "Ripristina da un backup". "Esporta dati" fa un file solo, .zip, con i viaggi, la valigia e le foto salvate nel telefono che hai messo tu (quelle dei compagni no: sono loro; i pezzi di mappa nemmeno: si riscaricano), con una barra che avanza; a file pronto c'e' "Condividi o salva", che su iPhone apre il foglio Condividi (si salva in File o si manda dove si vuole), mentre dove non c'e' si scarica. Se il file sarebbe troppo grande l'app lo dice e propone "Esporta senza le foto". Nella scheda si legge la data dell'ultimo backup fatto da quel telefono. "Importa dati" ripristina sia il file .zip sia il vecchio file .json, che aveva solo i dati: prima di sostituire i viaggi del telefono chiede conferma e ne tiene una copia fra i punti di ripristino. Con l'account, un viaggio del backup che e' condiviso con altri non sovrascrive mai quello del gruppo: torna come copia privata, solo tua, col nome "(copia dal backup)" in fondo, e quello del gruppo resta com'e'; i viaggi dove sei solo tu tornano come erano. Con l'account anche la valigia e le impostazioni (navigatore, qualita' delle foto, avvisi e raggio di prossimita', tema scuro, il proprio nome) passano da un telefono all'altro, e restano private: i compagni di viaggio non le vedono. La lingua, i permessi e il piano restano di ogni telefono. Se due telefoni cambiano lo stesso viaggio anche senza rete non si perde niente: si tengono tutte e due le modifiche, campo per campo (uno il nome, l'altro le date), i compagni aggiunti da due parti ci sono tutti e uno tolto non ricompare; sulla stessa cosa vince l'ultima modifica. Con l'account, sotto l'email nel Profilo si legge lo stato del cloud: "Tutto salvato nel cloud", "N modifiche in attesa" oppure "N foto da caricare". Toccando "Esci" con qualcosa non ancora nel cloud, l'app dice quante modifiche e quante foto sono, con "Aspetta e sincronizza" (manda tutto, poi esce) ed "Esci lo stesso" (restano solo su quel telefono finche' non si rientra con lo stesso account); senza niente in attesa si esce subito. Alla creazione del primo viaggio l'app chiede al browser di tenere i dati come memoria da non buttare: non compare niente.
@@ -33929,10 +33969,10 @@ async function chiediLinkNuovo(){
       if(r.tipo==='recovery')esito=await sb.auth.resetPasswordForEmail(r.email,red?{redirectTo:red}:{});
       else if(r.tipo==='signup')esito=await sb.auth.resend({type:'signup',email:r.email,options:red?{emailRedirectTo:red}:{}});
       else esito=await sb.auth.signInWithOtp({email:r.email,options:Object.assign({shouldCreateUser:false},red?{emailRedirectTo:red}:{})});
-      if(esito&&esito.error){console.log('Link nuovo non inviato:',esito.error.message);toast(spiegaErroreAccesso(esito.error));return;}
+      if(esito&&esito.error){erroreEmailLog('Link nuovo non inviato',esito.error);const e=erroreEmail(esito.error);if(e.tipo!=='inviata'){toast(e.testo);return;}}
       salvaRichiesta(r.tipo,r.email);
       toast(tv('Ti ho mandato una nuova email a {1}.',r.email));
-    }catch(e){console.log('Link nuovo non inviato:',e);toast('Errore di rete, riprova');}
+    }catch(e){erroreEmailLog('Link nuovo non inviato',e);toast(erroreEmail(e).testo||tv('Non ci sono riuscito: riprova fra poco.'));}
     return;
   }
   /* Nessuna richiesta su questo telefono: si apre l'accesso, e la persona
@@ -33951,11 +33991,12 @@ async function authForgot(){
   try{
     const red=indirizzoRitorno();
     const{error}=await sb.auth.resetPasswordForEmail(em,red?{redirectTo:red}:{});
-    if(error){console.log('Recupero password non riuscito:',error.message);msg.textContent=spiegaErroreAccesso(error);return;}
+    /* un'email senza account va avanti come le altre (erroreEmail) */
+    if(error){erroreEmailLog('Recupero password non riuscito',error);const e=erroreEmail(error);if(e.tipo!=='inviata'){msg.textContent=e.testo;return;}}
     salvaRichiesta('recovery',em);
     msg.textContent='';
     recEmail=em;openRecPanel(true);
-  }catch(e){msg.textContent='Errore di rete';}
+  }catch(e){erroreEmailLog('Recupero password non riuscito',e);msg.textContent=erroreEmail(e).testo||tv('Non ci sono riuscito: riprova fra poco.');}
 }
 let recEmail='';
 function openRecPanel(fromSend){
@@ -34098,11 +34139,15 @@ async function authMagic(){
   try{
     const red=indirizzoRitorno();
     const{error}=await sb.auth.signInWithOtp({email:em,options:Object.assign({shouldCreateUser:false},red?{emailRedirectTo:red}:{})});
-    if(error){console.log('Link di accesso non inviato:',error.message);msg.textContent=/not found|invalid/i.test(error.message)?'Nessun account con questa email':spiegaErroreAccesso(error);return;}
+    /* Un'email senza account (Supabase: «Signups not allowed for otp», o
+       «user not found») va avanti come un invio riuscito, come nel recupero:
+       non si dice a nessuno quali email hanno un account. */
+    if(error){erroreEmailLog('Link di accesso non inviato',error);const e=erroreEmail(error);
+      if(!(e.tipo==='inviata'||error.code==='otp_disabled'||/signups not allowed/i.test(error.message||''))){msg.textContent=e.testo;return;}}
     salvaRichiesta('magiclink',em);
     msg.style.color='var(--green-deep)';
     msg.textContent=tv('Link inviato a {1}. Aprilo con un TOCCO DIRETTO (niente anteprima): vale una volta sola e per poco tempo.',em);
-  }catch(e){msg.textContent='Errore di rete';}
+  }catch(e){erroreEmailLog('Link di accesso non inviato',e);msg.textContent=erroreEmail(e).testo||tv('Non ci sono riuscito: riprova fra poco.');}
 }
 async function authIn(){
   const em=document.getElementById('auEmail').value.trim(),pw=document.getElementById('auPass').value,msg=document.getElementById('auMsg');msg.style.color='';
@@ -34131,6 +34176,47 @@ function spiegaErroreAccesso(err){
   if(/fetch|network|offline/i.test(m))return tv('Errore di rete');
   return tv('Non ci sono riuscito: riprova fra poco.');
 }
+/* ===== GLI ERRORI DELLE EMAIL DI ACCESSO =====
+   Il recupero della password provato da iPhone (dicembre 2026) diceva solo
+   che non ci riusciva, e il messaggio inglese di Supabase finiva in una
+   regola fatta per altro: «Email address … cannot be used as it is not
+   authorized» diventava «Questa email non sembra valida», la colpa a chi
+   usa l'app. Il perche' vero sta nel codice dell'errore (code) e nello
+   stato HTTP, che supabase-js porta con se'; il messaggio inglese resta in
+   console. Per ogni email che l'app fa spedire (recupero, link d'accesso,
+   conferma, «Chiedi un link nuovo»):
+   - «email_address_not_authorized»: il servizio email di serie di Supabase
+     scrive solo agli indirizzi del team del progetto; anche un invio fallito
+     («Error sending … email») e' il servizio, non la persona, e lo si dice;
+   - il limite di invio («email rate limit exceeded»: di serie due email
+     all'ora): un'ora; la stessa richiesta ripetuta entro un minuto («For
+     security purposes, you can only request this after N seconds»): N
+     secondi; troppe richieste dallo stesso posto: qualche minuto;
+   - l'email senza account: Supabase risponde come a un invio riuscito, e
+     l'app fa lo stesso, anche se un giorno arrivasse «user_not_found»: chi
+     prova non deve poter sapere quali email hanno un account;
+   - senza rete: la rete; il servizio che non risponde (5xx): fra poco. */
+function erroreEmail(err){
+  const c=String((err&&err.code)||''),st=+((err&&err.status)||0),m=String((err&&err.message)||err||''),nome=String((err&&err.name)||'');
+  if(navigator.onLine===false||(nome==='AuthRetryableFetchError'&&!st)||/failed to fetch|networkerror|load failed|network request failed|network error/i.test(m))
+    return {tipo:'rete',testo:tv('Senza rete non posso mandare l\'email: controlla la connessione e riprova.')};
+  if(c==='user_not_found'||/user not found/i.test(m))return {tipo:'inviata',testo:''};
+  if(c==='over_email_send_rate_limit'||c==='over_request_rate_limit'||st===429||/rate limit|security purposes/i.test(m)){
+    const s=/after (\d+) seconds?/i.exec(m);
+    if(s)return {tipo:'attesa',testo:tp(+s[1],'Hai appena chiesto un\'email: riprova fra {1} secondo.','Hai appena chiesto un\'email: riprova fra {1} secondi.')};
+    if(c==='over_request_rate_limit')return {tipo:'troppe',testo:tv('Troppe richieste: riprova fra qualche minuto.')};
+    return {tipo:'limite',testo:tv('Troppe richieste: riprova fra un\'ora.')};
+  }
+  if(c==='email_address_not_authorized'||c==='email_provider_disabled'||/not authorized/i.test(m)||/error sending .*email/i.test(m))
+    return {tipo:'servizio',testo:tv('Per ora le email di GeppGo non riescono ad arrivare a questo indirizzo. Non dipende da te né dalla tua email: riprova più tardi.')};
+  if(c==='email_address_invalid'||c==='validation_failed'||/invalid.*email|email.*invalid|valid email/i.test(m))
+    return {tipo:'email',testo:tv('Questa email non sembra valida: ricontrollala.')};
+  if(st>=500||nome==='AuthRetryableFetchError')return {tipo:'giu',testo:tv('Il servizio non risponde: riprova fra qualche minuto.')};
+  return {tipo:'altro',testo:tv('Non ci sono riuscito: riprova fra poco.')};
+}
+/* In console il perche' intero, per chi deve sistemare (codice, stato e il
+   messaggio di Supabase com'e'). */
+function erroreEmailLog(cosa,err){console.log(cosa+':',(err&&err.code)||'',(err&&err.status)||'',(err&&err.message)||err);}
 /* Lo stesso per gli altri errori del cloud: «Non riesco: new row violates
    row-level security policy» non dice niente a nessuno, e di sicuro non cosa
    fare. */
@@ -34151,7 +34237,10 @@ async function authUp(){
        non lo diceva, e Supabase usava la sua Site URL. */
     const red=indirizzoRitorno();
     const{data,error}=await sb.auth.signUp({email:em,password:pw,options:red?{emailRedirectTo:red}:{}});
-    if(error){console.log('Registrazione non riuscita:',error.message);msg.textContent=spiegaErroreAccesso(error);return;}
+    /* la conferma e' un'email: il servizio, il limite e la rete si dicono
+       come nel recupero; il resto (account che c'e' gia', password debole)
+       come prima */
+    if(error){erroreEmailLog('Registrazione non riuscita',error);const e=erroreEmail(error);msg.textContent=['servizio','limite','attesa','troppe','rete','giu'].includes(e.tipo)?e.testo:spiegaErroreAccesso(error);return;}
     if(data&&data.session){msg.textContent='';app.skipAuth=false;save();return;}
     /* Un utente senza identita' e' la risposta che si riceve per un'email
        gia' registrata: nessuna email parte, quindi dire «controlla la
@@ -36020,7 +36109,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-06 01:00';
+const VERSIONE_APP='2026-12-06 18:23';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
