@@ -42,8 +42,11 @@ async function instrada(page, { nominatim = [], wikimedia = [] } = {}) {
   await page.route(/commons\.wikimedia\.org\/w\/api\.php/, r => {
     const u = new URL(r.request().url()), titolo = u.searchParams.get('titles') || '';
     wikimedia.push(titolo);
-    return r.fulfill({ status: 200, contentType: 'application/json', headers: js, body: JSON.stringify({ query: { pages: { 1: { title: titolo, imageinfo: [{ extmetadata: {
-      Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:Zeta">Zeta Fotografa</a>' }, LicenseShortName: { value: 'CC BY-SA 4.0' } } }] } } } }) });
+    /* una pagina per file chiesto, col suo titolo, come Commons */
+    const pages = {};
+    titolo.split('|').filter(Boolean).forEach((t, i) => { pages[1 + i] = { title: t, imageinfo: [{ extmetadata: {
+      Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:Zeta">Zeta Fotografa</a>' }, LicenseShortName: { value: 'CC BY-SA 4.0' } } }] }; });
+    return r.fulfill({ status: 200, contentType: 'application/json', headers: js, body: JSON.stringify({ query: { pages } }) });
   });
 }
 

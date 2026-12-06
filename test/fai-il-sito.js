@@ -51,7 +51,7 @@ const SCRIPT = ['sw.js'];
 const COPIE = ['manifest.webmanifest', 'icona.svg', '_redirects'];
 /* caratteri: i TrueType del PDF del fotolibro (test/fai-i-caratteri.py),
    scaricati solo quando si crea il PDF. */
-const CARTELLE = ['icone', 'anteprime', 'caratteri'];
+const CARTELLE = ['icone', 'anteprime', 'caratteri', 'dati'];
 
 /* ── togliere dei pezzi senza lasciare righe vuote ────────────────────────
    Un pezzo che sta da solo sulla sua riga (prima e dopo solo spazi) se ne

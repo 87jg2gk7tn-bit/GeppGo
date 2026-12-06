@@ -2453,10 +2453,59 @@ Hakone, Kyoto, Nara, Osaka.
   anteprime). Per Nara c'era una foto con una bambina in primo piano: si è
   presa quella coi soli cervi. Le sagome del Giappone sono di Natural Earth
   (world-atlas), pubblico dominio. Niente mappe di Esri.
-- **Da decidere**: quali stili entrano nell'app, e per i Manifesti la
-  raccolta delle sagome. Da guardare sul telefono: le scritte piccole delle
-  etichette (in stampa sono 9 punti, a schermo pochi pixel) e la doppia
-  pagina da scorrere.
+- **Deciso** (5 dicembre): nell'app entrano Biglietto, Passaporto, Mappa
+  d'oro e Manifesto, più «La tua foto»; «Cielo» e «Diario» no. Le sagome
+  sono diventate 19 (sotto, «Le copertine nell'app»).
+
+### Le copertine nell'app, le scritte e le licenze (5 dicembre 2026): a che punto è
+
+- **Le copertine**: cinque stili nel foglio della copertina, «Mappa d'oro» e
+  «La tua foto» gratis, «Biglietto», «Passaporto» e «Manifesto» col
+  Premium. Sul quadrato sono le anteprime (Biglietto, Passaporto e
+  Manifesto con lo 0–0,03% di quadretti di un millimetro diversi; la Mappa
+  d'oro 8%, perché le foto sulle città nell'anteprima stavano a mano e
+  nell'app le sistema `libroCopTondi`); A4 e 28 × 21 tengono le stesse parti
+  in alto, in mezzo e in basso. Il PDF è lo schermo (Poppler lo disegna,
+  al 2%), con abbondanza, taglio e caratteri dentro. La vecchia copertina
+  con la cartina e le linee rette è diventata la Mappa d'oro, e i libri di
+  prima la prendono da soli.
+- **Le sagome del Manifesto**: 19, disegnate da `test/fai-le-sagome.js` a
+  forme piatte (tre dalle anteprime: Fuji, Torre Eiffel, Colosseo; sedici
+  nuove: Londra col Big Ben, Barcellona con la Sagrada Família, Amsterdam
+  con le case sui canali, New York coi grattacieli, Firenze col Duomo,
+  Venezia col Rialto e la gondola, Atene col Partenone, Lisbona con la
+  Torre di Belém, Praga col Ponte Carlo, Napoli col Vesuvio e il pino,
+  Egitto con le piramidi, Grecia con la chiesa bianca, Islanda col
+  vulcano, Stati Uniti col Golden Gate, Cina con la Muraglia, India col Taj
+  Mahal). Stanno in `dati/sagome-manifesto-1.json` (36 KB, col nome in
+  cinque lingue, gli altri nomi per riconoscerle nel titolo, il paese, il
+  punto e la coppia di colori), scaricato la prima volta che una copertina
+  lo vuole; si guardano in `anteprime/sagome.html`. Una sagoma nuova si
+  aggiunge nel generatore e si alza il numero del file (`SAGOME_M_URL` e
+  `DATI_LIBRO` in `sw.js`).
+- **Le scritte**: ogni scritta del libro si cambia nel foglio della sua
+  pagina («Le scritte»), con «Ripristina»; stanno in `pag.testi`, il
+  viaggio non cambia, e non si traducono. I titoli, le frasi e le date dei
+  libri di prima (`libro.titolo`, `libro.sotto`, `pag.occhiello`,
+  `pag.titolo`, `pag.frase`, `pag.nota`) valgono ancora come scritte
+  cambiate.
+- **Le licenze**: solo CC0, pubblico dominio, CC BY e CC BY-SA, in tutta
+  l'app; le altre non si mostrano e non si scaricano. Le foto dei posti
+  che non vengono da Wikimedia (per esempio il tag «image» di
+  OpenStreetMap con un indirizzo qualsiasi) non si usano più come foto di
+  un posto, perché la licenza non si può sapere: quelle già salvate nei
+  viaggi se ne vanno all'avvio (`migrateData`, con `fotoPlausibile`) e la
+  ricerca ne trova una di Wikimedia, se c'è.
+- **Da guardare sul telefono**: i cinque stili nel foglio della copertina
+  (e il PDF di uno, aperto in Libri o File); «La tua foto» col dito sulla
+  foto; «Cambia la sagoma»; «Crediti delle foto» in fondo a Oggi e sotto
+  la copertina della scheda di un posto; un libro di prima, che deve
+  aprirsi con la Mappa d'oro o con la sua foto.
+- **Dubbi**: le foto sulla Mappa d'oro le sistema l'app (vicino alla città,
+  verso il fuori del percorso): con città molto vicine fra loro possono
+  stare strette; il testo sul cerchio del timbro del Biglietto è spaziato
+  da noi, e differisce da quello dell'anteprima (che lo spazia Chromium)
+  di meno di un millimetro.
 
 ### Le foto sfocate su iPhone (1 dicembre 2026): la causa vera
 
@@ -2729,6 +2778,31 @@ qualcuno che risponde".
 ---
 
 ## Cose scoperte a caro prezzo, da non riscoprire
+
+- **Un PDF si guarda con Poppler, non con pdf.js** (dicembre 2026). Qui
+  `npm install` di un pacchetto nuovo rifà tutte le dipendenze e chiede
+  SheetJS a cdn.sheetjs.com, che l'ambiente a volte rifiuta (403): pdf.js
+  non si installa. `pdftoppm` (poppler-utils) disegna il PDF alla
+  risoluzione che si vuole; su GitHub lo mette `installa-i-browser.sh`.
+- **Dentro un SVG le cose vanno oltre il bordo senza uscire dallo
+  schermo**: il disegno le taglia. Una prova che cerca «qualcosa esce di
+  lato» guarda le cose della pagina e i disegni interi, non i pezzi dentro
+  il disegno (la foto di «La tua foto» arriva nell'abbondanza, oltre la
+  pagina).
+- **Dopo `fotoNitide` una foto di Wikimedia non ha più lo srcset**: quando
+  le misure dell'originale si sanno, `fotoCambia` mette il file giusto e
+  toglie srcset e sizes. Una prova che guarda lo srcset lo guarda prima
+  che le misure arrivino.
+- **Un Commons finto risponde come quello vero**: una pagina per file, col
+  suo `title`, e `imageinfo` con `extmetadata`. L'app riconosce i file dal
+  titolo: senza, la licenza non si sa e la foto non si vede.
+- **Il libro aperto si porta dietro il piano di quando si è aperto**
+  (`libroAperto.ctx`): passando al Premium col libro aperto le copertine
+  del Premium restavano Mappa d'oro. Ora `libroDisegnaPagina` rifà il
+  contesto se il piano è cambiato.
+- **La grana del PDF a piastrelle si vede come una griglia**: le giunture
+  delle piastrelle, in stampa e a schermo. Una sola immagine di grana per
+  pagina, a 150 dpi.
 
 - **Le rotte della pagina (Playwright) non vedono le richieste della service
   worker; quelle del contesto sì** (Chromium, Playwright 1.62). Le mappe

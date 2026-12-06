@@ -83,7 +83,17 @@ async function retiFinte(p, conta) {
       const pg = n => ({ index: n, imageinfo: [{ url: `https://upload.wikimedia.org/wikipedia/commons/a/a${n}/Kinkaku_${n}.jpg`, thumburl: `https://upload.wikimedia.org/wikipedia/commons/thumb/a/a${n}/Kinkaku_${n}.jpg/500px-Kinkaku_${n}.jpg`, width: 1600, height: n === 2 ? 2000 : 1200, descriptionurl: `https://commons.wikimedia.org/wiki/File:Kinkaku_${n}.jpg`, extmetadata: md('Fotografo' + n) }] });
       return json(route, { query: { pages: { 1: pg(1), 2: pg(2), 3: pg(3), 4: pg(4) } } });
     }
-    json(route, { query: { pages: { 9: { imageinfo: [{ descriptionurl: 'https://commons.wikimedia.org/wiki/File:Kinkaku.jpg', extmetadata: md('Copertina') }] } } } });
+    /* la licenza dei file chiesti (come risponde Commons: una pagina per
+       file, col suo titolo), e le misure delle altre foto; quelle della
+       copertina no, perche' la prova 4 guarda lo srcset e il sizes che
+       l'app scrive prima di saperle (con le misure, fotoNitide passa al file
+       giusto e lo srcset non serve piu': lo prova prova-nitide) */
+    const pagine = {};
+    (u.searchParams.get('titles') || '').split('|').filter(Boolean).forEach((t, i) => {
+      const f = t.replace(/^File:/, ''), n = (/_(\d)\./.exec(f) || [])[1];
+      pagine[100 + i] = { title: t, imageinfo: [Object.assign(n ? { width: 1600, height: n === '2' ? 2000 : 1200, url: `https://upload.wikimedia.org/wikipedia/commons/a/a${n}/${f}` } : {}, { descriptionurl: `https://commons.wikimedia.org/wiki/${t}`, extmetadata: md(n ? 'Fotografo' + n : 'Copertina') })] };
+    });
+    json(route, { query: { pages: pagine } });
   });
 }
 /* L'assistente finto: conta le richieste della riga «Ti piacerà perché». */

@@ -14,7 +14,9 @@
    - L'API (commons.wikimedia.org/w/api.php) dice misure e indirizzo degli
      originali (prop=imageinfo&iiprop=size|url), le foto scattate intorno a
      un punto (generator=geosearch, per le «altre foto» della scheda di un
-     posto) e chi le ha fatte (extmetadata, per i crediti del fotolibro).
+     posto) e chi le ha fatte con che licenza (extmetadata: le licenze delle
+     foto, dicembre 2026). Ogni file ha la sua licenza (LICENZE, o quella
+     di base, CC BY-SA 4.0), e la pagina col suo indirizzo corto (curid).
 
    Le immagini sono PNG di un colore, grandi quanto dice l'indirizzo: chi
    prova legge i pixel veri del file che e' arrivato. `richieste` tiene gli
@@ -38,9 +40,30 @@ function immagine(w, h, col) {
   return png.get(k);
 }
 
+/* Le licenze delle prove: il nome corto, il codice e l'indirizzo come li
+   da' Wikimedia; nonfree per le foto «fair use» di Wikipedia; null per una
+   foto senza licenza scritta. */
+const LICENZE = {
+  'cc-by-sa-4.0': { short: 'CC BY-SA 4.0', code: 'cc-by-sa-4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0' },
+  'cc-by-4.0': { short: 'CC BY 4.0', code: 'cc-by-4.0', url: 'https://creativecommons.org/licenses/by/4.0' },
+  'cc0': { short: 'CC0', code: 'cc0', url: 'http://creativecommons.org/publicdomain/zero/1.0/deed.en' },
+  'pd': { short: 'Public domain', code: 'pd', url: '' },
+  'cc-by-nc-sa-2.0': { short: 'CC BY-NC-SA 2.0', code: 'cc-by-nc-sa-2.0', url: 'https://creativecommons.org/licenses/by-nc-sa/2.0' },
+  'cc-by-nd-4.0': { short: 'CC BY-ND 4.0', code: 'cc-by-nd-4.0', url: 'https://creativecommons.org/licenses/by-nd/4.0' },
+  'nonfree': { short: 'Fair use', code: 'fair use', url: '', nonfree: true },
+  'nessuna': null
+};
+function metadati(f, licenze) {
+  const k = licenze && Object.prototype.hasOwnProperty.call(licenze, f) ? licenze[f] : 'cc-by-sa-4.0';
+  const l = LICENZE[k];
+  const md = { Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:Zeta">Zeta Fotografa</a>' } };
+  if (l) { md.LicenseShortName = { value: l.short }; md.License = { value: l.code }; if (l.url) md.LicenseUrl = { value: l.url }; if (l.nonfree) md.NonFree = { value: 'true' }; }
+  return md;
+}
+const curid = f => 1000 + (crypto.createHash('md5').update(f).digest()[0] << 4);
 /* ORIG: { 'Nome.jpg': [larghezza, altezza] }. intorno: i file delle «altre
-   foto» (geosearch). */
-async function wikimediaFinto(page, ORIG, { intorno = [] } = {}) {
+   foto» (geosearch). licenze: { 'Nome.jpg': chiave di LICENZE }. */
+async function wikimediaFinto(page, ORIG, { intorno = [], licenze = {} } = {}) {
   const richieste = [];
   const colore = f => { const h = crypto.createHash('md5').update(f).digest(); return [60 + h[0] % 120, 60 + h[1] % 120, 60 + h[2] % 120]; };
   await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, route => {
@@ -74,12 +97,11 @@ async function wikimediaFinto(page, ORIG, { intorno = [] } = {}) {
   await page.route(/^https:\/\/commons\.wikimedia\.org\/w\/api\.php/, route => {
     const q = new URL(route.request().url()).searchParams;
     const json = body => route.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify(body) });
-    const md = { Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:Zeta">Zeta Fotografa</a>' }, LicenseShortName: { value: 'CC BY-SA 4.0' }, LicenseUrl: { value: 'https://creativecommons.org/licenses/by-sa/4.0' } };
     if (q.get('generator') === 'geosearch') {
       const pages = {};
       intorno.forEach((f, i) => {
         const m = ORIG[f], larg = +(q.get('iiurlwidth') || 0);
-        pages[100 + i] = { pageid: 100 + i, ns: 6, title: 'File:' + f.replace(/_/g, ' '), index: i + 1, imageinfo: [Object.assign({ url: originale(f), descriptionurl: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f), width: m[0], height: m[1], extmetadata: md },
+        pages[100 + i] = { pageid: 100 + i, ns: 6, title: 'File:' + f.replace(/_/g, ' '), index: i + 1, imageinfo: [Object.assign({ url: originale(f), descriptionurl: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f), descriptionshorturl: 'https://commons.wikimedia.org/w/index.php?curid=' + curid(f), width: m[0], height: m[1], extmetadata: metadati(f, licenze) },
           larg && larg < m[0] ? { thumburl: miniatura(f, larg), thumbwidth: larg, thumbheight: Math.round(larg * m[1] / m[0]) } : {})] };
       });
       return json({ query: { pages } });
@@ -89,8 +111,8 @@ async function wikimediaFinto(page, ORIG, { intorno = [] } = {}) {
       const f = t.replace(/^File:/, '').replace(/ /g, '_'), m = ORIG[f];
       const ii = {};
       if (/size/.test(q.get('iiprop') || '') && m) Object.assign(ii, { width: m[0], height: m[1] });
-      if (/url/.test(q.get('iiprop') || '') && m) ii.url = originale(f);
-      if (/extmetadata/.test(q.get('iiprop') || '')) ii.extmetadata = md;
+      if (/url/.test(q.get('iiprop') || '') && m) Object.assign(ii, { url: originale(f), descriptionurl: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f), descriptionshorturl: 'https://commons.wikimedia.org/w/index.php?curid=' + curid(f) });
+      if (/extmetadata/.test(q.get('iiprop') || '')) ii.extmetadata = metadati(f, licenze);
       pages[m ? 200 + i : -1 - i] = m ? { title: t, imageinfo: [ii] } : { title: t, missing: '' };
     });
     return json({ query: { pages } });
@@ -98,4 +120,19 @@ async function wikimediaFinto(page, ORIG, { intorno = [] } = {}) {
   return { richieste };
 }
 
-module.exports = { wikimediaFinto, GRADINI, originale, miniatura, filePath, cartella };
+/* Solo le licenze, per le prove che le immagini le servono da sé: l'API
+   dice chi ha fatto ogni file chiesto e con che licenza (quella di base, CC
+   BY-SA 4.0, o quella di licenze), senza misure. Senza una risposta cosi'
+   l'app non sa la licenza, e una foto di Wikimedia non la mostra. */
+async function licenzeFinte(page, { licenze = {} } = {}) {
+  await page.route(/^https:\/\/commons\.wikimedia\.org\/w\/api\.php/, route => {
+    const q = new URL(route.request().url()).searchParams, pages = {};
+    (q.get('titles') || '').split('|').filter(Boolean).forEach((t, i) => {
+      const f = t.replace(/^File:/, '').replace(/ /g, '_');
+      pages[300 + i] = { title: t, imageinfo: [{ descriptionurl: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f), descriptionshorturl: 'https://commons.wikimedia.org/w/index.php?curid=' + curid(f), extmetadata: metadati(f, licenze) }] };
+    });
+    route.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify({ query: { pages } }) });
+  });
+}
+
+module.exports = { wikimediaFinto, licenzeFinte, metadati, GRADINI, originale, miniatura, filePath, cartella, LICENZE, curid };
