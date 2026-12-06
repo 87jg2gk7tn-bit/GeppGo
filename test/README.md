@@ -1985,3 +1985,62 @@ leggono» (`prova-fotolibro` 6), una foto di un compagno rimessa dentro che
 si portava dietro tutte le altre sue (`prova-fotolibro` 5), le parole
 scritte nella pagina tradotte dall'app (`prova-fotolibro` 9), e tre regole
 del database indebolite una per volta (17/19 ciascuna).
+
+### Le copertine nell'app, le scritte e le licenze delle foto (dicembre 2026)
+
+```sh
+node test/prova-copertine-libro.js       # otto gruppi; o solo alcuni: node test/prova-copertine-libro.js 3 5
+node test/fai-le-sagome.js               # rifà dati/sagome-manifesto-N.json e anteprime/sagome.html
+```
+
+`prova-copertine-libro` usa il viaggio delle anteprime (`viaggio-copertine.js`:
+Giappone, sei compagni, sei città, le foto di `anteprime/foto/`), e per il
+PDF Poppler (`pdftoppm`, pacchetto poppler-utils: lo mette
+`installa-i-browser.sh`; qui pdf.js non si installa, perché `npm install`
+di un pacchetto nuovo riscarica anche SheetJS da cdn.sheetjs.com). Gli
+otto gruppi:
+
+1. Biglietto, Passaporto e Manifesto fatti dall'app accanto alle anteprime,
+   a quadretti di un millimetro (3 punti per mm, la media del quadretto:
+   il disegno delle lettere e la grana non contano): al massimo l'1,5% di
+   quadretti diversi (oggi 0–0,03%). La Mappa d'oro: titolo, frase, date,
+   persone e rosa dei venti come nell'anteprima (al 3%), il resto vicino
+   (al 15%: le foto sulle città, che nell'anteprima stavano a mano, le
+   sistema l'app);
+2. il PDF di ogni stile in ogni formato (20 × 20, A4, 28 × 21), disegnato
+   da Poppler, accanto alla copertina a schermo (al 2%); le scatole (3 mm
+   di abbondanza, il taglio), i caratteri dentro, nessun tratto sotto il
+   mezzo punto;
+3. «La tua foto»: la foto dal libro, «Ingrandisci» e il dito, «In alto», la
+   sfumatura (su una foto bianca l'oro chiaro a 4,5:1), l'avviso dei 300
+   dpi (foto piccola, foto ingrandita troppo; quella che basta no);
+4. Gratis e Premium: le etichette, il Biglietto scelto in prova disegnato
+   come Mappa d'oro, il Premium che si apre toccando, i tre stili col
+   Premium;
+5. le sagome: la regola della scelta (la città nel nome, anche in un'altra
+   lingua; un terzo delle notti; il paese; più paesi; il nome che cita
+   altri posti; nessuna), il file che arriva solo col Manifesto, «Cambia la
+   sagoma», «Nessuna sagoma», i colori;
+6. le scritte: ognuna, in ogni pagina e in ogni stile, si cambia e torna
+   com'era (216 in 8 pagine); l'umore e il biglietto con le tappe; dal
+   foglio, con «Ripristina»; il viaggio non cambia; in inglese le parole di
+   chi fa il libro restano;
+7. le licenze: NC, ND, senza licenza e non libere mai mostrate e mai
+   scaricate, CC BY-SA, CC0 e pubblico dominio sì; una foto che non viene
+   da Wikimedia non si usa, e se era salvata se ne va all'avvio; i crediti con licenza,
+   pagina e «modificata» in Oggi, nella scheda del posto e nel libro
+   (`wikimedia-finto.js` risponde con la licenza di ogni file);
+8. il foglio della copertina in cinque lingue, a 320, 430 e 1024 px: niente
+   di lato, tasti da 44, axe e contrasti, niente rimasto in italiano, i nomi
+   delle sagome nella lingua dell'app.
+
+Controprova (5 dicembre): sul codice di prima la prova si ferma a ogni
+gruppo (le funzioni non ci sono); la copertina che faceva l'app, accanto
+alla Mappa d'oro dell'anteprima, aveva l'89,7% di quadretti diversi (ora
+l'8,3%); e una foto NC in Oggi si vedeva e si scaricava (ora no). Le
+correzioni fatte durante il lavoro hanno la loro: «Ripristina» che compariva
+solo riaprendo il foglio (6), il libro aperto col Gratis che restava Gratis
+dopo il passaggio al Premium (5, «Cambia la sagoma» non c'era).
+`prova-posto` 4 ha un Commons finto che risponde come quello vero (una
+pagina per file, col titolo, e la licenza): quello di prima rispondeva
+senza titolo, e con le licenze la copertina restava senza foto.

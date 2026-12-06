@@ -92,8 +92,9 @@ const cambia = (page, fn, arg) => page.evaluate(async ([fn, arg]) => { const t =
     const p = await apri(browser);
     await semina(p, [{ giorno: 0, w: 2400, h: 1600 }, { giorno: 0 }, { giorno: 1, w: 1200, h: 1600 }]);
     await p.evaluate(() => libroPrepara(T()));
+    /* la copertina «La tua foto»: la foto a tutta pagina, abbondanza compresa */
     for (const [k, [w, h]] of Object.entries(FORMATI)) {
-      await cambia(p, (t, l, k) => { l.formato = k; }, k);
+      await cambia(p, (t, l, k) => { l.formato = k; l.pagine[0].stile = 'foto'; }, k);
       const pdf = await pdfDi(p);
       const W = (w + 6) * PT, H = (h + 6) * PT, A = 3 * PT;
       const g0 = pdf.pagine[0] || {};
@@ -125,18 +126,21 @@ const cambia = (page, fn, arg) => page.evaluate(async ([fn, arg]) => { const t =
     const nomi = pdf.caratteri.map(c => c.nome).sort();
     ok('2. i caratteri del libro sono tutti dentro il file, interi (TrueType)', pdf.caratteri.length >= 4 && pdf.caratteri.every(c => c.incorporato), nomi.join(', '));
     ok('2. e sono quelli del libro: Fraunces, Plus Jakarta Sans, Caveat Brush', ['Fraunces-SemiBold', 'Fraunces-MediumItalic', 'PlusJakartaSans-Bold', 'PlusJakartaSans-Medium', 'CaveatBrush-Regular'].every(n => nomi.includes(n)), nomi.join(', '));
-    const date = await p.evaluate(() => libroDateDi(T()).toLocaleUpperCase(loc()));
+    const [date, gente] = await p.evaluate(() => [libroDateDi(T()).toLocaleUpperCase(loc()), T().participants.map(x => x.name).join(' · ').toLocaleUpperCase(loc())]);
     const cop = pdf.pagine[0].testo;
-    ok('2. il testo si legge: in copertina il titolo, le date (spaziate) e l\'adesivo (a mano)', /Giappone/.test(cop) && cop.includes(date) && /4 giorni/.test(cop), cop.replace(/\n/g, ' | '));
+    ok('2. il testo si legge: in copertina il titolo, le date e le persone (in maiuscolo spaziato)', /Giappone/.test(cop) && cop.includes(date) && cop.includes(gente), cop.replace(/\n/g, ' | '));
     const tutto = pdf.pagine.map(g => g.testo).join('\n');
     ok('2. e nelle pagine: il percorso, le tappe, i numeri, i crediti con Natural Earth', /Il percorso/.test(tutto) && /Fushimi Inari/.test(tutto) && /IL VIAGGIO IN NUMERI/.test(tutto) && /Natural Earth/.test(tutto), tutto.replace(/\n/g, ' | ').slice(0, 200));
     /* un titolo in giapponese: il carattere del libro non ha quelle lettere */
     const copre = await p.evaluate(() => libroCopre('titolo', '京都の旅'));
     await cambia(p, (t, l) => { l.titolo = '京都の旅'; });
     const pdf2 = await pdfDi(p), c0 = pdf2.pagine[0];
-    const righe = c0.immagini.filter(i => i.trasparente && !i.jpeg);
-    ok('2. una riga in un altro alfabeto (京都の旅) entra come immagine coi trasparenti, a 600 dpi', !copre && righe.length >= 1 && righe.every(i => dpiDi(i) >= 590) && !/京/.test(c0.testo),
-      `${righe.length} righe, ${righe.map(i => Math.round(dpiDi(i))).join(',')} dpi`);
+    /* le ombre delle foto sulla Mappa d'oro sono anche loro immagini coi
+       trasparenti (a 152 dpi): le righe sono quelle in piu' */
+    const trasparenti = g => g.immagini.filter(i => i.trasparente && !i.jpeg);
+    const nuove = trasparenti(c0).length - trasparenti(pdf.pagine[0]).length, righe = trasparenti(c0).filter(i => dpiDi(i) >= 590);
+    ok('2. una riga in un altro alfabeto (京都の旅) entra come immagine coi trasparenti, a 600 dpi', !copre && nuove >= 1 && righe.length === nuove && !/京/.test(c0.testo),
+      `${nuove} righe in piu', ${trasparenti(c0).map(i => Math.round(dpiDi(i))).join(',')} dpi`);
     const vuoti = [...pdf2.pagine.map(g => g.ops).join('\n').matchAll(/<([0-9a-f]+)> Tj/g)].filter(x => (x[1].match(/.{4}/g) || []).includes('0000')).length;
     ok('2. e nessuna lettera finisce nel quadratino vuoto (il glifo 0)', !vuoti, vuoti + ' righe');
     /* I colori delle scritte, sulla carta su cui stanno: si gira il disegno di
@@ -375,15 +379,17 @@ const cambia = (page, fn, arg) => page.evaluate(async ([fn, arg]) => { const t =
       await new Promise(ok => { const q = db.transaction('ph', 'readwrite').objectStore('ph').put(v); q.onsuccess = ok; });
       const t = T(), l = await libroPrepara(t); libroCambiato(t, l);
     }, ids[1]);
-    /* la foto del compagno in copertina, a tutta pagina: 206 mm con
-       l'abbondanza vogliono 2433 pixel, il cloud ne ha 2000 */
-    await cambia(p, (t, l) => { l.pagine[0].foto = ['c:k-yuri']; l.pagine[0].mappa = false; });
+    /* la foto del compagno in copertina («La tua foto»), a tutta pagina: 206
+       mm con l'abbondanza vogliono 2433 pixel; il cloud ne ha 2000 × 1500,
+       e sul quadrato se ne vede un quadrato di 1500 (la miniatura ne avrebbe
+       360) */
+    await cambia(p, (t, l) => { Object.assign(l.pagine[0], { stile: 'foto', mia: 'c:k-yuri', foto: ['c:k-yuri'] }); });
     const prima = await p.evaluate(async () => { await apriLibro(1); apriLibroPdf(); await new Promise(r => setTimeout(r, 700)); return document.getElementById('lbdAvvisi').textContent; });
     const pdf = await pdfDi(p);
     const cop = fotoDi(pdf.pagine[0]);
-    ok('8. la foto di un compagno che sul telefono è solo una miniatura (480 px) va nel PDF intera, dal cloud (2000 px)', cop.length === 1 && cop[0].w === 2000, cop.map(i => `${i.w} × ${i.h}`).join(','));
+    ok('8. la foto di un compagno che sul telefono è solo una miniatura (480 px) va nel PDF intera, dal cloud (2000 × 1500: in copertina il quadrato di 1500)', cop.length === 1 && cop[0].w === 1500 && cop[0].h === 1500, cop.map(i => `${i.w} × ${i.h}`).join(','));
     const dopo = await p.evaluate(async () => { await libroCreaPdfOra(); await new Promise(r => setTimeout(r, 600)); return { avvisi: document.getElementById('lbdAvvisi').textContent, stato: document.getElementById('lbdStato').textContent }; });
-    ok('8. l\'avviso dei 300 dpi si fa sui pixel veri: prima del PDF quella foto non si sa, fatto il PDF dice la copertina (2000 px per 206 mm: 247 dpi)',
+    ok('8. l\'avviso dei 300 dpi si fa sui pixel veri: prima del PDF quella foto non si sa, fatto il PDF dice la copertina (1500 px per 206 mm: 185 dpi)',
       !/meno nitid/.test(prima) && /1 foto verrebbe meno nitida, sotto i 300 punti per pollice: la copertina\./.test(dopo.avvisi) && /pronto/.test(dopo.stato), JSON.stringify({ prima: prima.slice(0, 90), dopo }));
     /* senza la foto piena nel cloud (o senza rete): il PDF non si fa con la
        miniatura, si ferma e lo dice */
@@ -400,13 +406,13 @@ const cambia = (page, fn, arg) => page.evaluate(async ([fn, arg]) => { const t =
        1280) e lo riduce alla misura della stampa (la foto del compagno torna
        nel cloud: e' ancora nelle pagine dei giorni) */
     await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 2000; c.height = 1500; c.getContext('2d').fillRect(0, 0, 2000, 1500); window.__piene['c1/yuri.jpg'] = c.toDataURL('image/jpeg', 0.8); });
-    await cambia(p, (t, l, u) => { l.pagine[0].foto = ['w:' + u]; }, miniatura('Kinkakuji_inverno.jpg', 400));
+    await cambia(p, (t, l, u) => { Object.assign(l.pagine[0], { mia: 'w:' + u, foto: ['w:' + u] }); }, miniatura('Kinkakuji_inverno.jpg', 400));
     const da = wiki.richieste.length;
     const pw = await pdfDi(p), cw = fotoDi(pw.pagine[0]), chieste = wiki.richieste.slice(da).map(u => decodeURIComponent(u.split('/').pop()));
     ok('8. una foto di Wikimedia a tutta pagina: si chiede il gradino che basta ai 300 dpi (3840 px) e nel PDF è a 300 dpi', chieste.includes('3840px-Kinkakuji_inverno.jpg') && cw.length === 1 && dpiDi(cw[0]) >= 295,
       `chieste ${chieste.join(', ')} · nel PDF ${cw.map(i => `${i.w} px, ${Math.round(dpiDi(i))} dpi`).join(',')}`);
     /* l'originale di Wikimedia troppo piccolo: l'avviso c'e' gia' prima del PDF */
-    await cambia(p, (t, l, u) => { l.pagine[0].foto = ['w:' + u]; }, miniatura('Ryoanji_piccola.jpg', 330));
+    await cambia(p, (t, l, u) => { Object.assign(l.pagine[0], { mia: 'w:' + u, foto: ['w:' + u] }); }, miniatura('Ryoanji_piccola.jpg', 330));
     const avvisoW = await p.evaluate(async () => { libroPdfPronto = null; await libroPdfDisegna(); return document.getElementById('lbdAvvisi').textContent; });
     ok('8. e con un originale di Wikimedia troppo piccolo (1000 px) l\'avviso dei 300 dpi c\'è già prima di fare il PDF', /1 foto verrebbe meno nitida, sotto i 300 punti per pollice: la copertina\./.test(avvisoW), avvisoW.slice(0, 160));
     await p.close();

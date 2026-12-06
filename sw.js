@@ -15,7 +15,7 @@
 
    E i pezzi delle mappe gia' guardate, ma solo quanto Esri permette (vedi
    «Le mappe senza rete», in fondo). */
-const CACHE_NAME = 'geppgo-shell-v63';
+const CACHE_NAME = 'geppgo-shell-v64';
 const CACHE_LIBRERIE = CACHE_NAME.replace('-shell-', '-librerie-');
 const SHELL_URLS = ['./', './index.html', './Index%202.1.html', './manifest.webmanifest', './icona.svg'];
 /* Le stesse di LIBRERIE in Index 2.1.html: una prova controlla che restino
@@ -180,8 +180,12 @@ function eCarattere(url) {
    (una prova li confronta). Quelli di una versione vecchia non sono in
    lista, e la pulizia qui sopra li butta. */
 const CARATTERI_LIBRO = ['libro-fraunces-1.ttf', 'libro-fraunces-corsivo-1.ttf', 'libro-jakarta-500-1.ttf', 'libro-jakarta-700-1.ttf', 'libro-caveat-1.ttf'];
+/* Le sagome del Manifesto (dati/, SAGOME_M_URL nell'HTML: una prova li
+   confronta): come i caratteri, un file rifatto cambia nome, e si tengono
+   con loro. Arrivano la prima volta che un libro ha la copertina Manifesto. */
+const DATI_LIBRO = ['sagome-manifesto-1.json'];
 function eCarattereDelLibro(indirizzo) {
-  return CARATTERI_LIBRO.some((f) => indirizzo.endsWith('/caratteri/' + f));
+  return CARATTERI_LIBRO.some((f) => indirizzo.endsWith('/caratteri/' + f)) || DATI_LIBRO.some((f) => indirizzo.endsWith('/dati/' + f));
 }
 /* Il foglio si da' dalla copia, subito (anche senza rete), e intanto si
    rinnova; un file si da' dalla copia e basta. Chiesti con CORS come le

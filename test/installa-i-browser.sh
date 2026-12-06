@@ -24,7 +24,7 @@ if [ "$prima" -gt 0 ]; then sudo cp "$CARTELLA"/*.deb /var/cache/apt/archives/; 
 echo "pacchetti dalla cache: $prima"
 
 npx playwright install --with-deps chromium webkit
-sudo apt-get install -y --no-install-recommends postgresql-client
+sudo apt-get install -y --no-install-recommends postgresql-client poppler-utils
 
 # Nella cache vanno solo i pacchetti ancora buoni: autoclean toglie le
 # versioni che il mirror non ha più, così la cartella non cresce a ogni

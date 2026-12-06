@@ -672,4 +672,6 @@ ${STILI.map(([id, lettera, nome, spiega, svg]) => `<section class="stile" id="${
 `;
 const DOVE = path.join(RADICE, 'anteprime', 'copertine.html');
 if (require.main === module) { fs.writeFileSync(DOVE, pagina); console.log('scritta ' + path.relative(RADICE, DOVE) + ' (' + Math.round(pagina.length / 1024) + ' KB)'); }
-module.exports = { pagina };
+/* le tre sagome del Manifesto servono anche a fai-le-sagome.js, che le
+   mette nel file di dati dell'app insieme alle altre */
+module.exports = { pagina, sagomaFuji, sagomaEiffel, sagomaColosseo, C };

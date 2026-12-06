@@ -34,7 +34,7 @@ quel file è la memoria.
   apre quella della sua lingua, e in caso di dubbio vale l'italiano),
   `index.html`, le icone (`icona.svg` e i PNG in `icone/`, fatti dal logo
   con `npm run icone`, cioè `test/fai-le-icone.js`), i caratteri del PDF
-  del fotolibro (`caratteri/`), le funzioni Supabase
+  del fotolibro (`caratteri/`), le sagome del Manifesto (`dati/`), le funzioni Supabase
   in `supabase/functions/`, le prove in `test/`. Le librerie arrivano da CDN (MapLibre GL JS per
   le mappe, supabase-js, jsQR, ZXing, bwip-js, SheetJS per i file di Excel,
   fflate per il file del backup, jsPDF per il PDF dell'itinerario, exifr per
@@ -52,7 +52,10 @@ quel file è la memoria.
   prima volta che a schermo c'è una mappa (vedi «Le mappe»). E exifr, la
   prima volta che si fa un fotolibro dalle foto del rullino; le sagome dei
   paesi del fotolibro (`world-atlas`, un file di dati) arrivano la prima
-  volta che un libro ha una mappa, e `sw.js` le tiene in `DATI_AL_MOMENTO`.
+  volta che un libro ha una mappa, e `sw.js` le tiene in `DATI_AL_MOMENTO`;
+  le sagome del Manifesto (`dati/sagome-manifesto-N.json`, un file nostro)
+  la prima volta che una copertina le vuole, e `sw.js` le tiene in
+  `DATI_LIBRO` come i caratteri del libro.
   SheetJS viene da `cdn.sheetjs.com` (il pacchetto «xlsx» su npm è fermo
   alla 0.18.5, con falle note): anche le prove lo installano da lì, quindi
   l'ambiente di lavoro deve poter raggiungere quel dominio.
@@ -85,12 +88,19 @@ quel file è la memoria.
   che esce in rete apposta e non fa parte di `npm test`. Cosa c'è dentro, da
   dove vengono mappa e foto e quanti pezzi di mappa costano sta in
   `DA-FARE.md`. `anteprime/copertine.html` (dicembre 2026) sono le
-  copertine del fotolibro in sei stili e una doppia pagina, da approvare:
-  SVG in millimetri coi caratteri del PDF del libro (`../caratteri/`),
-  senza rete, stampabili a 20 × 20 cm. Si rifà con
-  `node test/fai-le-copertine.js`, mai a mano; la prova
-  `test/prova-copertine.js` (in `npm test`) guarda che si apra senza errori,
-  che le copertine restino quadrate e che sia quella del generatore.
+  copertine del fotolibro in sei stili e una doppia pagina: SVG in
+  millimetri coi caratteri del PDF del libro (`../caratteri/`), senza rete,
+  stampabili a 20 × 20 cm. Biglietto, Passaporto, Mappa d'oro e Manifesto
+  sono approvati e stanno nell'app uguali (vedi «Il fotolibro»). Si rifà con
+  `node test/fai-le-copertine.js`, mai a mano. `anteprime/sagome.html` sono
+  le sagome del Manifesto, una per città o paese: le disegna
+  `test/fai-le-sagome.js`, che scrive anche il file che l'app scarica
+  (`dati/sagome-manifesto-N.json`; cambiando le sagome si alza N, nel
+  generatore, in `SAGOME_M_URL` e in `DATI_LIBRO` di `sw.js`, perché il
+  telefono non tenga il file vecchio). La prova `test/prova-copertine.js`
+  (in `npm test`) guarda che le due pagine si aprano senza errori, che le
+  copertine restino quadrate e che pagine e file siano quelli dei
+  generatori.
 - **Backend: Supabase** — account, sincronizzazione dei viaggi, foto, le
   funzioni `vicini` e `geo` (il ponte della mappa), `link-mappe` (apre i
   link corti di Google Maps) e `calendario` (il calendario che si aggiorna:
@@ -416,9 +426,51 @@ quel file è la memoria.
   modifica; i compagni lo leggono solo se è condiviso; l'admin del viaggio
   può togliere un libro condiviso): la migrazione
   `supabase/migrazioni/2026-11-30-fotolibri.sql` si lancia a mano, e finché
-  non c'è «Condividi coi compagni» dice che per ora non si può. Le prove:
-  `test/prova-fotolibro.js`, `test/prova-fotolibro-pdf.js`,
+  non c'è «Condividi coi compagni» dice che per ora non si può. **Le
+  copertine** (dicembre 2026, blocco «LE COPERTINE»): «Mappa d'oro» e «La
+  tua foto» col piano gratuito, «Biglietto», «Passaporto» e «Manifesto» col
+  Premium (`LIBRO_COPERTINE`; col Gratis una copertina del Premium si
+  disegna e si stampa come Mappa d'oro, `libroStileVero`, e il foglio lo
+  dice). Un libro nuovo parte dalla Mappa d'oro se il viaggio ha posti sulla
+  mappa, se no da «La tua foto»; quelli di prima diventano Mappa d'oro
+  (quelli con la cartina) o «La tua foto». Sul quadrato ogni copertina è
+  l'anteprima, misura per misura; A4 e 28 × 21 tengono le stesse parti
+  appoggiate in alto, in mezzo e in basso (`libroCopPosto`). Niente più
+  sottile di mezzo punto. «La tua foto»: una foto del libro o dal rullino,
+  inquadrata col dito o coi cursori (`pag.taglio`), le scritte in alto o in
+  basso con la sfumatura calcolata sulla foto perché si leggano
+  (`libroVeloCalcola`), e l'avviso dei 300 dpi sui pixel veri del file.
+  Il Manifesto ha una sagoma della città o del paese (19, in
+  `dati/sagome-manifesto-N.json`, vedi «Le anteprime di stile»), scelta
+  dall'app (`libroSagomaAuto`: la città nel nome del libro; in un paese
+  solo, la città con almeno un terzo delle notti, se no il paese; con più
+  paesi quello con più notti, se il nome non ne cita altri; se no niente
+  sagoma e il percorso grande) o a mano («Cambia la sagoma»), e le coppie
+  di colori delle anteprime. **Ogni scritta del libro si cambia**: chi
+  disegna una pagina dice le sue scritte (`libroScrittaDi`, `ctx.scritte`),
+  il foglio le elenca in «Le scritte», quelle cambiate stanno in
+  `pag.testi` con «Ripristina»; il viaggio non cambia, e quello che scrive
+  chi fa il libro non si traduce mai (`translate="no"`). Le pagine dei giorni
+  hanno anche l'umore (dal tempo salvato) e il biglietto con le tappe e le
+  ore. Le prove: `test/prova-fotolibro.js`, `test/prova-fotolibro-pdf.js`,
+  `test/prova-copertine-libro.js` (le copertine accanto alle anteprime, il
+  PDF disegnato da Poppler accanto allo schermo: serve `pdftoppm`, del
+  pacchetto poppler-utils, che `test/installa-i-browser.sh` mette),
   `test/supabase-prova-libri.sql`.
+- **Le foto di Wikimedia e le loro licenze** (dicembre 2026, blocco «LE
+  LICENZE DELLE FOTO DI WIKIMEDIA»): in tutta l'app (schede delle tappe,
+  schede-foto di Oggi, scheda di un posto, fotolibro) si usano solo le foto
+  in CC0, pubblico dominio, CC BY o CC BY-SA; mai NC, ND, «non libere» o
+  senza licenza, e nemmeno quelle che non vengono da Wikimedia (la loro
+  licenza non si sa: `fotoPlausibile` le scarta, e all'avvio quelle salvate
+  se ne vanno e si ricercano). La licenza arriva con le misure, nella stessa domanda a
+  Commons (`fotoMisure`, `extmetadata`), e una foto non si scarica finché
+  non si sa (`fotoAttr`, `fotoLibera`); i giudizi restano sul telefono
+  (`geppgo2_licenze`). I crediti dicono autore, licenza col suo link, la
+  pagina della foto e «modificata» quando l'app la ritaglia o ci mette carta
+  strappata, scotch o filtri (sempre, nelle stampe): «Crediti delle foto» in
+  Oggi, sotto la copertina della scheda di un posto, nella pagina dei
+  crediti del libro.
 
 ## Stile
 
