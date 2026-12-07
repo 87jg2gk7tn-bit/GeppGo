@@ -16175,7 +16175,9 @@ const DIZIONARIO_EMAIL={
     'Troppe richieste: riprova fra qualche minuto.':'Too many requests: try again in a few minutes.',
     'Troppe richieste: riprova fra un\'ora.':'Too many requests: try again in an hour.',
     'Per ora le email di GeppGo non riescono ad arrivare a questo indirizzo. Non dipende da te né dalla tua email: riprova più tardi.':'For now, GeppGo emails can’t reach this address. It’s not you or your email: try again later.',
-    'Il servizio non risponde: riprova fra qualche minuto.':'The service isn’t responding: try again in a few minutes.'
+    'Il servizio non risponde: riprova fra qualche minuto.':'The service isn’t responding: try again in a few minutes.',
+    'La sessione non vale più: accedi di nuovo. I viaggi su questo telefono restano.':'Your session has expired: please sign in again. The trips on this phone stay here.',
+    'Il cloud aspetta la rete: intanto tutto resta su questo telefono.':'The cloud is waiting for a connection: meanwhile everything stays on this phone.'
   },
   es:{
     'Senza rete non posso mandare l\'email: controlla la connessione e riprova.':'Sin conexión no puedo enviar el correo: revisa la conexión y vuelve a intentarlo.',
@@ -16184,7 +16186,9 @@ const DIZIONARIO_EMAIL={
     'Troppe richieste: riprova fra qualche minuto.':'Demasiadas solicitudes: vuelve a intentarlo dentro de unos minutos.',
     'Troppe richieste: riprova fra un\'ora.':'Demasiadas solicitudes: vuelve a intentarlo dentro de una hora.',
     'Per ora le email di GeppGo non riescono ad arrivare a questo indirizzo. Non dipende da te né dalla tua email: riprova più tardi.':'Por ahora los correos de GeppGo no consiguen llegar a esta dirección. No depende de ti ni de tu correo: vuelve a intentarlo más tarde.',
-    'Il servizio non risponde: riprova fra qualche minuto.':'El servicio no responde: vuelve a intentarlo dentro de unos minutos.'
+    'Il servizio non risponde: riprova fra qualche minuto.':'El servicio no responde: vuelve a intentarlo dentro de unos minutos.',
+    'La sessione non vale più: accedi di nuovo. I viaggi su questo telefono restano.':'La sesión ya no es válida: vuelve a iniciar sesión. Los viajes de este teléfono se quedan.',
+    'Il cloud aspetta la rete: intanto tutto resta su questo telefono.':'La nube espera la conexión: mientras tanto todo se queda en este teléfono.'
   },
   fr:{
     'Senza rete non posso mandare l\'email: controlla la connessione e riprova.':'Sans réseau je ne peux pas envoyer l’e-mail : vérifie la connexion et réessaie.',
@@ -16193,7 +16197,9 @@ const DIZIONARIO_EMAIL={
     'Troppe richieste: riprova fra qualche minuto.':'Trop de demandes : réessaie dans quelques minutes.',
     'Troppe richieste: riprova fra un\'ora.':'Trop de demandes : réessaie dans une heure.',
     'Per ora le email di GeppGo non riescono ad arrivare a questo indirizzo. Non dipende da te né dalla tua email: riprova più tardi.':'Pour l’instant, les e-mails de GeppGo n’arrivent pas à cette adresse. Ça ne vient ni de toi ni de ton e-mail : réessaie plus tard.',
-    'Il servizio non risponde: riprova fra qualche minuto.':'Le service ne répond pas : réessaie dans quelques minutes.'
+    'Il servizio non risponde: riprova fra qualche minuto.':'Le service ne répond pas : réessaie dans quelques minutes.',
+    'La sessione non vale più: accedi di nuovo. I viaggi su questo telefono restano.':'La session n’est plus valable : reconnecte-toi. Les voyages de ce téléphone restent là.',
+    'Il cloud aspetta la rete: intanto tutto resta su questo telefono.':'Le cloud attend le réseau : en attendant, tout reste sur ce téléphone.'
   },
   pt:{
     'Senza rete non posso mandare l\'email: controlla la connessione e riprova.':'Sem rede não consigo enviar o e-mail: verifica a ligação e tenta outra vez.',
@@ -16202,7 +16208,9 @@ const DIZIONARIO_EMAIL={
     'Troppe richieste: riprova fra qualche minuto.':'Demasiados pedidos: tenta outra vez dentro de alguns minutos.',
     'Troppe richieste: riprova fra un\'ora.':'Demasiados pedidos: tenta outra vez dentro de uma hora.',
     'Per ora le email di GeppGo non riescono ad arrivare a questo indirizzo. Non dipende da te né dalla tua email: riprova più tardi.':'Por agora os e-mails do GeppGo não conseguem chegar a este endereço. Não depende de ti nem do teu e-mail: tenta outra vez mais tarde.',
-    'Il servizio non risponde: riprova fra qualche minuto.':'O serviço não responde: tenta outra vez dentro de alguns minutos.'
+    'Il servizio non risponde: riprova fra qualche minuto.':'O serviço não responde: tenta outra vez dentro de alguns minutos.',
+    'La sessione non vale più: accedi di nuovo. I viaggi su questo telefono restano.':'A sessão já não é válida: inicia sessão outra vez. As viagens deste telemóvel ficam cá.',
+    'Il cloud aspetta la rete: intanto tutto resta su questo telefono.':'A nuvem está à espera de rede: entretanto fica tudo neste telemóvel.'
   }
 };
 Object.keys(DIZIONARIO_EMAIL).forEach(l=>Object.assign(DIZIONARIO[l],DIZIONARIO_EMAIL[l]));
@@ -16497,6 +16505,11 @@ document.addEventListener('DOMContentLoaded',()=>{
      d'avvio, prima che si veda l'account. Senza un account salvato non c'e'
      niente da proteggere. */
   if(recuperoInCorso()){if(accountSalvato())obbligaNuovaPassword();else togliRecupero();}
+  /* Chi stava facendo il fotolibro quando iPhone ha chiuso la pagina ci
+     torna (vedi DI NUOVO AL LIBRO), con l'ultima lettera scritta (vedi IL
+     LIBRO SALVATO A OGNI TOCCO). */
+  libroBozzaRientra();
+  libroRiapriAllAvvio();
   /* I cambi si prendono all'apertura, finche' c'e' rete: e' il momento in
      cui ci si ricorda di avercela. Un po' dopo, per non rubare tempo al
      primo disegno. */
@@ -18314,7 +18327,7 @@ function aggiornaTestata(){
   const nome=document.getElementById('mvNome');if(nome)nome.textContent=v?(v.name||''):t('I tuoi viaggi');
   const p=document.getElementById('tbProfilo');
   if(p){
-    const em=(session&&session.user&&session.user.email)||'';
+    const u=utenteDelTelefono(),em=(u&&u.email)||'';
     const io=v&&(v.participants||[]).find(x=>x.isMe);
     const chi=String(app.myName||(io&&io.name)||em||'').trim();
     const ini=chi?Array.from(chi)[0].toUpperCase():'';
@@ -21751,6 +21764,7 @@ const MAPPA_APP=`COM'E' FATTA GEPPGO, per le domande sull'app stessa:
 - L'assistente (questa chat, "Su misura", i posti da un reel, "Che posto e'", le proposte per sistemare la giornata, la lettura di un itinerario o della mail di un albergo): risponde nella lingua scelta per l'app, e i nomi dei posti restano quelli originali. Ha bisogno della rete, e senza lo dice subito. Mentre aspetta, il tasto che l'ha chiamato resta spento, cosi' un secondo tocco non fa partire un'altra richiesta; se ci mette piu' di dieci secondi in alto compare "Ci sta mettendo più del solito…" con il tasto "Annulla". Dopo 30 secondi (60 con una foto o un PDF) si ferma e dice di riprovare; se e' molto richiesto dice di riprovare fra qualche minuto. C'e' un limite di richieste al giorno, uguale per tutti: quando finisce, l'assistente dice a che ora (del telefono) torna disponibile. Il modello gira su Cloudflare (Workers AI). Per i fatti che cambiano (orari, prezzi, se serve prenotare) cerca sul web con Tavily, a cui vanno solo nomi di posti, la destinazione e le date, mai nomi di persone o recapiti; se la ricerca sul web non e' attiva o ha finito i crediti del mese, risponde lo stesso con quello che sa e lo dice in una riga piccola. Gli orari di apertura per "Ordina il giro con l'IA" e i posti di una lista incollata ("Aggiungi così come sono") li controlla la mappa di OpenStreetMap, non l'assistente: dove la mappa non li sa, restano vuoti. Un PDF scansionato (pagine fotografate, senza testo) si legge lo stesso: le prime tre pagine vanno all'assistente come immagini, e da un'immagine nomi e numeri non si possono togliere. Niente dati sensibili (salute, documenti, numeri di carta, password). Dettagli nella privacy.
 - Le parti che arrivano al momento: la mappa, lo scanner dei biglietti e i codici a barre si scaricano la prima volta che servono, e dopo la prima apertura con la rete l'app li tiene da parte, cosi' funzionano anche senza campo. Il lettore dei file di Excel arriva la prima volta che si apre l'importazione da Excel, e da li' resta anche lui. Lo stesso il pezzo che fa il file del backup: dopo la prima apertura con la rete c'e' anche senza. E quello che fa il PDF dell'itinerario arriva la prima volta che si tocca "Crea il PDF", e da li' resta: i PDF dopo si fanno anche senza campo. Se non arrivano (niente rete e mai scaricati prima) l'app lo dice al posto loro, col tasto "Riprova"; il numero del biglietto resta comunque in chiaro, da far battere a mano. Se il cloud non risponde, chi non ha ancora un account vede la schermata d'accesso con "Il cloud non risponde" e i tasti "Riprova" e "Prova senza account"; chi l'account ce l'ha entra coi dati del telefono, e la sincronizzazione riparte da sola quando il cloud torna.
 - Le email di accesso: "Password dimenticata?", "Entra con un link via email" e la conferma dopo "Crea un account" mandano una mail con un link e un codice a 6 cifre. Toccare il link apre l'app gia' dentro: dopo il recupero si apre subito il foglio per la password nuova, ed e' obbligatorio: copre tutto, non si chiude, e se l'app viene chiusa torna alla riapertura; "Annulla" fa uscire dall'account, e salvata la password nuova sugli altri dispositivi bisogna accedere di nuovo. Dopo la conferma compare "Account confermato". Se il link era gia' stato usato o e' scaduto, l'app lo dice e c'e' il tasto "Chiedi un link nuovo". Su iPhone, chi usa l'app dall'icona sulla Home deve fare cosi': nella schermata d'accesso "Ho un codice o un link di recupero", poi incollare il link della mail (tenendolo premuto, senza aprirlo) o scrivere le 6 cifre. Vale per tutte e tre le email. Se l'email non parte l'app dice perche': il servizio delle email per ora non arriva a quell'indirizzo (non dipende dalla persona: riprovare piu' tardi), troppe richieste (riprovare fra un'ora, o fra i secondi che dice se la stessa email e' appena stata chiesta), l'email non sembra valida, o manca la rete. Se per quell'email non c'e' un account l'app risponde come per un invio riuscito, per non dire chi ha un account.
+- Restare dentro: con l'account si resta dentro finche' non si tocca "Esci" nel Profilo. Senza rete, o con la rete lenta, l'app non chiede di accedere: resta dentro coi viaggi del telefono, il Profilo dice "Il cloud aspetta la rete: intanto tutto resta su questo telefono." e appena la rete torna il cloud riparte da solo. La schermata di accesso compare da sola solo se l'account non vale piu' (per esempio la password cambiata da un altro telefono o l'account eliminato): dice "La sessione non vale piu': accedi di nuovo", con l'email gia' scritta, e i viaggi sul telefono restano. Il fotolibro si salva a ogni lettera: se iPhone chiude l'app mentre lo si prepara, riaprendola si torna al libro, alla pagina che si stava cambiando.
 - Eliminare il proprio account: Profilo, in fondo alla scheda dell'account, staccato dal resto, il tasto rosso "Elimina il mio account". Prima di procedere l'app dice cosa succede a ogni viaggio: quelli dove sei solo tu se ne vanno con te, quelli dove c'e' ancora qualcuno restano a loro (e se ne eri l'admin il ruolo passa a chi c'era). Le foto che hai messo spariscono anche ai compagni. I dati su questo telefono restano finche' non si fa un reset da Backup. Bisogna scrivere ELIMINA per confermare.
 - In Profilo, sotto "Versione", si legge di che giorno e' la versione che si sta usando, e c'e' il tasto "Cerca la versione più recente": l'app tiene da parte una copia di se' per funzionare senza campo, e quel tasto la butta via e riscarica. Serve quando si sa che c'e' una novita' e non la si vede. I dati dei viaggi non si toccano.
 - I dati al sicuro: il backup sta nel Profilo, nella scheda "Backup" ("Esporta dati" e "Importa dati"); senza account i viaggi stanno solo su quel telefono, e si perdono cambiandolo, perdendolo o cancellando i dati del browser. Dopo il primo viaggio, e poi al massimo una volta a settimana, chi non ha l'account vede il foglio "I tuoi viaggi sono solo su questo telefono" con "Crea un account" e "Più tardi": creando l'account i viaggi gia' fatti vanno nel cloud, foto comprese, e sul telefono non si perde niente (nemmeno la valigia). Su iPhone, chi usa l'app in Safari senza averla messa sulla Home dopo il primo viaggio vede come aggiungerla - Condividi (a volte dentro il menu "…"), poi "Aggiungi alla schermata Home" - e perche': in Safari, dopo 7 giorni senza visite, i dati possono essere cancellati. La stessa spiegazione resta nel Profilo, nella scheda "Backup", col tasto "Aggiungi alla schermata Home". L'app sulla Home ha una memoria sua, separata da Safari: aperta la prima volta e vuota chiede "Avevi già dei viaggi in Safari?", con "Accedi" e "Ripristina da un backup". "Esporta dati" fa un file solo, .zip, con i viaggi, la valigia e le foto salvate nel telefono che hai messo tu (quelle dei compagni no: sono loro; i pezzi di mappa nemmeno: si riscaricano), con una barra che avanza; a file pronto c'e' "Condividi o salva", che su iPhone apre il foglio Condividi (si salva in File o si manda dove si vuole), mentre dove non c'e' si scarica. Se il file sarebbe troppo grande l'app lo dice e propone "Esporta senza le foto". Nella scheda si legge la data dell'ultimo backup fatto da quel telefono. "Importa dati" ripristina sia il file .zip sia il vecchio file .json, che aveva solo i dati: prima di sostituire i viaggi del telefono chiede conferma e ne tiene una copia fra i punti di ripristino. Con l'account, un viaggio del backup che e' condiviso con altri non sovrascrive mai quello del gruppo: torna come copia privata, solo tua, col nome "(copia dal backup)" in fondo, e quello del gruppo resta com'e'; i viaggi dove sei solo tu tornano come erano. Con l'account anche la valigia e le impostazioni (navigatore, qualita' delle foto, avvisi e raggio di prossimita', tema scuro, il proprio nome) passano da un telefono all'altro, e restano private: i compagni di viaggio non le vedono. La lingua, i permessi e il piano restano di ogni telefono. Se due telefoni cambiano lo stesso viaggio anche senza rete non si perde niente: si tengono tutte e due le modifiche, campo per campo (uno il nome, l'altro le date), i compagni aggiunti da due parti ci sono tutti e uno tolto non ricompare; sulla stessa cosa vince l'ultima modifica. Con l'account, sotto l'email nel Profilo si legge lo stato del cloud: "Tutto salvato nel cloud", "N modifiche in attesa" oppure "N foto da caricare". Toccando "Esci" con qualcosa non ancora nel cloud, l'app dice quante modifiche e quante foto sono, con "Aspetta e sincronizza" (manda tutto, poi esce) ed "Esci lo stesso" (restano solo su quel telefono finche' non si rientra con lo stesso account); senza niente in attesa si esce subito. Alla creazione del primo viaggio l'app chiede al browser di tenere i dati come memoria da non buttare: non compare niente.
@@ -21799,6 +21813,7 @@ const MAPPA_CHIAVI=[
   ['L\'assistente',['assistente','chat','intelligenza artificiale','assistant','asistente','chatbot','privacy','dati personali','personal data','datos personales','donnees personnelles','dados pessoais','ricerca sul web','web search','limite','limit','scansione','scansionato','scanned','escaneado','scanne','digitalizado']],
   ['Le parti che arrivano al momento',['scanner','codice a barre','codici a barre','qr','barcode','escaner','codigo de barras','code-barres','leitor']],
   ['Le email di accesso',['password','accesso','recupero','login','sign in','log in','reset','contrasena','acceso','mot de passe','connexion','palavra-passe','senha','acesso']],
+  ['Restare dentro',['buttato fuori','disconnesso','sessione','accedi di nuovo','senza rete','logged out','signed out','kicked out','session','sesion','desconectado','deconnecte','session expiree','sessao','desligado']],
   ['Eliminare il proprio account',['eliminare','cancellare','account','delete','eliminar','cuenta','supprimer','compte','apagar','conta']],
   ['I dati al sicuro',['backup','esporta','esportare','ripristina','ripristinare','sincronizza','sincronizzazione','in attesa','esci','uscire','schermata home','safari','solo su questo telefono','cambio telefono','altro telefono','due telefoni','copia dal backup','conflitto','restore','other phone','otro telefono','autre telephone','outro telefone','sync','sign out','log out','home screen','new phone','copia de seguridad','restaurar','sincronizar','cerrar sesion','pantalla de inicio','sauvegarde','restaurer','synchroniser','deconnecter','ecran d\'accueil','ecran d accueil','copia de seguranca','terminar sessao','ecra principal']],
   ['Gli avvisi',['avvisi','avviso','notifiche','notifica','promemoria','ora di partire','notifications','notification','alerts','alert','reminder','reminders','avisos','notificaciones','recordatorio','alertes','rappel','rappels','notificacoes','lembrete','lembretes']],
@@ -28015,8 +28030,9 @@ async function authOut(){
   openSheet('mEsci');
 }
 async function esciDavvero(messaggio){
-  try{await sb.auth.signOut();}catch(e){}
+  await esciDaSupabase();
   app.skipAuth=false;save();
+  afterAuth();
   toast(messaggio||'Sei uscito dall\'account');
 }
 function esciMostra(m,f){
@@ -28445,6 +28461,10 @@ function closeSheet(id){
   const eraAperto=m.classList.contains('active');
   m.classList.remove('active');
   if(eraAperto)fuocoIndietro(m);
+  /* Il libro chiuso, o la pagina chiusa: il segno per tornarci dopo una
+     ricarica (vedi DI NUOVO AL LIBRO) segue. */
+  if(m.id==='mLibro')libroSegnoVia();
+  else if(m.id==='mLibroPagina'&&eraAperto&&libroSegnoLeggi())libroSegna();
   /* Un avviso sui dati che aspettava lo schermo libero (vedi I DATI AL
      SICURO) non aspetta il giro dopo. */
   if(avvisiCoda.length)setTimeout(avvisiProva,600);
@@ -29383,7 +29403,7 @@ function renderAds(){
   /* Un oro solo per schermata (Layout 1): senza account l'oro va ad
      «Accedi o crea account», che mette al sicuro i viaggi; con l'account
      torna qui, com'era. */
-  const conAccount=!!(session&&session.user);
+  const conAccount=!!utenteDelTelefono();
   btn.classList.toggle('btn-primario',conAccount);btn.classList.toggle('btn-secondario',!conAccount);
 }
 
@@ -33576,7 +33596,111 @@ function introFine(){
 let cloudGiu=false,cloudRiprovaT=null,supaIndirizzo=null;
 const CLOUD_RIPROVA_MS=30000;
 function accountSalvato(){
-  try{return !!localStorage.getItem('sb-'+new URL(window.GEPPGO_SUPA_URL).hostname.split('.')[0]+'-auth-token');}catch(e){return false;}
+  try{return !!localStorage.getItem(chiaveSessione());}catch(e){return false;}
+}
+/* ===== DENTRO FINCHE' NON SI ESCE =====
+   Preparando il fotolibro sull'iPhone (l'app sulla Home, dicembre 2026)
+   compariva la schermata di accesso. Il perche': all'avvio l'app chiede la
+   sessione a supabase-js (getSession, e l'evento INITIAL_SESSION), e se il
+   biglietto d'accesso (dura un'ora) e' scaduto la libreria lo rinnova; se il
+   rinnovo non riesce per la rete o per il tempo la sessione resta nel
+   telefono, ma la risposta e' «nessuna sessione», e l'app la prendeva per
+   un'uscita. iPhone ricarica la pagina quando le chiude per la memoria (le
+   foto del libro), e dopo un'ora in tasca: proprio i momenti in cui il
+   biglietto e' scaduto e la rete non e' ancora pronta. Le regole adesso:
+   - la schermata di accesso compare solo se si esce (Esci, «Annulla» del
+     recupero, account eliminato) o se il server dice che la sessione non
+     vale piu': supabase-js la toglie dal telefono solo allora (SIGNED_OUT);
+   - un rinnovo che non riesce per la rete, per il tempo o per un server che
+     non risponde lascia dentro, coi dati del telefono (dentroSenzaRete): il
+     cloud aspetta, supabase-js riprova da solo ogni mezzo minuto e appena
+     riesce (TOKEN_REFRESHED) il cloud riparte;
+   - solo un no chiaro del server toglie la sessione (fetchCloud): un errore
+     5xx, troppe richieste o una risposta che non e' sua diventano un errore
+     di rete, e la sessione resta;
+   - il biglietto rinnovato si scrive sempre, anche col telefono pieno
+     (memoriaSessione): un rinnovo che il server ha fatto e il telefono non
+     ha scritto lascia il biglietto vecchio, che il server rifiuta. */
+/* var e non let: la testata chiede chi e' dentro (utenteDelTelefono) anche
+   prima che l'avvio arrivi fin qui. */
+var uscitaVoluta=false,dentroSenzaRete=false,sessioneScaduta=false,scadutaDetta=false,ultimaEmail='';
+function chiaveSessione(){try{return 'sb-'+new URL(window.GEPPGO_SUPA_URL).hostname.split('.')[0]+'-auth-token';}catch(e){return '';}}
+/* La sessione che supabase-js tiene nel telefono, anche col biglietto
+   scaduto: c'e' finche' nessuno la toglie (uscita, o il server che la
+   rifiuta). */
+function sessioneDelTelefono(){try{const v=JSON.parse(localStorage.getItem(chiaveSessione())||'null');return v&&v.refresh_token&&v.user&&v.user.id?v:null;}catch(e){return null;}}
+/* Chi e' dentro, anche mentre il rinnovo aspetta la rete (per il Profilo e
+   la barra in alto: l'account c'e'). */
+function utenteDelTelefono(){if(session&&session.user)return session.user;const s=dentroSenzaRete?sessioneDelTelefono():null;return s?s.user:null;}
+/* La sessione com'e' adesso: buona (session), o tenuta dal telefono mentre
+   il rinnovo aspetta (dentroSenzaRete, session resta null: il cloud non
+   parte con un biglietto scaduto). */
+function prendiSessione(s){
+  if(s&&s.user){session=s;myUid=s.user.id;dentroSenzaRete=false;sessioneScaduta=false;scadutaDetta=false;if(s.user.email)ultimaEmail=s.user.email;return;}
+  session=null;
+  const t=sessioneDelTelefono();
+  dentroSenzaRete=!!t;myUid=t?t.user.id:null;
+  if(t&&t.user.email)ultimaEmail=t.user.email;
+}
+/* Solo un no chiaro del server sulla sessione (400, 401, 403) arriva a
+   supabase-js come tale: il resto del rinnovo che va male diventa un errore
+   di rete, che lascia la sessione nel telefono. */
+const RINNOVO_MS=15000;
+function fetchCloud(input,init){
+  const url=typeof input==='string'?input:(input&&input.url)||String(input||'');
+  if(!/\/auth\/v1\/token\?(?:[^#]*&)?grant_type=refresh_token/.test(url))return fetch(input,init);
+  /* Un rinnovo che non risponde tiene ferma la sessione (supabase-js non
+     ha un tempo massimo, e iPhone col campo debole puo' aspettare minuti):
+     dopo RINNOVO_MS si lascia perdere, ed e' come un errore di rete. */
+  const ctl=new AbortController(),dentro=init&&init.signal;
+  if(dentro){if(dentro.aborted)ctl.abort();else dentro.addEventListener('abort',()=>ctl.abort(),{once:true});}
+  setTimeout(()=>ctl.abort(),RINNOVO_MS);
+  return fetch(input,Object.assign({},init,{signal:ctl.signal})).then(r=>{
+    if(r.ok)return r;
+    /* Il no chiaro: una risposta del server della sessione, in JSON. Una
+       pagina d'errore di chi sta in mezzo (un proxy, una rete d'albergo) no. */
+    if((r.status===400||r.status===401||r.status===403)&&/json/i.test(r.headers.get('content-type')||''))return r;
+    console.log('Rinnovo della sessione non riuscito (si resta dentro):',r.status);
+    throw new TypeError('Rinnovo della sessione non riuscito: '+r.status);
+  });
+}
+/* Dove supabase-js tiene la sessione: localStorage, ma con il posto
+   assicurato. Se il telefono e' pieno si tolgono le copie di sicurezza (le
+   istantanee e il backup del giorno, come fa save()) e si riscrive. */
+const memoriaSessione={
+  getItem:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},
+  setItem:(k,v)=>{
+    try{localStorage.setItem(k,v);return;}catch(e){}
+    for(const x of ['geppgo2_snap','geppgo2_bak','geppgo2_bakd']){try{localStorage.removeItem(x);localStorage.setItem(k,v);console.log('Telefono pieno: tolte le copie di sicurezza per scrivere la sessione');return;}catch(e){}}
+    console.log('La sessione rinnovata non si e\' potuta scrivere: telefono pieno');
+  },
+  removeItem:k=>{try{localStorage.removeItem(k);}catch(e){}}
+};
+/* L'uscita voluta: chi la chiede non deve vedere «la sessione non vale
+   piu'». */
+/* Tornata la rete, o ripreso in mano il telefono, il rinnovo si riprova
+   subito invece di aspettare il prossimo giro di supabase-js (ogni mezzo
+   minuto, e un minuto dopo un rinnovo non riuscito). */
+function riprovaSessione(){
+  if(!sb||session||!dentroSenzaRete||navigator.onLine===false)return;
+  sb.auth.getSession().then(r=>{const s=r&&r.data&&r.data.session;if(s&&!session){prendiSessione(s);afterAuth();}})
+    .catch(e=>console.log('Il rinnovo aspetta ancora:',e));
+}
+window.addEventListener('online',riprovaSessione);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')riprovaSessione();});
+async function esciDaSupabase(){
+  uscitaVoluta=true;
+  let r=null;
+  /* Con la sessione buona si esce col server (che chiude la sessione anche
+     li'). Col rinnovo che aspetta la rete no: supabase-js finirebbe prima
+     il rinnovo (fino a mezzo minuto) e poi non toglierebbe niente. La
+     sessione la toglie l'app, subito, perche' chi esce deve uscire; la
+     libreria segue quando ha finito (e il suo SIGNED_OUT trova uscitaVoluta). */
+  if(sb&&session){try{r=await sb.auth.signOut();}catch(e){console.log('Uscita non riuscita:',e);}}
+  else if(sb)sb.auth.signOut().catch(e=>console.log('Uscita non riuscita:',e));
+  try{localStorage.removeItem(chiaveSessione());}catch(e){}
+  session=null;myUid=null;dentroSenzaRete=false;sessioneScaduta=false;
+  return r;
 }
 function cloudNonRisponde(){
   cloudGiu=true;
@@ -33615,16 +33739,38 @@ async function supaBoot(){
        che link era. Il flusso resta «implicit»: i link si aprono in Safari
        anche quando la richiesta e' partita dall'app sulla Home, che ha una
        memoria sua, e un flusso che pretende la stessa memoria li' non va. */
-    sb=supabase.createClient(window.GEPPGO_SUPA_URL,window.GEPPGO_SUPA_KEY,{auth:{flowType:'implicit',detectSessionInUrl:false}});
-    sb.auth.onAuthStateChange((ev,s2)=>{session=s2;myUid=s2?s2.user.id:null;if(ev==='PASSWORD_RECOVERY')obbligaNuovaPassword();afterAuth();});
-    const{data}=await sb.auth.getSession();
-    session=data.session||null;myUid=session?session.user.id:null;
+    /* Dentro da subito, con la sessione del telefono: il rinnovo, se serve,
+       supabase-js lo riprova per mezzo minuto prima di rispondere, e nel
+       frattempo l'account c'e'. */
+    prendiSessione(null);
+    sb=supabase.createClient(window.GEPPGO_SUPA_URL,window.GEPPGO_SUPA_KEY,{global:{fetch:fetchCloud},auth:{flowType:'implicit',detectSessionInUrl:false,storage:memoriaSessione}});
+    /* Fuori solo con SIGNED_OUT, cioe' quando la sessione non c'e' piu'
+       nemmeno nel telefono (vedi DENTRO FINCHE' NON SI ESCE); un «nessuna
+       sessione» per un rinnovo che aspetta la rete lascia dentro. */
+    sb.auth.onAuthStateChange((ev,s2)=>{
+      if(ev==='SIGNED_OUT'){
+        session=null;myUid=null;dentroSenzaRete=false;
+        sessioneScaduta=!uscitaVoluta;uscitaVoluta=false;
+        if(sessioneScaduta)console.log('Il server non riconosce piu\' la sessione: si rientra');
+      }else{
+        /* uscendo, un rinnovo arrivato in ritardo non rimette dentro */
+        if(uscitaVoluta&&(ev==='TOKEN_REFRESHED'||ev==='INITIAL_SESSION'))return;
+        if(ev==='SIGNED_IN')uscitaVoluta=false;
+        prendiSessione(s2);
+      }
+      if(ev==='PASSWORD_RECOVERY')obbligaNuovaPassword();
+      afterAuth();
+    });
+    let data={session:null};
+    try{const r=await sb.auth.getSession();data=(r&&r.data)||data;if(r&&r.error)console.log('Sessione da rinnovare, il rinnovo aspetta:',r.error.message||r.error);}
+    catch(e){console.log('Sessione da rinnovare, il rinnovo aspetta:',e);}
+    prendiSessione(data.session||null);
     /* Un link con i token vince sulla sessione che c'era gia': e' l'ultima
        cosa che la persona ha chiesto. */
     if(link&&link.at&&link.rt){
       try{
         const{data:d2,error:e2}=await sb.auth.setSession({access_token:link.at,refresh_token:link.rt});
-        if(!e2&&d2&&d2.session){session=d2.session;myUid=session.user.id;app.skipAuth=false;save();}
+        if(!e2&&d2&&d2.session){prendiSessione(d2.session);app.skipAuth=false;save();}
         else{console.log('Link della mail non valido:',e2&&e2.message);link.errore=true;}
       }catch(e){console.log('Link della mail non valido:',e);link.errore=true;}
     }
@@ -33634,7 +33780,7 @@ async function supaBoot(){
       if(qc){
         try{
           const{data:d3,error:e3}=await sb.auth.exchangeCodeForSession(qc);
-          if(!e3&&d3&&d3.session){session=d3.session;myUid=session.user.id;history.replaceState(null,'',location.pathname);toast('Accesso effettuato');}
+          if(!e3&&d3&&d3.session){prendiSessione(d3.session);history.replaceState(null,'',location.pathname);toast('Accesso effettuato');}
           else{
             auVai('in');
             const m=document.getElementById('auMsg');
@@ -33695,9 +33841,26 @@ function afterAuth(){
     if(gate)gate.style.display=mostra?'flex':'none';
     return;
   }
-  if(!session){if(gate)gate.style.display=app.skipAuth?'none':'flex';return;}
+  if(!session){
+    /* Il rinnovo aspetta la rete (vedi DENTRO FINCHE' NON SI ESCE): si resta
+       dentro coi dati del telefono, e il cloud riparte quando riesce. */
+    if(dentroSenzaRete){if(gate)gate.style.display='none';return;}
+    if(gate)gate.style.display=app.skipAuth?'none':'flex';
+    if(sessioneScaduta&&!scadutaDetta&&!app.skipAuth)sessioneDaRifare();
+    return;
+  }
   if(gate)gate.style.display='none';
   cloudStart();
+}
+/* Il server ha detto che la sessione non vale piu' (scaduta, tolta da un
+   altro telefono, account eliminato): si chiede di rientrare, una volta, con
+   l'email gia' scritta, e si dice che i viaggi del telefono restano. */
+function sessioneDaRifare(){
+  scadutaDetta=true;
+  auVai('in');
+  const f=document.getElementById('auEmail');if(f&&!f.value&&ultimaEmail)f.value=ultimaEmail;
+  const m=document.getElementById('auMsg');
+  if(m){m.style.color='';m.textContent=tv('La sessione non vale più: accedi di nuovo. I viaggi su questo telefono restano.');}
 }
 async function cloudStart(){
   await pullCloud();
@@ -34095,7 +34258,7 @@ function chiudiNuovaPassword(){
 function controllaRecupero(){
   if(!recuperoInCorso())return;
   let r=null;try{r=JSON.parse(localStorage.getItem(RECUPERO_CHIAVE));}catch(e){}
-  if(!session||(r&&r.uid&&myUid&&r.uid!==myUid)){togliRecupero();chiudiNuovaPassword();return;}
+  if((!session&&!dentroSenzaRete)||(r&&r.uid&&myUid&&r.uid!==myUid)){togliRecupero();chiudiNuovaPassword();return;}
   obbligaNuovaPassword();
 }
 /* «Annulla»: fuori dall'account. Anche senza cloud la sessione del telefono
@@ -34103,9 +34266,8 @@ function controllaRecupero(){
 async function annullaRecupero(){
   togliRecupero();
   chiudiNuovaPassword();
-  try{if(sb)await sb.auth.signOut();}catch(e){console.log('Uscita non riuscita:',e);}
-  try{localStorage.removeItem('sb-'+new URL(window.GEPPGO_SUPA_URL).hostname.split('.')[0]+'-auth-token');}catch(e){}
-  session=null;myUid=null;app.skipAuth=false;save();
+  await esciDaSupabase();
+  app.skipAuth=false;save();
   updateAccountCard();
   auMostra('auScelta');
   const g=document.getElementById('authGate');if(g)g.style.display='flex';
@@ -34332,7 +34494,7 @@ async function eliminaAccount(){
   }catch(e){}
   const{error}=await sb.rpc('elimina_account');
   if(error){msg.textContent=erroreCloud(error,'elimina account');return;}
-  try{await sb.auth.signOut();}catch(e){}
+  await esciDaSupabase();
   closeSheet('mElimAcc');
   /* Restano i dati su questo telefono, e va detto: qualcuno vuole cancellare
      l'account ma tenersi il diario. Chi vuole via tutto usa il reset. */
@@ -36038,8 +36200,8 @@ function openRestore(){renderRestoreList();openSheet('mRestore');}
 function renderRestoreList(){const box=document.getElementById('restoreBody');if(box)box.innerHTML=snapRowsHtml();}
 function renderProfile(){
   const box=document.getElementById('profileCard');if(!box)return;
-  const em=(session&&session.user)?session.user.email:null;
-  box.innerHTML=`<div class="card"><div class="card-head"><div style="display:flex;align-items:center;gap:var(--sp-3);min-width:0"><div class="avatar me" style="width:44px;height:44px;font-size:var(--fs-l);flex-shrink:0">${em?esc(em.charAt(0).toUpperCase()):'?'}</div><div style="min-width:0"><div class="card-h">${em?'Il tuo account':'Non connesso'}</div><div class="card-sub" style="word-break:break-all">${em?esc(em):'I viaggi vivono solo su questo telefono'}</div><div style="font-size:var(--fs-xs);color:var(--ink-faint);margin-top:var(--sp-1)">GeppGo · ${esc(VERSIONE_APP)}</div>${em?`<div class="stato-cloud${ultimoStatoCloud.attesa?' in-attesa':''}" id="statoCloud" role="status">${esc(ultimoStatoCloud.t)}</div>`:''}</div></div></div>${em?`<div style="display:flex;gap:var(--sp-2)"><button class="btn btn-secondario" style="flex:1" onclick="openNewPass()">Cambia password</button><button class="btn btn-secondario" style="flex:1" onclick="authOut()">Esci</button></div>`:`<button class="btn btn-primario btn-block" onclick="accediOra()">Accedi o crea account</button>`}<label class="split-item ${app.settings.dark?'on':''}" style="margin-top:var(--sp-3)"><input type="checkbox" ${app.settings.dark?'checked':''} onchange="this.closest('.split-item').classList.toggle('on',this.checked);toggleDark(this.checked)"><span>Tema scuro</span></label><button class="btn btn-secondario btn-block" style="margin-top:var(--sp-3)" onclick="openDiary()">Diario del viaggio (stampa / PDF)</button>${em?`<div class="zona-elimina"><button class="btn btn-elimina btn-block" onclick="apriEliminaAccount()">${ico('cestino')}${esc(tv('Elimina il mio account'))}</button></div>`:''}</div>
+  const io=utenteDelTelefono(),em=io?io.email:null;
+  box.innerHTML=`<div class="card"><div class="card-head"><div style="display:flex;align-items:center;gap:var(--sp-3);min-width:0"><div class="avatar me" style="width:44px;height:44px;font-size:var(--fs-l);flex-shrink:0">${em?esc(em.charAt(0).toUpperCase()):'?'}</div><div style="min-width:0"><div class="card-h">${em?'Il tuo account':'Non connesso'}</div><div class="card-sub" style="word-break:break-all">${em?esc(em):'I viaggi vivono solo su questo telefono'}</div><div style="font-size:var(--fs-xs);color:var(--ink-faint);margin-top:var(--sp-1)">GeppGo · ${esc(VERSIONE_APP)}</div>${em?`<div class="stato-cloud${ultimoStatoCloud.attesa||dentroSenzaRete?' in-attesa':''}" id="statoCloud" role="status">${esc(dentroSenzaRete?tv('Il cloud aspetta la rete: intanto tutto resta su questo telefono.'):ultimoStatoCloud.t)}</div>`:''}</div></div></div>${em?`<div style="display:flex;gap:var(--sp-2)"><button class="btn btn-secondario" style="flex:1" onclick="openNewPass()">Cambia password</button><button class="btn btn-secondario" style="flex:1" onclick="authOut()">Esci</button></div>`:`<button class="btn btn-primario btn-block" onclick="accediOra()">Accedi o crea account</button>`}<label class="split-item ${app.settings.dark?'on':''}" style="margin-top:var(--sp-3)"><input type="checkbox" ${app.settings.dark?'checked':''} onchange="this.closest('.split-item').classList.toggle('on',this.checked);toggleDark(this.checked)"><span>Tema scuro</span></label><button class="btn btn-secondario btn-block" style="margin-top:var(--sp-3)" onclick="openDiary()">Diario del viaggio (stampa / PDF)</button>${em?`<div class="zona-elimina"><button class="btn btn-elimina btn-block" onclick="apriEliminaAccount()">${ico('cestino')}${esc(tv('Elimina il mio account'))}</button></div>`:''}</div>
   <div class="card"><div class="card-h" style="margin-bottom:var(--sp-1)">Punti di ripristino</div><p style="font-size:var(--fs-xs);color:var(--ink-faint);line-height:1.5;margin-bottom:var(--sp-2)">Fotografie automatiche dei dati, su questo telefono. Se qualcuno cancella per sbaglio, torni indietro: il ripristino viene rispedito anche al cloud.</p>${snapRowsHtml()}</div>`;
   mappeMostraStato();
   versioneMostra();
@@ -36109,7 +36271,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-06 18:23';
+const VERSIONE_APP='2026-12-07 14:04';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
@@ -36648,44 +36810,64 @@ function dataUrlABlob(u){
    uno schermo fitto, e basta a riempire la foto grande per l'attimo in cui
    quella vera sta arrivando. */
 const MINI_LATO=480,MINI_Q=0.62;
-function fotoMini(dataUrl){
-  return new Promise((res,rej)=>{
-    const im=new Image();
-    im.onload=()=>{
-      /* Se la foto e' gia' piu' piccola della miniatura si tiene com'e':
-         ingrandirla peserebbe di piu' senza mostrare niente in piu'. */
-      const sc=Math.min(1,MINI_LATO/Math.max(im.width,im.height));
-      const cv=document.createElement('canvas');
-      cv.width=Math.max(1,Math.round(im.width*sc));
-      cv.height=Math.max(1,Math.round(im.height*sc));
-      const cx=cv.getContext('2d');
-      cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
-      cx.drawImage(im,0,0,cv.width,cv.height);
-      res(cv.toDataURL('image/jpeg',MINI_Q));
-    };
-    im.onerror=rej;
-    im.src=dataUrl;
-  });
+/* ===== LE FOTO DECODIFICATE SENZA RESTARE IN MEMORIA =====
+   Per ridurre una foto la si decodifica e la si disegna su una tela. Prima
+   la si decodificava con un'immagine (new Image) dal suo indirizzo data:, e
+   un'immagine caricata cosi' resta nella memoria delle immagini della
+   pagina, con la sua stringa da cinque mega, finche' la pagina non la
+   butta: importando 120 foto diverse dal rullino la pagina arrivava a 1,6
+   GB e dopo la pulizia ne teneva ancora 1,55 (misurato, dicembre 2026).
+   createImageBitmap decodifica dal file e restituisce la memoria subito
+   (close): 470 MB nel momento peggiore, 350 dopo. Dove il telefono non lo
+   sa fare (o non sa girare la foto come la scattata, imageOrientation), la
+   strada di prima. */
+function fotoTipoDi(u){const m=/^data:([^;,]+)/i.exec(String(u||''));return m?m[1]:'image/jpeg';}
+async function fotoDecodifica(src){
+  const blob=src instanceof Blob?src:null;
+  if(typeof createImageBitmap==='function'){
+    try{return await createImageBitmap(blob||new Blob([dataUrlABlob(src)],{type:fotoTipoDi(src)}),{imageOrientation:'from-image'});}
+    catch(e){}
+  }
+  const u=blob?URL.createObjectURL(blob):src;
+  try{return await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u;});}
+  finally{if(blob)URL.revokeObjectURL(u);}
 }
+/* La foto decodificata disegnata su una tela al lato lungo «lato» (mai
+   ingrandita), in JPEG: la tela e la decodifica si liberano subito (vedi
+   LE TELE LIBERATE SUBITO). */
+async function fotoSuTela(src,lato,q){
+  const im=await fotoDecodifica(src);
+  try{
+    const sc=Math.min(1,lato/Math.max(im.width,im.height));
+    const cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));
+    const cx=cv.getContext('2d');cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+    cx.drawImage(im,0,0,cv.width,cv.height);
+    const u=cv.toDataURL('image/jpeg',q);cv.width=cv.height=0;return u;
+  }finally{if(im.close)im.close();}
+}
+/* Se la foto e' gia' piu' piccola della miniatura resta della sua misura:
+   ingrandirla peserebbe di piu' senza mostrare niente in piu'. */
+function fotoMini(dataUrl){return fotoSuTela(dataUrl,MINI_LATO,MINI_Q);}
+/* La miniatura dal file scelto, senza passare dalla stringa della foto. */
+function fotoMiniDaFile(f){return fotoSuTela(f,MINI_LATO,MINI_Q);}
 
 /* La stessa foto ridotta a un livello di FOTO_QUALITA (lato e qualita'),
    partendo da quella che c'e' sul telefono: serve alle originali del
    fotolibro, che nel cloud vanno come «Alta». Mai ingrandita: una foto gia'
    piu' piccola, se e' un JPEG, resta com'e'. */
-function fotoRidotta(dataUrl,L){
-  return new Promise((res,rej)=>{
-    const im=new Image();
-    im.onload=()=>{
-      const sc=Math.min(1,L.lato/Math.max(im.width,im.height));
-      if(sc>=1&&/^data:image\/jpeg/i.test(dataUrl)){res(dataUrl);return;}
-      const cv=document.createElement('canvas');
-      cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));
-      const cx=cv.getContext('2d');cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
-      cx.drawImage(im,0,0,cv.width,cv.height);
-      res(cv.toDataURL('image/jpeg',L.q));
-    };
-    im.onerror=rej;im.src=dataUrl;
-  });
+/* LE TELE LIBERATE SUBITO: su iPhone tutte le tele (canvas) insieme non
+   possono passare un limite (qualche centinaio di mega), e una tela
+   lasciata andare resta piena finche' il telefono non fa pulizia. Con un
+   libro di duecento foto le riduzioni si accumulano, e oltre il limite le
+   tele nuove nascono vuote o la pagina si chiude. Messa a zero, la tela
+   restituisce la memoria subito. */
+async function fotoRidotta(dataUrl,L){
+  /* gia' abbastanza piccola, ed e' un JPEG: resta com'e' (le misure dal
+     file, senza decodificarlo) */
+  const m=/^data:image\/jpeg/i.test(dataUrl)?immagineMisure(dataUrl):null;
+  if(m&&m.w&&m.h&&Math.max(m.w,m.h)<=L.lato)return dataUrl;
+  return fotoSuTela(dataUrl,L.lato,L.q);
 }
 /* Manda una foto nel cloud. Se la rete non c'e' non succede niente di grave:
    la foto resta sul telefono con cloudId vuoto, e ci riprova la volta dopo. */
@@ -36938,22 +37120,12 @@ function chiediQualita(bytesOriginale,quante){
 function preparaFoto(f,L0){
   const intatta=L0.lato===0&&f.type==='image/jpeg'&&f.size<=11*1024*1024;
   if(intatta)return new Promise((res,rej)=>{const rd=new FileReader();rd.onload=()=>res(rd.result);rd.onerror=rej;rd.readAsDataURL(f);});
-  return new Promise((res,rej)=>{
-    const rd=new FileReader();
-    rd.onload=()=>{const im=new Image();im.onload=()=>{
-      const L=L0.lato?L0:{lato:4096,q:0.92};
-      /* Non si ingrandisce mai: se la foto e' gia' piu' piccola del limite
-         resta com'e'. Allargarla peserebbe di piu' senza aggiungere un solo
-         dettaglio. */
-      const sc=Math.min(1,L.lato/Math.max(im.width,im.height));
-      const cv=document.createElement('canvas');
-      cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
-      const cx=cv.getContext('2d');
-      cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
-      cx.drawImage(im,0,0,cv.width,cv.height);
-      res(cv.toDataURL('image/jpeg',L.q));};im.onerror=rej;im.src=rd.result;};
-    rd.onerror=rej;rd.readAsDataURL(f);
-  });
+  /* Non si ingrandisce mai: se la foto e' gia' piu' piccola del limite
+     resta della sua misura. Allargarla peserebbe di piu' senza aggiungere
+     un solo dettaglio. Si decodifica dal file (vedi LE FOTO DECODIFICATE
+     SENZA RESTARE IN MEMORIA). */
+  const L=L0.lato?L0:{lato:4096,q:0.92};
+  return fotoSuTela(f,L.lato,L.q);
 }
 
 async function addPhoto(inp){
@@ -39680,7 +39852,8 @@ async function libroRigaPdf(pdf,p,e,ctx){
     g.fillStyle=e.col;g.textBaseline='alphabetic';
     if(e.spazio&&'letterSpacing' in g)g.letterSpacing=(e.spazio*sc)+'px';
     g.fillText(e.testo,0,asc*sc);
-    p.immagine(await pdf.rgba(g.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height),e.x,e.y-asc,cv.width/sc,cv.height/sc);
+    const cw=cv.width,ch=cv.height,px=g.getImageData(0,0,cw,ch).data;cv.width=cv.height=0;
+    p.immagine(await pdf.rgba(px,cw,ch),e.x,e.y-asc,cw/sc,ch/sc);
   }
   if(alfa)p.Q();
 }
@@ -39720,13 +39893,18 @@ function libroPxServe(el,iw,ih){
   return bw&&bh&&iw&&ih?fotoServe(bw,bh,iw,ih,window.devicePixelRatio||1):0;
 }
 /* La foto piena ridotta a un gradino (il lato lungo), una alla volta: ognuna
-   va decodificata intera, e due insieme sono cento mega. */
+   va decodificata intera, e due insieme sono cento mega. In coda va anche la
+   lettura della foto piena dal telefono (un originale del rullino e' una
+   stringa da quindici mega): prima si leggevano tutte insieme, una per foto
+   della pagina, e solo la riduzione aspettava il suo turno. */
 let libroRiduciCoda=Promise.resolve();
-function libroRiduci(dataUrl,lato){
-  const p=libroRiduciCoda.then(()=>fotoRidotta(dataUrl,{lato,q:0.9}));
+function libroInCoda(fn){
+  const p=libroRiduciCoda.then(fn);
   libroRiduciCoda=p.catch(()=>{});
   return p;
 }
+/* la stessa foto alla stessa misura chiesta due volte insieme: un lavoro solo */
+const libroMeglioInVolo=new Map();
 /* La miniatura, subito (e' sul telefono). */
 async function libroMiniUrl(f){
   if(libroUrlMini.has(f.id))return libroUrlMini.get(f.id);
@@ -39740,18 +39918,37 @@ async function libroFotoMeglio(f,el){
   const mp=libroMiniPx.get(f.id)||null,iw=f.w||(mp&&mp.w),ih=f.h||(mp&&mp.h);
   const serve=el?libroPxServe(el,iw,ih):0;
   if(!serve||(mp&&mp.w&&mp.w>=serve*.99))return '';
-  let v=await fotoUna(f.id);
-  if(v&&!v.data&&v.percorso)v=await fotoPiena(v);
-  if(!v||!v.data)return '';
-  const lato=LIBRO_GRADINI.find(g=>g>=Math.ceil(serve*Math.max(iw,ih)/iw))||0,k=f.id+'|'+(lato||'piena');
+  /* Mai l'originale intero a schermo: il gradino piu' grande (2160) basta
+     a ogni pagina su un telefono e su un tablet, e un originale da dodici
+     milioni di pixel decodificato ne occupa quarantotto mega. Il gradino si
+     sceglie prima di leggere la foto: se e' gia' pronto, la foto piena non
+     si tocca. */
+  const lato=LIBRO_GRADINI.find(g=>g>=Math.ceil(serve*Math.max(iw,ih)/iw))||LIBRO_GRADINI[LIBRO_GRADINI.length-1],k=f.id+'|'+lato;
   if(libroUrlMisure.has(k)){const u=libroUrlMisure.get(k);libroUrlMisure.delete(k);libroUrlMisure.set(k,u);return u;}
-  const dato=lato?await libroRiduci(v.data,lato).catch(()=>''):v.data;
-  const u=dato?libroBlobUrl(dato):'';
-  if(!u)return '';
-  libroUrlMisure.set(k,u);
-  while(libroUrlMisure.size>48){const [k0,vec]=libroUrlMisure.entries().next().value;libroUrlMisure.delete(k0);try{URL.revokeObjectURL(vec);}catch(e){}}
-  return u;
+  if(libroMeglioInVolo.has(k)){const vv=libroMeglioInVolo.get(k);vv.els.push(el);return vv.p;}
+  const els=[el];
+  const lavoro=libroInCoda(async()=>{
+    /* le pagine gia' sfogliate via, quando tocca a loro: niente da fare */
+    if(els.every(x=>x&&!x.isConnected))return '';
+    let v=await fotoUna(f.id);
+    if(v&&!v.data&&v.percorso)v=await fotoPiena(v);
+    if(!v||!v.data)return '';
+    const dato=await fotoRidotta(v.data,{lato,q:0.9}).catch(()=>'');
+    v=null;
+    return dato?libroBlobUrl(dato):'';
+  }).catch(()=>'').then(u=>{
+    libroMeglioInVolo.delete(k);
+    if(!u)return '';
+    libroUrlMisure.set(k,u);
+    while(libroUrlMisure.size>LIBRO_URL_TENUTI){const [k0,vec]=libroUrlMisure.entries().next().value;libroUrlMisure.delete(k0);try{URL.revokeObjectURL(vec);}catch(e){}}
+    return u;
+  });
+  libroMeglioInVolo.set(k,{p:lavoro,els});
+  return lavoro;
 }
+/* Le foto ridotte tenute pronte (indirizzi blob): quanto servono due
+   pagine affiancate e quelle vicine. Una ridotta pesa mezzo mega. */
+const LIBRO_URL_TENUTI=32;
 /* Una foto di Wikimedia nel libro, al gradino che basta alla sua scatola. */
 async function libroFotoWiki(u,el){
   const w=fotoWiki(u);if(!w)return u;
@@ -39850,8 +40047,9 @@ async function libroTestoPdf(pdf,p,e,ctx){
     g.fillStyle=e.col;g.textBaseline='alphabetic';
     if(e.spazio&&'letterSpacing' in g)g.letterSpacing=(sp*sc)+'px';
     g.fillText(r,0,(base-top)*sc);
-    const im=await pdf.rgba(g.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height);
-    p.immagine(im,x,top,cv.width/sc,cv.height/sc);
+    const cw=cv.width,ch=cv.height,px=g.getImageData(0,0,cw,ch).data;cv.width=cv.height=0;
+    const im=await pdf.rgba(px,cw,ch);
+    p.immagine(im,x,top,cw/sc,ch/sc);
   }
 }
 function libroMappaPdf(p,e){
@@ -39887,7 +40085,8 @@ async function libroLogoPdf(pdf){
   await im.decode();
   const cv=document.createElement('canvas');cv.width=cv.height=480;
   const g=cv.getContext('2d');g.drawImage(im,0,0,480,480);
-  pdf._logo=await pdf.rgba(g.getImageData(0,0,480,480).data,480,480);
+  const px=g.getImageData(0,0,480,480).data;cv.width=cv.height=0;
+  pdf._logo=await pdf.rgba(px,480,480);
   return pdf._logo;
 }
 
@@ -39963,7 +40162,48 @@ async function libroPrepara(t,{rifai=false}={}){
 }
 /* Una modifica fatta da chi usa l'app: da qui il libro non si rifa' piu'
    da solo. */
-function libroCambiato(t,l){l.auto=false;l.t=Date.now();l.premium=!!app.premium;app.libri[t.id]=l;save();libriProgramma();}
+function libroCambiato(t,l){
+  l.auto=false;l.t=Date.now();l.premium=!!app.premium;app.libri[t.id]=l;
+  if(libroBozzaDi&&libroBozzaDi.l===l){clearTimeout(libroBozzaT);libroBozzaDi=null;}
+  save();libriProgramma();
+  /* salvato tutto: la bozza non serve piu' (vedi IL LIBRO SALVATO A OGNI TOCCO) */
+  if(!storageFull)try{localStorage.removeItem(LIBRO_BOZZA);}catch(e){}
+}
+/* ===== IL LIBRO SALVATO A OGNI TOCCO =====
+   Ogni cambiamento del libro (una lettera, una didascalia, un cursore) va
+   subito nel telefono: iPhone puo' chiudere la pagina in qualunque momento,
+   e quello che si e' appena scritto non deve andare perso. Il salvataggio
+   intero (save: tutta l'app, i timbri, il cloud) costa troppo per farlo a
+   ogni lettera: a ogni lettera si scrive solo il libro, in una chiave a se'
+   (la bozza), e il salvataggio intero segue poco dopo e la toglie. Alla
+   riapertura una bozza rimasta vuol dire che il salvataggio intero non ha
+   fatto in tempo: rientra nel libro, se e' piu' nuova. */
+const LIBRO_BOZZA='geppgo2_libro_bozza';
+let libroBozzaT=null,libroBozzaDi=null;
+function libroBozza(t,l){
+  l.auto=false;l.t=Date.now();l.premium=!!app.premium;app.libri[t.id]=l;
+  try{localStorage.setItem(LIBRO_BOZZA,JSON.stringify({id:t.id,l}));}catch(e){console.log('Bozza del libro non scritta:',e);}
+  libroBozzaDi={t,l};
+  clearTimeout(libroBozzaT);libroBozzaT=setTimeout(libroBozzaChiudi,400);
+}
+function libroBozzaChiudi(){
+  clearTimeout(libroBozzaT);libroBozzaT=null;
+  const b=libroBozzaDi;libroBozzaDi=null;
+  if(b)libroCambiato(b.t,b.l);
+}
+function libroBozzaRientra(){
+  let b=null;try{b=JSON.parse(localStorage.getItem(LIBRO_BOZZA)||'null');}catch(e){}
+  if(!b||!b.l||b.id==null)return;
+  const t=(app.trips||[]).find(x=>String(x.id)===String(b.id));
+  app.libri=app.libri||{};
+  const ora=app.libri[b.id];
+  if(t&&(!ora||(+b.l.t||0)>(+ora.t||0))){app.libri[t.id]=b.l;save();console.log('Il libro ripreso dalla bozza');}
+  try{localStorage.removeItem(LIBRO_BOZZA);}catch(e){}
+}
+/* L'app che va in sottofondo, o la pagina che se ne va: quello che aspettava
+   il salvataggio intero si salva adesso. */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')libroBozzaChiudi();});
+window.addEventListener('pagehide',libroBozzaChiudi);
 
 /* ----- il PDF da stampare ----- */
 /* Le pagine in stampa: le bianche che la tipografia vuole (numero pari, o
@@ -40040,7 +40280,10 @@ async function libroImmagineDa(ref,ctx,wMm,hMm){
   let v=await fotoUna(f.id);if(!v)return null;
   if(!v.data&&v.percorso){v=await fotoPiena(v);if(!v.data){const e=new Error('foto piena non arrivata');e.fotoPiena=true;throw e;}}
   const src=v.data||v.mini;if(!src)return null;
-  return createImageBitmap(await (await fetch(src)).blob(),{imageOrientation:'from-image'});
+  /* decodificata dal base64, non con fetch sull'indirizzo data: (che
+     trattiene la foto: con 60 foto 600 MB rimasti, misurato; vedi LE FOTO
+     DECODIFICATE SENZA RESTARE IN MEMORIA) */
+  return fotoDecodifica(src);
 }
 async function libroJpeg(pdf,ref,wMm,hMm,ctx,taglio){
   let bm=null;
@@ -40259,7 +40502,46 @@ async function apriLibro(id){
      (e il PDF lo dira'). */
   try{await caricaCaratteriLibro();}catch(e){console.log('Caratteri del libro non arrivati:',e);}
   await libroPrepara(t);
+  libroSegna();
   await libroDisegnaSezione();
+}
+/* ===== DI NUOVO AL LIBRO =====
+   iPhone chiude la pagina quando la memoria non basta (un libro pieno di
+   foto e' il caso tipico) e la ricarica alla riapertura: chi stava facendo
+   il libro deve ritrovarlo, alla pagina che stava cambiando. Il segno sta
+   nel telefono finche' il libro e' aperto, e se ne va quando lo si chiude.
+   Se la pagina si richiude appena tornata al libro, due volte in due
+   minuti, la terza si apre l'app e basta: un libro che non si riesce ad
+   aprire non deve impedire di usare il resto. */
+const LIBRO_SEGNO='geppgo2_libro_aperto',LIBRO_RIPRESA_MS=12e4;
+function libroSegnoLeggi(){try{return JSON.parse(localStorage.getItem(LIBRO_SEGNO)||'null');}catch(e){return null;}}
+function libroSegnoVia(){try{localStorage.removeItem(LIBRO_SEGNO);}catch(e){}}
+function libroSegna(){
+  if(!libroAperto)return libroSegnoVia();
+  const v=libroSegnoLeggi()||{},stesso=String(v.id)===String(libroAperto.id);
+  const pg=document.getElementById('mLibroPagina'),pag=pg&&pg.classList.contains('active')?libroPag:null;
+  try{localStorage.setItem(LIBRO_SEGNO,JSON.stringify({id:libroAperto.id,pag,n:stesso?v.n||0:0,tr:stesso?v.tr||0:0,t:Date.now()}));}catch(e){}
+}
+async function libroRiapri(){
+  const v=libroSegnoLeggi();if(!v||v.id==null)return;
+  const ora=Date.now();
+  if(!app.trips.some(x=>String(x.id)===String(v.id))||ora-(v.t||0)>864e5)return libroSegnoVia();
+  const vicina=ora-(v.tr||0)<LIBRO_RIPRESA_MS;
+  if(vicina&&(v.n||0)>=2){libroSegnoVia();console.log('Il libro si e\' chiuso due volte appena riaperto: si apre l\'app');return;}
+  try{localStorage.setItem(LIBRO_SEGNO,JSON.stringify(Object.assign({},v,{n:vicina?(v.n||0)+1:1,tr:ora})));}catch(e){}
+  await apriLibro(v.id);
+  const l=libroDi(libroViaggio());
+  if(v.pag&&l&&(l.pagine||[]).some(p=>p.id===v.pag))await apriLibroPagina(v.pag);
+}
+/* All'avvio: a schermata d'apertura sparita, e solo se davanti non c'e'
+   l'accesso o il benvenuto. */
+function libroRiapriAllAvvio(){
+  if(!libroSegnoLeggi())return;
+  dopoLApertura(()=>{
+    const vede=x=>{const el=document.getElementById(x);return !!el&&getComputedStyle(el).display!=='none';};
+    if(vede('intro')||vede('authGate'))return;
+    libroRiapri().catch(e=>console.log('Il libro non si e\' riaperto:',e));
+  });
 }
 /* Il libro e' cambiato sotto (una foto nuova, le sagome arrivate, il piano):
    si ridisegna quello che e' aperto. */
@@ -40361,6 +40643,7 @@ async function apriLibroPagina(pid){
   if(!libroAperto.ctx)libroAperto.ctx=await libroContesto(t,l);
   await libroDisegnaPagina();
   openSheet('mLibroPagina');
+  libroSegna();
 }
 /* Le foto di una pagina, compatte (senza buchi), e quelle che mancano al
    modello prese dai giorni della pagina fra quelle che il libro non usa. */
@@ -40514,7 +40797,7 @@ function libroScritta(i,v){
   const val=String(v==null?'':v);
   if(val===x.auto&&!libroVecchioDi(p,l,x.chiave))delete p.testi[x.chiave];else p.testi[x.chiave]=val;
   libroRipristinaTasto(i,Object.prototype.hasOwnProperty.call(p.testi,x.chiave)||libroVecchioDi(p,l,x.chiave));
-  clearTimeout(libroScriviT);libroScriviT=setTimeout(()=>libroCambiato(t,l),500);
+  libroBozza(t,l);
   clearTimeout(libroAnteT);libroAnteT=setTimeout(()=>libroDisegnaPagina(true),120);
   libroSezioneDopo();
 }
@@ -40555,7 +40838,8 @@ function libroInquadra(campo,v){
   p.taglio=tg;
   const r=document.getElementById(campo==='z'?'lbpZoom':campo==='fx'?'lbpFx':'lbpFy');if(r&&campo!=='centro')r.setAttribute('aria-valuetext',Math.round((campo==='z'?tg.z:tg[campo])*100)+'%');
   if(campo==='centro')[['lbpZoom',100],['lbpFx',50],['lbpFy',50]].forEach(([id,x])=>{const e=document.getElementById(id);if(e){e.value=x;e.setAttribute('aria-valuetext',x+'%');}});
-  clearTimeout(libroScriviT);libroScriviT=setTimeout(()=>{libroCambiato(t,l);libroVeloCalcola(p);},400);
+  libroBozza(t,l);
+  clearTimeout(libroScriviT);libroScriviT=setTimeout(()=>libroVeloCalcola(p),400);
   clearTimeout(libroAnteT);libroAnteT=setTimeout(()=>libroDisegnaPagina(true),60);
   libroSezioneDopo();
 }
@@ -40618,6 +40902,7 @@ async function libroVeloCalcola(p){
     const g=cv.getContext('2d');g.drawImage(im,R.x/W*N,R.y/H*cv.height,R.w/W*N,R.h/H*cv.height);
     const y0=p.posto==='alto'?8*sc:H-62*sc,y1=p.posto==='alto'?82*sc:H-8*sc;
     const d=g.getImageData(0,Math.floor(y0/H*cv.height),N,Math.max(1,Math.ceil((y1-y0)/H*cv.height))).data,lum=[];
+    cv.width=cv.height=0;
     const lin=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);};
     for(let i=0;i<d.length;i+=4)lum.push(0.2126*lin(d[i])+0.7152*lin(d[i+1])+0.0722*lin(d[i+2]));
     lum.sort((a,b)=>a-b);
@@ -40633,7 +40918,7 @@ async function libroCopDalRullino(inp){
   const file=inp&&inp.files&&inp.files[0];if(inp)inp.value='';
   const t=libroViaggio(),l=libroDi(t),p=libroPagina();if(!file||!t||!l||!p)return;
   try{
-    const url=await preparaFoto(file,FOTO_QUALITA.originale),mini=await fotoMini(url).catch(()=>'');
+    const url=await preparaFoto(file,FOTO_QUALITA.originale),mini=await fotoMiniDaFile(file).catch(()=>fotoMini(url)).catch(()=>'');
     const rec={id:uid()+'_'+Math.floor(Math.random()*9999),tripId:t.id,date:(t.days&&t.days[0]&&t.days[0].date)||t.start||'',data:url,mini,ts:Date.now(),chi:myUid||null,originale:true,soloQui:true};
     const db=await idbP();
     await new Promise((ok,no)=>{const q=db.transaction('ph','readwrite');q.objectStore('ph').put(rec);q.oncomplete=ok;q.onerror=q.onabort=()=>no(q.error);});
@@ -40679,7 +40964,7 @@ function libroDidascalia(i,v){
   const k=(p.foto||[])[i];if(!k)return;
   p.did=Object.assign({},p.did||{});
   if(String(v||'').trim())p.did[k]=String(v).trim();else delete p.did[k];
-  clearTimeout(libroScriviT);libroScriviT=setTimeout(()=>libroCambiato(t,l),500);
+  libroBozza(t,l);
   clearTimeout(libroAnteT);libroAnteT=setTimeout(()=>libroDisegnaPagina(true),120);
   libroSezioneDopo();
 }
@@ -41299,7 +41584,7 @@ async function libroRullinoScelte(inp){
     stato(tv('Metto da parte le foto… {1} di {2}',i+1,lette.length),50+48*i/lette.length);
     try{
       const url=await preparaFoto(x.file,FOTO_QUALITA.originale);
-      const mini=await fotoMini(url).catch(()=>'');
+      const mini=await fotoMiniDaFile(x.file).catch(()=>fotoMini(url)).catch(()=>'');
       const rec={id:uid()+'_'+Math.floor(Math.random()*9999),tripId:t.id,date:giornoDi(x.data),data:url,mini,ts:x.ts,chi:myUid||null,originale:true,soloQui:true};
       await new Promise((ok,no)=>{const q=db.transaction('ph','readwrite');q.objectStore('ph').put(rec);q.oncomplete=ok;q.onerror=q.onabort=()=>no(q.error);});
       await libroSchedaMetti(libroSchedaDa(rec));

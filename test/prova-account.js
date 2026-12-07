@@ -103,6 +103,10 @@ const stato = {
 
   // ── se il database rifiuta, non si finge che sia andata ──────────────────
   const rifiuto = await page.evaluate(async () => {
+    /* di nuovo dentro: l'eliminazione di prima e' andata, e l'app e' uscita
+       davvero (esciDaSupabase toglie la sessione); questo e' un altro caso,
+       di chi e' dentro e trova il database che dice no */
+    session = { user: { id: 'io', email: 'gepp@x.it' } };
     sb.rpc = async () => ({ error: { message: 'qualcosa non va' } });
     apriEliminaAccount();
     document.getElementById('eaConferma').value = 'ELIMINA';
