@@ -16215,7 +16215,7 @@ const DIZIONARIO_INTERNI={
     'Ultima tappa':'Last stop',
     'Classe {1} · {2} in viaggio':'Class {1} · {2} travelling',
     'Convalidato':'Validated',
-    'Orario del giorno':'Timetable of the day',
+    'Orario del giorno':'Times of the day',
     'Ingresso':'Admission',
     'Valido':'Valid',
     '{1} passeggero':'{1} passenger',
@@ -16230,7 +16230,7 @@ const DIZIONARIO_INTERNI={
     'Il timbro d\'uscita: data':'The exit stamp: date',
     'Apertura del giorno':'Day opening',
     'Apertura del giorno {1}':'Opening of day {1}',
-    'Questa pagina apre il giorno: di fronte ci sono le sue foto e l\'orario. Ha lo stile della copertina.':'This page opens the day: opposite are its photos and the timetable. It has the cover’s style.',
+    'Questa pagina apre il giorno: di fronte ci sono le sue foto e l\'orario. Ha lo stile della copertina.':'This page opens the day: opposite are its photos and the times of its stops. It has the cover’s style.',
     'Aggiungi l\'apertura del giorno':'Add the day opening',
     'Apertura del giorno aggiunta':'Day opening added',
     'Scatta una foto':'Take a photo',
@@ -36524,7 +36524,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-07 20:14';
+const VERSIONE_APP='2026-12-07 21:54';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
@@ -37094,7 +37094,10 @@ async function fotoSuTela(src,lato,q){
     const sc=Math.min(1,lato/Math.max(im.width,im.height));
     const cv=document.createElement('canvas');
     cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));
-    const cx=cv.getContext('2d');cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+    /* sul processore (willReadFrequently): una tela del disegno (GPU) si
+       porta dietro la foto decodificata intera come texture, e il processo
+       che disegna le tiene per un po' (prova-libro-memoria) */
+    const cx=cv.getContext('2d',{willReadFrequently:true});cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
     cx.drawImage(im,0,0,cv.width,cv.height);
     const u=cv.toDataURL('image/jpeg',q);cv.width=cv.height=0;return u;
   }finally{if(im.close)im.close();}
@@ -38639,14 +38642,56 @@ function immagineMisure(src){
 let libroSchedeDB=null;
 function libroSchedeDb(){
   if(!libroSchedeDB)libroSchedeDB=new Promise((ok,no)=>{
-    const q=indexedDB.open('geppgo_libro',1);
-    q.onupgradeneeded=e=>{const db=e.target.result;if(!db.objectStoreNames.contains('schede'))db.createObjectStore('schede',{keyPath:'id'});};
+    /* 2: le foto medie (vedi LA FOTO MEDIA DEL LIBRO) */
+    const q=indexedDB.open('geppgo_libro',2);
+    q.onupgradeneeded=e=>{const db=e.target.result;if(!db.objectStoreNames.contains('schede'))db.createObjectStore('schede',{keyPath:'id'});if(!db.objectStoreNames.contains('medie'))db.createObjectStore('medie',{keyPath:'id'});};
     q.onsuccess=e=>ok(e.target.result);q.onerror=()=>{libroSchedeDB=null;no(new Error('no-idb'));};
   });
   return libroSchedeDB;
 }
 function idbChiedi(q){return new Promise(ok=>{q.onsuccess=e=>ok(e.target.result);q.onerror=()=>ok(null);});}
 async function libroSchedaMetti(x){try{const db=await libroSchedeDb();await idbChiedi(db.transaction('schede','readwrite').objectStore('schede').put(x));}catch(e){}}
+/* ===== LA FOTO MEDIA DEL LIBRO (dicembre 2026) =====
+   Le pagine nello stile della copertina mostrano le foto piu' grandi di
+   prima, e la miniatura (480 px) non basta piu' a un tondo grande o a una
+   stampa: si leggeva la foto piena (un originale del rullino, dodici milioni
+   di pixel: quarantotto mega decodificata) per ogni foto, e sfogliando il
+   libro di 200 foto la pagina passava i 600 MB (prova-libro-memoria). La
+   foto media (1440 px: basta a ogni pagina su un telefono) si fa una volta
+   sola: entrando dal rullino o direttamente nel libro, con la stessa
+   decodifica della miniatura, o la prima volta che la foto piena si legge.
+   Sta nel magazzino del libro (geppgo_libro, «medie»), non nella foto: non
+   va nel cloud ne' nel backup, si rifa' se manca, e quella di una foto che
+   non c'e' piu' se ne va (libroMediePota). */
+const LIBRO_MEDIA=1440;
+async function libroMediaDi(id){try{const db=await libroSchedeDb();if(!db.objectStoreNames.contains('medie'))return null;return await idbChiedi(db.transaction('medie').objectStore('medie').get(id));}catch(e){return null;}}
+async function libroMediaMetti(id,data){if(!data)return;try{const db=await libroSchedeDb();if(db.objectStoreNames.contains('medie'))await idbChiedi(db.transaction('medie','readwrite').objectStore('medie').put({id,data}));}catch(e){}}
+let libroMediePotate=false;
+async function libroMediePota(){
+  if(libroMediePotate)return;libroMediePotate=true;
+  try{
+    const db=await libroSchedeDb(),ph=await idbP();if(!db.objectStoreNames.contains('medie'))return;
+    const ci=new Set((await idbChiedi(ph.transaction('ph').objectStore('ph').getAllKeys()))||[]);
+    const medie=(await idbChiedi(db.transaction('medie').objectStore('medie').getAllKeys()))||[];
+    const via=medie.filter(k=>!ci.has(k));
+    if(via.length){const st=db.transaction('medie','readwrite').objectStore('medie');via.forEach(k=>st.delete(k));}
+  }catch(e){}
+}
+/* La miniatura e la media dallo stesso file, con una decodifica sola (sul
+   processore, come fotoSuTela); se il file non si decodifica, la miniatura
+   dalla foto messa da parte e niente media (si fara' la prima volta che
+   serve). */
+async function libroMiniEMedia(file,url){
+  try{
+    const im=await fotoDecodifica(file);
+    try{
+      const tela=(lato,q)=>{const sc=Math.min(1,lato/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));
+        const cx=cv.getContext('2d',{willReadFrequently:true});cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,cv.width,cv.height);const u=cv.toDataURL('image/jpeg',q);cv.width=cv.height=0;return u;};
+      return {mini:tela(MINI_LATO,MINI_Q),media:tela(LIBRO_MEDIA,0.88)};
+    }finally{if(im&&im.close)im.close();}
+  }catch(e){}
+  return {mini:await fotoMini(url).catch(()=>''),media:''};
+}
 function libroSchedaDa(v){
   if(!v)return null;
   if(v.kind==='ticket')return {id:v.id,tripId:v.tripId,altro:true};
@@ -39500,7 +39545,11 @@ function libroCopertina(pag,ctx,W,H){
    coprono niente. Di suo l'anteprima aveva anche un fiume sulla cartina:
    l'app i fiumi non li conosce, e un fiume inventato su un posto vero no. */
 const INT={visto:'#F4F0E4',trama:'#D3DCE2',micro:'#8A99A5',navy:'#2A3A5E',rosetta:'#E3D5AE',cartina:'#F3E7CC',colline:'#E0CB9E',vermiglio:'#B4472F',scheda:'#FAF7EE',sole:'#FFF3CF',
-  cielo:'#7FA6CE',cieloChiaro:'#BCD5EC',rosso:'#C9553B',rossoChiaro:'#F2AE97',biancoScheda:'#FAF7EE'};
+  cielo:'#7FA6CE',cieloChiaro:'#BCD5EC',rosso:'#C9553B',rossoChiaro:'#F2AE97',biancoScheda:'#FAF7EE',
+  /* il corsivo d'oro delle note: un poco piu' scuro di quello
+     dell'anteprima (#9C7426, 3,7:1 sulla panna), perche' le note piccole
+     si leggano sulla carta di ogni stile (almeno 4,5:1) */
+  oroFrase:'#896621'};
 /* l'ombra delle stampe dell'anteprima (feDropShadow 0 .8 .9, inchiostro al 30%) */
 const INT_OMBRA={dx:0,dy:.8,s:.9,col:'#1E1A12',a:.3};
 /* gli stili che mettono una foto nella pagina d'apertura del giorno */
@@ -39724,7 +39773,9 @@ function iTrama(W,H,k){
   els.push({k:'tracciato',d,tratto:{col:INT.trama,w:.3*k}});
   const cx=W/2,cy=H*104/200;
   for(let a=0;a<180;a+=15)els.push({k:'gruppo',m:libroRuota(a,cx,cy),figli:[{k:'tracciato',d:`M${z(cx-46*k)} ${z(cy)}A${z(46*k)} ${z(15*k)} 0 1 0 ${z(cx+46*k)} ${z(cy)}A${z(46*k)} ${z(15*k)} 0 1 0 ${z(cx-46*k)} ${z(cy)}Z`,tratto:{col:INT.rosetta,w:.3*k}}]});
-  els.push(iR('etichetta',W/2,11*k,2.4*k,'VISTI · VISAS · VISADOS · GEPPGO · VISTI · VISAS · VISADOS · GEPPGO',INT.micro,'middle',.22,W-10*k));
+  /* la scritta piccola della trama: un disegno di sicurezza, non una
+     scritta da leggere (deco: le prove del contrasto la lasciano stare) */
+  els.push(Object.assign(iR('etichetta',W/2,11*k,2.4*k,'VISTI · VISAS · VISADOS · GEPPGO · VISTI · VISAS · VISADOS · GEPPGO',INT.micro,'middle',.22,W-10*k),{deco:true}));
   return els;
 }
 /* la carta con la grana, fino all'abbondanza */
@@ -39905,9 +39956,9 @@ function libroIntLegenda(G,cx0,y0,y1,k,{passo=12.4,cresci=false,num=true,xOra=32
     if(num)out.push({k:'gruppo',m:[k,0,0,k,cx0+24*k,y-1.4*k],figli:iNumeroOro(0,0,x.n,2.8)});
     if(x.ora)out.push(iR('titolo',cx0+xOra*k,y,4.6*k,x.ora,COP.ink));
     out.push(iR('etichetta',cx0+xNome*k,y-.6*k,3.8*k,x.nome,COP.ink,'start',0,(176-xNome)*k));
-    if(x.nota)out.push(iR('corsivo',cx0+xNome*k,y+3.8*k,3.2*k,x.nota,COP.oroFrase,'start',0,(176-xNome)*k));
+    if(x.nota)out.push(iR('corsivo',cx0+xNome*k,y+3.8*k,3.2*k,x.nota,INT.oroFrase,'start',0,(176-xNome)*k));
   });
-  if(n>max)out.push(iR('corsivo',cx0+xNome*k,y0+(max-1)*sp,3.4*k,tp(n-max+1,'e un\'altra tappa','e altre {1} tappe'),COP.oroFrase));
+  if(n>max)out.push(iR('corsivo',cx0+xNome*k,y0+(max-1)*sp,3.4*k,tp(n-max+1,'e un\'altra tappa','e altre {1} tappe'),INT.oroFrase));
   return out;
 }
 /* ----- Mappa d'oro ----- */
@@ -39916,7 +39967,7 @@ function libroIntMappaApertura(pag,ctx,W,H,G,S,foto){
   const occ=S('occhiello',libroIntOcchiello(G),tv('La riga in cima'));
   const tit=S('titolo',G.cc.join(' · ')||G.citta||libroTitoloDi(ctx.t),tv('Titolo della pagina'));
   const sot=S('sotto',libroIntSotto(ctx.t,G),tv('La riga sotto il titolo'));
-  els.push(Z.porta([iEt(14,18,3.2,occ,COP.oroTesto,'start',.2,W/k-28),libroTit(12,44,28,tit,COP.ink,'start',W/k-24),libroCor(14,55,6.2,sot,COP.oroFrase,'start',W/k-28)],0,0));
+  els.push(Z.porta([iEt(14,18,3.2,occ,COP.oroTesto,'start',.2,W/k-28),libroTit(12,44,28,tit,COP.ink,'start',W/k-24),libroCor(14,55,6.2,sot,INT.oroFrase,'start',W/k-28)],0,0));
   const R={x:12*k,y:64*k,w:W-24*k,h:H-76*k};
   if(G.tappe.some(x=>x.punto))els.push(...libroIntCartina(R,k,G,S,ctx,pag,foto));
   else{
@@ -39949,7 +40000,7 @@ function libroIntMappaDestra(pag,ctx,W,H,G,S,ff){
     if(x)top.push(...iNumeroOro(134,96,x.n,3.4));
     if(dd[0])top.push(iR('titolo',100,110.6,4.4,dd[0],COP.ink,'middle',0,120));
   }
-  if(frase)top.push(libroCor(100,(ff.length?120:40)+giu,8,frase,COP.oroFrase,'middle',176));
+  if(frase)top.push(libroCor(100,(ff.length?120:40)+giu,8,frase,INT.oroFrase,'middle',176));
   els.push(Z.porta(top,100,0));
   els.push(...libroIntLegenda(G,cx0,((ff.length?132:58)+giu)*k,H-14*k,k,{cresci:Z.ky>Z.k*1.05}));
   return {fondo,els};
@@ -40055,9 +40106,9 @@ function libroIntBigliettoApertura(pag,ctx,W,H,G,S){
       if(x.mezzo)els.push(iMezzo(x.mezzo,cx0+78*k,y-2.2*k,.55*k,COP.ink));
       els.push(iR('etichetta',cx0+xN*k,y,3.6*k,x.nome,COP.ink,'start',0,(186-xN)*k*.6));
       const resto=(186-xN)*k-Math.min(wN,(186-xN)*k*.6)-4*k;
-      if(x.nota&&resto>12*k)els.push(iR('corsivo',cx0+186*k,y,3.2*k,x.nota,COP.oroFrase,'end',0,resto));
+      if(x.nota&&resto>12*k)els.push(iR('corsivo',cx0+186*k,y,3.2*k,x.nota,INT.oroFrase,'end',0,resto));
     });
-    if(G.tappe.length>max)els.push(iR('corsivo',cx0+66*k,y0+(max-1)*sp,3.4*k,tp(G.tappe.length-max+1,'e un\'altra tappa','e altre {1} tappe'),COP.oroFrase));
+    if(G.tappe.length>max)els.push(iR('corsivo',cx0+66*k,y0+(max-1)*sp,3.4*k,tp(G.tappe.length-max+1,'e un\'altra tappa','e altre {1} tappe'),INT.oroFrase));
   }
   return {fondo,els};
 }
@@ -40096,7 +40147,7 @@ function libroIntBigliettoDestra(pag,ctx,W,H,G,S,ff){
   const giro=[G.citta,libroCopData(G.g0,{day:'numeric',month:'long',year:'numeric'}),tv('Convalidato')].filter(Boolean).join(' · ')+' · ';
   els.push(Z.porta(iTimbroTondo(ff[1]?150:152,ff[1]?116:136,-12,giro,String(G.n0),tv('Giorno')),ff[1]?150:152,ff[1]?116:136));
   const frase=S('frase','',tv('Frase scritta a mano'),{lunga:true,vecchio:pag.frase||null});
-  if(frase)els.push(Z.porta([libroCor(186,186,6,frase,COP.oroFrase,'end',ff[1]?96:176)],186,186));
+  if(frase)els.push(Z.porta([libroCor(186,186,6,frase,INT.oroFrase,'end',ff[1]?96:176)],186,186));
   return {fondo,els};
 }
 /* le pagine di foto: i tagliandi, coi timbri di convalida */
@@ -40131,7 +40182,7 @@ function libroIntBigliettoFoto(pag,ctx,W,H,S,ff){
     els.push(Z.porta(iTimbroTondo(172,40,14,[libroTitolo(t,ctx.libro),mese,'GeppGo'].filter(Boolean).join(' · ')+' · ',String((t.days||[]).length),tv('Giorni')),172,40));
   }
   const frase=S('frase','',tv('Frase scritta a mano'),{lunga:true,vecchio:pag.frase||null});
-  if(frase)els.push(Z.porta([libroCor(n===2?150:186,186,6,frase,COP.oroFrase,n===2?'middle':'end',n===2?84:150)],n===2?150:186,186));
+  if(frase)els.push(Z.porta([libroCor(n===2?150:186,186,6,frase,INT.oroFrase,n===2?'middle':'end',n===2?84:150)],n===2?150:186,186));
   return {fondo,els};
 }
 
@@ -40206,10 +40257,10 @@ function libroIntPassaportoDestra(pag,ctx,W,H,G,S,ff){
       const y=y0+i*sp;
       if(x.ora)els.push(iR('titolo',cx0+16*k,y,4.4*k,x.ora,INT.navy));
       els.push(iR('etichetta',cx0+34*k,y,3.6*k,x.nome,COP.ink,'start',0,(largo-20)*k));
-      if(x.nota&&sp>=10*k)els.push(iR('corsivo',cx0+34*k,y+4.4*k,3*k,x.nota,COP.oroFrase,'start',0,(largo-20)*k));
+      if(x.nota&&sp>=10*k)els.push(iR('corsivo',cx0+34*k,y+4.4*k,3*k,x.nota,INT.oroFrase,'start',0,(largo-20)*k));
       els.push({k:'tracciato',d:`M${libroZ(cx0+14*k)} ${libroZ(y+(sp>=10*k?6.6:2.4)*k)}H${libroZ(cx0+(14+largo)*k)}`,tratto:{col:INT.navy,w:.35*k,a:.18}});
     });
-    if(G.tappe.length>max)els.push(iR('corsivo',cx0+34*k,y0+(max-1)*sp,3.4*k,tp(G.tappe.length-max+1,'e un\'altra tappa','e altre {1} tappe'),COP.oroFrase));
+    if(G.tappe.length>max)els.push(iR('corsivo',cx0+34*k,y0+(max-1)*sp,3.4*k,tp(G.tappe.length-max+1,'e un\'altra tappa','e altre {1} tappe'),INT.oroFrase));
   }
   return {fondo,els};
 }
@@ -40413,8 +40464,8 @@ function libroIntFotoApertura(pag,ctx,W,H,G,S,foto){
   /* la riga accanto al nome, su due righe; se non ci sta, sotto */
   const xs=14+(T.w||0)+8,ws=W/k-14-xs;
   if(sot){
-    if(ws>=40){libroRighe('corsivo',6.6*PDF_PT,sot,ws).slice(0,2).forEach((r,i)=>testa.push(iR('corsivo',xs,42+i*8,6.6,r,COP.oroFrase,'start',0,ws)));}
-    else testa.push(libroCor(16,62,6.2,sot,COP.oroFrase,'start',W/k-32));
+    if(ws>=40){libroRighe('corsivo',6.6*PDF_PT,sot,ws).slice(0,2).forEach((r,i)=>testa.push(iR('corsivo',xs,42+i*8,6.6,r,INT.oroFrase,'start',0,ws)));}
+    else testa.push(libroCor(16,62,6.2,sot,INT.oroFrase,'start',W/k-32));
   }
   els.push(Z.porta(testa,0,0));
   if(foto)els.push(Z.porta(iStampa(foto,18,74,118,82,-2,{scotch:false,strappo:true,bordo:3}),77,115));
@@ -40452,10 +40503,10 @@ function libroIntFotoDestra(pag,ctx,W,H,G,S,ff){
       if(x.ora)scheda.push(iR('titolo',x0+24*k,y,6*k,x.ora,COP.ink,'end'));
       scheda.push({k:'tracciato',d:libroCerchioD(x0+34*k,y-2*k,1.6*k),col:COP.oro,tratto:{col:COP.ink,w:.35*k}});
       scheda.push(iR('etichetta',x0+42*k,y-.4*k,4.4*k,x.nome,COP.ink,'start',0,cw-50*k));
-      if(x.nota&&sp>=12*k)scheda.push(iR('corsivo',x0+42*k,y+5*k,3.5*k,x.nota,COP.oroFrase,'start',0,cw-50*k));
+      if(x.nota&&sp>=12*k)scheda.push(iR('corsivo',x0+42*k,y+5*k,3.5*k,x.nota,INT.oroFrase,'start',0,cw-50*k));
       if(!i&&x.ora)scheda.push({k:'gruppo',m:[k,0,0,k,x0+15.6*k,y-1.8*k],figli:[iCerchiata(0,0,21,10)]});
     });
-    if(n>max)scheda.push(iR('corsivo',x0+42*k,r0+(max-1)*sp,3.4*k,tp(n-max+1,'e un\'altra tappa','e altre {1} tappe'),COP.oroFrase));
+    if(n>max)scheda.push(iR('corsivo',x0+42*k,r0+(max-1)*sp,3.4*k,tp(n-max+1,'e un\'altra tappa','e altre {1} tappe'),INT.oroFrase));
   }
   els.push({k:'gruppo',m:libroRuota(-1.2,W/2,(y0+y1)/2),figli:scheda});
   if(ades)els.push({k:'gruppo',m:[k,0,0,k,W/2-100*k,0],figli:[iAdesivo(100,72,ades,acc.cieloChiaro,4,6)]});
@@ -40607,7 +40658,7 @@ function libroIntResto(r,pag,W,H,S,usate){
   const testo=resto.map(x=>S(x,'',x==='frase'?tv('Frase scritta a mano'):tv('Foglietto'),{lunga:true,vecchio:vecchio[x]||null}).trim().replace(/\s*\n\s*/g,' · ')).filter(Boolean).join(' · ');
   if(!testo)return r;
   const k=Math.min(W,H)/200,hB=16*k,q=(H-hB)/H,f=(r.fondo||[]).find(x=>x.k==='rett'&&x.col),scuro=!!(f&&libroScuro(f.col));
-  return {fondo:r.fondo,els:[{k:'gruppo',m:[q,0,0,q,(W-W*q)/2,0],figli:r.els},libroCor(W/2,H-hB/2,5.6*k,testo,scuro?COP.pOro:COP.oroFrase,'middle',W-64*k)],numero:r.numero};
+  return {fondo:r.fondo,els:[{k:'gruppo',m:[q,0,0,q,(W-W*q)/2,0],figli:r.els},libroCor(W/2,H-hB/2,5.6*k,testo,scuro?COP.pOro:INT.oroFrase,'middle',W-64*k)],numero:r.numero};
 }
 /* un colore scuro (per scriverci sopra chiaro) */
 function libroScuro(col){
@@ -41063,8 +41114,15 @@ function libroGranaPixel(wMm,hMm){
   return {px,W,H};
 }
 async function libroGranaPdf(pdf,p,e){
-  const g=libroGranaPixel(e.w,e.h);
-  p.immagine(await pdf.rgba(g.px,g.W,g.H),e.x,e.y,e.w,e.h);
+  /* la stessa grana per tutte le pagine della stessa misura: un'immagine
+     sola nel file. Con gli interni ogni pagina ha la sua carta, e farla
+     pagina per pagina erano 48 immagini uguali (29 MB in piu' nel PDF, e
+     la memoria per farle) */
+  const k=libroZ(e.w)+'x'+libroZ(e.h);
+  pdf._grana=pdf._grana||new Map();
+  let im=pdf._grana.get(k);
+  if(!im){const g=libroGranaPixel(e.w,e.h);im=await pdf.rgba(g.px,g.W,g.H);pdf._grana.set(k,im);}
+  p.immagine(im,e.x,e.y,e.w,e.h);
 }
 /* La sfumatura nel PDF: un'immagine alta 256 punti e larga uno, col colore
    fermo e la trasparenza che cambia, allargata sulla scatola. */
@@ -41119,7 +41177,11 @@ function libroHtml(pag,ctx,etichetta){
    quelle di Wikimedia restavano a 330 px. Ogni foto diventa un indirizzo
    blob una volta sola: la stessa foto in dieci pagine e' un file solo in
    memoria, non dieci copie di una stringa da cinquanta kilobyte. */
-const LIBRO_GRADINI=[720,1080,1440,2160];
+/* 600 e 900 (dicembre 2026): con le pagine nello stile della copertina
+   molte foto chiedono poco piu' della miniatura (un tondo da 92 mm su un
+   telefono: 494 px), e il gradino da 720 era una foto decodificata grande
+   il doppio di quello che serve */
+const LIBRO_GRADINI=[600,720,900,1080,1440,2160];
 const libroUrlMini=new Map(),libroUrlMisure=new Map(),libroMiniPx=new Map();
 function libroBlobUrl(dataUrl){try{return URL.createObjectURL(dataUrlABlob(dataUrl));}catch(e){return '';}}
 /* I pixel che il file deve avere per quella scatola a schermo: la pagina
@@ -41172,12 +41234,23 @@ async function libroFotoMeglio(f,el){
   const lavoro=libroInCoda(async()=>{
     /* le pagine gia' sfogliate via, quando tocca a loro: niente da fare */
     if(els.every(x=>x&&!x.isConnected))return '';
+    /* la media, se basta: la foto piena non si tocca (vedi LA FOTO MEDIA
+       DEL LIBRO). A schermo pero' va il gradino che basta, non la media:
+       una foto decodificata a 1440 px occupa quattro volte una a 720, e il
+       motore le tiene tutte quelle della pagina (con la media mostrata
+       intera, sfogliando, 759 MB invece di 622) */
+    const media=lato<=LIBRO_MEDIA,gradino=async d=>{const x=await fotoRidotta(d,{lato,q:0.9}).catch(()=>'');return x?libroBlobUrl(x):'';};
+    if(media){const md=await libroMediaDi(f.id);if(md&&md.data)return gradino(md.data);}
     let v=await fotoUna(f.id);
     if(v&&!v.data&&v.percorso)v=await fotoPiena(v);
     if(!v||!v.data)return '';
-    const dato=await fotoRidotta(v.data,{lato,q:0.9}).catch(()=>'');
+    if(!media){const dato=await fotoRidotta(v.data,{lato,q:0.9}).catch(()=>'');v=null;return dato?libroBlobUrl(dato):'';}
+    /* senza la media: si fa adesso, e serve anche alle prossime volte */
+    const md=await fotoRidotta(v.data,{lato:LIBRO_MEDIA,q:0.88}).catch(()=>'');
     v=null;
-    return dato?libroBlobUrl(dato):'';
+    if(!md)return '';
+    await libroMediaMetti(f.id,md);
+    return gradino(md);
   }).catch(()=>'').then(u=>{
     libroMeglioInVolo.delete(k);
     if(!u)return '';
@@ -41548,7 +41621,8 @@ async function libroJpeg(pdf,ref,wMm,hMm,ctx,taglio){
   else{sw=iw;sh=iw/ar;if(sh>ih){sh=ih;sw=ih*ar;}sx=(iw-sw)/2;sy=(ih-sh)/2;}
   const tw=Math.max(1,Math.min(Math.round(sw),Math.ceil(wMm/25.4*LIBRO_DPI))),th=Math.max(1,Math.round(tw/ar));
   const cv=document.createElement('canvas');cv.width=tw;cv.height=th;
-  const g=cv.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  /* sul processore, come in fotoSuTela */
+  const g=cv.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   g.drawImage(bm,sx,sy,sw,sh,0,0,tw,th);
   if(bm.close)bm.close();
   const blob=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',0.9));
@@ -41754,6 +41828,8 @@ async function apriLibro(id){
   await libroPrepara(t);
   libroSegna();
   await libroDisegnaSezione();
+  /* le medie delle foto che non ci sono piu', una volta per apertura dell'app */
+  setTimeout(libroMediePota,4000);
 }
 /* ===== DI NUOVO AL LIBRO =====
    iPhone chiude la pagina quando la memoria non basta (un libro pieno di
@@ -42203,10 +42279,11 @@ async function libroCopDalRullino(inp){
   const file=inp&&inp.files&&inp.files[0];if(inp)inp.value='';
   const t=libroViaggio(),l=libroDi(t),p=libroPagina();if(!file||!t||!l||!p)return;
   try{
-    const url=await preparaFoto(file,FOTO_QUALITA.originale),mini=await fotoMiniDaFile(file).catch(()=>fotoMini(url)).catch(()=>'');
+    const url=await preparaFoto(file,FOTO_QUALITA.originale),mm=await libroMiniEMedia(file,url),mini=mm.mini;
     const rec={id:uid()+'_'+Math.floor(Math.random()*9999),tripId:t.id,date:(t.days&&t.days[0]&&t.days[0].date)||t.start||'',data:url,mini,ts:Date.now(),chi:myUid||null,originale:true,soloQui:true};
     const db=await idbP();
     await new Promise((ok,no)=>{const q=db.transaction('ph','readwrite');q.objectStore('ph').put(rec);q.oncomplete=ok;q.onerror=q.onabort=()=>no(q.error);});
+    await libroMediaMetti(rec.id,mm.media);
     await libroSchedaMetti(libroSchedaDa(rec));
     const sc=libroSchedaDa(rec);
     p.stile='foto';delete p.mappa;p.mia='l:'+rec.id;p.foto=[p.mia];p.taglio={fx:.5,fy:.5,z:1,ar:sc&&sc.w&&sc.h?sc.w/sc.h:1.5};delete p.velo;
@@ -42872,9 +42949,10 @@ async function libroRullinoScelte(inp){
     stato(tv('Metto da parte le foto… {1} di {2}',i+1,lette.length),50+48*i/lette.length);
     try{
       const url=await preparaFoto(x.file,FOTO_QUALITA.originale);
-      const mini=await fotoMiniDaFile(x.file).catch(()=>fotoMini(url)).catch(()=>'');
+      const mm=await libroMiniEMedia(x.file,url),mini=mm.mini;
       const rec={id:uid()+'_'+Math.floor(Math.random()*9999),tripId:t.id,date:giornoDi(x.data),data:url,mini,ts:x.ts,chi:myUid||null,originale:true,soloQui:true};
       await new Promise((ok,no)=>{const q=db.transaction('ph','readwrite');q.objectStore('ph').put(rec);q.oncomplete=ok;q.onerror=q.onabort=()=>no(q.error);});
+      await libroMediaMetti(rec.id,mm.media);
       await libroSchedaMetti(libroSchedaDa(rec));
       messe++;if(x.daFile)senzaData++;
     }catch(e){
@@ -42944,9 +43022,10 @@ async function libroFotoDaFile(files,t,{giorno=null,stato=null}={}){
       const x=await libroLeggiScatto(files[i],exif);
       const data=date.includes(x.data)?x.data:(giorno||vicino(x.data));
       const url=await preparaFoto(files[i],FOTO_QUALITA.originale);
-      const mini=await fotoMiniDaFile(files[i]).catch(()=>fotoMini(url)).catch(()=>'');
+      const mm=await libroMiniEMedia(files[i],url),mini=mm.mini;
       const rec={id:uid()+'_'+Math.floor(Math.random()*9999),tripId:t.id,date:data,data:url,mini,ts:x.ts,chi:myUid||null,originale:true,soloQui:true};
       await new Promise((ok,no)=>{const q=db.transaction('ph','readwrite');q.objectStore('ph').put(rec);q.oncomplete=ok;q.onerror=q.onabort=()=>no(q.error);});
+      await libroMediaMetti(rec.id,mm.media);
       await libroSchedaMetti(libroSchedaDa(rec));
       out.chiavi.push('l:'+rec.id);
     }catch(e){

@@ -442,9 +442,17 @@ quel file è la memoria.
   mai con un'immagine o un `fetch` su un indirizzo `data:`, che restano
   nella memoria della pagina con la loro stringa; la foto piena si legge e
   si riduce una alla volta (`libroInCoda`), a schermo mai oltre il gradino
-  più grande (2160 px) e gli originali solo nel PDF; le tele si mettono a
+  più grande (2160 px) e gli originali solo nel PDF; a schermo, quando una
+  foto chiede più della miniatura, si parte dalla **foto media** (1440 px,
+  `LIBRO_MEDIA`, nel magazzino del libro, «medie»: fatta entrando dal
+  rullino con la stessa decodifica della miniatura, o la prima volta che
+  serve) e si mostra il gradino che basta (`LIBRO_GRADINI`, da 600 px);
+  le tele della riduzione stanno sul processore (`willReadFrequently`) e
+  la grana della carta nel PDF è un'immagine sola; le tele si mettono a
   zero appena usate; `test/prova-libro-memoria.js` fa un libro di 200 foto
-  e il PDF sotto i 600 MB. **Mai perso niente**: ogni lettera, didascalia o
+  e il PDF sotto i 600 MB, misurati dopo la pulizia della memoria e
+  l'avviso della memoria che scarseggia (come fa iOS prima di chiudere una
+  pagina: la scorta di immagini decodificate del motore non conta). **Mai perso niente**: ogni lettera, didascalia o
   inquadratura va subito nel telefono (la bozza del solo libro,
   `libroBozza`, poi il salvataggio intero), e se iPhone chiude la pagina
   alla riapertura si torna al libro, alla pagina che si stava cambiando

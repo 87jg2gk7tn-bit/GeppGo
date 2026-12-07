@@ -248,7 +248,11 @@ const libroAuto = (page, premium) => page.evaluate(async premium => {
       for (let i = 0; i < PAGINE.length; i++) {
         const c = await confronta(browser, schermo[i], carta[i], { taglia: 3 * PX });
         piu = Math.max(piu, c.quota);
-        if (c.quota > 0.02) pdfMale.push(`${stile} ${formato} ${PAGINE[i]} ${(c.quota * 100).toFixed(2)}% (${c.dove})`);
+        /* al 3%: Poppler cambia un poco da una versione all'altra (qui la
+           24.02 da' al massimo lo 0,25%; la 26.01 di GitHub disegna il
+           percorso tratteggiato dell'apertura del Manifesto al 2,03%). Un
+           pezzo che manca o un colore sbagliato stanno ben sopra. */
+        if (c.quota > 0.03) pdfMale.push(`${stile} ${formato} ${PAGINE[i]} ${(c.quota * 100).toFixed(2)}% (${c.dove})`);
       }
       const L = leggiPdf(pdf), pt = v => Math.round(v * 72 / 25.4);
       nn.forEach((n, i) => {

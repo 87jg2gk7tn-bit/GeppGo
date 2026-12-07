@@ -1958,9 +1958,15 @@ scatole, testo, immagini disegnate, la tabella xref):
    testo si legge (titolo, date spaziate, adesivo a mano, tappe, numeri,
    crediti); una riga in giapponese entra come immagine coi trasparenti a
    600 dpi, e nessuna lettera finisce nel glifo vuoto; i colori delle
-   scritte hanno 4,5:1 sulla carta su cui stanno, e nessuna sta sopra una
-   foto (tutti i modelli, le pagine che continuano un giorno, tre formati:
-   a schermo le pagine sono disegni, e `prova-accessibilita` non le misura);
+   scritte hanno 4,5:1 sulla carta su cui stanno (3:1 quelle da 18 punti in
+   su), e nessuna sta sopra una foto (tutti i modelli, le pagine che
+   continuano un giorno, tre formati: a schermo le pagine sono disegni, e
+   `prova-accessibilita` non le misura). Dagli interni nello stile della
+   copertina (dicembre 2026) guarda anche le righe delle copertine e degli
+   interni, i gruppi con la matrice e la carta di ogni stile: 576 scritte
+   (prima 72, solo le vecchie `testo`); sul corsivo d'oro dell'anteprima
+   (#9C7426) le note piccole delle tappe restano a 3,7:1 e la prova le
+   boccia;
 3. **le foto**: JPEG mai sopra i 300 dpi; la foto da 4000 × 3000 entra a
    300 dpi in copertina e nella pagina del giorno; quella da 600 × 450 non si
    ingrandisce, ed è quella che il foglio della stampa dice, con la pagina;
@@ -2092,7 +2098,9 @@ loro numeri (26 e 27, 30 e 31). I sei gruppi:
 2. i tre formati e il PDF: nessuna scritta oltre 2 mm fuori dalla pagina
    (le cifre grandi del Manifesto scendono nella discesa del carattere, che
    le cifre non usano), nessun tratto sotto il mezzo punto, il PDF di
-   Poppler accanto allo schermo pagina per pagina (al 2%), le scatole;
+   Poppler accanto allo schermo pagina per pagina (al 3%: qui, con Poppler
+   24.02, al massimo lo 0,25%; su GitHub, con la 26.01, l'apertura del
+   Manifesto col suo percorso tratteggiato arriva al 2,03%), le scatole;
 3. Gratis e Premium: col Gratis Biglietto, Passaporto e Manifesto
    disegnano le pagine dentro uguali alla Mappa d'oro (lo stesso SVG, tolti
    i numeri dei filtri), col Premium le loro; La tua foto resta sua; una
@@ -2205,7 +2213,14 @@ disegno, dal sistema, quattro volte al secondo, in Chromium, con la pulizia
 della memoria (garbage collector) una volta al secondo: si misura quello che
 l'app tiene vivo, non quanto il motore aspetta a buttare (il perché nel file).
 WebKit su Linux no: tiene la memoria anche quando non serve, e la misura
-cresce comunque. Il limite: 600 MB. Poi, dentro l'app: una foto piena letta
+cresce comunque. E con l'avviso della memoria che scarseggia («critical»,
+una volta al secondo insieme alla pulizia): è quello che iOS manda prima di
+chiudere una pagina, e il motore butta le immagini decodificate che tiene
+da parte (in Chromium fino a 128 MB). Dagli interni nello stile della
+copertina (dicembre 2026), con le foto a schermo più grandi, quella scorta
+portava lo sfogliare a 555 MB e il PDF a 640; con l'avviso 347 e 420 (il
+codice di prima 292 e 370), e il codice di prima delle correzioni della
+memoria (7fcdd14) arriva comunque a 1,3 GB. Il limite: 600 MB. Poi, dentro l'app: una foto piena letta
 per volta sfogliando, mai oltre 2160 px a schermo, le tele lasciate piene
 mai oltre 64 MB.
 

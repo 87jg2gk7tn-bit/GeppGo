@@ -2475,10 +2475,42 @@ le cose scoperte facendolo.
   Passaporto, non a tutta pagina), e dove la disegna si vede (sotto i
   tondi della Mappa d'oro, sulle stampe di «La tua foto», sotto le foto del
   Manifesto, sui tagliandi del Biglietto).
+- **Il corsivo d'oro delle note** nelle pagine dentro è un poco più scuro
+  di quello dell'anteprima (`INT.oroFrase`, #896621 invece di #9C7426): le
+  note piccole delle tappe (3 mm) arrivavano a 3,7:1 sulla panna, e la
+  prova del contrasto del PDF (prova-fotolibro-pdf 2) le boccia sotto
+  4,5:1. Quella prova guardava solo le scritte vecchie (`testo`): ora
+  guarda anche le righe (`riga`, delle copertine e degli interni), i gruppi
+  con la matrice, i tracciati pieni come carta e la carta dello stile (576
+  scritte invece di 72), con la regola dell'app: 3:1 per le scritte da 18
+  punti in su. La scritta piccola della trama del Passaporto è un disegno
+  di sicurezza (`deco`), non una scritta da leggere. Le copertine restano
+  col corsivo dell'anteprima (la loro frase è grande, 7 mm).
 - **L'umore del giorno** sta nella riga sotto il titolo dell'apertura (Mappa
   d'oro, Passaporto, «La tua foto») quando quel giorno non si viaggia:
   arrivando da un'altra città la riga dice da dove, come nell'anteprima. In
   un gruppo di più giorni senza foto non c'è (il tempo cambia).
+- **La memoria col libro di 200 foto** (prova-libro-memoria, su GitHub
+  rossa dopo il primo push): con le pagine nuove le foto a schermo sono più
+  grandi (un tondo da 92 mm su un telefono chiede 494 px, la miniatura ne
+  ha 480), e sfogliando si leggeva l'originale da 12 milioni di pixel per
+  ognuna: 629 MB sfogliando, 684 col PDF (prima 442 e 527). Provato, coi
+  numeri: senza la grana a schermo niente (625); decodificare già ridotta
+  (createImageBitmap con resizeWidth) peggio (667: Chromium decodifica
+  intera e poi riduce); senza mai leggere l'originale 491, leggendolo ma
+  mostrando la miniatura 581, mostrando la media intera 759 (le immagini
+  decodificate grandi costano più della lettura). Fatto: la **foto media**
+  (1440 px, magazzino del libro «medie», fatta entrando dal rullino con la
+  stessa decodifica della miniatura, o la prima volta che serve), da cui si
+  fa il gradino che basta; gradini da 600 e 900; le tele della riduzione
+  sul processore; la grana della carta nel PDF un'immagine sola (il PDF da
+  45 a 17 MB). Così 555 e 640. Il resto era la scorta di immagini
+  decodificate di Chromium (fino a 128 MB, la tiene finché la memoria non
+  scarseggia): la prova ora manda anche l'avviso della memoria che
+  scarseggia («critical», come iOS prima di chiudere una pagina), e misura
+  347 e 420 (main 292 e 370; il codice di prima delle correzioni della
+  memoria, 7fcdd14, 1,3 GB anche con l'avviso). Il renderer cresce, il
+  disegno (gpu-process) resta sugli 80 MB in tutti i casi.
 - **Le tappe senza ora né posto**, un giorno senza tappe: le pagine si
   disegnano in tutti gli stili senza «undefined» o «NaN» (la prova gira
   tutte le pagine in tutti gli stili).

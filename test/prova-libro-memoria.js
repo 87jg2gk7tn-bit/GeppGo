@@ -22,6 +22,17 @@
    e' quello che resta dopo la pulizia che decide. Nessuno dei due e'
    l'iPhone: i numeri sono una misura di quanto l'app chiede, non quelli
    del telefono.
+   E, insieme alla pulizia, l'avviso della memoria che scarseggia
+   (Memory.simulatePressureNotification, «critical»): e' quello che iOS
+   manda prima di chiudere una pagina, e WebKit allora butta le immagini
+   decodificate che tiene da parte; Chromium fa lo stesso. Senza, la misura
+   contava anche quella scorta del motore, che non e' dell'app: con le
+   pagine nello stile della copertina (dicembre 2026) le foto a schermo sono
+   piu' grandi, e la scorta delle immagini decodificate (fino a 128 MB in
+   Chromium) portava lo sfogliare da 442 a 555 MB e il PDF a 640; con
+   l'avviso 349 e 409 (il codice di prima 292 e 370). Il codice di prima
+   delle correzioni della memoria (7fcdd14), anche con l'avviso, arriva a
+   1,3 GB: quello che l'app tiene vivo si vede ancora tutto.
    IL LIMITE: 600 MB per la pagina e il disegno insieme, nel momento
    peggiore. Su iPhone il limite della pagina dipende dal modello e da
    quanto e' occupato il telefono (intorno a 1,4 GB sui modelli da 4 GB,
@@ -85,7 +96,7 @@ const rss = pid => { try { const m = /VmRSS:\s+(\d+) kB/.exec(fs.readFileSync(`/
 function misura() {
   const pp = figli();
   const somma = re => pp.filter(x => re.test(x.nome)).reduce((n, x) => n + rss(x.pid), 0);
-  return { pagina: somma(/^(renderer|gpu-process)$/), rete: somma(/^browser$/) };
+  return { pagina: somma(/^(renderer|gpu-process)$/), rete: somma(/^browser$/), disegno: somma(/^gpu-process$/) };
 }
 const fasi = {};
 let fase = 'avvio', campiona = null, pulisci = null;
@@ -94,6 +105,7 @@ function sorveglia() {
   let k = 0;
   campiona = setInterval(() => {
     const m = misura(), f = fasi[fase] || (fasi[fase] = { pagina: 0, rete: 0, js: 0, t0: Date.now() });
+    if (m.pagina > f.pagina) f.disegno = m.disegno;
     f.pagina = Math.max(f.pagina, m.pagina); f.rete = Math.max(f.rete, m.rete);
     if (pulisci && ++k % 4 === 0) pulisci().then(js => { const g = fasi[fase]; if (g) g.js = Math.max(g.js || 0, js || 0); }).catch(() => {});
   }, 250);
@@ -124,7 +136,7 @@ function sorveglia() {
   /* la pulizia della memoria ogni secondo (vedi LA MISURA) */
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Performance.enable');
-  pulisci = async () => { const m = (await cdp.send('Performance.getMetrics')).metrics; const js = (m.find(x => x.name === 'JSHeapUsedSize') || {}).value || 0; await cdp.send('HeapProfiler.collectGarbage'); return js; };
+  pulisci = async () => { const m = (await cdp.send('Performance.getMetrics')).metrics; const js = (m.find(x => x.name === 'JSHeapUsedSize') || {}).value || 0; await cdp.send('HeapProfiler.collectGarbage'); await cdp.send('Memory.simulatePressureNotification', { level: 'critical' }).catch(() => {}); return js; };
   const diario = [];
   page.on('console', m => { const t = m.text(); if (/rullino|Spazio per le foto|non letta|quota/i.test(t)) diario.push(t.slice(0, 200)); });
   page.on('pageerror', e => errori.push('PAGEERROR: ' + e.message.split('\n')[0]));
@@ -248,7 +260,7 @@ function sorveglia() {
   await wk.close();
   ok('6. nessun errore in pagina (e la pagina non si è mai chiusa)', !errori.length, errori.slice(0, 3).join(' | '));
   console.log(r.join('\n'));
-  console.log('\nIl punto più alto, fase per fase: ' + Object.keys(fasi).filter(k => k !== 'fine').map(k => `${k} ${MB(fasi[k].pagina)} MB (JavaScript ${MB(fasi[k].js || 0)} MB prima della pulizia)`).join(' · '));
+  console.log('\nIl punto più alto, fase per fase: ' + Object.keys(fasi).filter(k => k !== 'fine').map(k => `${k} ${MB(fasi[k].pagina)} MB (il disegno ${MB(fasi[k].disegno || 0)} MB, JavaScript ${MB(fasi[k].js || 0)} MB prima della pulizia)`).join(' · '));
   const buoni = r.filter(x => x.startsWith('  OK')).length;
   console.log(`\n${buoni}/${r.length} passati`);
   process.exit(buoni === r.length ? 0 : 1);
