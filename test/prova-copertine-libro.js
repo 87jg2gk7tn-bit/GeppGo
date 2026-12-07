@@ -323,7 +323,7 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
   });
 
   if (fare(6)) await prova('6. le scritte', async () => {
-    const meteo = Object.assign({}, GIAPPONE, { weather: { '2026-08-13': { code: 61 } } });
+    const meteo = Object.assign({}, GIAPPONE, { weather: { '2026-08-14': { code: 61 } } });
     const { page, chiavi } = await apriG(browser, { viaggi: [meteo], larghezza: 390, altezza: 844 });
     await libroGiappone(page, { stile: 'biglietto', chiavi });
     /* il viaggio, senza _photoTry: quante volte l'app ha cercato la foto di
@@ -356,8 +356,19 @@ const haPoppler = (() => { try { execFileSync('pdftoppm', ['-v'], { stdio: 'igno
     const male = giro.filter(x => !x.c || !x.d);
     const quante = new Set(giro.map(x => x.pagina)).size;
     ok(`6. ogni scritta si cambia e torna com'era (${giro.length} scritte in ${quante} pagine)`, giro.length > 60 && !male.length, male.slice(0, 5).map(x => `${x.pagina} ${x.chiave}`).join(' · '));
-    const giorno = await page.evaluate(async () => { const t = T(), l = libroDi(t), p = l.pagine.find(x => x.tipo === 'giorno' && (x.giorni || [])[0] === '2026-08-13'); if (!p) return null; const c = document.createElement('div'); c.innerHTML = libroHtml(p, await libroContesto(t, l), 'c'); return c.textContent; });
-    ok('6. nelle pagine dei giorni l\'umore dal tempo che ha fatto e il biglietto con le tappe e le ore', !!giorno && /giornata piovosa/.test(giorno) && /09:00 Fushimi Inari-taisha/.test(giorno), (giorno || '').slice(0, 140));
+    /* Dagli interni nello stile della copertina (dicembre 2026) il giorno si
+       apre con la sua pagina d'apertura: l'orario con le tappe e le ore (nel
+       Biglietto), e l'umore dal tempo che ha fatto nella riga sotto il
+       titolo, se quel giorno non si viaggia (nella Mappa d'oro: arrivando da
+       un'altra citta' la riga dice da dove). Il 14 e' a Kyoto, come il 13. */
+    const giorno = await page.evaluate(async () => {
+      const t = T(), l = libroDi(t), c = l.pagine[0], st = c.stile;
+      const testo = async (d, giorni) => { const p = l.pagine.find(x => x.tipo === 'apertura' && (x.giorni || [])[0] === d); if (!p) return null; const g0 = p.giorni; if (giorni) p.giorni = giorni; const e = document.createElement('div'); e.innerHTML = libroHtml(p, await libroContesto(t, l), 'c'); p.giorni = g0; return e.textContent; };
+      const orario = await testo('2026-08-13');
+      c.stile = 'mappa'; const umore = await testo('2026-08-14', ['2026-08-14']), viaggio = await testo('2026-08-13'); c.stile = st;
+      return { orario, umore, viaggio };
+    });
+    ok('6. l\'apertura del giorno ha l\'orario con le tappe e le ore, e l\'umore dal tempo che ha fatto se quel giorno non si viaggia', !!giorno.orario && /09:00/.test(giorno.orario) && /Fushimi Inari-taisha/.test(giorno.orario) && /giornata piovosa/.test(giorno.umore || '') && /da Hakone/.test(giorno.viaggio || ''), JSON.stringify(giorno).slice(0, 240));
     /* dal foglio: una scritta della copertina, poi «Ripristina» */
     await page.evaluate(async () => { await apriLibro(1); await apriLibroPagina(libroDi(T()).pagine[0].id); await new Promise(r => setTimeout(r, 400)); });
     const i = await page.evaluate(() => libroScritteOra.findIndex(x => x.chiave === 'titolo'));

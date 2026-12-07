@@ -2418,7 +2418,95 @@ di 120. Con la prossima funzione grossa non ci sarebbe più stata.
     150 ms di ritardo su `libroContesto` la prova di prima fallisce 3 volte
     su 3, quella nuova passa 3 su 3.
 
-### Le pagine dentro il libro nello stile della copertina (7 dicembre 2026): anteprima, aspetta il via
+### Le pagine dentro il libro nello stile della copertina, nell'app (7 dicembre 2026): fatto
+
+Tutto il libro prende lo stile della copertina, uguale all'anteprima
+approvata (`anteprime/interni-libro.html`, qui sotto), nei tre formati, a
+schermo e nel PDF; e le foto si mettono nel libro direttamente, dal rullino
+o con la fotocamera. Come funziona sta in CLAUDE.md («Il fotolibro»); qui
+le cose scoperte facendolo.
+
+- **Com'è fatto**: blocco «GLI INTERNI NELLO STILE DELLA COPERTINA».
+  Un tipo di pagina nuovo, `apertura`, e `libroInterno` che sceglie il
+  disegno per stile e per pagina (apertura, pagina di fronte, pagine di
+  foto, la mappa del giorno e a tutta pagina). I pezzi dell'anteprima sono
+  funzioni piccole come nel generatore (`iTondo`, `iTagliando`,
+  `iFotoVisto`, `iStampa`, `iConvalida`, `iCerchiata`…). Si disegna sul
+  quadrato da 200 mm e si porta sugli altri formati con `iZona` (k per le
+  misure, kx e ky per i punti; `Z.porta` per un pezzo disegnato attorno a
+  un punto): l'A4 e il 28 × 21 tengono le parti in alto, in mezzo e in
+  basso, e le righe dell'orario si allargano dove c'è posto.
+- **Quanto somiglia** (prova-interni-libro 1, a quadretti di 2 mm): il
+  Biglietto, il Passaporto e «La tua foto» fra 0 e 0,6%; la Mappa d'oro 0–2%
+  tranne l'apertura (8%: la cartina mette le tappe dove sono, l'anteprima
+  le aveva sistemate a mano); il Manifesto 0–0,2% tranne l'apertura (4%: il
+  percorso del giorno lo traccia l'app) e la seconda pagina di foto (9,5%:
+  la foto tagliata sulla sua misura vera). Lo stile più vicino degli altri
+  è sempre sopra il 14%. Il PDF di Poppler è lo schermo al massimo allo
+  0,25%.
+- **La cartina della Mappa d'oro** (`libroIntPosa`): le tappe dove sono
+  (equirettangolare), i gruppi stretti allargati attorno al loro centro,
+  una spinta leggera fra le coppie troppo vicine, poi stirata fino a 2,4
+  volte per riempire il riquadro. Spingendo le tappe solo dopo averle
+  strette nel riquadro, Kasuga finiva a nord del Parco di Nara: l'ordine
+  sulla carta va tenuto, si spinge prima e si stira dopo. La foto tonda sta
+  attaccata alla sua tappa (quella in corso all'ora dello scatto) dove non
+  copre il percorso, i nomi e il filo che la lega.
+- **Due parole che si scontrano nel dizionario**: «Fine» è già «Done» (i
+  tasti) e «di {1}» è già «for {1}» (il biglietto di Yuri). Sul biglietto
+  del giorno senza un mezzo le etichette sono «Prima tappa» e «Ultima
+  tappa»; il «di 15» sotto il numero del giorno è il pezzo dopo il numero
+  della frase intera «Giorno {1} di {2}» (`libroIntDiN`), così ogni lingua
+  lo dice con le sue parole («of 15», «sur 15»). E «treno 09:12» non si
+  cuce: è la frase «treno {1}» (`LIBRO_MEZZI_ORA`).
+- **Un guasto vecchio dell'impronta** (trovato qui): per un libro che non
+  c'era ancora l'impronta finiva con «|», alla volta dopo con «|/». Il
+  libro appena nato si rifaceva alla prima occasione, con pagine nuove: la
+  pagina aperta nel foglio non c'era più (con le foto messe direttamente si
+  vedeva subito). Ora la parte di chi è tenuto fuori è uguale anche senza
+  libro (prova-interni-libro 4: sul codice di prima le pagine cambiano).
+- **Le parole dei libri di prima**: un libro cambiato a mano non si rifà,
+  e le sue pagine dei giorni non hanno l'apertura davanti: prendono in
+  cima il giorno e la città (`libroIntConTesta`). La frase a mano e il
+  foglietto scritti su una pagina che nello stile nuovo non li disegna
+  vanno in una riga in corsivo in fondo alla pagina (`libroIntResto`) e
+  restano in «Le scritte»; la didascalia di una foto si scrive solo dove
+  lo stile la disegna (`libroDidVisibili`: non di fronte all'apertura del
+  Passaporto, non a tutta pagina), e dove la disegna si vede (sotto i
+  tondi della Mappa d'oro, sulle stampe di «La tua foto», sotto le foto del
+  Manifesto, sui tagliandi del Biglietto).
+- **L'umore del giorno** sta nella riga sotto il titolo dell'apertura (Mappa
+  d'oro, Passaporto, «La tua foto») quando quel giorno non si viaggia:
+  arrivando da un'altra città la riga dice da dove, come nell'anteprima. In
+  un gruppo di più giorni senza foto non c'è (il tempo cambia).
+- **Le tappe senza ora né posto**, un giorno senza tappe: le pagine si
+  disegnano in tutti gli stili senza «undefined» o «NaN» (la prova gira
+  tutte le pagine in tutti gli stili).
+- **Da fare**: i colori d'accento di «La tua foto» l'anteprima li prendeva
+  dalla foto di copertina (il rosso della pagoda e il cielo sopra il Fuji);
+  l'app per ora usa quelli dell'anteprima (`libroIntAccenti`, che legge
+  `accenti` della copertina se ci sono): ricavarli dalla foto, con lo
+  stesso giro di `libroVeloCalcola`. La sagoma della città nell'apertura
+  del Manifesto c'è solo per le 19 città e paesi delle sagome.
+- **Le foto messe direttamente** (blocco «LE FOTO MESSE DIRETTAMENTE NEL
+  LIBRO»): due `<input type="file">` nascosti, uno col rullino (`multiple`)
+  e uno con la fotocamera (`capture="environment"`: su iPhone apre la
+  fotocamera, sul computer la scelta di un file). Il tocco deve aprire
+  l'input dentro il gesto: il tasto chiama `click()` subito, e quello che
+  serve dopo (dove va la foto) aspetta in `libroDirette`. La data viene da
+  exifr come per il rullino (`libroLeggiScatto`); una foto scattata adesso,
+  a viaggio finito, non ha un giorno del viaggio e va nel giorno della
+  pagina. In un libro ancora automatico la foto entra da sola
+  (`libroPrepara`), in uno cambiato a mano nei posti liberi del suo giorno.
+- **Le prove**: `prova-interni-libro` (sei gruppi, `viaggio-interni.js`);
+  cambiate per gli interni `prova-fotolibro` 1 e 3 (le tappe con le ore
+  stanno nell'apertura, la frase a mano la scrive chi fa il libro, il
+  titolo sta nell'apertura; una foto in più il primo giorno, perché la
+  Mappa d'oro ne mette una nell'apertura) e `prova-copertine-libro` 6
+  (l'orario nell'apertura del Biglietto, l'umore nella Mappa d'oro in un
+  giorno senza viaggio).
+
+### Le pagine dentro il libro nello stile della copertina (7 dicembre 2026): anteprima
 
 `anteprime/interni-libro.html`, online su
 `https://87jg2gk7tn-bit.github.io/GeppGo/anteprime/interni-libro.html`:

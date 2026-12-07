@@ -2067,6 +2067,68 @@ dopo il passaggio al Premium (5, «Cambia la sagoma» non c'era).
 pagina per file, col titolo, e la licenza): quello di prima rispondeva
 senza titolo, e con le licenze la copertina restava senza foto.
 
+### Le pagine dentro il libro nell'app, e le foto messe direttamente (dicembre 2026)
+
+```sh
+node test/prova-interni-libro.js         # sei gruppi; o solo alcuni: node test/prova-interni-libro.js 1 5
+```
+
+`prova-interni-libro` usa il viaggio dell'anteprima delle pagine dentro il
+libro (`viaggio-interni.js`: il Giappone delle copertine col giorno 14 com'è
+nell'anteprima, da Kyoto a Nara col treno delle 9:12 e cinque tappe, e le
+foto delle doppie pagine con l'ora dello scatto). `libroInterni` fa il
+libro con la copertina nello stile chiesto e le pagine dell'anteprima ai
+loro numeri (26 e 27, 30 e 31). I sei gruppi:
+
+1. le quattro pagine di ogni stile (l'apertura del giorno 14, la sua
+   pagina, le due pagine di foto) accanto alle metà delle doppie pagine
+   dell'anteprima, a quadretti di 2 mm come per le copertine: al massimo il
+   4% di quadretti diversi (qui fra 0 e 2%), tranne l'apertura della Mappa
+   d'oro (12%: la cartina mette le tappe dove sono), l'apertura del
+   Manifesto (7%: il percorso del giorno lo traccia l'app) e la seconda
+   pagina di foto del Manifesto (14%); e ogni pagina somiglia alla sua
+   anteprima più che a quella di ogni altro stile (di almeno 5 punti: qui
+   la più vicina degli altri è al 14%);
+2. i tre formati e il PDF: nessuna scritta oltre 2 mm fuori dalla pagina
+   (le cifre grandi del Manifesto scendono nella discesa del carattere, che
+   le cifre non usano), nessun tratto sotto il mezzo punto, il PDF di
+   Poppler accanto allo schermo pagina per pagina (al 2%), le scatole;
+3. Gratis e Premium: col Gratis Biglietto, Passaporto e Manifesto
+   disegnano le pagine dentro uguali alla Mappa d'oro (lo stesso SVG, tolti
+   i numeri dei filtri), col Premium le loro; La tua foto resta sua; una
+   pagina di quattro foto col Gratis come una di due;
+4. l'impaginazione col Premium e col Gratis (ogni giorno con la sua
+   apertura davanti, i giorni tutti e in ordine, quelli senza foto insieme
+   al massimo tre, le 20 pagine), il libro appena nato che non si rifà alla
+   prossima apertura, quello automatico di prima che si rifà con le
+   aperture, quello cambiato a mano che resta (con la testa del giorno) e
+   «Aggiungi l'apertura del giorno», la foto dell'apertura che passa di
+   fronte cambiando stile e torna, e tutte le pagine in tutti gli stili
+   senza «undefined» o «NaN» (anche un giorno senza tappe);
+5. le foto messe direttamente, toccando come un dito (Playwright prende il
+   file al posto del telefono, `filechooser`): «Dal rullino» nella pagina
+   (la pagina da una foto passa a «Due foto», la foto resta intera sul
+   telefono e senza data va nel giorno della pagina), «Scatta una foto»
+   (`capture="environment"`; a pagina piena la foto resta nel viaggio, nel
+   giorno dello scatto letto da exifr, e il messaggio lo dice), «Scegli una
+   foto» (la nuova prende il posto di quella toccata), un file che non è
+   un'immagine, «Le foto» (la foto va nella pagina del suo giorno), il
+   Premium fino a «Sei foto» e «A tutta pagina» che resta sua, e un libro
+   ancora automatico che la prende da solo;
+6. i fogli dell'apertura, della pagina e della scelta delle foto in cinque
+   lingue, a 320, 430 e 1024 px: niente di lato o tagliato, tasti da 44,
+   axe e contrasti, niente rimasto in italiano; e le pagine dei cinque
+   stili in quattro lingue senza le parole che l'app scrive in italiano
+   (le note delle tappe restano di chi le ha scritte).
+
+Controprova (7 dicembre), col codice di prima (`APP_URL` sul file di
+`main`): 15 controlli su 17 falliscono. Le pagine di prima accanto
+all'anteprima avevano dal 45 al 100% di quadretti diversi (la Mappa d'oro
+il 49%, ora l'8%), nessuna apertura, il libro appena nato che si rifaceva
+alla prima occasione, e le foto messe direttamente non c'erano. Passano
+solo i due controlli del Gratis che danno lo stesso disegno prima e dopo
+(le copertine del Premium col Gratis erano già la Mappa d'oro).
+
 ### Il recupero della password e gli errori delle email (dicembre 2026)
 
 ```sh

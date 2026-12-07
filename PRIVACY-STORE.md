@@ -200,8 +200,8 @@ Stessa sostanza, nomi diversi:
   fotolibro (tabella `libri`: le pagine, le frasi, i titoli e quali foto ci
   sono; le foto stanno dove stavano). Lo vede solo chi l'ha fatto finché non
   lo condivide coi compagni di quel viaggio; se ne va col viaggio o con
-  l'account. Le foto originali prese dal rullino per il libro restano sul
-  telefono, e vanno nel cloud (alla qualità «Alta», fra le **Foto** già
+  l'account. Le foto originali prese dal rullino per il libro (o scattate
+  con la fotocamera dal libro) restano sul telefono, e vanno nel cloud (alla qualità «Alta», fra le **Foto** già
   dichiarate) solo se il libro si condivide.
 
 Alla domanda *"i dati sono condivisi con terze parti?"*: sì, con i fornitori
