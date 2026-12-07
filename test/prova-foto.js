@@ -100,7 +100,11 @@ const stato = {
   ok('e "Originale" dice il peso vero di quel file', /Originale/.test(opzioni[3]), opzioni[3]);
   await page.evaluate(() => scegliQualita('alta'));
   await page.waitForFunction(() => CLOUD.caricate.length > 0, { timeout: 10000 });
-  const su = await page.evaluate(() => ({ c: CLOUD.caricate[0], riga: CLOUD.righe[0] }));
+  /* La riga del registro arriva dopo i due file (la foto, poi la miniatura,
+     che a volte va fatta): si aspetta lei, non solo il primo file. Leggerla
+     appena partito il primo file era una corsa, persa una volta su GitHub. */
+  await page.waitForFunction(() => CLOUD.righe.length > 0, { timeout: 10000 }).catch(() => {});
+  const su = await page.evaluate(() => ({ c: CLOUD.caricate[0], riga: CLOUD.righe[0] || {} }));
 
   ok('la foto finisce nel magazzino giusto', su.c.bucket === 'foto-viaggi', su.c.bucket);
   ok('sotto la cartella del viaggio', su.c.percorso.startsWith('aaa-bbb-ccc/'), su.c.percorso);
@@ -414,7 +418,14 @@ const stato = {
     const prima = CLOUD.caricate.length;
     const pr = addPhoto({ files: [new File([blob], 'vera.jpg', { type: 'image/jpeg' })], value: '' });
     await new Promise(r => setTimeout(r, 200)); scegliQualita('alta'); await pr;
-    await new Promise(r => setTimeout(r, 1500));
+    /* fino alla riga del registro di questa foto, che parte dopo la foto e
+       la miniatura (prima un secondo e mezzo fisso: poco su una macchina
+       carica) */
+    for (const fino = Date.now() + 15000; Date.now() < fino;) {
+      const p = CLOUD.caricate.slice(prima).find(c => !/-mini\.jpg$/.test(c.percorso));
+      if (p && CLOUD.righe.some(x => x.percorso === p.percorso)) break;
+      await new Promise(r => setTimeout(r, 100));
+    }
     const nuovi = CLOUD.caricate.slice(prima);
     const piena = nuovi.find(c => !/-mini\.jpg$/.test(c.percorso));
     const piccola = nuovi.find(c => /-mini\.jpg$/.test(c.percorso));
