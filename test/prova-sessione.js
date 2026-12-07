@@ -198,10 +198,12 @@ const descrivi = v => `accesso ${v.accesso ? 'a schermo' : 'no'}, account ${v.ac
 async function libroAPagina(page) {
   await semina(page, [{ giorno: 0 }, { giorno: 0 }, { giorno: 1 }, { giorno: 1 }, { giorno: 2 }, { giorno: 2 }]);
   await page.evaluate(async () => { await apriLibro(1); });
-  await page.waitForTimeout(600);
+  /* I casi girano insieme (una dozzina di pagine WebKit): su GitHub il foglio
+     della pagina ha messo piu' di 10 secondi. Si aspetta quello che serve. */
+  await page.waitForFunction(() => { const l = libroDi(T()); return !!(l && (l.pagine || []).some(p => p.tipo === 'giorno')); }, null, { timeout: 30000 });
   const pid = await page.evaluate(() => libroDi(T()).pagine.find(p => p.tipo === 'giorno').id);
   await page.evaluate(async pid => { await apriLibroPagina(pid); }, pid);
-  await page.waitForSelector('#lbs0', { timeout: 10000 });
+  await page.waitForSelector('#lbs0', { timeout: 30000 });
   return pid;
 }
 const scritta = (page, pid) => page.evaluate(pid => {
