@@ -126,6 +126,24 @@ quel file è la memoria.
   sopra quello del gruppo: torna come copia privata, con un id nuovo. Un
   viaggio che arriva nel cloud creando l'account si porta dietro le sue
   foto. «Esci» non lascia indietro modifiche o foto senza dirlo.
+- **Dentro finché non si esce** (dicembre 2026, blocco «DENTRO FINCHE' NON
+  SI ESCE»; il guasto e le prove in `DA-FARE.md`): la schermata di accesso
+  compare solo se si esce (Esci, «Annulla» del recupero, account eliminato)
+  o se il server dice chiaramente che la sessione non vale più (un 400, 401
+  o 403 in JSON al rinnovo: allora supabase-js la toglie, arriva
+  SIGNED_OUT, e il modulo dice «La sessione non vale più…» con l'email già
+  scritta). Mai per la rete, il tempo o una ricarica: se il rinnovo del
+  biglietto d'accesso non riesce, l'app resta dentro coi dati del telefono
+  (`dentroSenzaRete`, il Profilo mostra l'account e «Il cloud aspetta la
+  rete…»), il cloud aspetta e supabase-js riprova da solo; appena il
+  rinnovo riesce (TOKEN_REFRESHED) il cloud riparte. Chi chiede «chi è
+  dentro» usa `utenteDelTelefono()`, non `session`. `fetchCloud` (il
+  `fetch` di supabase-js) dà al rinnovo 15 secondi e fa diventare errore di
+  rete tutto quello che non è un no chiaro del server (troppe richieste, le
+  pagine d'errore di chi sta in mezzo, una rete d'albergo); la sessione si
+  scrive anche col telefono pieno (`memoriaSessione`). Le uscite volute
+  passano da `esciDaSupabase`, che toglie la sessione subito anche mentre
+  il rinnovo aspetta. `test/prova-sessione.js` (WebKit come un iPhone).
 - **Due telefoni, nessuna perdita**: un viaggio si unisce lista per lista
   (spese, tappe, alberghi, biglietti, posti, persone: per id, con le lapidi
   `_del*` di quello che è stato tolto) e, per il resto, campo per campo con
@@ -413,7 +431,20 @@ quel file è la memoria.
   arriva il PDF si ferma e lo dice), con l'avviso per quelle che restano
   sotto, contato sui pixel veri del file usato; una pagina per
   volta, con la barra; le pagine bianche per la tipografia prima
-  dell'ultima. Si consegna in due tempi, come il backup. **Gratis fino a 20
+  dell'ultima. Si consegna in due tempi, come il backup. **La memoria**
+  (dicembre 2026: iPhone chiudeva la pagina): le foto si decodificano con
+  `fotoDecodifica` (createImageBitmap dal file o dal base64, poi close),
+  mai con un'immagine o un `fetch` su un indirizzo `data:`, che restano
+  nella memoria della pagina con la loro stringa; la foto piena si legge e
+  si riduce una alla volta (`libroInCoda`), a schermo mai oltre il gradino
+  più grande (2160 px) e gli originali solo nel PDF; le tele si mettono a
+  zero appena usate; `test/prova-libro-memoria.js` fa un libro di 200 foto
+  e il PDF sotto i 600 MB. **Mai perso niente**: ogni lettera, didascalia o
+  inquadratura va subito nel telefono (la bozza del solo libro,
+  `libroBozza`, poi il salvataggio intero), e se iPhone chiude la pagina
+  alla riapertura si torna al libro, alla pagina che si stava cambiando
+  (`libroRiapri`, non più di due volte di fila se si richiude subito).
+  **Gratis fino a 20
   pagine** (la copertina e le bianche non contano), coi modelli di base e la
   firma «Creato con GeppGo» sull'ultima; col Premium pagine e modelli senza
   limite e niente firma (`app.premium`; tornati al Gratis le pagine del

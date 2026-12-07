@@ -2076,3 +2076,56 @@ collega. I gruppi:
 Controprova (6 dicembre): sul codice di prima 0 su 6 («Questa email non
 sembra valida» per il servizio email, «aspetta un minuto» per il limite di
 un'ora, un errore per l'email senza account nel link d'accesso).
+
+### Dentro finché non si esce (dicembre 2026)
+
+```sh
+node test/prova-sessione.js        # sette gruppi, in WebKit; o solo alcuni: node test/prova-sessione.js 1 3
+```
+
+WebKit fa l'iPhone (390 × 844, densità 3, il tocco); supabase-js è quello
+vero, finto il server delle sessioni, che al rinnovo risponde come gli si
+chiede: bene, senza rete, dopo 20 secondi, 500, 520, 429, la pagina di una
+rete d'albergo (403 in HTML) o il no chiaro (400 `refresh_token_not_found`).
+I gruppi girano insieme (circa due minuti: supabase-js riprova il rinnovo per
+mezzo minuto prima di arrendersi, e ogni gruppo lo aspetta, perché è lì che
+il codice di prima mostrava l'accesso):
+
+1. riaperta col biglietto scaduto e il rinnovo che non riesce nei sei modi:
+   dentro, con l'account e i viaggi, la sessione nel telefono; tornata la
+   rete, il rinnovo riprova da solo e il cloud riparte;
+2. col no chiaro la schermata di accesso, col perché e l'email scritta;
+3. ricaricata a metà del libro: dentro, il libro alla stessa pagina, con la
+   scritta appena cambiata;
+4. chiusa da iPhone senza preavviso (la memoria del telefono presa un attimo
+   dopo l'ultima lettera, e un telefono nuovo che riparte da lì): lo stesso;
+5. in sottofondo per più di un'ora, al ritorno 429, rete d'albergo, 500 o
+   rete giù: dentro, col libro aperto;
+6. «Esci» mentre il rinnovo aspetta: fuori subito, senza il messaggio della
+   sessione scaduta;
+7. nessun errore in pagina.
+
+Controprova (6 dicembre): sul codice di prima 4 su 12 — l'accesso in tutti
+e sei i modi di 1 (col 429 e la rete d'albergo la sessione tolta proprio dal
+telefono), in 3, 4 e 5, il libro chiuso e la scritta persa, «Esci» che
+aspettava mezzo minuto.
+
+### Il fotolibro con 200 foto, e la memoria (dicembre 2026)
+
+```sh
+node test/prova-libro-memoria.js   # circa quattro minuti; LIBRO_FOTO=50 per una prova corta
+```
+
+200 foto da 12 milioni di pixel (2,5 MB, tutte diverse) col percorso vero
+«Crea un fotolibro dalle tue foto», le pagine per tutte, la griglia scorsa,
+il libro sfogliato, il PDF. La memoria dei processi della pagina e del
+disegno, dal sistema, quattro volte al secondo, in Chromium, con la pulizia
+della memoria (garbage collector) una volta al secondo: si misura quello che
+l'app tiene vivo, non quanto il motore aspetta a buttare (il perché nel file).
+WebKit su Linux no: tiene la memoria anche quando non serve, e la misura
+cresce comunque. Il limite: 600 MB. Poi, dentro l'app: una foto piena letta
+per volta sfogliando, mai oltre 2160 px a schermo, le tele lasciate piene
+mai oltre 64 MB.
+
+Controprova (6 dicembre): sul codice di prima importare le foto arrivava a
+2 GB, sfogliare a 2,1 e il PDF a 2,2 (ora 410-535 MB).

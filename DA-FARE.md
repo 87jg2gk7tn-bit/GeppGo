@@ -2496,6 +2496,55 @@ Hakone, Kyoto, Nara, Osaka.
   raggiunge (la rete delle sessioni lo blocca), quindi il testo esatto
   della risposta per l'indirizzo vero non è stato chiesto da qui.
 
+### Buttato fuori preparando il fotolibro (6 dicembre 2026): la causa vera
+
+- **Cosa succedeva**: preparando il fotolibro sull'iPhone (app sulla Home)
+  compariva la schermata di accesso.
+- **La causa, in due pezzi che si sommano**:
+  1. *la sessione* (ipotesi b, e una «d»): il biglietto d'accesso dura
+     un'ora. All'avvio, se è scaduto, supabase-js lo rinnova; se il rinnovo
+     non riesce per la rete, per il tempo o per un errore del server
+     (500-504, 520-530), la libreria tiene la sessione nel telefono ma
+     risponde «nessuna sessione» (riprova per mezzo minuto, poi si arrende),
+     e l'app la prendeva per un'uscita: la schermata di accesso. E se al
+     rinnovo arriva un «troppe richieste» (429) o, al posto del server, la
+     pagina di una rete d'albergo (403 in HTML), la libreria la toglie
+     proprio dal telefono: fuori davvero, anche tornando dal sottofondo.
+     Tutto letto nel codice di supabase-js 2.117 (`__loadSession`,
+     `_callRefreshToken`, `handleError`) e rifatto in
+     `test/prova-sessione.js`: sul codice di prima la schermata compare in
+     tutti e sei i casi.
+  2. *la memoria* (ipotesi a): iPhone ricarica la pagina quando la chiude
+     per la memoria (e dopo un'ora in tasca: proprio quando il biglietto è
+     scaduto, e il pezzo 1 butta fuori). Il fotolibro ne chiedeva troppa:
+     ogni foto decodificata con un'immagine dal suo indirizzo `data:`
+     restava nella memoria della pagina con la sua stringa da cinque mega,
+     e il PDF leggeva le foto con `fetch` sull'indirizzo `data:`, che
+     trattiene allo stesso modo. Misurato (Chromium, 200 foto da 12 milioni
+     di pixel, `test/prova-libro-memoria.js`): importarle dal rullino 2 GB,
+     il PDF 2,2 GB, e dopo la pulizia ne restavano quasi tutti.
+  - *Il segno del recupero password* (ipotesi c) no: si scrive solo dopo un
+    recupero riuscito (il link o il codice), che con le email ferme non è
+    mai successo; e porta al foglio «Nuova password», non all'accesso.
+- **Cosa fa adesso**: la schermata di accesso solo se si esce o se il
+  server dice chiaramente che la sessione non vale più (vedi «Dentro
+  finché non si esce» in CLAUDE.md); senza rete dentro, coi dati del
+  telefono, e il cloud riparte da solo. Le foto si decodificano senza
+  restare in memoria (`fotoDecodifica`, createImageBitmap e close), una foto
+  piena per volta nell'editor, mai oltre 2160 px a schermo, le tele a zero
+  appena usate. Ogni lettera del libro va subito nel telefono (la bozza),
+  e dopo una chiusura il libro si riapre alla pagina che si stava cambiando.
+  Con le stesse 200 foto: 410-535 MB nel momento peggiore, contro 2-2,2 GB.
+- **Da guardare sul telefono**: preparare un libro con tante foto (anche
+  200, dal rullino) fino al PDF, con l'app sulla Home; lasciare l'app in
+  tasca più di un'ora e riaprirla senza rete (modalità aereo): deve restare
+  dentro, col Profilo che dice «Il cloud aspetta la rete»; chiudere l'app
+  a metà di una scritta del libro (scorrendola via) e riaprirla: si torna
+  al libro, alla stessa pagina, con la scritta.
+- **Non misurato su un iPhone vero**: le misure sono di Chromium su Linux
+  (WebKit su Linux tiene per sé la memoria anche quando non serve, e la
+  misura non dice niente). Il tetto di iPhone dipende dal modello.
+
 ### Le copertine nell'app, le scritte e le licenze (5 dicembre 2026): a che punto è
 
 - **Le copertine**: cinque stili nel foglio della copertina, «Mappa d'oro» e
