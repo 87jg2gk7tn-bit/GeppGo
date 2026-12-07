@@ -97,10 +97,14 @@ quel file è la memoria.
   `test/fai-le-sagome.js`, che scrive anche il file che l'app scarica
   (`dati/sagome-manifesto-N.json`; cambiando le sagome si alza N, nel
   generatore, in `SAGOME_M_URL` e in `DATI_LIBRO` di `sw.js`, perché il
-  telefono non tenga il file vecchio). La prova `test/prova-copertine.js`
-  (in `npm test`) guarda che le due pagine si aprano senza errori, che le
-  copertine restino quadrate e che pagine e file siano quelli dei
-  generatori.
+  telefono non tenga il file vecchio). `anteprime/interni-libro.html`
+  (dicembre 2026, da approvare) sono le pagine dentro il libro nello stile
+  di ognuna delle cinque copertine: per ognuna la copertina, un giorno e
+  una pagina di foto. Si rifà con `node test/fai-gli-interni.js`, che
+  prende copertine e pezzi da `fai-le-copertine.js`. La prova
+  `test/prova-copertine.js` (in `npm test`) guarda che le tre pagine si
+  aprano senza errori, che copertine e doppie pagine restino della loro
+  misura e che pagine e file siano quelli dei generatori.
 - **Backend: Supabase** — account, sincronizzazione dei viaggi, foto, le
   funzioni `vicini` e `geo` (il ponte della mappa), `link-mappe` (apre i
   link corti di Google Maps) e `calendario` (il calendario che si aggiorna:

@@ -287,28 +287,30 @@ function diario() {
 }
 
 /* ── d. Passaporto ────────────────────────────────────────────────────── */
+/* il Passaporto: l'oro, e i timbri (usati anche dentro il libro, da
+   fai-gli-interni.js) */
+const oro = '#D7A743', oroT = '#E9C982';
+const icona = {
+  torre: `<path d="M0 -6 L0 -4 M-1.2 -4 L1.2 -4 L2.6 4 L-2.6 4 Z M-2 0 L2 0" fill="none" stroke="${oro}" stroke-width=".5" stroke-linejoin="round"/>`,
+  monte: `<path d="M-6 3.5 L-1.6 -3 Q0 -4.4 1.6 -3 L6 3.5 M-2.8 -1.2 L-1.2 0 L0 -1 L1.2 0 L2.8 -1.2" fill="none" stroke="${oro}" stroke-width=".5" stroke-linejoin="round"/>`,
+  acqua: `<path d="M-4.4 -3.4 L4.4 -3.4 M-3.6 -1.6 L3.6 -1.6 M-2.6 -3.4 L-2.6 2 M2.6 -3.4 L2.6 2 M-5 3.6 q1.25 -1 2.5 0 q1.25 1 2.5 0 q1.25 -1 2.5 0 q1.25 1 2.5 0" fill="none" stroke="${oro}" stroke-width=".5" stroke-linecap="round"/>`,
+  torii: `<path d="M-5 -3.6 Q0 -4.8 5 -3.6 M-3.8 -1.8 L3.8 -1.8 M-2.8 -3.9 L-2.8 4 M2.8 -3.9 L2.8 4" fill="none" stroke="${oro}" stroke-width=".55" stroke-linecap="round"/>`,
+  pagoda: `<path d="M0 -5 L0 -3.6 M-3 -2.2 L3 -2.2 L1.8 -3.6 L-1.8 -3.6 Z M-3.8 .6 L3.8 .6 L2.4 -.8 L-2.4 -.8 Z M-4.6 3.6 L4.6 3.6 L3 2 L-3 2 Z" fill="none" stroke="${oro}" stroke-width=".45" stroke-linejoin="round"/>`,
+  castello: `<path d="M-4.6 3.8 L4.6 3.8 L4.6 1 L-4.6 1 Z M-5.4 1 L5.4 1 L3.4 -1 L-3.4 -1 Z M-2.6 -1 L2.6 -1 L2.6 -2.6 L-2.6 -2.6 Z M-3.6 -2.6 L3.6 -2.6 L1.4 -4.6 L-1.4 -4.6 Z" fill="none" stroke="${oro}" stroke-width=".45" stroke-linejoin="round"/>`
+};
+/* un timbro: la forma, il nome, la data, l'icona */
+const timbro = (cx, cy, forma, nome, data, ico, rot) => {
+  const bordo = { tondo: `<circle cx="0" cy="0" r="18" fill="${C.notte}" stroke="${oro}" stroke-width=".8"/><circle cx="0" cy="0" r="15.4" fill="none" stroke="${oro}" stroke-width=".4"/>`,
+    rett: `<rect x="-25" y="-15" width="50" height="30" rx="2" fill="${C.notte}" stroke="${oro}" stroke-width=".8"/><rect x="-22.6" y="-12.6" width="45.2" height="25.2" fill="none" stroke="${oro}" stroke-width=".4" stroke-dasharray="1 .9"/>`,
+    ovale: `<ellipse cx="0" cy="0" rx="23" ry="15" fill="${C.notte}" stroke="${oro}" stroke-width=".8"/><ellipse cx="0" cy="0" rx="20.4" ry="12.6" fill="none" stroke="${oro}" stroke-width=".4"/>`,
+    doppio: `<circle cx="0" cy="0" r="19" fill="${C.notte}" stroke="${oro}" stroke-width="1"/><circle cx="0" cy="0" r="16.6" fill="none" stroke="${oro}" stroke-width=".5"/><circle cx="0" cy="0" r="15.4" fill="none" stroke="${oro}" stroke-width=".35"/>`,
+    otto: `<polygon points="${[...Array(8)].map((_, i) => { const a = Math.PI / 8 + i * Math.PI / 4; return f(Math.cos(a) * 18) + ',' + f(Math.sin(a) * 18); }).join(' ')}" fill="${C.notte}" stroke="${oro}" stroke-width=".8"/>`,
+    tagli: `<path d="M-21 -15 H21 L25 -11 V11 L21 15 H-21 L-25 11 V-11 Z" fill="${C.notte}" stroke="${oro}" stroke-width=".8"/>` }[forma];
+  return `<g transform="translate(${cx} ${cy}) rotate(${rot})">${bordo}<g transform="translate(0 -6.4)">${icona[ico]}</g>` +
+    T(0, 4.6, nome.length > 8 ? 3.2 : 3.8, 'f-txt-b', nome.toUpperCase(), `text-anchor="middle" fill="${oroT}" letter-spacing=".12em"`) +
+    T(0, 9.8, 2.9, 'f-txt-b', data, `text-anchor="middle" fill="${oro}" letter-spacing=".08em"`) + `</g>`;
+};
 function passaporto() {
-  const oro = '#D7A743', oroT = '#E9C982';
-  const icona = {
-    torre: `<path d="M0 -6 L0 -4 M-1.2 -4 L1.2 -4 L2.6 4 L-2.6 4 Z M-2 0 L2 0" fill="none" stroke="${oro}" stroke-width=".5" stroke-linejoin="round"/>`,
-    monte: `<path d="M-6 3.5 L-1.6 -3 Q0 -4.4 1.6 -3 L6 3.5 M-2.8 -1.2 L-1.2 0 L0 -1 L1.2 0 L2.8 -1.2" fill="none" stroke="${oro}" stroke-width=".5" stroke-linejoin="round"/>`,
-    acqua: `<path d="M-4.4 -3.4 L4.4 -3.4 M-3.6 -1.6 L3.6 -1.6 M-2.6 -3.4 L-2.6 2 M2.6 -3.4 L2.6 2 M-5 3.6 q1.25 -1 2.5 0 q1.25 1 2.5 0 q1.25 -1 2.5 0 q1.25 1 2.5 0" fill="none" stroke="${oro}" stroke-width=".5" stroke-linecap="round"/>`,
-    torii: `<path d="M-5 -3.6 Q0 -4.8 5 -3.6 M-3.8 -1.8 L3.8 -1.8 M-2.8 -3.9 L-2.8 4 M2.8 -3.9 L2.8 4" fill="none" stroke="${oro}" stroke-width=".55" stroke-linecap="round"/>`,
-    pagoda: `<path d="M0 -5 L0 -3.6 M-3 -2.2 L3 -2.2 L1.8 -3.6 L-1.8 -3.6 Z M-3.8 .6 L3.8 .6 L2.4 -.8 L-2.4 -.8 Z M-4.6 3.6 L4.6 3.6 L3 2 L-3 2 Z" fill="none" stroke="${oro}" stroke-width=".45" stroke-linejoin="round"/>`,
-    castello: `<path d="M-4.6 3.8 L4.6 3.8 L4.6 1 L-4.6 1 Z M-5.4 1 L5.4 1 L3.4 -1 L-3.4 -1 Z M-2.6 -1 L2.6 -1 L2.6 -2.6 L-2.6 -2.6 Z M-3.6 -2.6 L3.6 -2.6 L1.4 -4.6 L-1.4 -4.6 Z" fill="none" stroke="${oro}" stroke-width=".45" stroke-linejoin="round"/>`
-  };
-  /* un timbro: la forma, il nome, la data, l'icona */
-  const timbro = (cx, cy, forma, nome, data, ico, rot) => {
-    const bordo = { tondo: `<circle cx="0" cy="0" r="18" fill="${C.notte}" stroke="${oro}" stroke-width=".8"/><circle cx="0" cy="0" r="15.4" fill="none" stroke="${oro}" stroke-width=".4"/>`,
-      rett: `<rect x="-25" y="-15" width="50" height="30" rx="2" fill="${C.notte}" stroke="${oro}" stroke-width=".8"/><rect x="-22.6" y="-12.6" width="45.2" height="25.2" fill="none" stroke="${oro}" stroke-width=".4" stroke-dasharray="1 .9"/>`,
-      ovale: `<ellipse cx="0" cy="0" rx="23" ry="15" fill="${C.notte}" stroke="${oro}" stroke-width=".8"/><ellipse cx="0" cy="0" rx="20.4" ry="12.6" fill="none" stroke="${oro}" stroke-width=".4"/>`,
-      doppio: `<circle cx="0" cy="0" r="19" fill="${C.notte}" stroke="${oro}" stroke-width="1"/><circle cx="0" cy="0" r="16.6" fill="none" stroke="${oro}" stroke-width=".5"/><circle cx="0" cy="0" r="15.4" fill="none" stroke="${oro}" stroke-width=".35"/>`,
-      otto: `<polygon points="${[...Array(8)].map((_, i) => { const a = Math.PI / 8 + i * Math.PI / 4; return f(Math.cos(a) * 18) + ',' + f(Math.sin(a) * 18); }).join(' ')}" fill="${C.notte}" stroke="${oro}" stroke-width=".8"/>`,
-      tagli: `<path d="M-21 -15 H21 L25 -11 V11 L21 15 H-21 L-25 11 V-11 Z" fill="${C.notte}" stroke="${oro}" stroke-width=".8"/>` }[forma];
-    return `<g transform="translate(${cx} ${cy}) rotate(${rot})">${bordo}<g transform="translate(0 -6.4)">${icona[ico]}</g>` +
-      T(0, 4.6, nome.length > 8 ? 3.2 : 3.8, 'f-txt-b', nome.toUpperCase(), `text-anchor="middle" fill="${oroT}" letter-spacing=".12em"`) +
-      T(0, 9.8, 2.9, 'f-txt-b', data, `text-anchor="middle" fill="${oro}" letter-spacing=".08em"`) + `</g>`;
-  };
   const T6 = [[42, 108, 'tondo', 'Tokyo', '7–10 AGO', 'torre', -8], [100, 102, 'rett', 'Fujiyoshida', '11 AGO', 'monte', 4], [158, 110, 'ovale', 'Hakone', '12 AGO', 'acqua', -5],
     [44, 156, 'doppio', 'Kyoto', '13–19 AGO', 'torii', 6], [102, 160, 'otto', 'Nara', '20 AGO', 'pagoda', -6], [160, 156, 'tagli', 'Osaka', '21 AGO', 'castello', 3]];
   let giri = '';
@@ -673,5 +675,9 @@ ${STILI.map(([id, lettera, nome, spiega, svg]) => `<section class="stile" id="${
 const DOVE = path.join(RADICE, 'anteprime', 'copertine.html');
 if (require.main === module) { fs.writeFileSync(DOVE, pagina); console.log('scritta ' + path.relative(RADICE, DOVE) + ' (' + Math.round(pagina.length / 1024) + ' KB)'); }
 /* le tre sagome del Manifesto servono anche a fai-le-sagome.js, che le
-   mette nel file di dati dell'app insieme alle altre */
-module.exports = { pagina, sagomaFuji, sagomaEiffel, sagomaColosseo, C };
+   mette nel file di dati dell'app insieme alle altre; i pezzi di disegno e
+   le copertine a fai-gli-interni.js (le pagine dentro il libro, nello
+   stile di ogni copertina) */
+module.exports = { pagina, sagomaFuji, sagomaEiffel, sagomaColosseo, C, oro, oroT, icona, timbro,
+  f, esc, T, arco, percorso, tondo, stampa, nastro, denti, adesivo, defs, copertina, prefissa, etichetta, onde, spostaPath,
+  STR, MAP, CRED, FOTO, CITTA, CHIAVE, PERIODO, GENTE, FRASE, TAPPE_G, biglietto, passaporto, mappaOro, manifesto, doppia };
