@@ -29,6 +29,20 @@ fare altro su Supabase, il token va allargato.
 
 Restano queste cose, e non sono codice:
 
+- **Collegare un servizio email a Supabase (SMTP).** Il recupero della
+  password provato da iPhone il 6 dicembre 2026 non arrivava: il servizio
+  email di serie di Supabase scrive solo agli indirizzi del team del
+  progetto (risponde «Email address "…" cannot be used as it is not
+  authorized», codice `email_address_not_authorized`) e al massimo due
+  email all'ora («email rate limit exceeded»). Vale per tutte le email di
+  accesso: recupero, link d'accesso, conferma della registrazione. Si
+  sistema in Supabase › Authentication › Emails › SMTP Settings con un
+  servizio vero (Resend, Brevo, Postmark, Amazon SES…: un mittente del tuo
+  dominio, o almeno uno verificato), poi in Authentication › Rate Limits si
+  alza il limite delle email. L'app non va toccata: da quel giorno dice
+  l'errore com'è (vedi «Il recupero della password e gli errori delle
+  email»), e appena il servizio c'è le email partono.
+
 - **Prima del lancio: togliere il ripiego delle mappe su OpenStreetMap.**
   Dalle mappe nuove (18 novembre 2026) se Esri non risponde la mappa usa le
   mattonelle di `tile.openstreetmap.org`: serve finché la chiave di Esri non
@@ -2456,6 +2470,31 @@ Hakone, Kyoto, Nara, Osaka.
 - **Deciso** (5 dicembre): nell'app entrano Biglietto, Passaporto, Mappa
   d'oro e Manifesto, più «La tua foto»; «Cielo» e «Diario» no. Le sagome
   sono diventate 19 (sotto, «Le copertine nell'app»).
+
+### Il recupero della password e gli errori delle email (6 dicembre 2026)
+
+- **Cosa succedeva**: «Password dimenticata?» dall'app sulla Home diceva
+  che non ci riusciva, e la password è stata rimessa a mano nel database.
+  La causa è il servizio email di serie di Supabase (solo gli indirizzi del
+  team, due email all'ora: vedi «DA FARE SUBITO»), ma l'app ci metteva del
+  suo: il messaggio inglese («Email address "…" cannot be used as it is not
+  authorized») finiva nella regola delle email scritte male e diventava
+  «Questa email non sembra valida», la colpa a chi usa l'app; il limite di
+  un'ora diventava «aspetta un minuto».
+- **Cosa fa adesso** (`erroreEmail`): legge il codice e lo stato che
+  supabase-js porta con l'errore, e per ogni email di accesso (recupero,
+  link d'accesso, conferma, «Chiedi un link nuovo») dice il perché: il
+  servizio che non arriva a quell'indirizzo (senza colpa), il limite
+  (un'ora), la richiesta ripetuta (i secondi), troppe richieste, l'email non
+  valida, il servizio giù, la rete. In console resta tutto (codice, stato,
+  messaggio). Un'email senza account va avanti come un invio riuscito, anche
+  per il link d'accesso: prima diceva «Nessun account con questa email» o
+  un errore, e si capiva chi aveva un account.
+- **Le prove**: `test/prova-recupero.js`, con supabase-js vero e il servizio
+  finto che risponde come GoTrue. Sul codice di prima: 0 su 6.
+- **Non provato dal vivo**: da questa macchina il progetto Supabase non si
+  raggiunge (la rete delle sessioni lo blocca), quindi il testo esatto
+  della risposta per l'indirizzo vero non è stato chiesto da qui.
 
 ### Le copertine nell'app, le scritte e le licenze (5 dicembre 2026): a che punto è
 

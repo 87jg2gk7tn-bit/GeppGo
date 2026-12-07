@@ -257,7 +257,13 @@ const ferme = async (p, sel, ms = 9000) => {
       v.percorso = 'c1/yuri.jpg';
       await new Promise(ok => { const q = db.transaction('ph', 'readwrite').objectStore('ph').put(v); q.onsuccess = ok; });
     }, ids[2]);
-    await p.evaluate(async () => { await apriLibro(1); await new Promise(r => setTimeout(r, 400)); libroWiki(true); await new Promise(r => setTimeout(r, 600)); });
+    /* Le foto dei posti entrano dopo la loro licenza, chiesta a Wikimedia, e
+       una nuova impaginazione: si aspetta che ci siano, non un tempo fisso
+       (con 600 ms, su GitHub con le prove in parallelo, a volte non c'erano
+       ancora). */
+    await p.evaluate(async () => { await apriLibro(1); await new Promise(r => setTimeout(r, 400)); libroWiki(true); });
+    await p.waitForFunction(() => { const l = libroDi(T()); return !!l && (l.pagine || []).some(x => (x.foto || []).some(k => String(k).startsWith('w:'))); }, null, { timeout: 20000 }).catch(() => {});
+    await p.waitForTimeout(300);
     const pagine = await p.evaluate(() => libroDi(T()).pagine.map((x, i) => ({ i, tipo: x.tipo, foto: x.foto || [] })));
     const viste = [];
     for (const pg of pagine.filter(x => x.foto.length)) {
