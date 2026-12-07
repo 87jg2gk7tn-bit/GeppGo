@@ -40,7 +40,8 @@
    7. nessun errore in pagina.
 
    `node test/prova-sessione.js` (o solo alcune: `node test/prova-sessione.js 1 3`).
-   Controprova: `APP_URL=file:///percorso/del/codice/vecchio.html node test/prova-sessione.js`. */
+   Controprova: APP_URL col file del codice di prima (file:// e il suo
+   percorso intero) e `node test/prova-sessione.js`. */
 const fs = require('fs');
 const path = require('path');
 const { apriWebKit, recinta, APP, RADICE } = require('./browser');
@@ -62,6 +63,7 @@ const giorno = n => { const d = new Date(); d.setDate(d.getDate() - 10 + n); ret
 const r = [];
 const ok = (nome, cond, extra = '') => r.push(`${cond ? '  OK  ' : ' FALLITO '} ${nome}${extra ? ' — ' + extra : ''}`);
 const errori = [];
+let caricamentiFermati = 0;
 const prova = async (nome, fn) => { try { await fn(); } catch (e) { ok(nome, false, 'si è fermata: ' + String(e && e.message || e).split('\n')[0]); } };
 
 /* Un JWT come quelli di Supabase (supabase-js lo apre per la scadenza: le
@@ -144,7 +146,19 @@ async function apri(ctx, st, { aspetta = true } = {}) {
   const page = await recinta(await ctx.newPage());
   page.__console = [];
   page.on('console', m => page.__console.push(m.text()));
-  page.on('pageerror', e => errori.push('PAGEERROR: ' + e.message.split('\n')[0]));
+  /* WebKit scrive in console «… cannot load <indirizzo> due to access control
+     checks.» per ogni caricamento che non riesce, anche quando l'app se ne
+     accorge e va avanti, e Playwright la passa come errore della pagina. Qui
+     i caricamenti che non riescono li fa la prova apposta: il rinnovo «senza
+     rete», quello che il recinto ferma (le mappe), le pagine ricaricate o
+     chiuse a meta' (un'immagine o il lavoratore di MapLibre, indirizzi blob).
+     Non sono errori del codice dell'app: si contano a parte. Su GitHub
+     arrivavano, qui no. */
+  page.on('pageerror', e => {
+    const riga = (e.name ? e.name + ': ' : '') + e.message.split('\n')[0];
+    if (/due to access control checks\.?$/.test(riga)) { caricamentiFermati++; return; }
+    errori.push('PAGEERROR: ' + riga);
+  });
   await page.route(PAGES + '/**', ro => {
     const p = decodeURIComponent(new URL(ro.request().url()).pathname);
     if (/\.html$/.test(p) || p.endsWith('/')) return ro.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: HTML });
@@ -353,7 +367,7 @@ const FINE_RINNOVO = { rete: 34000, 500: 34000, 520: 34000, troppe: 34000, porta
 
   await Promise.all(casi);
   await wk.close();
-  ok('7. nessun errore in pagina', !errori.length, errori.slice(0, 3).join(' | '));
+  ok('7. nessun errore in pagina', !errori.length, errori.length ? errori.slice(0, 3).join(' | ') : (caricamentiFermati ? `${caricamentiFermati} caricamenti fermati dalla prova, a parte` : ''));
   /* in ordine di numero (i casi girano insieme) */
   const num = x => parseInt((x.match(/^\s*(?:OK|FALLITO)\s+(\d+)/) || [])[1] || '99', 10);
   r.sort((a, b) => num(a) - num(b));
