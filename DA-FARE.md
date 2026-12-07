@@ -2418,6 +2418,53 @@ di 120. Con la prossima funzione grossa non ci sarebbe più stata.
     150 ms di ritardo su `libroContesto` la prova di prima fallisce 3 volte
     su 3, quella nuova passa 3 su 3.
 
+### Le pagine dentro il libro nello stile della copertina (7 dicembre 2026): anteprima, aspetta il via
+
+`anteprime/interni-libro.html`, online su
+`https://87jg2gk7tn-bit.github.io/GeppGo/anteprime/interni-libro.html`:
+per ognuno dei cinque stili delle copertine la copertina e due doppie
+pagine, il giorno 14 (giovedì 20 agosto, da Kyoto a Nara) e una pagina di
+foto (Kyoto, Nara e Osaka). **Non tocca l'app**. La scrive
+`test/fai-gli-interni.js`; la prova è il gruppo 7 di
+`test/prova-copertine.js`.
+
+- **Mappa d'oro**: carta panna con la grana; il giorno ha la sua cartina
+  disegnata (illustrata, non in scala: il treno fa trenta chilometri e le
+  tre tappe di Nara stanno in uno, le distanze si stringono e l'ordine
+  resta), col fiume, le colline, la ferrovia, il percorso d'oro a curve
+  morbide, le tappe numerate, un tondo con la foto e la rosa dei venti; a
+  destra la foto grande in un tondo col suo numero, la frase del giorno e
+  la legenda. Le foto: tondi di misure diverse legati dal percorso, e il
+  Giappone in un tondo col punto su Kyoto.
+- **Biglietto**: il giorno si apre col suo biglietto con lo strappo (DA
+  Kyoto A Nara, partenza, arrivo, posti, il treno, e di là dallo strappo il
+  numero del giorno e l'ora cerchiata d'oro), il timbro di convalida e
+  l'orario del giorno; le foto sono tagliandi numerati, con le tacche e lo
+  strappo, il posto e l'ora; un tagliando senza foto per un ingresso.
+- **Passaporto**: la pagina che apre il giorno ha il blu notte della
+  copertina, coi timbri dorati della città lasciata e di quella dove si
+  arriva; di fronte il foglio del visto, con la trama di sicurezza leggera
+  (onde, una rosetta, la scritta piccola), la foto dritta e gli ingressi
+  del giorno. Le foto: fogli dei visti, ogni foto col suo timbro.
+- **Manifesto**: la coppia di colori della copertina (rosso e blu), il nome
+  enorme a tutta larghezza, molto spazio vuoto. Nara una sagoma non ce l'ha
+  (fra le 19 del Giappone c'è solo il paese): al suo posto il percorso del
+  giorno, grande, come nella copertina senza sagoma; dove la città del
+  giorno ne ha una (Parigi, Roma, Londra…) la sagoma sta lì.
+- **La tua foto**: lo stile di Oggi, il cielo del giorno in cima, le foto
+  stampate con la carta strappata e lo scotch, un foglietto scritto a mano,
+  il biglietto con le tappe e due adesivi; i colori d'accento vengono dalla
+  foto di copertina (il rosso della pagoda e il cielo sopra il Fuji: l'app
+  li ricaverà dalla foto). La copertina è quella dell'app.
+- **Dopo il via** (il lavoro nell'app): i disegni diventano modelli di
+  `libroDisegno` per stile (stessi pezzi: rettangoli, curve, tondi, testo
+  su riga e su cerchio, ombre, grana, sfumature); i dati vengono dal
+  viaggio (le tappe del giorno con le ore e le coordinate, la città di
+  partenza e d'arrivo del giorno, i compagni, le foto); i testi cambiati,
+  le foto scelte e l'ordine delle pagine restano quando si cambia la
+  copertina; gratis e Premium come per le copertine; a schermo e nel PDF
+  nei tre formati.
+
 ### Le copertine del fotolibro (1° dicembre 2026): anteprima
 
 `anteprime/copertine.html`, online su

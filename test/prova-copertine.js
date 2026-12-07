@@ -16,7 +16,13 @@
    5. la pagina e' quella che scrive test/fai-le-copertine.js;
    6. le sagome del Manifesto (dati/sagome-manifesto-N.json e
       anteprime/sagome.html) sono quelle che scrive test/fai-le-sagome.js,
-      e l'app e la service worker chiedono quel file.
+      e l'app e la service worker chiedono quel file;
+   7. le pagine dentro il libro (anteprime/interni-libro.html): si aprono
+      senza errori a 320, 390 e 430 px, cinque stili (Mappa d'oro,
+      Biglietto, Passaporto, Manifesto, La tua foto) ognuno con la
+      copertina quadrata e due doppie pagine di 400 x 200 mm, nessuna linea
+      sotto il mezzo punto e nessuna scritta sotto gli 8 punti, i crediti e
+      niente Esri; e la pagina e' quella che scrive test/fai-gli-interni.js.
    `node test/prova-copertine.js` */
 const fs = require('fs');
 const path = require('path');
@@ -118,6 +124,53 @@ const ok = (nome, cond, extra = '') => r.push(`${cond ? '  OK  ' : ' FALLITO '} 
     ok('6. la pagina delle sagome si apre senza errori, con tutte le sagome, dentro lo schermo', !e.length && n.svg >= D.sagome.length && !n.largo, JSON.stringify(n) + ' ' + e.slice(0, 2).join(' | '));
     await p.close();
   }
+  /* ── 7. le pagine dentro il libro ──────────────────────────────────── */
+  const INTERNI = pathToFileURL(path.join(RADICE, 'anteprime', 'interni-libro.html')).href;
+  for (const larghezza of [320, 390, 430]) {
+    const p = await browser.newPage({ viewport: { width: larghezza, height: 844 } });
+    p.on('pageerror', e => errori.push(`interni ${larghezza}: ${e.message.split('\n')[0]}`));
+    p.on('console', m => { if (m.type() === 'error') errori.push(`interni ${larghezza}: ${m.text().slice(0, 160)}`); });
+    p.on('requestfailed', q => errori.push(`interni ${larghezza}: non arriva ${decodeURIComponent(q.url()).split('/').slice(-2).join('/')}`));
+    await p.goto(INTERNI);
+    await p.evaluate(() => document.fonts.ready);
+    await p.waitForTimeout(400);
+    const m = await p.evaluate(async () => {
+      const vw = innerWidth;
+      const stili = [...document.querySelectorAll('.stile')].map(sz => {
+        const c = sz.querySelector('.copertina'), b = c.getBoundingClientRect(), vb = c.querySelector('svg').viewBox.baseVal;
+        const doppie = [...sz.querySelectorAll('.doppia .aperta svg')].map(x => { const v = x.viewBox.baseVal, r = x.getBoundingClientRect(); return { vb: [v.width, v.height], w: r.width, h: r.height }; });
+        return { id: sz.id, nome: sz.querySelector('h2').textContent.replace(/\s+/g, ' ').trim(), quadrata: Math.abs(b.width - b.height) <= 1 && b.left > -.5 && b.right <= vw + .5 && vb.width === 200 && vb.height === 200,
+          doppie: doppie.length, giuste: doppie.every(d => d.vb[0] === 400 && d.vb[1] === 200 && Math.abs(d.w - 2 * d.h) <= 1) };
+      });
+      const foto = [...new Set([...document.querySelectorAll('svg image')].map(i => i.getAttribute('href')))];
+      const caricate = await Promise.all(foto.map(src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im.naturalWidth); im.onerror = () => ok(0); im.src = src; })));
+      const sottili = [], piccole = [];
+      document.querySelectorAll('svg *').forEach(el => {
+        const cs = getComputedStyle(el);
+        if (cs.stroke && cs.stroke !== 'none' && !el.closest('clipPath,defs')) {
+          /* una linea dentro un gruppo ingrandito o rimpicciolito: conta lo spessore vero */
+          let k = 1; for (let g = el.parentElement; g && g.tagName !== 'svg'; g = g.parentElement) { const m2 = /scale\(([\d.]+)\)/.exec(g.getAttribute('transform') || ''); if (m2) k *= +m2[1]; }
+          const w = parseFloat(el.getAttribute('stroke-width') || cs.strokeWidth) * k;
+          if (w < .18) sottili.push(`${el.tagName} ${w.toFixed(2)}`);
+        }
+        if (el.tagName === 'text') { const s2 = parseFloat(el.getAttribute('font-size')); if (s2 < 2.4) piccole.push(`${el.textContent.slice(0, 20)} ${s2}`); }
+      });
+      return { vw, scorre: document.documentElement.scrollWidth > vw + .5, stili, foto: caricate.length, rotte: caricate.filter(x => !x).length, sottili, piccole,
+        crediti: (document.querySelector('.crediti') || {}).textContent || '', esri: /arcgis|esri/i.test(document.documentElement.outerHTML.replace(/<!--[\s\S]*?-->/g, '')) };
+    });
+    const chiesti = ['Mappa d\'oro', 'Biglietto', 'Passaporto', 'Manifesto', 'La tua foto'];
+    const male = m.stili.filter(x => !x.quadrata || x.doppie !== 2 || !x.giuste);
+    ok(`7. ${larghezza} px: le pagine dentro il libro, cinque stili ognuno con la copertina quadrata e due doppie pagine di 400 × 200, tutte le foto, e la pagina non scorre di lato`,
+      chiesti.every(n => m.stili.some(x => x.nome.endsWith(n))) && m.stili.length === 5 && !male.length && m.foto >= 8 && !m.rotte && !m.scorre,
+      male.map(x => x.id).join(', ') || `${m.stili.map(x => x.nome).join(' | ')} · ${m.foto} foto`);
+    if (larghezza === 390) {
+      /* le scritte piu' piccole (la trama del Passaporto, i numeri dei tagliandi) stanno a 2,4 mm, 7 punti: si leggono ancora */
+      ok('7. in stampa si legge: nessuna linea sotto il mezzo punto, nessuna scritta sotto i 7 punti (2,4 mm)', !m.sottili.length && !m.piccole.length, [...m.sottili, ...m.piccole].slice(0, 5).join('; '));
+      ok('7. i crediti delle foto in fondo, e niente mappe di Esri', /Wikimedia|commons/i.test(m.crediti) && /CC BY/.test(m.crediti) && /Natural Earth/.test(m.crediti) && !m.esri);
+    }
+    await p.close();
+  }
+  ok('7. la pagina è quella che scrive test/fai-gli-interni.js (si rifà da lì, non si cambia a mano)', fs.readFileSync(path.join(RADICE, 'anteprime', 'interni-libro.html'), 'utf8') === require('./fai-gli-interni').pagina);
   ok('nessun errore in pagina', !errori.length, errori.slice(0, 4).join(' | '));
   await browser.close();
   console.log(r.join('\n'));

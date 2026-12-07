@@ -1714,6 +1714,26 @@ gli stili col nome sopra, la firma comune (il nome in Fraunces, la frase in
 corsivo, il percorso d'oro tratteggiato), i crediti in fondo, niente Esri;
 e che la pagina sia quella del generatore (si rifà da lì, non a mano).
 
+### Le pagine dentro il libro (dicembre 2026)
+
+```sh
+node test/fai-gli-interni.js      # rifà la pagina
+node test/prova-copertine.js      # la prova (il gruppo 7)
+```
+
+`anteprime/interni-libro.html`: per ognuno dei cinque stili delle copertine
+(Mappa d'oro, Biglietto, Passaporto, Manifesto, La tua foto) la copertina e
+due doppie pagine, il giorno 14 da Kyoto a Nara e una pagina di foto. Il
+generatore prende copertine e pezzi da `fai-le-copertine.js` (che li
+esporta: la sua pagina resta uguale byte per byte). Il gruppo 7 di
+`prova-copertine`, a 320, 390 e 430 px: si apre senza errori, cinque stili
+ognuno con la copertina quadrata (200 × 200) e due doppie pagine (400 ×
+200), tutte le foto, la pagina non scorre di lato; a 390 nessuna linea
+sotto il mezzo punto (contando i gruppi ingranditi o rimpiccioliti) e
+nessuna scritta sotto i 7 punti (2,4 mm: la trama del Passaporto e i numeri
+dei tagliandi), i crediti e niente Esri; e la pagina è quella del
+generatore. Axe sulla pagina, a 390 e 1024 px: nessuna violazione.
+
 ### Le tre anteprime di novembre
 
 ```sh
