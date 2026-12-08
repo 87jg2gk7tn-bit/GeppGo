@@ -98,9 +98,10 @@ quel file è la memoria.
   (`dati/sagome-manifesto-N.json`; cambiando le sagome si alza N, nel
   generatore, in `SAGOME_M_URL` e in `DATI_LIBRO` di `sw.js`, perché il
   telefono non tenga il file vecchio). `anteprime/interni-libro.html`
-  (dicembre 2026, da approvare) sono le pagine dentro il libro nello stile
-  di ognuna delle cinque copertine: per ognuna la copertina, un giorno e
-  una pagina di foto. Si rifà con `node test/fai-gli-interni.js`, che
+  (dicembre 2026, approvata, e nell'app uguale: vedi «Il fotolibro») sono
+  le pagine dentro il libro nello stile di ognuna delle cinque copertine:
+  per ognuna la copertina, un giorno e una pagina di foto. Si rifà con
+  `node test/fai-gli-interni.js`, che
   prende copertine e pezzi da `fai-le-copertine.js`. La prova
   `test/prova-copertine.js` (in `npm test`) guarda che le tre pagine si
   aprano senza errori, che copertine e doppie pagine restino della loro
@@ -441,9 +442,17 @@ quel file è la memoria.
   mai con un'immagine o un `fetch` su un indirizzo `data:`, che restano
   nella memoria della pagina con la loro stringa; la foto piena si legge e
   si riduce una alla volta (`libroInCoda`), a schermo mai oltre il gradino
-  più grande (2160 px) e gli originali solo nel PDF; le tele si mettono a
+  più grande (2160 px) e gli originali solo nel PDF; a schermo, quando una
+  foto chiede più della miniatura, si parte dalla **foto media** (1440 px,
+  `LIBRO_MEDIA`, nel magazzino del libro, «medie»: fatta entrando dal
+  rullino con la stessa decodifica della miniatura, o la prima volta che
+  serve) e si mostra il gradino che basta (`LIBRO_GRADINI`, da 600 px);
+  le tele della riduzione stanno sul processore (`willReadFrequently`) e
+  la grana della carta nel PDF è un'immagine sola; le tele si mettono a
   zero appena usate; `test/prova-libro-memoria.js` fa un libro di 200 foto
-  e il PDF sotto i 600 MB. **Mai perso niente**: ogni lettera, didascalia o
+  e il PDF sotto i 600 MB, misurati dopo la pulizia della memoria e
+  l'avviso della memoria che scarseggia (come fa iOS prima di chiudere una
+  pagina: la scorta di immagini decodificate del motore non conta). **Mai perso niente**: ogni lettera, didascalia o
   inquadratura va subito nel telefono (la bozza del solo libro,
   `libroBozza`, poi il salvataggio intero), e se iPhone chiude la pagina
   alla riapertura si torna al libro, alla pagina che si stava cambiando
@@ -493,12 +502,53 @@ quel file è la memoria.
   disegna una pagina dice le sue scritte (`libroScrittaDi`, `ctx.scritte`),
   il foglio le elenca in «Le scritte», quelle cambiate stanno in
   `pag.testi` con «Ripristina»; il viaggio non cambia, e quello che scrive
-  chi fa il libro non si traduce mai (`translate="no"`). Le pagine dei giorni
-  hanno anche l'umore (dal tempo salvato) e il biglietto con le tappe e le
-  ore. Le prove: `test/prova-fotolibro.js`, `test/prova-fotolibro-pdf.js`,
+  chi fa il libro non si traduce mai (`translate="no"`). **Tutto il libro
+  ha lo stile della copertina** (7 dicembre 2026, blocco «GLI INTERNI NELLO
+  STILE DELLA COPERTINA»), uguale all'anteprima `anteprime/interni-libro.html`
+  nei tre formati: lo stile è `libroStileInterno` (cioè `libroStileVero`:
+  col Gratis una copertina del Premium, e con lei tutto il libro, si
+  disegna come Mappa d'oro). I disegni sono fatti sul quadrato da 200 mm e
+  portati sugli altri formati con `iZona`. Ogni giorno ha due pagine
+  affiancate: l'**apertura** (tipo `apertura`: la cartina disegnata della
+  Mappa d'oro, il biglietto del giorno, il blu notte coi timbri del
+  Passaporto, il nome enorme del Manifesto, il cielo di «La tua foto») e di
+  fronte la pagina del giorno con le foto e l'orario. I giorni senza foto
+  vicini vanno insieme (al
+  massimo tre); col Gratis, per stare nelle 20 pagine, prima se ne va il
+  percorso, poi si uniscono i gruppi con meno foto. L'impaginazione
+  automatica ha l'impronta `c3` (i libri ancora automatici si rifanno una
+  volta). La cartina della Mappa d'oro mette le tappe dove sono, allarga i
+  gruppi stretti e si stira fino a 2,4 volte (`libroIntPosa`); la foto
+  tonda sta attaccata alla sua tappa, lontana dal percorso e dalle
+  scritte. L'umore del giorno sta nella riga sotto il titolo quando quel
+  giorno non si viaggia (arrivando da un'altra città la riga dice da
+  dove). Una pagina del giorno senza la sua apertura davanti (i libri
+  cambiati a mano prima, o aggiunta) prende in cima il giorno e la città
+  (`libroIntConTesta`), e «Aggiungi l'apertura del giorno» la mette. Le
+  parole di chi fa il libro non si perdono: la frase a mano e il foglietto
+  che lo stile non disegna vanno in una riga in fondo alla pagina
+  (`libroIntResto`), e restano in «Le scritte»; la didascalia si scrive
+  solo dove lo stile la disegna (`libroDidVisibili`). Cambiando stile la
+  foto dell'apertura passa di fronte e torna (`libroApertureFoto`). Il
+  percorso prende i colori dello stile (`INT_TINTE_MAPPA`), i numeri e i
+  crediti la sua carta. Pezzi nuovi del disegno, a schermo e nel PDF:
+  `ritaglio` (un tracciato che ritaglia) e le fermate di `sfuma` coi loro
+  colori. **Le foto messe direttamente** (blocco «LE FOTO MESSE
+  DIRETTAMENTE NEL LIBRO»): «Dal rullino» e «Scatta una foto» (la
+  fotocamera, `capture="environment"`) nella pagina, in cima a «Scegli una
+  foto» e nel foglio «Le foto»; come le originali del rullino restano
+  intere sul telefono (`soloQui`) e vanno nel giorno dello scatto (senza
+  data in quello della pagina); nella pagina prima i posti liberi, poi un
+  modello con più foto («Due foto» col Gratis, fino a «Sei foto» col
+  Premium; «A tutta pagina» e «La mappa del giorno» restano loro), e
+  quelle che non ci stanno restano nel viaggio e lo si dice. Le prove:
+  `test/prova-fotolibro.js`, `test/prova-fotolibro-pdf.js`,
   `test/prova-copertine-libro.js` (le copertine accanto alle anteprime, il
   PDF disegnato da Poppler accanto allo schermo: serve `pdftoppm`, del
   pacchetto poppler-utils, che `test/installa-i-browser.sh` mette),
+  `test/prova-interni-libro.js` (le pagine dentro accanto all'anteprima,
+  col viaggio `test/viaggio-interni.js`, il PDF, Gratis e Premium,
+  l'impaginazione, le foto messe direttamente),
   `test/supabase-prova-libri.sql`.
 - **Le foto di Wikimedia e le loro licenze** (dicembre 2026, blocco «LE
   LICENZE DELLE FOTO DI WIKIMEDIA»): in tutta l'app (schede delle tappe,

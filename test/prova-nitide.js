@@ -264,6 +264,11 @@ const ferme = async (p, sel, ms = 9000) => {
     await p.evaluate(async () => { await apriLibro(1); await new Promise(r => setTimeout(r, 400)); libroWiki(true); });
     await p.waitForFunction(() => { const l = libroDi(T()); return !!l && (l.pagine || []).some(x => (x.foto || []).some(k => String(k).startsWith('w:'))); }, null, { timeout: 20000 }).catch(() => {});
     await p.waitForTimeout(300);
+    /* Dagli interni nello stile della copertina (dicembre 2026) le pagine
+       mettono le foto in tondi e stampe, e sfogliando sul telefono la
+       miniatura da 480 px del compagno basta: la sua foto va in copertina,
+       «La tua foto» a tutta pagina, dove serve quella piena */
+    await p.evaluate(() => { const t = T(), l = libroDi(t), c = l.pagine[0]; Object.assign(c, { stile: 'foto', mia: 'c:k-yuri', foto: ['c:k-yuri'], taglio: { fx: 0.5, fy: 0.5, z: 1 } }); libroCambiato(t, l); });
     const pagine = await p.evaluate(() => libroDi(T()).pagine.map((x, i) => ({ i, tipo: x.tipo, foto: x.foto || [] })));
     const viste = [];
     for (const pg of pagine.filter(x => x.foto.length)) {

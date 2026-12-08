@@ -87,11 +87,15 @@ const disegno = (page, i, id = 1, extra = {}) => page.evaluate(async ([i, id, ex
     const s = await p.evaluate(async () => { const t = T(), l = libroDi(t), ctx = await libroContesto(t, l);
       const cop = ctx.schede.get(l.pagine[0].foto[0]);
       const giorni = l.pagine.filter(x => x.tipo === 'giorno').map(x => ({ giorni: x.giorni, date: x.foto.map(k => (ctx.schede.get(k) || {}).date), modello: x.modello, frase: x.frase }));
-      return { cop: cop && [cop.w, cop.h], giorni, auto: l.auto, crediti: l.pagine.some(x => x.tipo === 'crediti') }; });
+      const aperture = l.pagine.filter(x => x.tipo === 'apertura').map(x => { const c = document.createElement('div'); c.innerHTML = libroHtml(x, ctx, 'a'); return c.textContent; });
+      return { cop: cop && [cop.w, cop.h], giorni, aperture, auto: l.auto, crediti: l.pagine.some(x => x.tipo === 'crediti') }; });
     ok('1. in copertina la foto più grande, orizzontale (2400 × 1600)', JSON.stringify(s.cop) === '[2400,1600]', JSON.stringify(s.cop));
     ok('1. ogni pagina del giorno ha solo le foto di quel giorno', s.giorni.every(g => g.date.every(d => g.giorni.includes(d))), JSON.stringify(s.giorni.map(g => g.date)));
     ok('1. col piano gratuito solo i modelli di base', s.giorni.every(g => ['una', 'due', 'frase'].includes(g.modello)), s.giorni.map(g => g.modello).join(','));
-    ok('1. e la frase a mano viene dai nomi delle tappe', s.giorni.some(g => /Fushimi Inari/.test(g.frase)), s.giorni.map(g => g.frase).join(' | '));
+    /* dagli interni nello stile della copertina (dicembre 2026) le tappe del
+       giorno, con le ore, stanno nella sua pagina d'apertura (sulla cartina
+       della Mappa d'oro); la frase a mano la scrive chi fa il libro */
+    ok('1. e le tappe del giorno, con le ore, stanno nella sua apertura', s.aperture.some(g => /Fushimi Inari/.test(g)), s.aperture.map(g => g.slice(0, 60)).join(' | '));
     ok('1. senza foto dei compagni né di Wikimedia, niente pagina dei crediti', !s.crediti);
     ok('1. ed è ancora automatico: le foto nuove ci entrano da sole', s.auto === true);
     await semina(p, [{ giorno: 2 }]);
@@ -164,7 +168,10 @@ const disegno = (page, i, id = 1, extra = {}) => page.evaluate(async ([i, id, ex
   /* ── 3. le modifiche ──────────────────────────────────────────────── */
   if (fare(3)) await prova('3', async () => {
     const p = await apri(browser);
-    await semina(p, [{ giorno: 0 }, { giorno: 0 }, { giorno: 0, w: 1200, h: 1600 }, { giorno: 1 }]);
+    /* quattro foto il primo giorno: una va nell'apertura del giorno (la
+       Mappa d'oro ne mette una sulla cartina), e una resta fuori dal libro,
+       da scegliere */
+    await semina(p, [{ giorno: 0 }, { giorno: 0 }, { giorno: 0, w: 1200, h: 1600 }, { giorno: 0 }, { giorno: 1 }]);
     await apriLibroE(p);
     const pid = await p.evaluate(() => libroDi(T()).pagine.find(x => x.tipo === 'giorno').id);
     await p.evaluate(pid => apriLibroPagina(pid), pid);
@@ -194,16 +201,25 @@ const disegno = (page, i, id = 1, extra = {}) => page.evaluate(async ([i, id, ex
     ok('3. toccando una foto si sceglie un\'altra foto dal foglio (quelle già nel libro sono segnate)', scegli.aperto && scegli.n >= 4 && scegli.gia >= 1 && dopo && dopo !== prima, JSON.stringify(scegli));
     /* scrivere sulla pagina: le caselle di «Le scritte» (#lbs0, #lbs1…,
        nell'ordine in cui la pagina le disegna) */
+    /* Dagli interni (dicembre 2026) la pagina del giorno della Mappa d'oro ha
+       la frase a mano e le didascalie sotto i tondi; il titolo sta
+       nell'apertura del giorno, il foglietto nelle pagine di «La tua foto» */
     const casella = chiave => p.evaluate(c => '#lbs' + libroScritteOra.findIndex(x => x.chiave === c), chiave);
     await p.fill(await casella('frase'), 'Che giornata, ragazzi!');
-    await p.fill(await casella('nota'), 'Il ramen più buono del viaggio');
-    await p.fill(await casella('titolo'), 'Kyoto di sera');
     await p.fill('#lbpBody .lbp-did >> nth=0', 'al tramonto');
     await p.waitForTimeout(900);
-    const scritto = await p.evaluate(pid => { const l = libroDi(T()), x = l.pagine.find(y => y.id === pid), tt = x.testi || {}; return { frase: tt.frase, nota: tt.nota, titolo: tt.titolo, did: Object.values(x.did || {}), auto: l.auto, svg: document.getElementById('lbpAnte').textContent }; }, pid);
-    ok('3. la frase a mano, il foglietto, il titolo e la didascalia si scrivono e si vedono subito sulla pagina',
-      scritto.frase === 'Che giornata, ragazzi!' && scritto.nota === 'Il ramen più buono del viaggio' && scritto.titolo === 'Kyoto di sera' && scritto.did.includes('al tramonto')
-      && /Che giornata/.test(scritto.svg) && /ramen/.test(scritto.svg) && /Kyoto di sera/.test(scritto.svg) && /al tramonto/.test(scritto.svg), JSON.stringify(scritto).slice(0, 160));
+    const scritto = await p.evaluate(pid => { const l = libroDi(T()), x = l.pagine.find(y => y.id === pid), tt = x.testi || {}; return { frase: tt.frase, did: Object.values(x.did || {}), auto: l.auto, svg: document.getElementById('lbpAnte').textContent }; }, pid);
+    const aid = await p.evaluate(pid => { const l = libroDi(T()), i = l.pagine.findIndex(x => x.id === pid); return (l.pagine[i - 1] || {}).id; }, pid);
+    await p.evaluate(aid => apriLibroPagina(aid), aid);
+    await p.waitForTimeout(400);
+    await p.fill(await casella('titolo'), 'Kyoto di sera');
+    await p.waitForTimeout(900);
+    const titolo = await p.evaluate(aid => { const x = libroDi(T()).pagine.find(y => y.id === aid); return { titolo: (x.testi || {}).titolo, svg: document.getElementById('lbpAnte').textContent }; }, aid);
+    await p.evaluate(pid => apriLibroPagina(pid), pid);
+    await p.waitForTimeout(400);
+    ok('3. la frase a mano e la didascalia nella pagina del giorno, il titolo nell\'apertura: si scrivono e si vedono subito sulla pagina',
+      scritto.frase === 'Che giornata, ragazzi!' && scritto.did.includes('al tramonto') && titolo.titolo === 'Kyoto di sera'
+      && /Che giornata/.test(scritto.svg) && /al tramonto/.test(scritto.svg) && /Kyoto di sera/.test(titolo.svg), JSON.stringify({ scritto, titolo }).slice(0, 200));
     ok('3. e da adesso il libro non si rifà da solo', scritto.auto === false);
     await semina(p, [{ giorno: 3 }]);
     const fermo = await p.evaluate(async () => { const n = libroDi(T()).pagine.length; await libroPrepara(T()); return [n, libroDi(T()).pagine.length]; });

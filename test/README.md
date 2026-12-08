@@ -1958,9 +1958,15 @@ scatole, testo, immagini disegnate, la tabella xref):
    testo si legge (titolo, date spaziate, adesivo a mano, tappe, numeri,
    crediti); una riga in giapponese entra come immagine coi trasparenti a
    600 dpi, e nessuna lettera finisce nel glifo vuoto; i colori delle
-   scritte hanno 4,5:1 sulla carta su cui stanno, e nessuna sta sopra una
-   foto (tutti i modelli, le pagine che continuano un giorno, tre formati:
-   a schermo le pagine sono disegni, e `prova-accessibilita` non le misura);
+   scritte hanno 4,5:1 sulla carta su cui stanno (3:1 quelle da 18 punti in
+   su), e nessuna sta sopra una foto (tutti i modelli, le pagine che
+   continuano un giorno, tre formati: a schermo le pagine sono disegni, e
+   `prova-accessibilita` non le misura). Dagli interni nello stile della
+   copertina (dicembre 2026) guarda anche le righe delle copertine e degli
+   interni, i gruppi con la matrice e la carta di ogni stile: 576 scritte
+   (prima 72, solo le vecchie `testo`); sul corsivo d'oro dell'anteprima
+   (#9C7426) le note piccole delle tappe restano a 3,7:1 e la prova le
+   boccia;
 3. **le foto**: JPEG mai sopra i 300 dpi; la foto da 4000 × 3000 entra a
    300 dpi in copertina e nella pagina del giorno; quella da 600 × 450 non si
    ingrandisce, ed è quella che il foglio della stampa dice, con la pagina;
@@ -2067,6 +2073,70 @@ dopo il passaggio al Premium (5, «Cambia la sagoma» non c'era).
 pagina per file, col titolo, e la licenza): quello di prima rispondeva
 senza titolo, e con le licenze la copertina restava senza foto.
 
+### Le pagine dentro il libro nell'app, e le foto messe direttamente (dicembre 2026)
+
+```sh
+node test/prova-interni-libro.js         # sei gruppi; o solo alcuni: node test/prova-interni-libro.js 1 5
+```
+
+`prova-interni-libro` usa il viaggio dell'anteprima delle pagine dentro il
+libro (`viaggio-interni.js`: il Giappone delle copertine col giorno 14 com'è
+nell'anteprima, da Kyoto a Nara col treno delle 9:12 e cinque tappe, e le
+foto delle doppie pagine con l'ora dello scatto). `libroInterni` fa il
+libro con la copertina nello stile chiesto e le pagine dell'anteprima ai
+loro numeri (26 e 27, 30 e 31). I sei gruppi:
+
+1. le quattro pagine di ogni stile (l'apertura del giorno 14, la sua
+   pagina, le due pagine di foto) accanto alle metà delle doppie pagine
+   dell'anteprima, a quadretti di 2 mm come per le copertine: al massimo il
+   4% di quadretti diversi (qui fra 0 e 2%), tranne l'apertura della Mappa
+   d'oro (12%: la cartina mette le tappe dove sono), l'apertura del
+   Manifesto (7%: il percorso del giorno lo traccia l'app) e la seconda
+   pagina di foto del Manifesto (14%); e ogni pagina somiglia alla sua
+   anteprima più che a quella di ogni altro stile (di almeno 5 punti: qui
+   la più vicina degli altri è al 14%);
+2. i tre formati e il PDF: nessuna scritta oltre 2 mm fuori dalla pagina
+   (le cifre grandi del Manifesto scendono nella discesa del carattere, che
+   le cifre non usano), nessun tratto sotto il mezzo punto, il PDF di
+   Poppler accanto allo schermo pagina per pagina (al 3%: qui, con Poppler
+   24.02, al massimo lo 0,25%; su GitHub, con la 26.01, l'apertura del
+   Manifesto col suo percorso tratteggiato arriva al 2,03%), le scatole;
+3. Gratis e Premium: col Gratis Biglietto, Passaporto e Manifesto
+   disegnano le pagine dentro uguali alla Mappa d'oro (lo stesso SVG, tolti
+   i numeri dei filtri), col Premium le loro; La tua foto resta sua; una
+   pagina di quattro foto col Gratis come una di due;
+4. l'impaginazione col Premium e col Gratis (ogni giorno con la sua
+   apertura davanti, i giorni tutti e in ordine, quelli senza foto insieme
+   al massimo tre, le 20 pagine), il libro appena nato che non si rifà alla
+   prossima apertura, quello automatico di prima che si rifà con le
+   aperture, quello cambiato a mano che resta (con la testa del giorno) e
+   «Aggiungi l'apertura del giorno», la foto dell'apertura che passa di
+   fronte cambiando stile e torna, e tutte le pagine in tutti gli stili
+   senza «undefined» o «NaN» (anche un giorno senza tappe);
+5. le foto messe direttamente, toccando come un dito (Playwright prende il
+   file al posto del telefono, `filechooser`): «Dal rullino» nella pagina
+   (la pagina da una foto passa a «Due foto», la foto resta intera sul
+   telefono e senza data va nel giorno della pagina), «Scatta una foto»
+   (`capture="environment"`; a pagina piena la foto resta nel viaggio, nel
+   giorno dello scatto letto da exifr, e il messaggio lo dice), «Scegli una
+   foto» (la nuova prende il posto di quella toccata), un file che non è
+   un'immagine, «Le foto» (la foto va nella pagina del suo giorno), il
+   Premium fino a «Sei foto» e «A tutta pagina» che resta sua, e un libro
+   ancora automatico che la prende da solo;
+6. i fogli dell'apertura, della pagina e della scelta delle foto in cinque
+   lingue, a 320, 430 e 1024 px: niente di lato o tagliato, tasti da 44,
+   axe e contrasti, niente rimasto in italiano; e le pagine dei cinque
+   stili in quattro lingue senza le parole che l'app scrive in italiano
+   (le note delle tappe restano di chi le ha scritte).
+
+Controprova (7 dicembre), col codice di prima (`APP_URL` sul file di
+`main`): 15 controlli su 17 falliscono. Le pagine di prima accanto
+all'anteprima avevano dal 45 al 100% di quadretti diversi (la Mappa d'oro
+il 49%, ora l'8%), nessuna apertura, il libro appena nato che si rifaceva
+alla prima occasione, e le foto messe direttamente non c'erano. Passano
+solo i due controlli del Gratis che danno lo stesso disegno prima e dopo
+(le copertine del Premium col Gratis erano già la Mappa d'oro).
+
 ### Il recupero della password e gli errori delle email (dicembre 2026)
 
 ```sh
@@ -2143,7 +2213,14 @@ disegno, dal sistema, quattro volte al secondo, in Chromium, con la pulizia
 della memoria (garbage collector) una volta al secondo: si misura quello che
 l'app tiene vivo, non quanto il motore aspetta a buttare (il perché nel file).
 WebKit su Linux no: tiene la memoria anche quando non serve, e la misura
-cresce comunque. Il limite: 600 MB. Poi, dentro l'app: una foto piena letta
+cresce comunque. E con l'avviso della memoria che scarseggia («critical»,
+una volta al secondo insieme alla pulizia): è quello che iOS manda prima di
+chiudere una pagina, e il motore butta le immagini decodificate che tiene
+da parte (in Chromium fino a 128 MB). Dagli interni nello stile della
+copertina (dicembre 2026), con le foto a schermo più grandi, quella scorta
+portava lo sfogliare a 555 MB e il PDF a 640; con l'avviso 347 e 420 (il
+codice di prima 292 e 370), e il codice di prima delle correzioni della
+memoria (7fcdd14) arriva comunque a 1,3 GB. Il limite: 600 MB. Poi, dentro l'app: una foto piena letta
 per volta sfogliando, mai oltre 2160 px a schermo, le tele lasciate piene
 mai oltre 64 MB.
 

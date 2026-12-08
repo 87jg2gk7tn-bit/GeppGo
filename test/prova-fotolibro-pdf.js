@@ -12,7 +12,8 @@
       date, tappe, numeri, crediti); una riga in un altro alfabeto entra come
       immagine coi trasparenti a 600 dpi, mai come lettere che il carattere
       non ha; le scritte del libro hanno il contrasto della miglioria 11
-      (4,5:1) sulla carta su cui stanno, e nessuna sta sopra una foto (a
+      (4,5:1, 3:1 quelle grandi) sulla carta su cui stanno, anche nelle
+      pagine nello stile della copertina, e nessuna sta sopra una foto (a
       schermo le pagine sono disegni, e prova-accessibilita non le misura);
    3. le foto: alla qualita' dello scatto fino ai 300 dpi della loro misura,
       mai ingrandite, in JPEG; l'avviso per quelle sotto i 300 dpi dice in
@@ -160,28 +161,44 @@ const cambia = (page, fn, arg) => page.evaluate(async ([fn, arg]) => { const t =
       const ctx = await libroContesto(t, l), out = [];
       const mescola = (c, a, sotto) => { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const s = h(c), u = h(sotto); return '#' + s.map((v, i) => Math.round(v * a + u[i] * (1 - a)).toString(16).padStart(2, '0')).join(''); };
       const sopra = (a, b) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
+      /* Dagli interni nello stile della copertina (dicembre 2026) le scritte
+         sono anche righe (k:'riga', come nelle copertine), i gruppi possono
+         avere una matrice (m), un tracciato pieno fa da carta (il biglietto,
+         il visto, la scheda), un ritaglio ha dentro i suoi pezzi, e la carta
+         della pagina e' quella dello stile (il blu notte del Passaporto, il
+         colore pieno del Manifesto): il primo pezzo pieno del disegno. Le
+         scritte segnate deco (la scritta piccola della trama del Passaporto,
+         un disegno di sicurezza) non sono da leggere. */
+      const mul = (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
+      const scatola = (M, x, y, w, h) => { const q = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map(([u, v]) => [M[0] * u + M[2] * v + M[4], M[1] * u + M[3] * v + M[5]]); const xs = q.map(c => c[0]), ys = q.map(c => c[1]); return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; };
+      const piena = e => e && (e.k === 'rett' || e.k === 'poli' || (e.k === 'cerchio' && !e.tratto) || (e.k === 'tracciato' && !!e.col));
       ['quadrato', 'verticale', 'orizzontale'].forEach(formato => l.pagine.forEach((pag, n) => {
         const d = libroDisegno(pag, Object.assign({}, ctx, { formato, numero: n, firma: n === l.pagine.length - 1 }));
-        const foto = [];
-        const giro = (els, fondo, dx, dy) => els.forEach(e => {
-          if (e.k === 'foto') foto.push({ x: dx + e.x, y: dy + e.y, w: e.w, h: e.h });
-          else if (e.k === 'testo') {
-            const box = { x: dx + e.x, y: dy + e.y, w: e.w, h: e.h };
-            out.push({ dove: formato + ' p' + n + ' ' + (pag.modello || pag.tipo), testo: e.righe.join(' '), col: e.col, fondo: fondo || (foto.some(r => sopra(box, r)) ? 'foto' : LIBRO_COL.pagina) });
+        const foto = [], f0 = d.els.find(e => (e.k === 'rett' || e.k === 'tracciato') && e.col && !(e.a != null && e.a < 1)), carta = f0 ? f0.col : LIBRO_COL.pagina;
+        const giro = (els, fondo, M, tondo) => els.forEach(e => {
+          /* una foto in un ritaglio tondo: conta il quadrato dentro il tondo */
+          if (e.k === 'foto') { const b = scatola(M, e.x, e.y, e.w, e.h), r = tondo ? 0.15 : 0; foto.push({ x: b.x + b.w * r, y: b.y + b.h * r, w: b.w * (1 - 2 * r), h: b.h * (1 - 2 * r) }); }
+          else if ((e.k === 'testo' || e.k === 'riga') && !e.deco) {
+            const box = e.k === 'testo' ? scatola(M, e.x, e.y, e.w, e.h) : scatola(M, e.x, e.y - e.mm * 0.72, e.w, e.mm * 0.86);
+            const mm = (e.k === 'testo' ? e.pt * 25.4 / 72 : e.mm) * Math.sqrt(Math.abs(M[0] * M[3] - M[1] * M[2]));
+            out.push({ dove: formato + ' p' + n + ' ' + (pag.modello || pag.tipo), testo: e.k === 'testo' ? e.righe.join(' ') : e.testo, col: e.col, mm, fondo: fondo || (foto.some(r => sopra(box, r)) ? 'foto' : carta) });
           } else if (e.k === 'mappa') {
             if (libroSegni(e).some(x => x.n)) out.push({ dove: formato + ' p' + n, testo: '(i numeri sulla mappa)', col: LIBRO_COL.ink, fondo: LIBRO_COL.oro });
-          } else if (e.k === 'gruppo') {
-            const f0 = e.figli[0], pieno = f0 && (f0.k === 'rett' || f0.k === 'poli' || (f0.k === 'cerchio' && !f0.tratto));
-            const sotto = fondo || LIBRO_COL.pagina;
-            giro(e.figli, pieno ? (f0.a != null && f0.a < 1 ? (sotto === 'foto' ? 'foto' : mescola(f0.col, f0.a, sotto)) : f0.col) : fondo, dx + e.x, dy + e.y);
+          } else if (e.k === 'gruppo' || e.k === 'ritaglio') {
+            const p0 = (e.figli || [])[0], pieno = e.k === 'gruppo' && piena(p0);
+            const sotto = fondo || carta;
+            const M2 = e.m ? mul(M, e.m) : mul(M, [1, 0, 0, 1, e.x || 0, e.y || 0]);
+            giro(e.figli || [], pieno ? (p0.a != null && p0.a < 1 ? (sotto === 'foto' ? 'foto' : mescola(p0.col, p0.a, sotto)) : p0.col) : fondo, M2, tondo || (e.k === 'ritaglio' && /a[\d.]+ [\d.]+ 0 1/.test(e.d || '')));
           }
         });
-        giro(d.els, null, 0, 0);
+        giro(d.els, null, [1, 0, 0, 1, 0, 0], false);
       }));
       return out;
     });
-    const male = coppie.filter(c => c.fondo === 'foto' || contrasto(c.col, c.fondo) < 4.5);
-    ok('2. le scritte del libro hanno il contrasto 4,5:1 sulla carta su cui stanno, e nessuna sta sopra una foto', coppie.length > 100 && !male.length,
+    /* come nella miglioria 11: 4,5:1 il testo, 3:1 quello grande (da 18
+       punti, 6,35 mm: il titolo, la frase della copertina, i numeri) */
+    const male = coppie.filter(c => c.fondo === 'foto' || contrasto(c.col, c.fondo) < (c.mm >= 6.35 ? 3 : 4.5));
+    ok('2. le scritte del libro hanno il contrasto 4,5:1 (3:1 quelle grandi) sulla carta su cui stanno, e nessuna sta sopra una foto', coppie.length > 100 && !male.length,
       `${coppie.length} scritte · ` + male.slice(0, 4).map(c => `${c.dove} «${c.testo.slice(0, 24)}» ${c.fondo === 'foto' ? 'sopra una foto' : contrasto(c.col, c.fondo).toFixed(2)}`).join(' | '));
     await p.close();
   });
@@ -293,17 +310,22 @@ const cambia = (page, fn, arg) => page.evaluate(async ([fn, arg]) => { const t =
         tasto: document.querySelector('#lbdAzioni button').textContent, stato: st.textContent };
     });
     const piuLungo = Math.max(0, ...lavoro.lunghi);
-    ok('6. il PDF di 64 pagine e 200 foto si fa', lavoro.pronto, `${Math.round(lavoro.ms / 1000)} s, ${Math.round((lavoro.peso || 0) / 1048576)} MB · ${lavoro.stato}`);
+    /* dagli interni nello stile della copertina (dicembre 2026) ogni giorno
+       ha la sua apertura e la pagina di fronte, e le foto in piu' le loro
+       pagine: le pagine del PDF sono quelle del libro (piu' la bianca per
+       il numero pari) */
+    const nPdf = libro.pagine + (libro.pagine % 2);
+    ok(`6. il PDF di ${nPdf} pagine e 200 foto si fa`, lavoro.pronto, `${Math.round(lavoro.ms / 1000)} s, ${Math.round((lavoro.peso || 0) / 1048576)} MB · ${lavoro.stato}`);
     ok('6. (la misura dei lavori lunghi funziona: uno fatto apposta si vede)', lavoro.misura.some(d => d >= 50), lavoro.misura.join(',') + ' ms');
     ok('6. senza fermare il telefono: nessun lavoro lungo più di 400 ms', piuLungo < 400, `il più lungo ${piuLungo} ms, ${lavoro.lunghi.length} sopra i 50 ms`);
     const sale = lavoro.valori.every((v, i) => !i || v >= lavoro.valori[i - 1]);
     ok('6. la barra va avanti, sempre in su, fino in fondo', lavoro.valori.length >= 20 && sale && lavoro.valori[lavoro.valori.length - 1] >= 95, lavoro.valori.slice(0, 6).join(',') + '…' + lavoro.valori.slice(-3).join(','));
-    ok('6. e dice a che punto è («Pagina 12 di 64 · foto 40 di 201»)', lavoro.stati.some(s => /^Pagina \d+ di 64 · foto \d+ di 201$/.test(s)) && /Il PDF è pronto: Fotolibro - Lunga Italia\.pdf/.test(lavoro.stato), lavoro.stati.slice(0, 3).join(' | ') + ' … ' + lavoro.stato);
+    ok(`6. e dice a che punto è («Pagina 12 di ${nPdf} · foto 40 di 201»)`, lavoro.stati.some(s => new RegExp(`^Pagina \\d+ di ${nPdf} · foto \\d+ di 201$`).test(s)) && /Il PDF è pronto: Fotolibro - Lunga Italia\.pdf/.test(lavoro.stato), lavoro.stati.slice(0, 3).join(' | ') + ' … ' + lavoro.stato);
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#lbdAzioni button')]);
     const buf = fs.readFileSync(await dl.path()), pdf = leggiPdf(buf);
     ok('6. «' + lavoro.tasto.trim() + '» consegna il file, col nome del libro', dl.suggestedFilename() === 'Fotolibro - Lunga Italia.pdf' && buf.length === lavoro.peso, dl.suggestedFilename() + ' · ' + buf.length);
     const jpeg = pdf.pagine.flatMap(fotoDi);
-    ok('6. ed è sano: 64 pagine, tutte le foto in JPEG fino a 300 dpi, tabella xref giusta', pdf.pagine.length === 64 && jpeg.length >= 201 && jpeg.every(i => dpiDi(i) <= 301) && pdf.xref.ok,
+    ok(`6. ed è sano: ${nPdf} pagine, tutte le foto in JPEG fino a 300 dpi, tabella xref giusta`, pdf.pagine.length === nPdf && jpeg.length >= 201 && jpeg.every(i => dpiDi(i) <= 301) && pdf.xref.ok,
       `${pdf.pagine.length} pagine, ${jpeg.length} foto, ${pdf.xref.errori.slice(0, 2).join('; ')}`);
     await p.close();
   });
@@ -340,9 +362,10 @@ const cambia = (page, fn, arg) => page.evaluate(async ([fn, arg]) => { const t =
         libroGira(1); await new Promise(r => setTimeout(r, 1500));
         return { car, pagine, foto, n0, n1: document.getElementById('lbsN').textContent };
       });
-      ok('7. in WebKit il libro si apre coi suoi caratteri, con le foto, e le pagine girano', v.car === 5 && v.pagine >= 5 && v.foto && v.n0 === 'Copertina' && v.n1 === 'Pagina 1 di 4', JSON.stringify(v));
+      /* il percorso, l'apertura e la pagina dei due giorni, i numeri */
+      ok('7. in WebKit il libro si apre coi suoi caratteri, con le foto, e le pagine girano', v.car === 5 && v.pagine >= 7 && v.foto && v.n0 === 'Copertina' && v.n1 === 'Pagina 1 di 6', JSON.stringify(v));
       const pdf = await pdfDi(p, 1, '2'), W = 206 * PT, g0 = pdf.pagine[0] || {};
-      ok('7. e il PDF è sano: misure, abbondanza, caratteri dentro, foto in JPEG, tabella xref', pdf.pagine.length === 6 && !!g0.media && vicino(g0.media[2], W) && vicino(g0.trim[0], 3 * PT) && pdf.caratteri.length === 5 && pdf.caratteri.every(c => c.incorporato) && pdf.pagine.flatMap(fotoDi).length >= 3 && pdf.xref.ok && /Giappone/.test(g0.testo),
+      ok('7. e il PDF è sano: misure, abbondanza, caratteri dentro, foto in JPEG, tabella xref', pdf.pagine.length === 8 && !!g0.media && vicino(g0.media[2], W) && vicino(g0.trim[0], 3 * PT) && pdf.caratteri.length === 5 && pdf.caratteri.every(c => c.incorporato) && pdf.pagine.flatMap(fotoDi).length >= 3 && pdf.xref.ok && /Giappone/.test(g0.testo),
         `${pdf.pagine.length} pagine, ${pdf.caratteri.length} caratteri, ${pdf.pagine.flatMap(fotoDi).length} foto, xref ${pdf.xref.ok}`);
       await p.close();
       const q = await apriPagina(wk, { indirizzo: srv.app + '/Index%202.1.html', errori, viaggi: [], chiave: 'wk2-' + Math.random(), opzioni });

@@ -3433,6 +3433,13 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
 .lbf-chi input{width:22px;height:22px;flex-shrink:0;margin:0;accent-color:var(--scelto)}
 .lbf-chi small{display:block;font-size:var(--fs-xs);color:var(--ink-faint);font-weight:500;margin-top:2px}
 .lbf-rullino{margin-top:var(--sp-5)}
+/* le foto messe direttamente nel libro: dal rullino o dalla fotocamera */
+.lbp-dirette{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-3)}
+.lbp-dirette .btn{flex:1 1 9rem}
+.lbp-dirette-stato:empty{display:none}
+.lbc-dirette{margin-bottom:var(--sp-5)}
+.lbf-scatta{margin-top:var(--sp-2)}
+.lbp-apertura{margin-top:var(--sp-3)}
 
 /* ── la stampa, e le foto dal rullino ────────────────────────────── */
 .lbd-formati{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
@@ -4308,6 +4315,11 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
   <div class="lb-barra" id="lbrBarra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Le foto" hidden><i></i></div>
   <div id="lbrStato" class="lbd-stato" role="status" aria-live="polite"></div>
   <input type="file" id="lbrFile" accept="image/*" multiple hidden onchange="libroRullinoScelte(this)">
+  <!-- LE FOTO MESSE DIRETTAMENTE NEL LIBRO: dal rullino (anche piu' d'una) e
+       scattate adesso con la fotocamera (capture: su iPhone si apre la
+       fotocamera) -->
+  <input type="file" id="lbDirRullino" accept="image/*" multiple hidden onchange="libroFotoDirette(this)">
+  <input type="file" id="lbDirScatto" accept="image/*" capture="environment" hidden onchange="libroFotoDirette(this)">
   <div class="sheet-piede" id="lbrAzioni"></div>
 </div></div>
 <!-- I tetti di spesa (miglioria 13a): il foglio si riempie da apriTetti(). -->
@@ -16166,6 +16178,247 @@ const DIZIONARIO_COPERTINE={
   }
 };
 Object.keys(DIZIONARIO_COPERTINE).forEach(l=>Object.assign(DIZIONARIO[l],DIZIONARIO_COPERTINE[l]));
+/* Le pagine dentro il libro nello stile della copertina e le foto messe
+   direttamente nel libro (dicembre 2026). */
+const DIZIONARIO_INTERNI={
+  en:{
+    'Giorni {1}–{2} di {3}':'Days {1}–{2} of {3}',
+    'Giorni {1}–{2}':'Days {1}–{2}',
+    '{1} h {2}':'{1} h {2}',
+    '{1} h':'{1} h',
+    'da {1} a {2}':'from {1} to {2}',
+    'Treno':'Train',
+    'Traghetto':'Ferry',
+    'Bus':'Bus',
+    'da {1}, col volo delle {2}':'from {1}, on the {2} flight',
+    'da {1}, col treno delle {2}':'from {1}, on the {2} train',
+    'da {1}, col traghetto delle {2}':'from {1}, on the {2} ferry',
+    'da {1}, col bus delle {2}':'from {1}, on the {2} bus',
+    'col volo delle {1}':'on the {1} flight',
+    'col treno delle {1}':'on the {1} train',
+    'col traghetto delle {1}':'on the {1} ferry',
+    'col bus delle {1}':'on the {1} bus',
+    'volo {1}':'flight {1}',
+    'treno {1}':'train {1}',
+    'traghetto {1}':'ferry {1}',
+    'bus {1}':'bus {1}',
+    'e un\'altra tappa':'and one more stop',
+    'e altre {1} tappe':'and {1} more stops',
+    'La riga sotto il titolo':'The line under the title',
+    'La riga sotto la foto':'The line under the photo',
+    'Il numero del giorno':'The day number',
+    'L\'ora cerchiata':'The circled time',
+    'Biglietto del giorno':'Ticket of the day',
+    'Arrivo':'Arrival',
+    'Posti':'Seats',
+    'Prima tappa':'First stop',
+    'Ultima tappa':'Last stop',
+    'Classe {1} · {2} in viaggio':'Class {1} · {2} travelling',
+    'Convalidato':'Validated',
+    'Orario del giorno':'Times of the day',
+    'Ingresso':'Admission',
+    'Valido':'Valid',
+    '{1} passeggero':'{1} passenger',
+    '{1} passeggeri':'{1} passengers',
+    'Visto d\'ingresso':'Entry visa',
+    'In viaggio':'Travelling',
+    'Ingressi del giorno':'Entries of the day',
+    'Uscita {1}':'Exit {1}',
+    'Il timbro: città':'The stamp: city',
+    'Il timbro: data':'The stamp: date',
+    'Il timbro d\'uscita: città':'The exit stamp: city',
+    'Il timbro d\'uscita: data':'The exit stamp: date',
+    'Apertura del giorno':'Day opening',
+    'Apertura del giorno {1}':'Opening of day {1}',
+    'Questa pagina apre il giorno: di fronte ci sono le sue foto e l\'orario. Ha lo stile della copertina.':'This page opens the day: opposite are its photos and the times of its stops. It has the cover’s style.',
+    'Aggiungi l\'apertura del giorno':'Add the day opening',
+    'Apertura del giorno aggiunta':'Day opening added',
+    'Scatta una foto':'Take a photo',
+    'Una foto che non è nel viaggio: prendila dal rullino, o scattala adesso.':'A photo that isn’t in the trip: pick it from the camera roll, or take it now.',
+    'Metto da parte le foto…':'Saving the photos…',
+    '{1} foto nella pagina.':'{1} photo on the page.|{1} photos on the page.',
+    '{1} foto è nel viaggio: la trovi in «Scegli una foto».':'{1} photo is in the trip: you’ll find it in “Choose a photo”.',
+    '{1} foto sono nel viaggio: le trovi in «Scegli una foto».':'{1} photos are in the trip: you’ll find them in “Choose a photo”.'
+  },
+  es:{
+    'Giorni {1}–{2} di {3}':'Días {1}–{2} de {3}',
+    'Giorni {1}–{2}':'Días {1}–{2}',
+    '{1} h {2}':'{1} h {2}',
+    '{1} h':'{1} h',
+    'da {1} a {2}':'de {1} a {2}',
+    'Treno':'Tren',
+    'Traghetto':'Ferry',
+    'Bus':'Autobús',
+    'da {1}, col volo delle {2}':'de {1}, en el vuelo de las {2}',
+    'da {1}, col treno delle {2}':'de {1}, en el tren de las {2}',
+    'da {1}, col traghetto delle {2}':'de {1}, en el ferry de las {2}',
+    'da {1}, col bus delle {2}':'de {1}, en el autobús de las {2}',
+    'col volo delle {1}':'en el vuelo de las {1}',
+    'col treno delle {1}':'en el tren de las {1}',
+    'col traghetto delle {1}':'en el ferry de las {1}',
+    'col bus delle {1}':'en el autobús de las {1}',
+    'volo {1}':'vuelo {1}',
+    'treno {1}':'tren {1}',
+    'traghetto {1}':'ferry {1}',
+    'bus {1}':'autobús {1}',
+    'e un\'altra tappa':'y una parada más',
+    'e altre {1} tappe':'y {1} paradas más',
+    'La riga sotto il titolo':'La línea bajo el título',
+    'La riga sotto la foto':'La línea bajo la foto',
+    'Il numero del giorno':'El número del día',
+    'L\'ora cerchiata':'La hora en el círculo',
+    'Biglietto del giorno':'Billete del día',
+    'Arrivo':'Llegada',
+    'Posti':'Plazas',
+    'Prima tappa':'Primera parada',
+    'Ultima tappa':'Última parada',
+    'Classe {1} · {2} in viaggio':'Clase {1} · {2} de viaje',
+    'Convalidato':'Validado',
+    'Orario del giorno':'Horario del día',
+    'Ingresso':'Entrada',
+    'Valido':'Válido',
+    '{1} passeggero':'{1} pasajero',
+    '{1} passeggeri':'{1} pasajeros',
+    'Visto d\'ingresso':'Visado de entrada',
+    'In viaggio':'De viaje',
+    'Ingressi del giorno':'Entradas del día',
+    'Uscita {1}':'Salida {1}',
+    'Il timbro: città':'El sello: ciudad',
+    'Il timbro: data':'El sello: fecha',
+    'Il timbro d\'uscita: città':'El sello de salida: ciudad',
+    'Il timbro d\'uscita: data':'El sello de salida: fecha',
+    'Apertura del giorno':'Apertura del día',
+    'Apertura del giorno {1}':'Apertura del día {1}',
+    'Questa pagina apre il giorno: di fronte ci sono le sue foto e l\'orario. Ha lo stile della copertina.':'Esta página abre el día: enfrente están sus fotos y el horario. Tiene el estilo de la portada.',
+    'Aggiungi l\'apertura del giorno':'Añadir la apertura del día',
+    'Apertura del giorno aggiunta':'Apertura del día añadida',
+    'Scatta una foto':'Hacer una foto',
+    'Una foto che non è nel viaggio: prendila dal rullino, o scattala adesso.':'Una foto que no está en el viaje: elígela del carrete, o hazla ahora.',
+    'Metto da parte le foto…':'Guardando las fotos…',
+    '{1} foto nella pagina.':'{1} foto en la página.|{1} fotos en la página.',
+    '{1} foto è nel viaggio: la trovi in «Scegli una foto».':'{1} foto está en el viaje: la encuentras en «Elegir una foto».',
+    '{1} foto sono nel viaggio: le trovi in «Scegli una foto».':'{1} fotos están en el viaje: las encuentras en «Elegir una foto».'
+  },
+  fr:{
+    'Giorni {1}–{2} di {3}':'Jours {1}–{2} sur {3}',
+    'Giorni {1}–{2}':'Jours {1}–{2}',
+    '{1} h {2}':'{1} h {2}',
+    '{1} h':'{1} h',
+    'da {1} a {2}':'de {1} à {2}',
+    'Treno':'Train',
+    'Traghetto':'Ferry',
+    'Bus':'Bus',
+    'da {1}, col volo delle {2}':'de {1}, par le vol de {2}',
+    'da {1}, col treno delle {2}':'de {1}, par le train de {2}',
+    'da {1}, col traghetto delle {2}':'de {1}, par le ferry de {2}',
+    'da {1}, col bus delle {2}':'de {1}, par le bus de {2}',
+    'col volo delle {1}':'par le vol de {1}',
+    'col treno delle {1}':'par le train de {1}',
+    'col traghetto delle {1}':'par le ferry de {1}',
+    'col bus delle {1}':'par le bus de {1}',
+    'volo {1}':'vol {1}',
+    'treno {1}':'train {1}',
+    'traghetto {1}':'ferry {1}',
+    'bus {1}':'bus {1}',
+    'e un\'altra tappa':'et une autre étape',
+    'e altre {1} tappe':'et {1} autres étapes',
+    'La riga sotto il titolo':'La ligne sous le titre',
+    'La riga sotto la foto':'La ligne sous la photo',
+    'Il numero del giorno':'Le numéro du jour',
+    'L\'ora cerchiata':'L’heure entourée',
+    'Biglietto del giorno':'Billet du jour',
+    'Arrivo':'Arrivée',
+    'Posti':'Places',
+    'Prima tappa':'Première étape',
+    'Ultima tappa':'Dernière étape',
+    'Classe {1} · {2} in viaggio':'Classe {1} · {2} en voyage',
+    'Convalidato':'Validé',
+    'Orario del giorno':'Horaire du jour',
+    'Ingresso':'Entrée',
+    'Valido':'Valable',
+    '{1} passeggero':'{1} passager',
+    '{1} passeggeri':'{1} passagers',
+    'Visto d\'ingresso':'Visa d’entrée',
+    'In viaggio':'En voyage',
+    'Ingressi del giorno':'Entrées du jour',
+    'Uscita {1}':'Sortie {1}',
+    'Il timbro: città':'Le tampon : ville',
+    'Il timbro: data':'Le tampon : date',
+    'Il timbro d\'uscita: città':'Le tampon de sortie : ville',
+    'Il timbro d\'uscita: data':'Le tampon de sortie : date',
+    'Apertura del giorno':'Ouverture du jour',
+    'Apertura del giorno {1}':'Ouverture du jour {1}',
+    'Questa pagina apre il giorno: di fronte ci sono le sue foto e l\'orario. Ha lo stile della copertina.':'Cette page ouvre la journée : en face, ses photos et l’horaire. Elle a le style de la couverture.',
+    'Aggiungi l\'apertura del giorno':'Ajouter l’ouverture du jour',
+    'Apertura del giorno aggiunta':'Ouverture du jour ajoutée',
+    'Scatta una foto':'Prendre une photo',
+    'Una foto che non è nel viaggio: prendila dal rullino, o scattala adesso.':'Une photo qui n’est pas dans le voyage : choisis-la dans la pellicule, ou prends-la maintenant.',
+    'Metto da parte le foto…':'Je mets les photos de côté…',
+    '{1} foto nella pagina.':'{1} photo dans la page.|{1} photos dans la page.',
+    '{1} foto è nel viaggio: la trovi in «Scegli una foto».':'{1} photo est dans le voyage : tu la trouves dans « Choisir une photo ».',
+    '{1} foto sono nel viaggio: le trovi in «Scegli una foto».':'{1} photos sont dans le voyage : tu les trouves dans « Choisir une photo ».'
+  },
+  pt:{
+    'Giorni {1}–{2} di {3}':'Dias {1}–{2} de {3}',
+    'Giorni {1}–{2}':'Dias {1}–{2}',
+    '{1} h {2}':'{1} h {2}',
+    '{1} h':'{1} h',
+    'da {1} a {2}':'de {1} a {2}',
+    'Treno':'Comboio',
+    'Traghetto':'Ferry',
+    'Bus':'Autocarro',
+    'da {1}, col volo delle {2}':'de {1}, no voo das {2}',
+    'da {1}, col treno delle {2}':'de {1}, no comboio das {2}',
+    'da {1}, col traghetto delle {2}':'de {1}, no ferry das {2}',
+    'da {1}, col bus delle {2}':'de {1}, no autocarro das {2}',
+    'col volo delle {1}':'no voo das {1}',
+    'col treno delle {1}':'no comboio das {1}',
+    'col traghetto delle {1}':'no ferry das {1}',
+    'col bus delle {1}':'no autocarro das {1}',
+    'volo {1}':'voo {1}',
+    'treno {1}':'comboio {1}',
+    'traghetto {1}':'ferry {1}',
+    'bus {1}':'autocarro {1}',
+    'e un\'altra tappa':'e mais uma paragem',
+    'e altre {1} tappe':'e mais {1} paragens',
+    'La riga sotto il titolo':'A linha por baixo do título',
+    'La riga sotto la foto':'A linha por baixo da foto',
+    'Il numero del giorno':'O número do dia',
+    'L\'ora cerchiata':'A hora no círculo',
+    'Biglietto del giorno':'Bilhete do dia',
+    'Arrivo':'Chegada',
+    'Posti':'Lugares',
+    'Prima tappa':'Primeira paragem',
+    'Ultima tappa':'Última paragem',
+    'Classe {1} · {2} in viaggio':'Classe {1} · {2} em viagem',
+    'Convalidato':'Validado',
+    'Orario del giorno':'Horário do dia',
+    'Ingresso':'Entrada',
+    'Valido':'Válido',
+    '{1} passeggero':'{1} passageiro',
+    '{1} passeggeri':'{1} passageiros',
+    'Visto d\'ingresso':'Visto de entrada',
+    'In viaggio':'Em viagem',
+    'Ingressi del giorno':'Entradas do dia',
+    'Uscita {1}':'Saída {1}',
+    'Il timbro: città':'O carimbo: cidade',
+    'Il timbro: data':'O carimbo: data',
+    'Il timbro d\'uscita: città':'O carimbo de saída: cidade',
+    'Il timbro d\'uscita: data':'O carimbo de saída: data',
+    'Apertura del giorno':'Abertura do dia',
+    'Apertura del giorno {1}':'Abertura do dia {1}',
+    'Questa pagina apre il giorno: di fronte ci sono le sue foto e l\'orario. Ha lo stile della copertina.':'Esta página abre o dia: em frente estão as suas fotos e o horário. Tem o estilo da capa.',
+    'Aggiungi l\'apertura del giorno':'Acrescentar a abertura do dia',
+    'Apertura del giorno aggiunta':'Abertura do dia acrescentada',
+    'Scatta una foto':'Tirar uma foto',
+    'Una foto che non è nel viaggio: prendila dal rullino, o scattala adesso.':'Uma foto que não está na viagem: escolhe-a do rolo da câmara, ou tira-a agora.',
+    'Metto da parte le foto…':'A guardar as fotos…',
+    '{1} foto nella pagina.':'{1} foto na página.|{1} fotos na página.',
+    '{1} foto è nel viaggio: la trovi in «Scegli una foto».':'{1} foto está na viagem: encontra-la em «Escolher uma foto».',
+    '{1} foto sono nel viaggio: le trovi in «Scegli una foto».':'{1} fotos estão na viagem: encontra-las em «Escolher uma foto».'
+  }
+};
+Object.keys(DIZIONARIO_INTERNI).forEach(l=>Object.assign(DIZIONARIO[l],DIZIONARIO_INTERNI[l]));
 /* Gli errori delle email di accesso (vedi GLI ERRORI DELLE EMAIL DI ACCESSO). */
 const DIZIONARIO_EMAIL={
   en:{
@@ -21756,7 +22009,7 @@ const MAPPA_APP=`COM'E' FATTA GEPPGO, per le domande sull'app stessa:
 - Meteo: si apre toccando "22° · Meteo ›" in cima alla Home, a destra sotto la luna o il sole. Scende una tendina dall'alto: prima il giorno che la Home stava mostrando, con le ore una per una, poi tutti gli altri giorni del viaggio - toccandone uno si passa a quello. Le previsioni sono prese sul posto dove sta il grosso delle tappe di quella giornata - non c'e' niente da dire e niente da toccare, lo capisce da solo. Il posto scelto si legge sotto la data nel Programma. Coprono sedici giorni: piu' in la' il riquadro dice fra quanto arriveranno. TUTTI GLI ORARI DEL METEO SONO ORARI DEL POSTO, non del telefono: sul giorno che li' e' oggi il riquadro dice se e' giorno o notte e che ora e' la' ("E' notte - a Tokyo sono le 02:00"), nella fila delle ore la casella "adesso" e' l'ora del posto e le ore prima dell'alba e dopo il tramonto sono disegnate col buio. IL CIELO DISEGNATO SEGUE L'ORA DI ADESSO NEL POSTO SU QUALUNQUE GIORNATA, anche una che deve ancora arrivare: se a Parigi sono le due di notte, il cielo e' notturno anche guardando le previsioni di venerdi'. L'ora del posto NON viene mai dall'orologio del telefono: se la previsione non porta il fuso - perche' e' stata salvata prima - si ricava dalla longitudine del posto, che e' la sua ora solare (ogni quindici gradi un'ora). Cosi' funziona in tutto il mondo anche prima che la previsione si riscarichi. L'orario scritto a parole invece compare solo col fuso vero, perche' la stima puo' sbagliare di un'ora dove il fuso politico non segue il sole. Il tempo che fa - pioggia, nuvole, neve - resta invece quello della giornata che si sta guardando. Anche la frase sotto il nome della citta' ("notte limpida", "mattina piovosa") prende l'ora dal posto. Il fuso lo dice il servizio del meteo insieme alle previsioni; se per qualche motivo non arriva, l'app non scrive che ora e' li' invece di indovinarla.
 - Le foto del diario: da "Aggiungi" nel Programma si aggiunge una foto alla giornata. Restano sul telefono E vanno nel cloud, cosi' cambiando telefono non si perdono; se non c'e' rete partono da sole appena torna. Le vedono SOLO le persone di quel viaggio: non esiste nessuna bacheca pubblica e gli indirizzi con cui si scaricano durano un'ora. Nella striscia del giorno si vede una copia piccola e leggera: la foto vera si scarica quando la si apre, quindi la prima volta puo' metterci un attimo a diventare nitida, e dopo resta sul telefono. Chi la salva nel rullino la salva sempre intera, nella qualita' con cui e' stata caricata. Toccando una foto si legge chi l'ha messa e quando, si puo' eliminare (la propria sempre; quella di un altro solo se sei admin del viaggio) e c'e' "Segnala questa foto" per avvisare chi gestisce GeppGo. In Profilo, sotto "Segnalazioni e contatti", c'e' l'indirizzo per scrivere.
 - Il ricordo del viaggio: quando si conclude un viaggio si apre da solo, e si apre quando si vuole dalla scheda del viaggio col tasto "Il ricordo", anche a viaggio in corso (coi numeri fin li'); per un viaggio concluso, dal Profilo toccando il viaggio e poi "Il ricordo del viaggio". Dentro ci sono i numeri (giorni, tappe, persone, chilometri, luoghi, spesa e spesa a testa), dove e' andata di piu' la spesa, il giorno piu' pieno, e una cartolina da mandare a chi non c'era, col filo delle tappe disegnato. Si puo' scegliere di metterci quattro foto del viaggio. La cartolina si disegna sul telefono e la manda la persona col tasto Condividi del suo telefono: GeppGo non pubblica nessuna pagina del viaggio e il racconto NON contiene il codice d'invito.
-- Il fotolibro: il libro del viaggio con le foto, da sfogliare nell'app e da stampare con una tipografia o un servizio di stampa online qualsiasi. Si apre dal menu dei viaggi ("Fotolibro", sotto il nome del viaggio aperto), dalla scheda del viaggio ("Fotolibro", accanto a "Il ricordo"), in Oggi a viaggio finito (il foglietto "Fotolibro" sotto il biglietto "Viaggio concluso") e, per un viaggio concluso, dal Profilo toccando il viaggio. Ognuno fa il suo libro dello stesso viaggio. L'app lo impagina da sola: la copertina (la "Mappa d'oro" se il viaggio ha posti sulla mappa, se no "La tua foto"), "Il percorso" sulla mappa, una pagina per giorno (il timbro del giorno, la citta', l'umore del giorno dal tempo che ha fatto, il biglietto con le tappe e le ore, le foto con lo scotch o la carta strappata, una frase scritta a mano presa dalle note o dai nomi delle tappe), "Il viaggio in numeri" (giorni, tappe, km, compagni) e, se ci sono foto dei compagni o di Wikimedia, la pagina dei crediti. Nella sezione si tocca una pagina per cambiarla: il modello ("Una foto", "Due foto", "Foto e frase"; col Premium anche "Tre foto", "Quattro foto", "A tutta pagina", "La mappa del giorno" e "Sei foto"), le foto (un tocco per sceglierne un'altra), le didascalie, il titolo della pagina, la frase scritta a mano, il foglietto, il giorno, "Sposta prima" e "Sposta dopo", e in fondo, in rosso, "Togli la pagina". Ogni pagina ha "Le scritte": ogni testo del libro si cambia (titolo, frase, date, persone, l'umore, le tappe, il timbro, la frase a mano, il foglietto, i numeri, le etichette), e "Ripristina" torna a quello dell'app; il viaggio non cambia e quello che scrivi non viene tradotto. La copertina ha cinque stili: "Mappa d'oro" (il paese disegnato, il percorso d'oro a curve e una foto tonda per citta') e "La tua foto" (una foto a tutta pagina, dal libro o "Dal rullino", che si inquadra trascinandola o coi cursori "Ingrandisci", "In orizzontale", "In verticale" e "Centra la foto"; le scritte "In alto" o "In basso" su una sfumatura scura calcolata perche' si leggano; l'avviso se la foto e' troppo piccola per i 300 punti per pollice) col piano gratuito; "Biglietto" (un biglietto di viaggio coi compagni come passeggeri), "Passaporto" (un timbro d'oro per citta' su fondo blu notte) e "Manifesto" (il nome a tutta pagina e la sagoma della meta: dodici citta' e sette paesi, scelta dall'app secondo il nome del libro e le notti, "Cambia la sagoma" per un'altra o nessuna, e "I colori" fra sei coppie) col Premium; col piano gratuito una copertina del Premium si stampa come Mappa d'oro. "Aggiungi una pagina" aggiunge un giorno; "Rifai il libro da capo" (in rosso, in fondo) lo rimpagina com'era all'inizio. "Sfoglia il libro" lo apre con le pagine che girano (col dito, o coi tasti "Pagina prima" e "Pagina dopo"; sugli schermi larghi a due pagine). "Le foto" dice quali foto usa: le tue e, nei viaggi condivisi, quelle dei compagni (si tolgono persona per persona o foto per foto), le foto dei posti da Wikimedia per i giorni senza foto (facoltative, solo quelle con una licenza libera, con autore, licenza, pagina del file e "modificata" nei crediti), e "Aggiungi le originali dal rullino" (le foto intere, che restano sul telefono). "Stampa" fa il PDF sul telefono: il formato (quadrato 20 × 20 cm, A4 verticale, orizzontale 28 × 21 cm), 3 mm di abbondanza, i caratteri dentro, le pagine pari o multiplo di 4 se la tipografia li vuole (le bianche prima dell'ultima), l'avviso se una foto stampata viene sotto i 300 punti per pollice; poi "Condividi o salva". Col piano gratuito fino a 20 pagine (la copertina non conta), i tre modelli di base e la firma "Creato con GeppGo" sull'ultima pagina; col Premium pagine senza limite, tutti i modelli e niente firma. Con l'account, "Condividi coi compagni" lo fa vedere alle persone del viaggio, e a nessun altro; in fondo alla sezione ci sono "I libri dei compagni" che l'hanno condiviso, e l'admin del viaggio puo' togliere un libro condiviso. Un fotolibro si fa anche senza aver organizzato il viaggio con GeppGo: "Crea un fotolibro dalle tue foto" (in Home quando non ci sono viaggi, e nel foglio "Nuovo viaggio") prende le foto dal rullino, le mette in ordine per giorno dalla data dello scatto, fa nascere il viaggio (gia' concluso) con le tappe dove le foto dicono dove sono state scattate, e impagina il libro; senza posizione i giorni vengono dalle date e i luoghi si scrivono a mano.
+- Il fotolibro: il libro del viaggio con le foto, da sfogliare nell'app e da stampare con una tipografia o un servizio di stampa online qualsiasi. Si apre dal menu dei viaggi ("Fotolibro", sotto il nome del viaggio aperto), dalla scheda del viaggio ("Fotolibro", accanto a "Il ricordo"), in Oggi a viaggio finito (il foglietto "Fotolibro" sotto il biglietto "Viaggio concluso") e, per un viaggio concluso, dal Profilo toccando il viaggio. Ognuno fa il suo libro dello stesso viaggio. L'app lo impagina da sola: la copertina (la "Mappa d'oro" se il viaggio ha posti sulla mappa, se no "La tua foto"), "Il percorso" sulla mappa, per ogni giorno due pagine affiancate (i giorni senza foto vicini vanno insieme) - a sinistra l'APERTURA DEL GIORNO, a destra le foto e l'orario - poi "Il viaggio in numeri" (giorni, tappe, km, compagni) e, se ci sono foto dei compagni o di Wikimedia, la pagina dei crediti. TUTTO IL LIBRO HA LO STILE DELLA COPERTINA, e cambiando la copertina cambiano anche le pagine dentro: con la "Mappa d'oro" l'apertura e' la cartina disegnata del giorno (colline, il treno o il volo con la durata, le tappe numerate con l'ora, la rosa dei venti, una foto tonda attaccata alla sua tappa) e le foto sono tonde con la didascalia; col "Biglietto" l'apertura e' il biglietto del giorno (da dove a dove, partenza, arrivo, posti, la classe, l'ora cerchiata, il timbro "Convalidato" e l'orario coi puntini) e le foto sono tagliandi numerati; col "Passaporto" l'apertura e' blu notte coi timbri d'uscita e d'ingresso, e le foto sono visti d'ingresso con gli "Ingressi del giorno"; col "Manifesto" l'apertura e' il nome della citta' a tutta pagina col percorso del giorno o la sagoma, e le foto sono grandi su un colore pieno; con "La tua foto" l'apertura e' il cielo del tempo di quel giorno, una foto stampata con la carta strappata, il foglietto e l'orario, e le foto sono stampe con lo scotch e gli adesivi scritti a mano. Il giorno dice anche l'umore dal tempo che ha fatto. Col piano gratuito una copertina del Premium si stampa come Mappa d'oro, e cosi' tutto il libro. Nella sezione si tocca una pagina per cambiarla: il modello ("Una foto", "Due foto", "Foto e frase"; col Premium anche "Tre foto", "Quattro foto", "A tutta pagina", "La mappa del giorno" e "Sei foto"), le foto (un tocco per sceglierne un'altra), le didascalie, il titolo della pagina, la frase scritta a mano, il foglietto, il giorno, "Sposta prima" e "Sposta dopo", e in fondo, in rosso, "Togli la pagina". Sotto le foto di una pagina ci sono "Dal rullino" (una o piu' foto dal telefono) e "Scatta una foto" (la fotocamera): la foto va subito nella pagina, nei posti liberi, e se non ce ne sono la pagina passa a un modello con piu' foto ("Due foto" col piano gratuito, fino a "Sei foto" col Premium); gli stessi due tasti stanno in cima a "Scegli una foto" (la foto nuova prende il posto di quella toccata). Le foto aggiunte cosi' restano intere sul telefono e vanno nel giorno in cui sono state scattate. L'apertura di un giorno si cambia come le altre pagine (il giorno, la foto se lo stile ne mette una, e "Le scritte"); a una pagina di un giorno senza apertura, "Aggiungi l'apertura del giorno" la mette davanti. Ogni pagina ha "Le scritte": ogni testo del libro si cambia (titolo, frase, date, persone, l'umore, le tappe, il timbro, la frase a mano, il foglietto, i numeri, le etichette), e "Ripristina" torna a quello dell'app; il viaggio non cambia e quello che scrivi non viene tradotto. La copertina ha cinque stili: "Mappa d'oro" (il paese disegnato, il percorso d'oro a curve e una foto tonda per citta') e "La tua foto" (una foto a tutta pagina, dal libro o "Dal rullino", che si inquadra trascinandola o coi cursori "Ingrandisci", "In orizzontale", "In verticale" e "Centra la foto"; le scritte "In alto" o "In basso" su una sfumatura scura calcolata perche' si leggano; l'avviso se la foto e' troppo piccola per i 300 punti per pollice) col piano gratuito; "Biglietto" (un biglietto di viaggio coi compagni come passeggeri), "Passaporto" (un timbro d'oro per citta' su fondo blu notte) e "Manifesto" (il nome a tutta pagina e la sagoma della meta: dodici citta' e sette paesi, scelta dall'app secondo il nome del libro e le notti, "Cambia la sagoma" per un'altra o nessuna, e "I colori" fra sei coppie) col Premium; col piano gratuito una copertina del Premium si stampa come Mappa d'oro. "Aggiungi una pagina" aggiunge un giorno; "Rifai il libro da capo" (in rosso, in fondo) lo rimpagina com'era all'inizio. "Sfoglia il libro" lo apre con le pagine che girano (col dito, o coi tasti "Pagina prima" e "Pagina dopo"; sugli schermi larghi a due pagine). "Le foto" dice quali foto usa: le tue e, nei viaggi condivisi, quelle dei compagni (si tolgono persona per persona o foto per foto), le foto dei posti da Wikimedia per i giorni senza foto (facoltative, solo quelle con una licenza libera, con autore, licenza, pagina del file e "modificata" nei crediti), "Aggiungi le originali dal rullino" (le foto intere, che restano sul telefono) e "Scatta una foto" (con la fotocamera, nella pagina del suo giorno). "Stampa" fa il PDF sul telefono: il formato (quadrato 20 × 20 cm, A4 verticale, orizzontale 28 × 21 cm), 3 mm di abbondanza, i caratteri dentro, le pagine pari o multiplo di 4 se la tipografia li vuole (le bianche prima dell'ultima), l'avviso se una foto stampata viene sotto i 300 punti per pollice; poi "Condividi o salva". Col piano gratuito fino a 20 pagine (la copertina non conta), i tre modelli di base e la firma "Creato con GeppGo" sull'ultima pagina; col Premium pagine senza limite, tutti i modelli e niente firma. Con l'account, "Condividi coi compagni" lo fa vedere alle persone del viaggio, e a nessun altro; in fondo alla sezione ci sono "I libri dei compagni" che l'hanno condiviso, e l'admin del viaggio puo' togliere un libro condiviso. Un fotolibro si fa anche senza aver organizzato il viaggio con GeppGo: "Crea un fotolibro dalle tue foto" (in Home quando non ci sono viaggi, e nel foglio "Nuovo viaggio") prende le foto dal rullino, le mette in ordine per giorno dalla data dello scatto, fa nascere il viaggio (gia' concluso) con le tappe dove le foto dicono dove sono state scattate, e impagina il libro; senza posizione i giorni vengono dalle date e i luoghi si scrivono a mano.
 - A raccolta: serve a chiamare i compagni quando bisogna ripartire e non ci si trova. Il tasto "A raccolta" sta nel menu dei viaggi (le tre righine, o il nome del viaggio in alto), sotto il nome del viaggio aperto: c'e' nei viaggi con almeno un'altra persona, e per chiamare bisogna essere admin di un viaggio condiviso (se manca qualcosa, toccandolo lo dice). Si tocca, si puo' scrivere due parole ("Si parte", "Si mangia"), e sui telefoni degli altri compare un avviso con il punto dove sei e il tasto "Portami li'", che apre il navigatore (Apple Maps o Google Maps). La posizione e' quella di chi chiama, presa in quel momento e mai piu' aggiornata: nessuno viene seguito. Dopo due ore la chiamata scade e non la vede piu' nessuno. Con l'app aperta la chiamata compare subito; con GeppGo in secondo piano arriva come notifica del telefono (se le notifiche sono attive) e toccandola si apre la chiamata. Ad app chiusa non arriva ancora: servira' l'app nativa.
 - Chi e' admin di un viaggio puo' togliere un compagno dalla scheda "Compagni di viaggio" (nel menu dei viaggi "Compagni"; la scritta rossa "Togli" accanto al nome; accanto c'e' anche "Rendi admin" o "Togli admin"): quella persona non vede piu' il viaggio ne' le foto. Un admin non puo' togliere un altro admin: prima gli si toglie il ruolo.
 - La lingua: in Profilo c'e' il menu con italiano, inglese, spagnolo, francese e portoghese. Se non la si sceglie, l'app segue quella del telefono: telefono in spagnolo, app in spagnolo. Le date, i numeri, le valute (dove va il simbolo, il separatore delle migliaia) e i plurali seguono la lingua scelta. Sotto il menu una riga dice quanto e' tradotto davvero. La privacy ("Come tratto i tuoi dati" in Profilo, e il link sotto "Crea account") si apre nella lingua dell'app: le versioni tradotte dicono in cima che, se c'e' un dubbio, vale il testo italiano, e hanno i link per passare alle altre lingue.
@@ -36271,7 +36524,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-07 14:04';
+const VERSIONE_APP='2026-12-07 21:54';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
@@ -36841,7 +37094,10 @@ async function fotoSuTela(src,lato,q){
     const sc=Math.min(1,lato/Math.max(im.width,im.height));
     const cv=document.createElement('canvas');
     cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));
-    const cx=cv.getContext('2d');cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+    /* sul processore (willReadFrequently): una tela del disegno (GPU) si
+       porta dietro la foto decodificata intera come texture, e il processo
+       che disegna le tiene per un po' (prova-libro-memoria) */
+    const cx=cv.getContext('2d',{willReadFrequently:true});cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
     cx.drawImage(im,0,0,cv.width,cv.height);
     const u=cv.toDataURL('image/jpeg',q);cv.width=cv.height=0;return u;
   }finally{if(im.close)im.close();}
@@ -38386,14 +38642,56 @@ function immagineMisure(src){
 let libroSchedeDB=null;
 function libroSchedeDb(){
   if(!libroSchedeDB)libroSchedeDB=new Promise((ok,no)=>{
-    const q=indexedDB.open('geppgo_libro',1);
-    q.onupgradeneeded=e=>{const db=e.target.result;if(!db.objectStoreNames.contains('schede'))db.createObjectStore('schede',{keyPath:'id'});};
+    /* 2: le foto medie (vedi LA FOTO MEDIA DEL LIBRO) */
+    const q=indexedDB.open('geppgo_libro',2);
+    q.onupgradeneeded=e=>{const db=e.target.result;if(!db.objectStoreNames.contains('schede'))db.createObjectStore('schede',{keyPath:'id'});if(!db.objectStoreNames.contains('medie'))db.createObjectStore('medie',{keyPath:'id'});};
     q.onsuccess=e=>ok(e.target.result);q.onerror=()=>{libroSchedeDB=null;no(new Error('no-idb'));};
   });
   return libroSchedeDB;
 }
 function idbChiedi(q){return new Promise(ok=>{q.onsuccess=e=>ok(e.target.result);q.onerror=()=>ok(null);});}
 async function libroSchedaMetti(x){try{const db=await libroSchedeDb();await idbChiedi(db.transaction('schede','readwrite').objectStore('schede').put(x));}catch(e){}}
+/* ===== LA FOTO MEDIA DEL LIBRO (dicembre 2026) =====
+   Le pagine nello stile della copertina mostrano le foto piu' grandi di
+   prima, e la miniatura (480 px) non basta piu' a un tondo grande o a una
+   stampa: si leggeva la foto piena (un originale del rullino, dodici milioni
+   di pixel: quarantotto mega decodificata) per ogni foto, e sfogliando il
+   libro di 200 foto la pagina passava i 600 MB (prova-libro-memoria). La
+   foto media (1440 px: basta a ogni pagina su un telefono) si fa una volta
+   sola: entrando dal rullino o direttamente nel libro, con la stessa
+   decodifica della miniatura, o la prima volta che la foto piena si legge.
+   Sta nel magazzino del libro (geppgo_libro, «medie»), non nella foto: non
+   va nel cloud ne' nel backup, si rifa' se manca, e quella di una foto che
+   non c'e' piu' se ne va (libroMediePota). */
+const LIBRO_MEDIA=1440;
+async function libroMediaDi(id){try{const db=await libroSchedeDb();if(!db.objectStoreNames.contains('medie'))return null;return await idbChiedi(db.transaction('medie').objectStore('medie').get(id));}catch(e){return null;}}
+async function libroMediaMetti(id,data){if(!data)return;try{const db=await libroSchedeDb();if(db.objectStoreNames.contains('medie'))await idbChiedi(db.transaction('medie','readwrite').objectStore('medie').put({id,data}));}catch(e){}}
+let libroMediePotate=false;
+async function libroMediePota(){
+  if(libroMediePotate)return;libroMediePotate=true;
+  try{
+    const db=await libroSchedeDb(),ph=await idbP();if(!db.objectStoreNames.contains('medie'))return;
+    const ci=new Set((await idbChiedi(ph.transaction('ph').objectStore('ph').getAllKeys()))||[]);
+    const medie=(await idbChiedi(db.transaction('medie').objectStore('medie').getAllKeys()))||[];
+    const via=medie.filter(k=>!ci.has(k));
+    if(via.length){const st=db.transaction('medie','readwrite').objectStore('medie');via.forEach(k=>st.delete(k));}
+  }catch(e){}
+}
+/* La miniatura e la media dallo stesso file, con una decodifica sola (sul
+   processore, come fotoSuTela); se il file non si decodifica, la miniatura
+   dalla foto messa da parte e niente media (si fara' la prima volta che
+   serve). */
+async function libroMiniEMedia(file,url){
+  try{
+    const im=await fotoDecodifica(file);
+    try{
+      const tela=(lato,q)=>{const sc=Math.min(1,lato/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));
+        const cx=cv.getContext('2d',{willReadFrequently:true});cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,cv.width,cv.height);const u=cv.toDataURL('image/jpeg',q);cv.width=cv.height=0;return u;};
+      return {mini:tela(MINI_LATO,MINI_Q),media:tela(LIBRO_MEDIA,0.88)};
+    }finally{if(im&&im.close)im.close();}
+  }catch(e){}
+  return {mini:await fotoMini(url).catch(()=>''),media:''};
+}
 function libroSchedaDa(v){
   if(!v)return null;
   if(v.kind==='ticket')return {id:v.id,tripId:v.tripId,altro:true};
@@ -38476,15 +38774,6 @@ function libroModelloVero(pag,premium){
   if(premium||!LIBRO_MODELLI[m]||LIBRO_MODELLI[m].gratis)return LIBRO_MODELLI[m]?m:'una';
   return m==='piena'?'una':'due';
 }
-/* La frase di partenza di un giorno: la nota di una tappa, se qualcuno ne
-   ha scritta una, se no i nomi delle tappe. Si cambia nella pagina. */
-function libroFraseDi(t,d){
-  const acts=(d&&d.activities)||[];
-  const nota=acts.map(a=>String(a.notes||'').trim()).find(x=>x&&x.length>=4&&x.length<=110);
-  if(nota)return nota.split('\n')[0];
-  const nomi=acts.filter(a=>a.name&&a.type!=='flight').map(a=>nomeDaMostrare(a.name,t)).filter(Boolean);
-  return nomi.length?elenco(nomi.slice(0,3)):'';
-}
 function libroGiorno(t,data){return (t.days||[]).find(d=>d.date===data)||null;}
 /* Quante foto prendere da un mucchio, sparse su tutta la giornata invece
    delle prime. */
@@ -38502,9 +38791,16 @@ function libroFotoCopertina(ff){
   return fra[0]||null;
 }
 /* Il libro impaginato da capo. foto: le schede del viaggio senza quelle
-   tenute fuori. Col piano gratuito sta nelle LIBRO_GRATIS pagine: prima si
-   lascia la pagina del percorso, poi si mettono insieme i giorni vicini con
-   meno foto. */
+   tenute fuori. Ogni giorno con qualcosa da raccontare si apre con la sua
+   pagina d'apertura (GLI INTERNI NELLO STILE DELLA COPERTINA), che prende la
+   foto piu' bella del giorno, e di fronte la pagina del giorno con due foto
+   e l'orario; col Premium le altre foto vanno in pagine di sole foto. I
+   giorni di fila senza foto stanno insieme (tre al massimo). Il percorso va
+   in prima pagina (una pagina dispari, a destra: cosi' ogni apertura cade a
+   sinistra, di fronte al suo giorno); senza percorso la prima pagina e'
+   quella dei numeri. Col piano gratuito il libro sta nelle LIBRO_GRATIS
+   pagine: prima si lascia il percorso, poi si mettono insieme i giorni
+   vicini con meno foto. */
 function libroImpagina(t,foto,{premium=false,wiki=false}={}){
   const perData=new Map();
   foto.forEach(f=>{const k=f.date||'';if(!perData.has(k))perData.set(k,[]);perData.get(k).push(f);});
@@ -38520,44 +38816,51 @@ function libroImpagina(t,foto,{premium=false,wiki=false}={}){
   });
   perData.forEach(ff=>ff.sort((a,b)=>(a.ts||0)-(b.ts||0)));
   const wikiDi=d=>wiki?(d.activities||[]).map(a=>fotoTappa(t,a)).filter(Boolean).filter((u,i,a)=>a.indexOf(u)===i&&libroWikiLibera(u,null)).map(u=>({wiki:u})):[];
-  /* una riga per giorno che ha qualcosa da raccontare */
-  let righe=giorni.map(d=>{
-    const ff=perData.get(d.date)||[],w=ff.length<2?wikiDi(d).slice(0,2-ff.length):[];
-    return {giorni:[d.date],foto:ff,wiki:w,d};
-  }).filter(r=>r.foto.length||r.wiki.length||(r.d.activities||[]).length);
+  /* una riga per giorno che ha qualcosa da raccontare; i giorni di fila
+     senza foto in una riga sola */
+  const righe=[];
+  giorni.forEach((d,i)=>{
+    const ff=perData.get(d.date)||[],w=ff.length<3?wikiDi(d).slice(0,3-ff.length):[];
+    if(!ff.length&&!w.length&&!(d.activities||[]).length)return;
+    const r={giorni:[d.date],foto:ff,wiki:w,d,i},u=righe[righe.length-1],vuota=x=>!x.foto.length&&!x.wiki.length;
+    if(u&&vuota(u)&&vuota(r)&&u.giorni.length<3&&u.ultimo===i-1){u.giorni.push(d.date);u.ultimo=i;return;}
+    r.ultimo=i;righe.push(r);
+  });
   const chiave=f=>f.wiki?'w:'+f.wiki:libroChiave(f);
+  /* la pagina del giorno (due foto e l'orario), o una pagina di sole foto */
   const pagina=(r,ff,seguito)=>{
-    const n=ff.length;let m;
-    if(!n)m='frase';
-    else if(n===1)m=premium&&r.d&&(+r.d.date.slice(-2))%3===0?'piena':(righe.indexOf(r)%2?'frase':'una');
-    else if(n===2)m=premium&&(r.d.activities||[]).filter(a=>actLoc(t,a)).length>=2&&righe.indexOf(r)%3===2?'mappa':'due';
-    else if(n===3)m=premium?'tre':'due';
-    else if(n<=5)m=premium?'quattro':'due';
-    else m=premium?'sei':'due';
+    const n=ff.length,m=!seguito?(n>=2?'due':n===1?(r.i%2?'frase':'una'):'frase'):(n<=1?'una':n===2?'due':n===3?'tre':n<=5?'quattro':'sei');
     const k=LIBRO_MODELLI[m].n,scelte=libroScegli(ff,k);
-    return {id:libroNuovoId(),tipo:'giorno',modello:m,giorni:r.giorni.slice(),foto:scelte.map(chiave),
-      frase:seguito?'':(r.giorni.length>1?'':libroFraseDi(t,r.d)),nota:'',did:{},seguito:!!seguito};
+    return {id:libroNuovoId(),tipo:'giorno',modello:m,giorni:r.giorni.slice(),foto:scelte.map(chiave),frase:'',nota:'',did:{},seguito:!!seguito};
   };
-  let pg=[];
-  righe.forEach(r=>{
-    const ff=r.foto.concat(r.wiki);
-    if(premium&&ff.length>6){
-      const meta=Math.ceil(ff.length/2);
-      pg.push(pagina(r,libroScegli(ff.slice(0,meta),6)));pg.push(pagina(r,libroScegli(ff.slice(meta),6),true));
-    }else pg.push(pagina(r,ff));
+  let gruppi=righe.map(r=>{
+    let ff=r.foto.concat(r.wiki);
+    const ap={id:libroNuovoId(),tipo:'apertura',giorni:r.giorni.slice(),foto:[]};
+    if(ff.length>=2){const mie=ff.filter(f=>!f.wiki),b=libroFotoCopertina(mie.length?mie:ff.filter(f=>f.w))||ff[0];ap.foto=[chiave(b)];ff=ff.filter(f=>f!==b);}
+    const pp=[ap,pagina(r,ff.slice(0,2))];
+    if(premium&&ff.length>2){
+      const resto=ff.slice(2);
+      if(resto.length<=6)pp.push(pagina(r,resto,true));
+      else{const meta=Math.ceil(resto.length/2);pp.push(pagina(r,libroScegli(resto.slice(0,meta),6),true),pagina(r,libroScegli(resto.slice(meta),6),true));}
+    }
+    return {r,pp,foto:r.foto.length+r.wiki.length};
   });
   const punti=ricordoRotta(t);
   let conPercorso=punti.length>=2;
   const serveCrediti=foto.some(f=>f.chi&&f.chi!==myUid)||righe.some(r=>r.wiki.length);
   if(!premium){
-    const fisse=1+(serveCrediti?1:0);
-    if(pg.length+fisse+(conPercorso?1:0)>LIBRO_GRATIS)conPercorso=false;
-    /* troppi giorni: due giorni vicini, quelli con meno foto, in una pagina */
-    while(pg.length+fisse>LIBRO_GRATIS&&pg.length>1){
+    const fisse=1+(serveCrediti?1:0),conta=()=>gruppi.reduce((n,g)=>n+g.pp.length,0);
+    if(conta()+fisse+(conPercorso?1:0)>LIBRO_GRATIS)conPercorso=false;
+    /* troppi giorni: due giorni vicini, quelli con meno foto, in un'apertura
+       e una pagina */
+    while(conta()+fisse>LIBRO_GRATIS&&gruppi.length>1){
       let migliore=0,meno=Infinity;
-      for(let i=0;i<pg.length-1;i++){const q=pg[i].foto.length+pg[i+1].foto.length;if(q<meno){meno=q;migliore=i;}}
-      const a=pg[migliore],b=pg[migliore+1],ff=[a.foto[0],b.foto[0]].filter(Boolean);
-      pg.splice(migliore,2,{id:libroNuovoId(),tipo:'giorno',modello:ff.length>=2?'due':'frase',giorni:[...new Set(a.giorni.concat(b.giorni))],foto:ff,frase:'',nota:'',did:{}});
+      for(let i=0;i<gruppi.length-1;i++){const q=gruppi[i].foto+gruppi[i+1].foto;if(q<meno){meno=q;migliore=i;}}
+      const a=gruppi[migliore],b=gruppi[migliore+1],gg=[...new Set(a.r.giorni.concat(b.r.giorni))];
+      const ff=[a.pp[1]&&a.pp[1].foto[0],b.pp[1]&&b.pp[1].foto[0]].filter(Boolean);
+      const r={giorni:gg,d:a.r.d,i:a.r.i};
+      gruppi.splice(migliore,2,{r,foto:a.foto+b.foto,pp:[{id:libroNuovoId(),tipo:'apertura',giorni:gg,foto:(a.pp[0].foto||[]).slice(0,1)},
+        {id:libroNuovoId(),tipo:'giorno',modello:ff.length>=2?'due':ff.length?'una':'frase',giorni:gg,foto:ff,frase:'',nota:'',did:{},seguito:false}]});
     }
   }
   /* la copertina: la Mappa d'oro, con una foto per citta', se il viaggio ha
@@ -38565,9 +38868,10 @@ function libroImpagina(t,foto,{premium=false,wiki=false}={}){
   const cop=libroFotoCopertina(foto),tondi=libroTondiDi(t,foto,{wiki}),mia=cop?libroChiave(cop):'';
   const conMappa=libroCopTappe(t).some(c=>c.punto);
   const pagine=[{id:libroNuovoId(),tipo:'copertina',stile:conMappa?'mappa':'foto',tondi,mia,foto:conMappa?tondi.map(x=>x[1]):(mia?[mia]:[])}];
-  if(conPercorso)pagine.push({id:libroNuovoId(),tipo:'percorso'});
-  pagine.push(...pg);
-  pagine.push({id:libroNuovoId(),tipo:'numeri'});
+  const numeri={id:libroNuovoId(),tipo:'numeri'};
+  pagine.push(conPercorso?{id:libroNuovoId(),tipo:'percorso'}:numeri);
+  gruppi.forEach(g=>pagine.push(...g.pp));
+  if(conPercorso)pagine.push(numeri);
   if(serveCrediti)pagine.push({id:libroNuovoId(),tipo:'crediti'});
   return pagine;
 }
@@ -39216,6 +39520,1172 @@ function libroCopertina(pag,ctx,W,H){
   return libroCopMappaDoro(ctx,pag,W,H,S,C);
 }
 
+/* ===== GLI INTERNI NELLO STILE DELLA COPERTINA (dicembre 2026) =====
+   Tutto il libro nello stile della sua copertina, come le doppie pagine
+   dell'anteprima approvata (anteprime/interni-libro.html, scritta da
+   test/fai-gli-interni.js). Ogni giorno si apre con la sua pagina
+   d'apertura (tipo 'apertura': la cartina disegnata della Mappa d'oro, il
+   biglietto del giorno del Biglietto, il blu notte coi timbri del
+   Passaporto, il colore pieno col nome enorme del Manifesto, il cielo di «La
+   tua foto»), e di fronte le foto e l'orario della giornata; le pagine di
+   sole foto hanno le cornici dello stile (i tondi legati dal percorso, i
+   tagliandi, le foto dei visti, le stampe con lo scotch), e il percorso, i
+   numeri e i crediti la sua carta.
+   Lo stile e' quello che la copertina disegna davvero (libroStileVero): col
+   piano gratuito le copertine del Premium si disegnano come la Mappa d'oro,
+   e tutto il libro con loro, a schermo come in stampa.
+   Misure, colori e caratteri sono quelli dell'anteprima, disegnata sul
+   quadrato di 20 cm: sul quadrato le pagine sono quelle. Negli altri
+   formati ogni pezzo resta nel suo punto della pagina (le posizioni si
+   allargano con la pagina) e cresce col lato corto; la cartina, l'orario e
+   le zone delle foto prendono lo spazio che c'e'. Quello che l'anteprima
+   aveva messo a mano per il giorno di Nara (dove stanno le tappe sulla
+   cartina, le foto, i nomi) qui lo decide l'app, per ogni giorno: le tappe
+   dove sono davvero, allargate perche' non si tocchino, e i nomi dove non
+   coprono niente. Di suo l'anteprima aveva anche un fiume sulla cartina:
+   l'app i fiumi non li conosce, e un fiume inventato su un posto vero no. */
+const INT={visto:'#F4F0E4',trama:'#D3DCE2',micro:'#8A99A5',navy:'#2A3A5E',rosetta:'#E3D5AE',cartina:'#F3E7CC',colline:'#E0CB9E',vermiglio:'#B4472F',scheda:'#FAF7EE',sole:'#FFF3CF',
+  cielo:'#7FA6CE',cieloChiaro:'#BCD5EC',rosso:'#C9553B',rossoChiaro:'#F2AE97',biancoScheda:'#FAF7EE',
+  /* il corsivo d'oro delle note: un poco piu' scuro di quello
+     dell'anteprima (#9C7426, 3,7:1 sulla panna), perche' le note piccole
+     si leggano sulla carta di ogni stile (almeno 4,5:1) */
+  oroFrase:'#896621'};
+/* l'ombra delle stampe dell'anteprima (feDropShadow 0 .8 .9, inchiostro al 30%) */
+const INT_OMBRA={dx:0,dy:.8,s:.9,col:'#1E1A12',a:.3};
+/* gli stili che mettono una foto nella pagina d'apertura del giorno */
+const INT_APERTURA_FOTO={mappa:true,foto:true};
+/* Lo stile delle pagine: quello che la copertina disegna. */
+function libroStileInterno(ctx){
+  const l=ctx&&ctx.libro,cop=l&&(l.pagine||[]).find(p=>p.tipo==='copertina');
+  try{return libroStileVero(cop||{stile:'mappa'},ctx||{});}catch(e){return 'foto';}
+}
+/* un rettangolo coi bordi tondi, come tracciato */
+function libroRettD(x,y,w,h,r){
+  const z=libroZ;
+  if(!r)return `M${z(x)} ${z(y)}H${z(x+w)}V${z(y+h)}H${z(x)}Z`;
+  return `M${z(x+r)} ${z(y)}H${z(x+w-r)}A${z(r)} ${z(r)} 0 0 1 ${z(x+w)} ${z(y+r)}V${z(y+h-r)}A${z(r)} ${z(r)} 0 0 1 ${z(x+w-r)} ${z(y+h)}H${z(x+r)}A${z(r)} ${z(r)} 0 0 1 ${z(x)} ${z(y+h-r)}V${z(y+r)}A${z(r)} ${z(r)} 0 0 1 ${z(x+r)} ${z(y)}Z`;
+}
+/* Una zona della pagina per un disegno fatto sul quadrato di 200 mm: i
+   punti si allargano con la zona (kx, ky), le misure col lato corto (k).
+   porta(el, x, y): il pezzo disegnato attorno a (x, y) sul quadrato, nel
+   suo punto della pagina. Sul quadrato di 20 cm e' tutto com'e'. */
+function iZona(x,y,w,h){
+  const kx=w/200,ky=h/200,k=Math.min(kx,ky);
+  const Z={x,y,w,h,kx,ky,k,X:v=>x+v*kx,Y:v=>y+v*ky};
+  Z.porta=(figli,ax,ay)=>({k:'gruppo',m:[k,0,0,k,Z.X(ax)-k*ax,Z.Y(ay)-k*ay],figli:Array.isArray(figli)?figli:[figli]});
+  return Z;
+}
+/* le righe come i <text> dell'anteprima: misura in mm, spazio fra le
+   lettere in em, ancora start/middle/end; maxW: oltre, la riga si stringe
+   e poi finisce coi puntini */
+const iR=(car,x,y,mm,testo,col,anc='start',sp=0,maxW=0,a=null)=>libroCopRiga(car,mm,x,y,testo,col,{ancora:anc,spazio:sp,maxW,a});
+const iEt=(x,y,mm,testo,col,anc='start',sp=.2,maxW=0,a=null)=>libroCopRiga('etichetta',mm,x,y,testo,col,{ancora:anc,spazio:sp,maxW,maiuscolo:true,a});
+
+/* ----- il giorno di una pagina ----- */
+/* Il mezzo con cui ci si sposta: dal tipo della tappa (il volo) o dalle
+   parole del suo nome e delle sue note, nelle lingue dell'app. */
+const LIBRO_MEZZI=[['volo',/\b(volo|voli|flight|vuelo|vol|voo|aereo|aeroplano|avion|avião|avi[oó]n)\b/i],
+  ['treno',/\b(treno|treni|train|tren|trem|comboio|zug|shinkansen|frecciarossa|frecciargento|italo|tgv|ice|ave|eurostar|intercity|regionale|ferrovia|railway|jr)\b/i],
+  ['nave',/\b(traghetto|ferry|nave|barco|ferri|bateau|barca|aliscafo|hydrofoil|vaporetto|catamarano|catamaran)\b/i],
+  ['bus',/\b(bus|pullman|autobus|coach|autocar|ônibus|autocarro|navetta|shuttle)\b/i]];
+function libroMezzo(a){
+  if(!a)return '';
+  if(a.type==='flight')return 'volo';
+  const s=String(a.name||'')+' '+String(a.notes||'');
+  for(const [k,re] of LIBRO_MEZZI)if(re.test(s))return k;
+  return '';
+}
+function libroOra(s){const m=/^(\d{1,2})[:.](\d{2})/.exec(String(s||'').trim());return m?m[1].padStart(2,'0')+':'+m[2]:'';}
+function libroOraDi(ts){if(!ts)return '';const d=new Date(ts);return isNaN(d)?'':String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+/* la nota di una tappa sulla carta: la prima riga, corta */
+function libroNotaBreve(s){const r=String(s||'').split('\n').map(x=>x.trim()).find(Boolean)||'';return r.length>64?r.slice(0,62).trim()+'…':r;}
+/* Il giorno (o i giorni) di una pagina: il numero, la citta', da dove si
+   arriva, le tappe in ordine d'ora con la nota breve, il mezzo del giorno
+   (la prima tappa che e' un volo, un treno, un bus o un traghetto) e
+   quanti giorni si resta in quella citta'. */
+function libroGiornoDi(t,giorni){
+  const dd=(t&&t.days)||[],gg=(giorni||[]).filter(Boolean);
+  const g0=gg[0]||'',gN=gg[gg.length-1]||g0,i0=dd.findIndex(d=>d.date===g0),iN=Math.max(i0,dd.findIndex(d=>d.date===gN));
+  const d0=i0>=0?dd[i0]:null,citta=d0?libroCittaDi(t,d0):'';
+  const cc=[...new Set(gg.map(g=>libroCittaDi(t,libroGiorno(t,g))).filter(Boolean))];
+  const prima=i0>0?libroCittaDi(t,dd[i0-1]):'';
+  const tappe=[];
+  gg.forEach(g=>{const d=libroGiorno(t,g);((d&&d.activities)||[]).filter(a=>a&&String(a.name||'').trim()).forEach(a=>tappe.push({ora:libroOra(a.time),fine:libroOra(a.timeEnd),nome:nomeDaMostrare(a.name,t),nota:libroNotaBreve(a.notes),mezzo:libroMezzo(a),punto:actLoc(t,a),g,a}));});
+  tappe.sort((x,y)=>x.g.localeCompare(y.g)||(x.ora||'99').localeCompare(y.ora||'99'));
+  tappe.forEach((x,i)=>x.n=i+1);
+  let a=i0,b=iN;
+  if(i0>=0){while(a>0&&libroCittaDi(t,dd[a-1])===citta)a--;while(b<dd.length-1&&libroCittaDi(t,dd[b+1])===citta)b++;}
+  return {g0,gN,giorni:gg,n0:i0+1,nN:iN+1,N:dd.length,d0,citta,cc,da:prima&&prima!==citta&&cc.length<=1?prima:'',tappe,
+    mezzo:tappe.find(x=>x.mezzo)||null,soggiorno:i0>=0?b-a+1:1,persone:((t&&t.participants)||[]).length||1,
+    gente:((t&&t.participants)||[]).map(p=>String(p.name||'').trim()).filter(Boolean)};
+}
+/* «Giorno 14 di 15 · giovedì 20 agosto», o «Giorni 9–10 di 15 · 15–16 agosto» */
+function libroIntOcchiello(G,{data=true}={}){
+  const n=G.n0===G.nN?tv('Giorno {1} di {2}',G.n0,G.N):tv('Giorni {1}–{2} di {3}',G.n0,G.nN,G.N);
+  const d=G.g0===G.gN?libroCopData(G.g0,{weekday:'long',day:'numeric',month:'long'}):libroIntIntervallo(G.g0,G.gN,'long');
+  return data&&d&&G.n0>0?n+' · '+d:G.n0>0?n:d;
+}
+/* un intervallo di giorni coi mesi lunghi o corti: «16–21 agosto» */
+function libroIntIntervallo(d0,d1,mese){
+  const uno=iso=>libroCopData(iso,{day:'numeric',month:mese||'short'});
+  if(!d0)return '';
+  if(!d1||d0===d1)return uno(d0);
+  const a=new Date(d0+'T12:00:00'),b=new Date(d1+'T12:00:00');
+  if(a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()){const fb=uno(d1),gb=String(b.getDate());if(fb.includes(gb))return fb.replace(gb,a.getDate()+'–'+gb);}
+  return uno(d0)+' – '+uno(d1);
+}
+/* la riga sotto il titolo: da dove si arriva (e con che cosa), se no
+   com'e' stata la giornata */
+const LIBRO_MEZZI_DA={volo:'da {1}, col volo delle {2}',treno:'da {1}, col treno delle {2}',nave:'da {1}, col traghetto delle {2}',bus:'da {1}, col bus delle {2}'};
+function libroIntSotto(t,G){
+  if(G.da)return G.mezzo&&G.mezzo.ora&&LIBRO_MEZZI_DA[G.mezzo.mezzo]?tv(LIBRO_MEZZI_DA[G.mezzo.mezzo],G.da,G.mezzo.ora):tv('da {1}',G.da);
+  return libroUmoreDi(t,G.d0,G.giorni.length);
+}
+/* Di una foto: il nome scritto sotto (la didascalia), la citta' e il
+   giorno, e l'ora dello scatto (solo per le foto del rullino, dove l'ora e'
+   quella vera). */
+function libroIntDida(ctx,pag,k){
+  const f=k&&!String(k).startsWith('w:')&&ctx.schede?ctx.schede.get(k):null;
+  const g=(f&&f.date)||((pag&&pag.giorni)||[])[0]||'';
+  const d=g?libroGiorno(ctx.t||{},g):null;
+  return {nome:String(((pag&&pag.did)||{})[k]||'').trim(),citta:d?libroCittaDi(ctx.t,d):'',g,ora:f&&f.orig&&f.ts?libroOraDi(f.ts):''};
+}
+/* La tappa piu' vicina all'ora di una foto (la tappa in corso quando e'
+   stata scattata), per il numero sul suo tondo e per dove attaccarla. */
+function libroIntTappaDi(G,ora){
+  if(!ora)return null;
+  let meglio=null;G.tappe.forEach(x=>{if(x.ora&&x.ora<=ora&&(!meglio||x.ora>=meglio.ora))meglio=x;});
+  return meglio||null;
+}
+/* «KYOTO, NARA E OSAKA · 16–21 AGOSTO»: le citta' e i giorni di una pagina di foto */
+function libroIntOcchielloFoto(ctx,pag,ff){
+  const t=ctx.t||{},gg=[...new Set(ff.map(k=>libroIntDida(ctx,pag,k).g).concat(pag.giorni||[]).filter(Boolean))].sort();
+  const cc=[...new Set(gg.map(g=>libroCittaDi(t,libroGiorno(t,g))).filter(Boolean))];
+  return [cc.length?elenco(cc.slice(0,3)):'',libroIntIntervallo(gg[0],gg[gg.length-1],'long')].filter(Boolean).join(' · ');
+}
+
+/* ----- i pezzi delle pagine (quelli dell'anteprima) ----- */
+/* un numero in un tondo d'oro: la tappa sulla cartina e nella legenda */
+function iNumeroOro(cx,cy,n,r=3){return [{k:'tracciato',d:libroCerchioD(cx,cy,r),col:COP.oro,tratto:{col:COP.ink,w:.4}},iR('etichetta',cx,cy+r*.42,r*1.1,String(n),COP.ink,'middle')];}
+/* il cerchio d'oro fatto a mano attorno a un'ora */
+function iCerchiata(cx,cy,w,h){
+  const z=libroF;
+  return {k:'tracciato',d:`M${z(cx-w/2)} ${z(cy+h*.1)}C${z(cx-w/2-1)} ${z(cy-h/2-1)} ${z(cx+w/3)} ${z(cy-h/2-1.4)} ${z(cx+w/2)} ${z(cy-h*.1)}C${z(cx+w/2+1)} ${z(cy+h/2+.6)} ${z(cx-w/3)} ${z(cy+h/2+1)} ${z(cx-w/2+1)} ${z(cy-h*.2)}`,tratto:{col:COP.oro,w:.8,capo:'round'}};
+}
+/* i mezzi, piccoli e di lato: il treno dell'anteprima, l'aereo della
+   copertina, un bus e un traghetto disegnati allo stesso modo */
+function iMezzo(tipo,x,y,k,col){
+  const T=(d,extra)=>Object.assign({k:'tracciato',d,tratto:{col,w:.45,giunto:'round',capo:'round'}},extra||{});
+  let figli;
+  if(tipo==='volo')figli=[T(LIBRO_AEREO,{col:COP.oro,tratto:{col,w:.35,giunto:'round'}})].map(e=>({k:'gruppo',m:[.6,0,0,.6,-5.4,0],figli:[e]}));
+  else if(tipo==='bus')figli=[T('M-6 2.4 L-6 -3 Q-6 -4 -5 -4 L5.4 -4 Q6.6 -4 6.6 -2.8 L6.6 2.4 Z',{col:COP.oro}),T('M-4.6 -2.4 H-1.4 M.2 -2.4 H3.4',{}),
+    {k:'tracciato',d:libroCerchioD(-3.6,2.6,1),col:COP.carta,tratto:{col,w:.4}},{k:'tracciato',d:libroCerchioD(4,2.6,1),col:COP.carta,tratto:{col,w:.4}}];
+  else if(tipo==='nave')figli=[T('M-6.4 .4 L6.4 .4 L4.6 3.2 L-4.8 3.2 Z',{col:COP.oro}),T('M-3 .4 L-3 -2.4 L2.6 -2.4 L2.6 .4 M-.2 -2.4 L-.2 -4.2',{})];
+  else figli=[T('M-6 2 L-6 -2.4 Q-6 -4 -4.2 -4 L4 -4 Q7.4 -4 7.4 -.6 L7.4 2 Z',{col:COP.oro}),T('M-4.4 -2.4 H-1.6 M.4 -2.4 H3.2',{}),
+    {k:'tracciato',d:libroCerchioD(-3.4,2.6,1),col:COP.carta,tratto:{col,w:.4}},{k:'tracciato',d:libroCerchioD(4,2.6,1),col:COP.carta,tratto:{col,w:.4}}];
+  return {k:'gruppo',m:[k,0,0,k,x,y],figli};
+}
+/* lo scotch: un pezzo di nastro coi bordi strappati */
+function iNastro(cx,cy,rot,w=22,h=7,col=LIBRO_COL.nastro){
+  const x=cx-w/2,y=cy-h/2,pp=[[0,.12],[.04,0],[.09,.14],[.14,.02],[1,0],[.97,.16],[1,.34],[.96,.52],[1,.7],[.97,.88],[1,1],[.06,1],[.02,.84],[.05,.62],[0,.44]];
+  return {k:'gruppo',m:libroRuota(rot,cx,cy),figli:[{k:'tracciato',d:'M'+pp.map(([a,b])=>libroF(x+a*w)+' '+libroF(y+b*h)).join('L')+'Z',col,a:.66}]};
+}
+/* il bordo della carta strappata, da destra a sinistra (lo stesso giro di
+   numeri dell'anteprima: gli stessi denti) */
+function iDenti(x0,x1,y,amp){
+  let s='',seme=7;const n=Math.round(Math.abs(x0-x1)/3.2),caso=()=>{seme=(seme*9301+49297)%233280;return seme/233280;};
+  for(let i=1;i<=n;i++)s+=`L${libroF(x0+(x1-x0)*i/n)} ${libroF(y+(caso()-.3)*amp)}`;
+  return s;
+}
+/* una stampa: la foto col bordo bianco, storta, con lo scotch in cima (o
+   col fondo strappato) */
+function iStampa(ref,x,y,w,h,rot,{bordo=2.6,scotch=true,strappo=false,nastro=LIBRO_COL.nastro,dida=''}={}){
+  /* dida: la didascalia di chi fa il libro, scritta a mano sul bordo
+     bianco in basso, che per lei si allunga */
+  const cx=x+w/2,cy=y+h/2,b=bordo,figli=[],giu=dida?7:0;
+  figli.push(strappo
+    ?{k:'tracciato',d:`M${libroF(x-b)} ${libroF(y-b)}H${libroF(x+w+b)}V${libroF(y+h+b-3+giu)}${iDenti(x+w+b,x-b,y+h+b-3+giu,2.6)}Z`,col:COP.bianco,ombra:INT_OMBRA}
+    :{k:'tracciato',d:libroRettD(x-b,y-b,w+2*b,h+2*b+giu,0),col:COP.bianco,ombra:INT_OMBRA});
+  figli.push({k:'foto',ref,x,y,w,h});
+  if(dida)figli.push(iR('mano',cx,y+h+b+4.4,4.2,dida,COP.ink,'middle',0,w));
+  if(scotch)figli.push(iNastro(cx+(rot>0?-6:6),y-b,rot>0?-7:6,22,7,nastro));
+  return {k:'gruppo',m:libroRuota(rot,cx,cy),figli};
+}
+/* un adesivo scritto a mano: una parola vera, col contorno bianco */
+function iAdesivo(cx,cy,testo,colore,rot,s=7.2){
+  const w=Math.max([...testo].length*s*.42+7,libroMisura('mano',s*PDF_PT,testo)+6),h=s+4.4;
+  return {k:'gruppo',m:libroRuota(rot,cx,cy),figli:[
+    {k:'tracciato',d:libroRettD(cx-w/2-1.1,cy-h/2-1.1,w+2.2,h+2.2,h/2+1.1),col:COP.bianco,ombra:INT_OMBRA},
+    {k:'tracciato',d:libroRettD(cx-w/2,cy-h/2,w,h,h/2),col:colore},
+    iR('mano',cx,cy+s*.33,s,testo,COP.ink,'middle')]};
+}
+/* un foglietto con lo scotch: una cosa breve, scritta a mano */
+function iFoglietto(x,y,w,rot,testo,colNastro,{mm=6.2}={}){
+  const righe=libroRighe('mano',mm*PDF_PT,testo,w-8).slice(0,4),h=9.4+(righe.length-1)*7.4*mm/6.2+5.2;
+  return {k:'gruppo',m:libroRuota(rot,x+w/2,y+h/2),figli:[
+    {k:'tracciato',d:libroRettD(x,y,w,h,0),col:COP.bianco,ombra:INT_OMBRA},
+    ...righe.map((r,i)=>iR('mano',x+4,y+9.4+i*7.4*mm/6.2,mm,r,COP.ink)),
+    iNastro(x+w/2,y,rot>0?-5:5,18,6,colNastro)],h};
+}
+/* una foto in un tondo col bordo bianco */
+function iTondo(ref,cx,cy,r,{bordo=1.4}={}){
+  return [{k:'tracciato',d:libroCerchioD(cx,cy,r+bordo),col:COP.bianco,ombra:INT_OMBRA},{k:'foto',ref,x:cx-r,y:cy-r,w:2*r,h:2*r,forma:'cerchio'}];
+}
+/* il timbro di convalida del Biglietto: rettangolare, col doppio bordo */
+function iConvalida(cx,cy,rot,righe){
+  const a=.88,v=INT.vermiglio;
+  return {k:'gruppo',m:libroRuota(rot,cx,cy),figli:[
+    {k:'tracciato',d:libroRettD(cx-26,cy-11,52,22,1.6),tratto:{col:v,w:.9,a}},
+    {k:'tracciato',d:libroRettD(cx-24.4,cy-9.4,48.8,18.8,1),tratto:{col:v,w:.45,a}},
+    iEt(cx,cy-2,4.4,righe[0]||'',v,'middle',.22,48,a),iEt(cx,cy+3.4,2.9,righe[1]||'',v,'middle',.12,48,a),iEt(cx,cy+7.4,2.6,righe[2]||'',v,'middle',.12,48,a)]};
+}
+/* il timbro tondo del Biglietto, con la scritta in giro */
+function iTimbroTondo(cx,cy,rot,giro,centro,sotto){
+  const a=.88,v=INT.vermiglio;
+  return {k:'gruppo',m:libroRuota(rot,cx,cy),figli:[
+    {k:'tracciato',d:libroCerchioD(cx,cy,16),tratto:{col:v,w:.9,a}},{k:'tracciato',d:libroCerchioD(cx,cy,12),tratto:{col:v,w:.5,a}},
+    ...libroGiro('etichetta',2.8,cx,cy,14,180,String(giro).toLocaleUpperCase(loc()),v,{lungo:86,a}),
+    iR('titolo',cx,cy+2.6,8,centro,v,'middle',0,22,a),iEt(cx,cy+7.2,2.4,sotto,v,'middle',.14,22,a)]};
+}
+/* un tagliando del Biglietto con la foto: le tacche sui lati alla riga
+   dello strappo, sotto il numero, il posto e l'ora */
+function iTagliando(ref,x,y,w,h,rot,numero,nome,ora){
+  const yp=y+h-15,r=2.6,z=libroF;
+  const forma=`M${z(x)} ${z(y)}H${z(x+w)}V${z(yp-r)}A${r} ${r} 0 0 0 ${z(x+w)} ${z(yp+r)}V${z(y+h)}H${z(x)}V${z(yp+r)}A${r} ${r} 0 0 0 ${z(x)} ${z(yp-r)}Z`;
+  const ow=ora?libroMisura('titolo',4.6*PDF_PT,ora)+3:0;
+  return {k:'gruppo',m:libroRuota(rot,x+w/2,y+h/2),figli:[
+    {k:'tracciato',d:forma,col:COP.carta,tratto:{col:COP.ink,a:.22,w:.35},ombra:INT_OMBRA},
+    {k:'foto',ref,x:x+3,y:y+3,w:w-6,h:yp-y-6},
+    {k:'tracciato',d:`M${z(x+4)} ${z(yp)}H${z(x+w-4)}`,tratto:{col:COP.inkSoft,w:.5,trattini:[1.3,1.3]}},
+    iEt(x+5,yp+5.6,2.5,numero,COP.oroTesto,'start',.16,w-10),
+    iR('etichetta',x+5,yp+11.2,3.8,nome,COP.ink,'start',0,w-10-ow),
+    ...(ora?[iR('titolo',x+w-5,yp+11.2,4.6,ora,COP.ink,'end')]:[])]};
+}
+/* una foto come quella di un visto: dritta, col bordino bianco */
+function iFotoVisto(ref,x,y,w,h){
+  return [{k:'tracciato',d:libroRettD(x-1.6,y-1.6,w+3.2,h+3.2,0),col:COP.bianco,tratto:{col:INT.navy,a:.3,w:.35},ombra:INT_OMBRA},{k:'foto',ref,x,y,w,h}];
+}
+/* la carta dei visti: onde sottili, una rosetta e la riga minuscola in cima */
+function iTrama(W,H,k){
+  const z=libroZ,A=LIBRO_ABB,els=[{k:'rett',x:-A,y:-A,w:W+2*A,h:H+2*A,col:INT.visto}];
+  let d='';
+  for(let y=8*k;y<H-3*k;y+=3.4*k){d+=`M${z(-A)} ${z(y)}`;for(let x=-A;x<W+A;x+=10*k)d+=`q${z(2.5*k)} ${z(-1.1*k)} ${z(5*k)} 0t${z(5*k)} 0`;}
+  els.push({k:'tracciato',d,tratto:{col:INT.trama,w:.3*k}});
+  const cx=W/2,cy=H*104/200;
+  for(let a=0;a<180;a+=15)els.push({k:'gruppo',m:libroRuota(a,cx,cy),figli:[{k:'tracciato',d:`M${z(cx-46*k)} ${z(cy)}A${z(46*k)} ${z(15*k)} 0 1 0 ${z(cx+46*k)} ${z(cy)}A${z(46*k)} ${z(15*k)} 0 1 0 ${z(cx-46*k)} ${z(cy)}Z`,tratto:{col:INT.rosetta,w:.3*k}}]});
+  /* la scritta piccola della trama: un disegno di sicurezza, non una
+     scritta da leggere (deco: le prove del contrasto la lasciano stare) */
+  els.push(Object.assign(iR('etichetta',W/2,11*k,2.4*k,'VISTI · VISAS · VISADOS · GEPPGO · VISTI · VISAS · VISADOS · GEPPGO',INT.micro,'middle',.22,W-10*k),{deco:true}));
+  return els;
+}
+/* la carta con la grana, fino all'abbondanza */
+function iCarta(W,H,col){const A=LIBRO_ABB;return [{k:'rett',x:-A,y:-A,w:W+2*A,h:H+2*A,col},{k:'grana',x:-A,y:-A,w:W+2*A,h:H+2*A}];}
+/* le foto nelle scatole di un modello, nell'ordine scelto; una foto in
+   piedi che cadrebbe in una scatola sdraiata (o il contrario) si scambia
+   con la prossima che ci sta, cosi' si taglia il meno possibile */
+function iAssegna(ff,scatole,ar){
+  const out=ff.slice(0,scatole.length),verso=a=>a>=1.05?1:a<=.95?-1:0;
+  for(let i=0;i<out.length;i++){
+    const vb=verso(scatole[i].w/scatole[i].h);if(!vb||!out[i]||verso(ar(out[i]))!==-vb)continue;
+    const j=out.findIndex((x,q)=>q>i&&x&&verso(ar(x))===vb&&verso(scatole[q].w/scatole[q].h)!==vb);
+    if(j>0){const t=out[i];out[i]=out[j];out[j]=t;}
+  }
+  return out;
+}
+
+/* ----- la cartina del giorno (Mappa d'oro) -----
+   Illustrata, non in scala: le tappe nel loro verso (nord in alto), con le
+   distanze strette dove sono lontane e allargate dove si toccano, perche'
+   ogni tappa abbia il suo numero e il suo nome. */
+function libroIntPosa(punti,A,k){
+  const n=punti.length;if(!n)return [];
+  const la=punti.reduce((s,p)=>s+(+p.lat),0)/n,cs=Math.max(.2,Math.cos(la*Math.PI/180));
+  const xy=punti.map(p=>[(+p.lng)*cs,-(+p.lat)]);
+  let D=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)D=Math.max(D,Math.hypot(xy[i][0]-xy[j][0],xy[i][1]-xy[j][1]));
+  let P;
+  if(D<1e-7)P=xy.map((q,i)=>[n===1?.5:i/(n-1),n===1?.5:.5+.3*Math.sin(i*1.9+.6)]);
+  else{
+    /* le posizioni vere; le tappe vicine si allargano piu' sotto, ognuna
+       nel suo verso (una compressione delle distanze le girava: Kasuga a
+       nord del parco di Nara invece che a sud-est) */
+    const cx=xy.reduce((a,q)=>a+q[0],0)/n,cy=xy.reduce((a,q)=>a+q[1],0)/n;
+    P=xy.map(q=>[(q[0]-cx)/D,(q[1]-cy)/D]);
+  }
+  /* le tappe ancora troppo vicine si allontanano, ognuna nel suo verso:
+     prima di metterle nella scatola, perche' il bordo non le spinga fuori
+     dal loro verso */
+  const dmin=Math.min(26*k,Math.sqrt(A.w*A.h/n)*.8);
+  const misura=()=>{const x0=Math.min(...P.map(q=>q[0])),x1=Math.max(...P.map(q=>q[0])),y0=Math.min(...P.map(q=>q[1])),y1=Math.max(...P.map(q=>q[1]));
+    const dx=x1-x0,dy=y1-y0,sc=Math.min(dx>1e-9?A.w/dx:Infinity,dy>1e-9?A.h/dy:Infinity);return {x0,y0,dx,dy,sc:isFinite(sc)?sc:1};};
+  /* prima i gruppi di tappe vicine si allargano tutti insieme attorno al
+     loro centro, e la loro forma resta quella vera (spinte a coppie, con le
+     tappe quasi una sopra l'altra, giravano il gruppo); poi spinte leggere
+     per quello che resta */
+  for(let giro=0;giro<3;giro++){
+    const dn=dmin/misura().sc,pa=[...Array(n).keys()],cerca=i=>pa[i]===i?i:(pa[i]=cerca(pa[i]));
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(Math.hypot(P[j][0]-P[i][0],P[j][1]-P[i][1])<dn)pa[cerca(i)]=cerca(j);
+    const gruppi=new Map();P.forEach((q,i)=>{const r=cerca(i);if(!gruppi.has(r))gruppi.set(r,[]);gruppi.get(r).push(i);});
+    let cambiato=false;
+    gruppi.forEach(g=>{
+      if(g.length<2)return;
+      let dm=Infinity;for(let a=0;a<g.length;a++)for(let b=a+1;b<g.length;b++)dm=Math.min(dm,Math.hypot(P[g[b]][0]-P[g[a]][0],P[g[b]][1]-P[g[a]][1]));
+      if(dm>=dn*.999)return;
+      const fac=Math.min(dn/Math.max(dm,dn*1e-3),1e3),cx=g.reduce((s,i)=>s+P[i][0],0)/g.length,cy=g.reduce((s,i)=>s+P[i][1],0)/g.length;
+      g.forEach(i=>{P[i][0]=cx+(P[i][0]-cx)*fac;P[i][1]=cy+(P[i][1]-cy)*fac;});cambiato=true;
+    });
+    if(!cambiato)break;
+  }
+  for(let it=0;it<200;it++){
+    const dn=dmin/misura().sc;let mosso=false;
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+      const vx=P[j][0]-P[i][0],vy=P[j][1]-P[i][1],d=Math.hypot(vx,vy);
+      if(d>=dn*.98)continue;
+      let ux,uy;if(d<1e-9){const a=1.1+i*2.4+j*.7;ux=Math.cos(a);uy=Math.sin(a);}else{ux=vx/d;uy=vy/d;}
+      const sp=(dn-d)*.15;P[i][0]-=ux*sp;P[i][1]-=uy*sp;P[j][0]+=ux*sp;P[j][1]+=uy*sp;mosso=true;
+    }
+    if(!mosso)break;
+  }
+  /* nella scatola: la cartina e' illustrata, non in scala, e si allarga
+     anche nel verso dove le tappe sono strette (fino a due volte e mezzo),
+     perche' riempia la scatola e i nomi abbiano spazio */
+  const m=misura(),sx=Math.min(m.dx>1e-9?A.w/m.dx:m.sc,m.sc*2.4),sy=Math.min(m.dy>1e-9?A.h/m.dy:m.sc,m.sc*2.4);
+  P=P.map(q=>[A.x+(A.w-m.dx*sx)/2+(q[0]-m.x0)*sx,A.y+(A.h-m.dy*sy)/2+(q[1]-m.y0)*sy]);
+  return P;
+}
+/* le colline disegnate a curve di livello: una decorazione, come sulle
+   vecchie carte illustrate */
+function iColline(cx,cy,rr,k,col){
+  const z=libroZ;
+  return rr.map(([rx,ry])=>{rx*=k;ry*=k;return {k:'tracciato',d:`M${z(cx-rx)} ${z(cy)}Q${z(cx-rx*.9)} ${z(cy-ry)} ${z(cx)} ${z(cy-ry)}Q${z(cx+rx*1.05)} ${z(cy-ry*.9)} ${z(cx+rx)} ${z(cy+ry*.1)}Q${z(cx+rx*.8)} ${z(cy+ry)} ${z(cx)} ${z(cy+ry*.9)}Q${z(cx-rx*1.1)} ${z(cy+ry*.8)} ${z(cx-rx)} ${z(cy)}Z`,tratto:{col,w:.5*k}};});
+}
+/* la rosa dei venti: il nord */
+function iRosa(x,y,k,S){
+  return {k:'gruppo',m:[k,0,0,k,x,y],figli:[{k:'tracciato',d:libroCerchioD(0,0,6),col:COP.carta,tratto:{col:COP.ink,w:.35}},
+    {k:'tracciato',d:'M0 -5 L1.4 0 L0 5 L-1.4 0 Z',col:COP.oro,tratto:{col:COP.ink,w:.35}},iR('etichetta',0,-7.4,2.8,S('nord','N',tv('Il nord sulla rosa')),COP.ink,'middle')]};
+}
+/* La cartina in una scatola R della pagina: le colline, la ferrovia sotto il
+   treno del giorno, il percorso d'oro, la foto in un tondo attaccata alla sua
+   tappa, i numeri e i nomi con l'ora, la rosa. */
+function libroIntCartina(R,k,G,S,ctx,pag,foto){
+  const z=libroZ,els=[],dentro=[],bordo=libroRettD(R.x,R.y,R.w,R.h,3*k);
+  els.push({k:'tracciato',d:bordo,col:INT.cartina,ombra:{dx:0,dy:.8*k,s:.9*k,col:COP.ink,a:.3}});
+  [[.477,.274,[[34,18],[24,12],[13,6]]],[.33,.839,[[30,14],[18,8]]],[.932,.323,[[22,14],[12,7]]]].forEach(([fx,fy,rr])=>dentro.push(...iColline(R.x+fx*R.w,R.y+fy*R.h,rr,k,INT.colline)));
+  const tp=G.tappe.filter(x=>x.punto);
+  const A={x:R.x+22*k,y:R.y+20*k,w:R.w-42*k,h:R.h-46*k};
+  const P=libroIntPosa(tp.map(x=>x.punto),A,k);
+  /* la ferrovia: dal treno alla tappa dopo, coi traversini, e il suo nome */
+  tp.forEach((x,i)=>{
+    if(x.mezzo!=='treno'||!P[i+1])return;
+    const a=P[i],b=P[i+1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<14*k)return;
+    /* la curva si piega dall'altra parte rispetto alla normale (nx, ny) */
+    const nx=-dy/L,ny=dx/L,c1=[a[0]+dx*.29-nx*8.6*k,a[1]+dy*.29-ny*8.6*k],c2=[a[0]+dx*.64-nx*7*k,a[1]+dy*.64-ny*7*k];
+    const d=`M${z(a[0])} ${z(a[1])}C${z(c1[0])} ${z(c1[1])} ${z(c2[0])} ${z(c2[1])} ${z(b[0])} ${z(b[1])}`;
+    dentro.push({k:'tracciato',d,tratto:{col:COP.ink,w:.4*k,a:.55}},{k:'tracciato',d,tratto:{col:COP.ink,w:1.6*k,a:.4,trattini:[.35*k,2.4*k]}});
+    const parte=String(x.nota||'').split(/[,·;]/)[0].trim(),durata=x.ora&&x.fine?libroIntDurata(x.ora,x.fine):'';
+    const testo=[parte||tv('Treno'),durata].filter(Boolean).join(' · ');
+    const m=[.125*a[0]+.375*c1[0]+.375*c2[0]+.125*b[0],.125*a[1]+.375*c1[1]+.375*c2[1]+.125*b[1]];
+    let ang=Math.atan2(dy,dx)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+    const r=ang*Math.PI/180,co=Math.cos(r),si=Math.sin(r),ox=m[0]-nx*4.5*k,oy=m[1]-ny*4.5*k;
+    if(libroMisura('etichetta',2.8*k*PDF_PT,testo)<L*.7)dentro.push({k:'gruppo',m:[co,si,-si,co,ox,oy],figli:[iEt(0,0,2.8*k,testo,COP.oroTesto,'middle',.12)]});
+  });
+  if(P.length>1)dentro.push(...libroCopPercorso(P,{piega:.2,largo:1.4*k,trattini:[2.8*k,1.9*k]}));
+  /* i nomi con l'ora: il posto che non copre gli altri nomi, le tappe e
+     la foto, dentro la cartina */
+  const occupati=[],dentroR=b=>b[0]>=R.x+2*k&&b[2]<=R.x+R.w-2*k&&b[1]>=R.y+2*k&&b[3]<=R.y+R.h-2*k;
+  const tocca=(a,b)=>!(a[2]<b[0]||a[0]>b[2]||a[3]<b[1]||a[1]>b[3]);
+  P.forEach(q=>occupati.push([q[0]-3.4*k,q[1]-3.4*k,q[0]+3.4*k,q[1]+3.4*k]));
+  const rosa=[R.x+R.w-19*k,R.y+7*k,R.x+R.w-5*k,R.y+23*k];occupati.push(rosa);
+  const nomi=[];
+  tp.forEach((x,i)=>{
+    const [px,py]=P[i],wN=libroMisura('etichetta',3.1*k*PDF_PT,x.nome),wO=x.ora?libroMisura('titolo',3.4*k*PDF_PT,x.ora):0,w=Math.min(Math.max(wN,wO),70*k);
+    let meglio=null;
+    for(const [dx,dy,anc] of [[6,8.5,'start'],[6,-3.6,'start'],[-6,-4.8,'end'],[-6,8.5,'end'],[0,10,'middle'],[0,-9,'middle']]){
+      const x0=anc==='start'?px+dx*k:anc==='end'?px+dx*k-w:px-w/2,y0=py+dy*k-2.6*k,b=[x0,y0,x0+w,y0+(x.ora?7.4:3.4)*k];
+      let costo=Math.abs(dy)/20;
+      if(!dentroR(b))costo+=500;
+      occupati.forEach(o=>{if(tocca(b,o))costo+=120;});
+      if(!meglio||costo<meglio.costo)meglio={costo,dx,dy,anc,b};
+    }
+    occupati.push(meglio.b);
+    nomi.push(iR('etichetta',px+meglio.dx*k,py+meglio.dy*k,3.1*k,x.nome,COP.ink,meglio.anc,0,70*k));
+    if(x.ora)nomi.push(iR('titolo',px+meglio.dx*k,py+meglio.dy*k+4.4*k,3.4*k,x.ora,COP.oroTesto,meglio.anc));
+  });
+  /* la foto del giorno in un tondo, attaccata alla sua tappa */
+  if(foto&&P.length){
+    const qui=libroIntTappaDi(G,libroIntDida(ctx,pag,foto).ora),j=qui&&tp.includes(qui)?tp.indexOf(qui):Math.min(tp.length-1,Math.floor(tp.length/2));
+    const [px,py]=P[j],r=13*k;let meglio=null;
+    const lontano=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l)):0;return Math.hypot(x-a[0]-u*dx,y-a[1]-u*dy);};
+    for(const d of [26,30,34,40])for(let g=0;g<12;g++){
+      const ang=g*Math.PI/6+Math.PI/2,x=px+Math.cos(ang)*d*k,y=py+Math.sin(ang)*d*k,b=[x-r-1.6*k,y-r-1.6*k,x+r+1.6*k,y+r+1.6*k];
+      let costo=d/4;
+      if(!dentroR(b))costo+=600;
+      occupati.forEach(o=>{if(tocca(b,o))costo+=150;});
+      for(let i=1;i<P.length;i++)if(lontano(x,y,P[i-1],P[i])<r+3*k)costo+=90;
+      occupati.forEach(o=>{for(let q=.15;q<1;q+=.15){const lx=px+(x-px)*q,ly=py+(y-py)*q;if(lx>o[0]&&lx<o[2]&&ly>o[1]&&ly<o[3]){costo+=60;break;}}});
+      if(!meglio||costo<meglio.costo)meglio={x,y,costo};
+    }
+    dentro.push({k:'tracciato',d:`M${z(px)} ${z(py)}L${z(meglio.x)} ${z(meglio.y)}`,tratto:{col:COP.ink,w:.35*k}});
+    dentro.push({k:'gruppo',m:[k,0,0,k,meglio.x-k*meglio.x,meglio.y-k*meglio.y],figli:iTondo(foto,meglio.x,meglio.y,13,{bordo:1.2})});
+  }
+  P.forEach((q,i)=>dentro.push({k:'gruppo',m:[k,0,0,k,q[0],q[1]],figli:iNumeroOro(0,0,tp[i].n)}));
+  dentro.push(...nomi);
+  dentro.push(iRosa(R.x+R.w-12*k,R.y+16*k,k,S));
+  els.push({k:'ritaglio',d:bordo,figli:dentro});
+  els.push({k:'tracciato',d:bordo,tratto:{col:COP.ink,w:.35*k}});
+  return els;
+}
+/* «45 MIN», «2 H 10»: quanto dura un tratto, dall'ora di partenza a quella d'arrivo */
+function libroIntDurata(a,b){
+  const m=s=>{const q=/^(\d{2}):(\d{2})$/.exec(s);return q?+q[1]*60+ +q[2]:null;};
+  let d=m(b)-m(a);if(m(a)==null||m(b)==null)return '';if(d<0)d+=1440;if(!d)return '';
+  return d<60?tv('{1} min',d):d%60?tv('{1} h {2}',Math.floor(d/60),String(d%60).padStart(2,'0')):tv('{1} h',d/60);
+}
+/* La legenda delle tappe (Mappa d'oro): il numero d'oro, l'ora, il nome e
+   la nota in corsivo. Righe da y0 a y1 della pagina, nella colonna che
+   parte da cx0. */
+function libroIntLegenda(G,cx0,y0,y1,k,{passo=12.4,cresci=false,num=true,xOra=32,xNome=50}={}){
+  const out=[],n=G.tappe.length;if(!n)return out;
+  /* sul quadrato il passo dell'anteprima; dove la pagina e' piu' alta le
+     righe si allargano un po', e dove le tappe sono tante si stringono */
+  const minimo=9*k,massimo=passo*k*(cresci?1.45:1),libero=y1-4*k-y0;
+  const max=Math.max(1,Math.floor(libero/minimo)+1),quante=Math.min(n,max);
+  const sp=quante>1?Math.max(minimo,Math.min(massimo,libero/(quante-1))):massimo;
+  const righe=n>max?G.tappe.slice(0,max-1):G.tappe;
+  righe.forEach((x,i)=>{
+    const y=y0+i*sp;
+    if(num)out.push({k:'gruppo',m:[k,0,0,k,cx0+24*k,y-1.4*k],figli:iNumeroOro(0,0,x.n,2.8)});
+    if(x.ora)out.push(iR('titolo',cx0+xOra*k,y,4.6*k,x.ora,COP.ink));
+    out.push(iR('etichetta',cx0+xNome*k,y-.6*k,3.8*k,x.nome,COP.ink,'start',0,(176-xNome)*k));
+    if(x.nota)out.push(iR('corsivo',cx0+xNome*k,y+3.8*k,3.2*k,x.nota,INT.oroFrase,'start',0,(176-xNome)*k));
+  });
+  if(n>max)out.push(iR('corsivo',cx0+xNome*k,y0+(max-1)*sp,3.4*k,tp(n-max+1,'e un\'altra tappa','e altre {1} tappe'),INT.oroFrase));
+  return out;
+}
+/* ----- Mappa d'oro ----- */
+function libroIntMappaApertura(pag,ctx,W,H,G,S,foto){
+  const Z=iZona(0,0,W,H),k=Z.k,fondo=iCarta(W,H,COP.carta),els=[];
+  const occ=S('occhiello',libroIntOcchiello(G),tv('La riga in cima'));
+  const tit=S('titolo',G.cc.join(' · ')||G.citta||libroTitoloDi(ctx.t),tv('Titolo della pagina'));
+  const sot=S('sotto',libroIntSotto(ctx.t,G),tv('La riga sotto il titolo'));
+  els.push(Z.porta([iEt(14,18,3.2,occ,COP.oroTesto,'start',.2,W/k-28),libroTit(12,44,28,tit,COP.ink,'start',W/k-24),libroCor(14,55,6.2,sot,INT.oroFrase,'start',W/k-28)],0,0));
+  const R={x:12*k,y:64*k,w:W-24*k,h:H-76*k};
+  if(G.tappe.some(x=>x.punto))els.push(...libroIntCartina(R,k,G,S,ctx,pag,foto));
+  else{
+    /* senza posti sulla mappa: la foto in un tondo grande e le tappe */
+    els.push({k:'tracciato',d:libroRettD(R.x,R.y,R.w,R.h,3*k),col:INT.cartina,ombra:{dx:0,dy:.8*k,s:.9*k,col:COP.ink,a:.3}});
+    if(foto)els.push(Z.porta(iTondo(foto,100,108,32),100,108));
+    els.push(...libroIntLegenda(G,W/2-100*k,(foto?150:80)*k,R.y+R.h-6*k,k));
+    els.push({k:'tracciato',d:libroRettD(R.x,R.y,R.w,R.h,3*k),tratto:{col:COP.ink,w:.35*k}});
+  }
+  return {fondo,els};
+}
+/* la pagina di fronte: la foto in un tondo grande (due, se sono due), la
+   frase e la legenda */
+function libroIntMappaDestra(pag,ctx,W,H,G,S,ff){
+  const Z=iZona(0,0,W,H),k=Z.k,fondo=iCarta(W,H,COP.carta),els=[],cx0=W/2-100*k;
+  const frase=S('frase','',tv('Frase scritta a mano'),{lunga:true,vecchio:pag.frase||null});
+  const top=[],dd=ff.slice(0,2).map(x=>libroIntDida(ctx,pag,x).nome);
+  /* giu: la frase e l'orario scendono se sotto il tondo piccolo c'e' la
+     didascalia */
+  let giu=0;
+  if(ff[1]){
+    top.push(...libroCopPercorso([[78,58],[154,86]],{piega:-.22,largo:1.3,trattini:[2.8,1.9]}));
+    top.push(...iTondo(ff[0],78,58,38,{bordo:1.6}),...iTondo(ff[1],154,86,24,{bordo:1.4}));
+    /* le didascalie scritte da chi fa il libro, sotto i tondi */
+    if(dd[0])top.push(iR('titolo',78,102.6,4.4,dd[0],COP.ink,'middle',0,70));
+    if(dd[1]){top.push(iR('titolo',154,116.6,4.4,dd[1],COP.ink,'middle',0,60));giu=6;}
+  }else if(ff[0]){
+    top.push(...iTondo(ff[0],100,62,42,{bordo:1.6}));
+    const x=libroIntTappaDi(G,libroIntDida(ctx,pag,ff[0]).ora);
+    if(x)top.push(...iNumeroOro(134,96,x.n,3.4));
+    if(dd[0])top.push(iR('titolo',100,110.6,4.4,dd[0],COP.ink,'middle',0,120));
+  }
+  if(frase)top.push(libroCor(100,(ff.length?120:40)+giu,8,frase,INT.oroFrase,'middle',176));
+  els.push(Z.porta(top,100,0));
+  els.push(...libroIntLegenda(G,cx0,((ff.length?132:58)+giu)*k,H-14*k,k,{cresci:Z.ky>Z.k*1.05}));
+  return {fondo,els};
+}
+/* le pagine di foto: i tondi di misure diverse legati dal percorso d'oro,
+   col nome sotto e la citta' col giorno */
+const INT_TONDI={
+  1:[[100,96,56]],
+  2:[[68,84,46],[150,142,30]],
+  3:[[64,74,40],[150,62,28],[122,148,30]],
+  4:[[58,64,30],[146,50,22],[86,148,26],[160,142,23]],
+  5:[[52,60,28],[136,50,22],[96,124,26],[168,116,18],[40,164,16]],
+  6:[[46,58,24],[116,46,20],[170,74,17],[70,126,22],[140,126,19],[40,170,13]]
+};
+function libroIntMappaFoto(pag,ctx,W,H,S,ff){
+  const Z=iZona(0,0,W,H),k=Z.k,fondo=iCarta(W,H,COP.carta),els=[],n=Math.min(6,ff.length);
+  els.push(Z.porta([iEt(14,18,3.2,S('occhiello',libroIntOcchielloFoto(ctx,pag,ff),tv('La riga in cima')),COP.oroTesto,'start',.2,W/k-28)],0,0));
+  if(!n)return {fondo,els};
+  const T=INT_TONDI[n].map(([x,y,r])=>[Z.X(x),Z.Y(y),r*k]);
+  if(n>1)els.push(...libroCopPercorso(T.map(q=>[q[0],q[1]]),{piega:.2,largo:1.3*k,trattini:[2.8*k,1.9*k]}));
+  T.forEach(([x,y,r],i)=>{
+    const d=libroIntDida(ctx,pag,ff[i]),grande=n===1;
+    els.push(...iTondo(ff[i],x,y,r,{bordo:(grande?1.8:1.4)*k}));
+    const et=[d.citta,d.g?libroCopData(d.g,{day:'numeric',month:'short'}):''].filter(Boolean).join(' · ');
+    const yN=y+r+(grande?13:6.6)*k;
+    if(d.nome)els.push(iR('titolo',x,yN,(grande?7:4.4)*k,d.nome,COP.ink,'middle',0,(grande?150:60)*k));
+    if(et)els.push(iEt(x,d.nome?yN+(grande?8:4.4)*k:yN-2*k,(grande?2.8:2.6)*k,et,COP.oroTesto,'middle',.18,(grande?150:60)*k));
+  });
+  /* una foto sola: il paese in un tondo, col punto sulla citta' */
+  if(n===1){const dv=libroIntDove(ctx,pag,ff[0]);if(dv)els.push(Z.porta(dv,38,166));}
+  return {fondo,els};
+}
+/* il paese della foto in un tondo, col punto sulla sua citta' (Natural Earth) */
+function libroIntDove(ctx,pag,k0){
+  if(!libroSagome)return null;
+  const d=libroIntDida(ctx,pag,k0),G=libroGiornoDi(ctx.t||{},[d.g]),pp=G.tappe.map(x=>x.punto).filter(Boolean);
+  if(!pp.length)return null;
+  const m=libroMappa([{lat:pp.reduce((a,p)=>a+(+p.lat),0)/pp.length,lng:pp.reduce((a,p)=>a+(+p.lng),0)/pp.length}],200,200,libroSagome);
+  const I=m&&m.inserto;if(!I||!I.paesi.length)return null;
+  const sc=34/Math.max(I.lw,I.lh,1),ox=38-I.lw*sc/2,oy=166-I.lh*sc/2;
+  const d2=I.paesi.map(r=>'M'+r.map(q=>libroZ(ox+q[0]*sc)+' '+libroZ(oy+q[1]*sc)).join('L')+'Z').join('');
+  return [{k:'tracciato',d:libroCerchioD(38,166,21.2),col:COP.bianco,ombra:INT_OMBRA},
+    {k:'ritaglio',d:libroCerchioD(38,166,20),figli:[{k:'rett',x:18,y:146,w:40,h:40,col:COP.mare},{k:'tracciato',d:d2,col:COP.carta,tratto:{col:COP.ink,w:.35,giunto:'round'}},
+      {k:'tracciato',d:libroCerchioD(ox+I.punto[0]*sc,oy+I.punto[1]*sc,1.8),col:COP.oro,tratto:{col:COP.ink,w:.4}}]}];
+}
+
+/* ----- Biglietto ----- */
+/* i nomi dei mezzi sulla carta */
+const LIBRO_MEZZI_NOME={volo:'Volo',treno:'Treno',nave:'Traghetto',bus:'Bus'};
+const LIBRO_MEZZI_COL={volo:'col volo delle {1}',treno:'col treno delle {1}',nave:'col traghetto delle {1}',bus:'col bus delle {1}'};
+/* il foglietto di «La tua foto»: «treno 09:12» */
+const LIBRO_MEZZI_ORA={volo:'volo {1}',treno:'treno {1}',nave:'traghetto {1}',bus:'bus {1}'};
+/* «di 15» sotto il numero del giorno: il pezzo dopo il numero della frase
+   intera «Giorno {1} di {2}», cosi' ogni lingua lo dice con le sue parole
+   («of 15», «sur 15»). «di {1}» da sola e' gia' «il biglietto di Yuri». */
+function libroIntDiN(N){const s=tv('Giorno {1} di {2}','\u0001',N),i=s.indexOf('\u0001');return i>=0&&s.slice(i+1).trim()?s.slice(i+1).trim():String(N);}
+/* Il biglietto del giorno: da dove a dove (o dove), la partenza, l'arrivo,
+   i posti, il mezzo (o le tappe), la classe; nella matrice il numero del
+   giorno e l'ora cerchiata d'oro. Sotto, il timbro di convalida e l'orario
+   del giorno coi puntini. */
+function libroIntBigliettoApertura(pag,ctx,W,H,G,S){
+  const Z=iZona(0,0,W,H),k=Z.k,fondo=iCarta(W,H,COP.panna),els=[];
+  const et=(chiave,auto)=>S('et:'+chiave,auto,tv('Etichetta «{1}»',auto));
+  els.push(Z.porta([iEt(14,16,3.2,S('occhiello',libroIntOcchiello(G),tv('La riga in cima')),COP.oroTesto,'start',.2,W/k-28)],0,0));
+  const M=G.mezzo,conOra=G.tappe.filter(x=>x.ora),prima=conOra[0],ultima=conOra[conOra.length-1];
+  const ora=S('ora',(M&&M.ora)||(prima&&prima.ora)||'',tv('L\'ora cerchiata'));
+  const da=S('da',G.da,tv('Da dove')),a=S('a',G.cc.join(' · ')||G.citta,tv('A dove'));
+  /* senza un mezzo: la prima e l'ultima tappa («Fine» da sola e' gia' il
+     «Fatto» dei tasti) */
+  const parte=S('partenza',M?M.ora:(prima?prima.ora:''),M?tv('Partenza'):tv('Prima tappa'));
+  const arriva=S('arrivo',M?M.fine:(ultima&&ultima!==prima?ultima.ora:''),M?tv('Arrivo'):tv('Ultima tappa'));
+  const posti=S('posti',String(G.persone),tv('Posti'));
+  const mezzoEt=M?tv(LIBRO_MEZZI_NOME[M.mezzo]):tv('Tappe');
+  const mezzo=S('mezzo',M?(M.nota||M.nome):G.tappe.filter(x=>!x.mezzo).map(x=>x.nome).join(' · '),mezzoEt);
+  const campo=(x,y,nome,val)=>val?[iEt(x,y,2.8,nome,COP.inkSoft,'start',.2,32),iR('etichetta',x,y+7.4,4.6,val,COP.ink,'start',.06,32)]:[];
+  const biglietto={k:'gruppo',m:libroRuota(-1.4,100,74),figli:[
+    {k:'tracciato',d:'M17 26 H131.4 A4.6 4.6 0 0 0 140.6 26 H183 Q186 26 186 29 V119 Q186 122 183 122 H140.6 A4.6 4.6 0 0 0 131.4 122 H17 Q14 122 14 119 V29 Q14 26 17 26 Z',col:COP.carta,tratto:{col:COP.ink,a:.25,w:.35},ombra:INT_OMBRA},
+    {k:'tracciato',d:'M136 32 L136 116',tratto:{col:COP.inkSoft,w:.5,trattini:[1.4,1.4]}},
+    iEt(22,38,3,et('testa',tv('Biglietto del giorno')),COP.oroTesto,'start',.22,108),
+    ...(da?[iEt(22,50,2.9,et('da',tv('Da')),COP.inkSoft),libroTit(22,63,12,da,COP.ink,'start',40),iEt(86,50,2.9,et('a',tv('A')),COP.inkSoft),libroTit(86,63,12,a,COP.ink,'start',46),
+        {k:'tracciato',d:'M63 59 Q73 46 83 57',tratto:{col:COP.oro,w:1,trattini:[2,1.5],capo:'round'}},iMezzo(M?M.mezzo:'treno',73,49.4,.5,COP.ink)]
+      :[iEt(22,50,2.9,et('dove',tv('Dove')),COP.inkSoft),libroTit(22,63,12,a,COP.ink,'start',108)]),
+    ...campo(22,80,et('partenza',M?tv('Partenza'):tv('Prima tappa')),parte),...campo(56,80,et('arrivo',M?tv('Arrivo'):tv('Ultima tappa')),arriva),...campo(90,80,et('posti',tv('Posti')),posti),
+    ...(mezzo?[iEt(22,100,2.8,et('mezzo',mezzoEt),COP.inkSoft),iR('etichetta',22,107,4.2,mezzo,COP.ink,'start',0,108)]:[]),
+    iEt(22,116.4,2.6,S('classe',tv('Classe {1} · {2} in viaggio',G.persone>1?tv('amici'):tv('unica'),G.persone),tv('Classe e posti')),COP.oroTesto,'start',.16,108),
+    iEt(161,40,2.8,et('giorno',tv('Giorno')),COP.inkSoft,'middle',.2,40),libroTit(161,62,20,S('numero',G.n0===G.nN?String(G.n0):G.n0+'–'+G.nN,tv('Il numero del giorno')),COP.ink,'middle',44),
+    iEt(161,70.4,2.8,libroIntDiN(G.N),COP.inkSoft,'middle',.2,40),
+    ...(ora?[libroTit(161,92,7,ora,COP.ink,'middle',40),iCerchiata(161,89.6,22,11)]:[]),
+    iEt(161,108,2.8,libroCopData(G.g0,{day:'numeric',month:'short',year:'numeric'}),COP.oroTesto,'middle',.14,40)]};
+  const timbro=iConvalida(114,126,9,[et('convalidato',tv('Convalidato')),[libroCopData(G.g0,{day:'numeric',month:'short',year:'numeric'}),M&&M.ora].filter(Boolean).join(' · '),G.da||G.citta]);
+  els.push(Z.porta([biglietto,timbro],100,0));
+  /* l'orario del giorno: l'ora, i puntini, il nome (col mezzo disegnato
+     accanto, se e' quello) e la nota in corsivo a destra */
+  if(G.tappe.length){
+    const cx0=W/2-100*k,y0=148*k,y1=H-10*k,min=6.6*k,mass=8.8*k*(Z.ky>Z.k*1.05?1.8:1);
+    els.push(iEt(cx0+16*k,139*k,3*k,et('orario',tv('Orario del giorno')),COP.oroTesto,'start',.2,170*k));
+    const max=Math.max(1,Math.floor((y1-y0)/min)+1),n=Math.min(G.tappe.length,max),sp=n>1?Math.max(min,Math.min(mass,(y1-y0)/(n-1))):mass;
+    const righe=G.tappe.length>max?G.tappe.slice(0,max-1):G.tappe;
+    righe.forEach((x,i)=>{
+      const y=y0+i*sp,xN=x.mezzo?90:66,wN=libroMisura('etichetta',3.6*k*PDF_PT,x.nome);
+      if(x.ora)els.push(iR('titolo',cx0+16*k,y,4.6*k,x.ora,COP.ink));
+      els.push({k:'tracciato',d:`M${libroZ(cx0+31*k)} ${libroZ(y-1*k)}H${libroZ(cx0+(xN-2)*k)}`,tratto:{col:COP.inkSoft,w:.35*k,trattini:[.4*k,1.4*k],capo:'round'}});
+      if(x.mezzo)els.push(iMezzo(x.mezzo,cx0+78*k,y-2.2*k,.55*k,COP.ink));
+      els.push(iR('etichetta',cx0+xN*k,y,3.6*k,x.nome,COP.ink,'start',0,(186-xN)*k*.6));
+      const resto=(186-xN)*k-Math.min(wN,(186-xN)*k*.6)-4*k;
+      if(x.nota&&resto>12*k)els.push(iR('corsivo',cx0+186*k,y,3.2*k,x.nota,INT.oroFrase,'end',0,resto));
+    });
+    if(G.tappe.length>max)els.push(iR('corsivo',cx0+66*k,y0+(max-1)*sp,3.4*k,tp(G.tappe.length-max+1,'e un\'altra tappa','e altre {1} tappe'),INT.oroFrase));
+  }
+  return {fondo,els};
+}
+/* un tagliando senza foto: l'ingresso a una tappa del giorno */
+function iIngresso(x,y,rot,testa,nome,et2,val2,ora){
+  const z=libroF;
+  return {k:'gruppo',m:libroRuota(rot,x+32,y+20),figli:[
+    {k:'tracciato',d:`M${z(x)} ${z(y)}H${z(x+64)}V${z(y+16.4)}A2.6 2.6 0 0 0 ${z(x+64)} ${z(y+21.6)}V${z(y+40)}H${z(x)}V${z(y+21.6)}A2.6 2.6 0 0 0 ${z(x)} ${z(y+16.4)}Z`,col:COP.carta,tratto:{col:COP.ink,a:.22,w:.35},ombra:INT_OMBRA},
+    {k:'tracciato',d:`M${z(x+4)} ${z(y+19)}H${z(x+60)}`,tratto:{col:COP.inkSoft,w:.5,trattini:[1.3,1.3]}},
+    iEt(x+5,y+7,2.5,testa,COP.oroTesto,'start',.16,54),libroTit(x+5,y+14.4,5.4,nome,COP.ink,'start',54),
+    iEt(x+5,y+27,2.5,et2,COP.inkSoft,'start',.2,30),iR('etichetta',x+5,y+34,4.4,val2,COP.ink,'start',0,30),
+    ...(ora?[libroTit(x+59,y+34,4.6,ora,COP.ink,'end')]:[])]};
+}
+/* Il nome e l'ora sotto una foto: la didascalia, o la tappa in corso
+   quando e' stata scattata, o la citta'. */
+function libroIntFotoNome(ctx,pag,G,k0){
+  const d=libroIntDida(ctx,pag,k0),x=d.g===G.g0||G.giorni.includes(d.g)?libroIntTappaDi(G,d.ora):null;
+  return {nome:d.nome||(x&&x.nome)||d.citta,ora:(x&&x.ora)||d.ora||'',n:x?x.n:0,citta:d.citta,g:d.g};
+}
+/* la pagina di fronte: le foto come tagliandi numerati, l'ingresso a una
+   tappa, il timbro tondo del giorno e la frase */
+function libroIntBigliettoDestra(pag,ctx,W,H,G,S,ff){
+  const Z=iZona(0,0,W,H),k=Z.k,fondo=iCarta(W,H,COP.panna),els=[],n3=String(G.n0).padStart(3,'0');
+  const tag=(i,x,y,w,h,r)=>{const q=libroIntFotoNome(ctx,pag,G,ff[i]);return Z.porta(iTagliando(ff[i],x,y,w,h,r,'N° '+n3+'·'+(q.n||i+1),q.nome,q.ora),x+w/2,y+h/2);};
+  if(ff[1]){els.push(tag(0,14,16,96,82,-3),tag(1,22,106,94,80,3));}
+  else if(ff[0])els.push(tag(0,14,22,112,104,-2.5));
+  /* l'ingresso: una tappa prenotata, se c'e', se no una che le foto non
+     nominano gia' (e non il mezzo) */
+  const nominate=new Set(ff.map(x=>libroIntFotoNome(ctx,pag,G,x).nome));
+  const libera=G.tappe.filter(x=>!x.mezzo&&!nominate.has(x.nome));
+  const ing=G.tappe.find(x=>x.a&&x.a.booking&&(x.a.booking.done||x.a.booking.needed))||libera[0]||null;
+  if(ing){
+    const et=(chiave,auto)=>S('et:'+chiave,auto,tv('Etichetta «{1}»',auto));
+    els.push(Z.porta(iIngresso(122,30,3,et('ingresso',tv('Ingresso'))+' · N° '+n3+'·'+ing.n,ing.nome,et('persone',tv('Persone')),String(G.persone),ing.ora),154,50));
+  }
+  const giro=[G.citta,libroCopData(G.g0,{day:'numeric',month:'long',year:'numeric'}),tv('Convalidato')].filter(Boolean).join(' · ')+' · ';
+  els.push(Z.porta(iTimbroTondo(ff[1]?150:152,ff[1]?116:136,-12,giro,String(G.n0),tv('Giorno')),ff[1]?150:152,ff[1]?116:136));
+  const frase=S('frase','',tv('Frase scritta a mano'),{lunga:true,vecchio:pag.frase||null});
+  if(frase)els.push(Z.porta([libroCor(186,186,6,frase,INT.oroFrase,'end',ff[1]?96:176)],186,186));
+  return {fondo,els};
+}
+/* le pagine di foto: i tagliandi, coi timbri di convalida */
+const INT_TAGLIANDI={
+  1:[[26,20,148,152,-1.6]],
+  2:[[18,24,78,124,-2.4],[104,34,78,128,3]],
+  3:[[16,20,100,82,2],[92,106,92,80,-3],[22,108,62,84,-2]],
+  4:[[14,22,84,76,-2],[104,18,84,80,2.2],[16,106,82,76,1.6],[108,110,80,74,-2]],
+  5:[[12,22,60,86,-2],[80,16,56,84,2],[142,24,46,70,-1.4],[16,116,84,70,1.5],[110,112,78,74,-2]],
+  6:[[10,22,58,78,-2],[72,16,58,82,1.6],[134,24,56,76,-1],[12,110,58,78,1.6],[74,114,58,74,-1.8],[136,106,54,82,2]]
+};
+function libroIntBigliettoFoto(pag,ctx,W,H,S,ff){
+  const Z=iZona(0,0,W,H),k=Z.k,fondo=iCarta(W,H,COP.panna),els=[],n=Math.min(6,ff.length),t=ctx.t||{};
+  els.push(Z.porta([iEt(14,16,3.2,S('occhiello',libroIntOcchielloFoto(ctx,pag,ff),tv('La riga in cima')),COP.oroTesto,'start',.2,W/k-28)],0,0));
+  const G=libroGiornoDi(t,pag.giorni||[]),gg=[...new Set(ff.map(x=>libroIntDida(ctx,pag,x).g).concat(pag.giorni||[]).filter(Boolean))].sort();
+  if(n){
+    const scatole=INT_TAGLIANDI[n].map(([x,y,w,h,r])=>({x,y,w,h,r})),ar=x=>{const f=ctx.schede&&ctx.schede.get(x);return f&&f.w&&f.h?f.w/f.h:1.3;};
+    const dove=iAssegna(ff.slice(0,n),scatole.map(b=>({w:b.w,h:b.h-15})),ar);
+    scatole.forEach((b,i)=>{
+      const x0=dove[i];if(!x0)return;
+      const q=libroIntFotoNome(ctx,pag,G,x0),nG=libroNumeroGiorno(t,q.g);
+      els.push(Z.porta(iTagliando(x0,b.x,b.y,b.w,b.h,b.r,'N° '+String(nG||0).padStart(2,'0')+String(i+1).padStart(2,'0')+(q.citta?' · '+q.citta:''),q.nome,q.ora),b.x+b.w/2,b.y+b.h/2));
+    });
+  }
+  const cc=[...new Set(gg.map(g=>libroCittaDi(t,libroGiorno(t,g))).filter(Boolean))];
+  if(n===2||n===1){
+    const q0=libroIntDida(ctx,pag,ff[0]),sg=q0.g?libroIntSoggiorno(t,q0.g):null;
+    els.push(Z.porta(iConvalida(80,168,-8,[S('et:valido',tv('Valido'),tv('Etichetta «{1}»',tv('Valido'))),sg?[sg.citta,libroIntIntervallo(sg.d0,sg.d1,'short')].filter(Boolean).join(' · '):cc.slice(0,2).join(', '),tp(G.persone,'{1} passeggero','{1} passeggeri')]),80,168));
+  }
+  if(n===3){
+    const mese=libroCopData(t.start,{month:'long',year:'numeric'});
+    els.push(Z.porta(iTimbroTondo(172,40,14,[libroTitolo(t,ctx.libro),mese,'GeppGo'].filter(Boolean).join(' · ')+' · ',String((t.days||[]).length),tv('Giorni')),172,40));
+  }
+  const frase=S('frase','',tv('Frase scritta a mano'),{lunga:true,vecchio:pag.frase||null});
+  if(frase)els.push(Z.porta([libroCor(n===2?150:186,186,6,frase,INT.oroFrase,n===2?'middle':'end',n===2?84:150)],n===2?150:186,186));
+  return {fondo,els};
+}
+
+/* ----- Passaporto ----- */
+/* l'icona del timbro di una citta': dai nomi delle tappe di quel giorno */
+function libroIntIcona(t,citta,giorno){
+  const d=giorno?libroGiorno(t,giorno):null;
+  return libroIconaDi({nome:citta,nomi:((d&&d.activities)||[]).map(a=>String(a.name||''))});
+}
+/* La pagina che apre il giorno, nel blu notte della copertina: i cerchi
+   del fondo, la cornice d'oro, il giorno, la citta', e i timbri: l'uscita
+   dalla citta' di ieri, se si cambia, e l'ingresso in quella di oggi. */
+function libroIntPassaportoApertura(pag,ctx,W,H,G,S){
+  const Z=iZona(0,0,W,H),k=Z.k,A=LIBRO_ABB,t=ctx.t||{};
+  const fondo=[{k:'rett',x:-A,y:-A,w:W+2*A,h:H+2*A,col:COP.notte}];
+  let giri='';const gx=W/2,gy=H+30*k,fino=Math.hypot(Math.max(gx,W-gx)+A,gy+A);
+  for(let r=30*k;r<Math.min(320*k,fino);r+=7*k)giri+=libroCerchioD(gx,gy,r);
+  fondo.push({k:'tracciato',d:giri,tratto:{col:COP.notte2,w:.35*k}});
+  const els=[{k:'tracciato',d:libroRettD(7*k,7*k,W-14*k,H-14*k,3*k),tratto:{col:COP.pOro,w:.5*k,a:.7}}];
+  const occ=S('occhiello',G.n0===G.nN?tv('Giorno {1} di {2}',G.n0,G.N):tv('Giorni {1}–{2} di {3}',G.n0,G.nN,G.N),tv('La riga in cima'));
+  const tit=S('titolo',G.cc.join(' · ')||G.citta,tv('Titolo della pagina'));
+  /* da dove si arriva, o (se quel giorno non si viaggia) com'e' stata la
+     giornata */
+  const sot=S('sotto',[libroCopData(G.g0,{weekday:'long',day:'numeric',month:'long'}),G.da?tv('da {1}',G.da):libroUmoreDi(t,G.d0,G.giorni.length)].filter(Boolean).join(' · '),tv('La riga sotto il titolo'));
+  els.push(Z.porta([iEt(100,21,3.2,occ,COP.pOroT,'middle',.32,176),libroTit(100,56,34,tit,COP.pOro,'middle',176),libroCor(100,68,6.4,sot,COP.pOroT,'middle',176)],100,0));
+  const breve=libroCopData(G.g0,{day:'numeric',month:'short'}),timbri=[];
+  if(G.da){
+    const ieri=((t.days||[])[G.n0-2]||{}).date;
+    timbri.push(libroCopTimbro(56,152,1.15,'doppio',S('timbro:uscita:citta',G.da,tv('Il timbro d\'uscita: città')),S('timbro:uscita:data',tv('Uscita {1}',breve),tv('Il timbro d\'uscita: data')),libroIntIcona(t,G.da,ieri),-9));
+  }
+  timbri.push(libroCopTimbro(G.da?118:100,G.da?120:128,1.75,'otto',S('timbro:citta',G.citta,tv('Il timbro: città')),S('timbro:data',G.g0===G.gN?breve:libroCopIntervallo(G.g0,G.gN),tv('Il timbro: data')),libroIntIcona(t,G.citta,G.g0),7));
+  els.push(Z.porta(timbri,100,136));
+  const gente=[tp(G.persone,'{1} in viaggio','{1} in viaggio'),...(G.gente.length>6?G.gente.slice(0,5).concat('+'+fmtNum(G.gente.length-5)):G.gente)].join(' · ');
+  els.push(Z.porta([iEt(100,188,2.9,S('gente',gente,tv('Persone')),COP.pOroT,'middle',.12,180)],100,188));
+  return {fondo,els};
+}
+/* i giorni in una citta' attorno a un giorno: la citta', il primo e l'ultimo */
+function libroIntSoggiorno(t,g){
+  const dd=(t&&t.days)||[],i=dd.findIndex(d=>d.date===g);if(i<0)return null;
+  const c=libroCittaDi(t,dd[i]);let a=i,b=i;
+  while(a>0&&libroCittaDi(t,dd[a-1])===c)a--;while(b<dd.length-1&&libroCittaDi(t,dd[b+1])===c)b++;
+  return {citta:c,d0:dd[a].date,d1:dd[b].date};
+}
+/* il numero di pagina del Passaporto: «— 27 —» in mezzo */
+function libroIntNumeroPassaporto(ctx,W,H,k){return ctx.numero?iR('etichetta',W/2,H-6*k,3.2*k,'— '+ctx.numero+' —',COP.inkSoft,'middle'):null;}
+/* la pagina di fronte: il foglio del visto, con la foto, i campi e un
+   timbro, e sotto gli ingressi del giorno */
+function libroIntPassaportoDestra(pag,ctx,W,H,G,S,ff){
+  const Z=iZona(0,0,W,H),k=Z.k,t=ctx.t||{},fondo=iTrama(W,H,k),els=[];
+  const et=(chiave,auto)=>S('et:'+chiave,auto,tv('Etichetta «{1}»',auto));
+  const campo=(x,y,nome,val)=>[iEt(x,y,2.6,nome,COP.inkSoft,'start',.16,50),libroTit(x,y+6,5,val,COP.ink,'start',50)];
+  const dt=new Date(G.g0+'T12:00:00'),data=isNaN(dt)?'':[dt.getDate(),dt.getMonth()+1].map(v=>String(v).padStart(2,'0')).join('.')+'.'+dt.getFullYear();
+  const breve=libroCopData(G.g0,{day:'numeric',month:'short'});
+  const scheda=[{k:'tracciato',d:libroRettD(14,20,172,90,2),col:INT.scheda,a:.85,tratto:{col:INT.navy,w:.45}},
+    iEt(22,30,3.2,et('visto',tv('Visto d\'ingresso')),INT.navy,'start',.24,120),iEt(178,30,2.6,'N° '+String(G.n0).padStart(3,'0'),COP.inkSoft,'end',.16),
+    ...(ff[0]?iFotoVisto(ff[0],24,38,42,56):[]),
+    ...campo(76,44,et('luogo',tv('Luogo')),G.cc.join(' · ')||G.citta),...campo(130,44,et('data',tv('Data')),data),
+    ...campo(76,64,et('da',tv('Da')),G.da||'—'),...campo(130,64,et('tappe',tv('Tappe')),String(G.tappe.filter(x=>!x.mezzo).length)),
+    ...campo(76,84,et('valido',tv('Valido')),tp(G.soggiorno,'{1} giorno','{1} giorni')),...campo(130,84,et('inviaggio',tv('In viaggio')),String(G.persone)),
+    ...(ff[0]?[libroCopTimbro(52,98,.74,'tondo',G.citta,breve,libroIntIcona(t,G.citta,G.g0),12)]:[])];
+  els.push(Z.porta(scheda,100,0));
+  const cx0=W/2-100*k,y0=128*k,largo=ff[1]?112:172;
+  if(ff[1]){
+    const q=libroIntDida(ctx,pag,ff[1]);
+    els.push(Z.porta([...iFotoVisto(ff[1],132,124,52,64),libroCopTimbro(134,182,.62,'ovale',q.citta||G.citta,breve,libroIntIcona(t,q.citta||G.citta,G.g0),-8)],158,156));
+  }
+  if(G.tappe.length){
+    els.push(iEt(cx0+16*k,120*k,3*k,et('ingressi',tv('Ingressi del giorno')),INT.navy,'start',.22,largo*k));
+    const y1=H-14*k,min=8.6*k,mass=12*k*(Z.ky>Z.k*1.05?1.35:1),max=Math.max(1,Math.floor((y1-y0)/min)+1),n=Math.min(G.tappe.length,max);
+    const sp=n>1?Math.max(min,Math.min(mass,(y1-y0)/(n-1))):mass,righe=G.tappe.length>max?G.tappe.slice(0,max-1):G.tappe;
+    righe.forEach((x,i)=>{
+      const y=y0+i*sp;
+      if(x.ora)els.push(iR('titolo',cx0+16*k,y,4.4*k,x.ora,INT.navy));
+      els.push(iR('etichetta',cx0+34*k,y,3.6*k,x.nome,COP.ink,'start',0,(largo-20)*k));
+      if(x.nota&&sp>=10*k)els.push(iR('corsivo',cx0+34*k,y+4.4*k,3*k,x.nota,INT.oroFrase,'start',0,(largo-20)*k));
+      els.push({k:'tracciato',d:`M${libroZ(cx0+14*k)} ${libroZ(y+(sp>=10*k?6.6:2.4)*k)}H${libroZ(cx0+(14+largo)*k)}`,tratto:{col:INT.navy,w:.35*k,a:.18}});
+    });
+    if(G.tappe.length>max)els.push(iR('corsivo',cx0+34*k,y0+(max-1)*sp,3.4*k,tp(G.tappe.length-max+1,'e un\'altra tappa','e altre {1} tappe'),INT.oroFrase));
+  }
+  return {fondo,els};
+}
+/* le pagine di foto: i fogli dei visti, le foto dritte col nome sotto e un
+   timbro dorato per citta' e giorno */
+const INT_VISTI={
+  1:{f:[[40,26,120,140]],t:[[150,158,'tondo',1,10]],x:null},
+  2:{f:[[22,24,64,86],[108,40,66,96]],t:[[84,104,'tondo',.9,10],[170,48,'ovale',.85,-8]],x:[52,166,'rett',.95,4]},
+  3:{f:[[14,22,88,58],[100,100,84,62],[28,108,52,66]],t:[[102,76,'doppio',.8,-10],[106,104,'otto',.85,8],null],x:[154,36,'tagli',.9,6]},
+  4:{f:[[16,24,76,56],[108,22,76,56],[16,110,76,56],[108,108,76,56]],t:[[90,74,'tondo',.78,8],null,null,[110,112,'ovale',.75,-6]],x:null},
+  5:{f:[[14,24,56,74],[82,26,56,74],[150,24,38,52],[18,118,76,52],[110,114,76,54]],t:[[66,94,'tondo',.72,8],null,[176,74,'otto',.62,-6],null,[112,116,'ovale',.7,6]],x:null},
+  6:{f:[[14,24,52,52],[76,24,52,52],[138,24,50,52],[14,104,52,52],[76,104,52,52],[138,104,50,52]],t:[[62,72,'tondo',.66,8],null,null,null,[124,150,'ovale',.62,-6],null],x:null}
+};
+function libroIntPassaportoFoto(pag,ctx,W,H,S,ff){
+  const Z=iZona(0,0,W,H),k=Z.k,t=ctx.t||{},fondo=iTrama(W,H,k),els=[],n=Math.min(6,ff.length);
+  if(!n)return {fondo,els};
+  const D=INT_VISTI[n],ar=x=>{const f=ctx.schede&&ctx.schede.get(x);return f&&f.w&&f.h?f.w/f.h:1.3;};
+  const dove=iAssegna(ff.slice(0,n),D.f.map(([x,y,w,h])=>({w,h})),ar);
+  D.f.forEach(([x,y,w,h],i)=>{
+    const x0=dove[i];if(!x0)return;
+    const q=libroIntDida(ctx,pag,x0),breve=q.g?libroCopData(q.g,{day:'numeric',month:'short'}):'';
+    const pezzi=[...iFotoVisto(x0,x,y,w,h)];
+    const yD=y+h+(n>=6?7:10);
+    if(q.nome)pezzi.push(libroTit(x,yD,n>=5?3.8:4.4,q.nome,COP.ink,'start',w+10));
+    pezzi.push(iEt(x,q.nome?yD+4.6:yD-2,2.6,[q.citta,breve].filter(Boolean).join(' · '),COP.inkSoft,'start',.16,w+10));
+    const T=D.t[i];
+    if(T&&q.citta)pezzi.push(libroCopTimbro(T[0],T[1],T[3],T[2],q.citta,breve,libroIntIcona(t,q.citta,q.g),T[4]));
+    els.push(Z.porta(pezzi,x+w/2,y+h/2));
+  });
+  if(D.x){
+    /* il timbro della pagina: con due foto il soggiorno nella prima citta'
+       («Kyoto 13–20 ago»), con tre l'ultima citta' col suo giorno */
+    const q=libroIntDida(ctx,pag,n===2?dove[0]:dove[n-1]),sg=q.g?libroIntSoggiorno(t,q.g):null;
+    if(sg&&sg.citta)els.push(Z.porta(libroCopTimbro(D.x[0],D.x[1],D.x[3],D.x[2],sg.citta,n===2?libroCopIntervallo(sg.d0,sg.d1):libroCopData(q.g,{day:'numeric',month:'short'}),libroIntIcona(t,sg.citta,q.g),D.x[4]),D.x[0],D.x[1]));
+  }
+  return {fondo,els};
+}
+
+/* ----- Manifesto ----- */
+/* i colori del Manifesto: la coppia della copertina (il nome e la sagoma) */
+function libroIntCoppia(ctx){
+  const l=ctx&&ctx.libro,cop=l&&(l.pagine||[]).find(p=>p.tipo==='copertina');
+  if(!cop)return LIBRO_COPPIA_BASE;
+  return libroCoppiaDi(cop,libroSagomaDi(ctx,cop,libroTitolo(ctx.t,l)));
+}
+/* la sagoma della citta' di un giorno (Parigi, Roma, Londra…), se c'e' */
+function libroIntSagomaCitta(G){
+  const D=libroSagomeM;if(!D)return null;
+  const pp=G.tappe.map(x=>x.punto).filter(Boolean);if(!pp.length)return null;
+  const lat=pp.reduce((a,p)=>a+(+p.lat),0)/pp.length,lng=pp.reduce((a,p)=>a+(+p.lng),0)/pp.length;
+  return D.sagome.filter(x=>x.tipo==='citta'&&calcDist(lat,lng,x.lat,x.lng)<=30000).sort((a,b)=>calcDist(lat,lng,a.lat,a.lng)-calcDist(lat,lng,b.lat,b.lng))[0]||null;
+}
+/* un nome a tutta larghezza: la misura che riempie la riga (al massimo mx
+   mm), e lo spazio fra le lettere che la completa */
+function iNomeGrande(nome,x,y0,lungo,mx,col){
+  const s=String(nome||'').replace(/\s+/g,' ').trim(),un=libroMisura('titolo',PDF_PT,s)||1,misura=Math.max(14,Math.min(mx,lungo/un));
+  /* un nome corto su una pagina larga non si sparpaglia: le lettere si
+     allargano al massimo di un decimo */
+  return {misura,el:libroRiga('titolo',misura,x,y0+misura,s,col,{lungo:Math.min(lungo,un*misura*1.1)})};
+}
+/* La pagina che apre il giorno: il colore pieno della sagoma della
+   copertina, il nome della citta' enorme, e sotto la sagoma della citta'
+   (se c'e') o il percorso del giorno con le tappe e le ore. */
+function libroIntManifestoApertura(pag,ctx,W,H,G,S){
+  const k=Math.min(W,H)/200,A=LIBRO_ABB,cp=libroIntCoppia(ctx),D=W/k,Hd=H/k;
+  const fondo=[{k:'rett',x:-A,y:-A,w:W+2*A,h:H+2*A,col:cp.sagoma}],fig=[];
+  const occ=S('occhiello',[G.n0===G.nN?tv('Giorno {1}',G.n0):tv('Giorni {1}–{2}',G.n0,G.nN),G.g0===G.gN?libroCopData(G.g0,{weekday:'long',day:'numeric',month:'long'}):libroIntIntervallo(G.g0,G.gN,'long')].filter(Boolean).join(' · '),tv('La riga in cima'));
+  fig.push(iEt(10,17,3,occ,COP.oroChiaro,'start',.24,D-20));
+  const N=iNomeGrande(S('titolo',G.cc.join(' · ')||G.citta,tv('Titolo della pagina')),8,8,D-16,78,COP.panna);
+  fig.push(N.el);
+  const sotto=8+N.misura+14,fondoY=Hd-24,sg=libroIntSagomaCitta(G);
+  if(sg){
+    /* la sagoma della citta': dal suo riquadro (base a 180, larga 200) allo
+       spazio sotto il nome, coi colori rovesciati sul fondo pieno */
+    const kk=Math.max(.3,Math.min((D-20)/200,(fondoY-sotto)/Math.max(1,180-sg.alto))),col={s:COP.panna,f:cp.sagoma,n:cp.nome,o:COP.oro};
+    fig.push({k:'gruppo',m:[kk,0,0,kk,D/2-100*kk,fondoY-180*kk],figli:sg.forme.map(f=>({k:'tracciato',d:f.d,col:f.c==='-'?undefined:(col[f.c]||COP.panna),...(f.t?{tratto:{col:col[f.t.c]||cp.sagoma,w:f.t.w,giunto:'round'}}:{})}))});
+  }else{
+    /* il percorso del giorno come nell'anteprima: le tappe in ordine d'ora
+       da sinistra a destra, piu' in alto quelle piu' a nord (e a zig zag,
+       perche' la linea non sia piatta); anche quelle senza posto */
+    const tp=G.tappe,R={x:30,y:sotto+4,w:D-58,h:Math.max(20,fondoY-sotto-18)},nn=tp.length;
+    const lat=tp.map(x=>x.punto?+x.punto.lat:null),ll=lat.filter(v=>v!=null),l0=Math.min(...ll),l1=Math.max(...ll);
+    const P=tp.map((x,i)=>{const zz=i%2?.25:.75,geo=lat[i]!=null&&l1-l0>1e-6?(l1-lat[i])/(l1-l0):zz;return [R.x+(nn===1?R.w/2:R.w*i/(nn-1)),R.y+R.h*(.6*geo+.4*zz)];});
+    if(P.length>1)fig.push(...libroCopPercorso(P,{piega:.22,largo:1.8,ombra:false,trattini:[3.4,2.4],colore:COP.oro}));
+    P.forEach(q=>fig.push({k:'tracciato',d:libroCerchioD(q[0],q[1],2.6),col:COP.oro,tratto:{col:COP.panna,w:.5}}));
+    const occupati=P.map(q=>[q[0]-3.4,q[1]-3.4,q[0]+3.4,q[1]+3.4]),tocca=(a,b)=>!(a[2]<b[0]||a[0]>b[2]||a[3]<b[1]||a[1]>b[3]);
+    /* i punti della linea del percorso, per non scriverci sopra */
+    const sullaLinea=[];for(let i=1;i<P.length;i++)for(let q=0;q<=1;q+=.1)sullaLinea.push([P[i-1][0]+(P[i][0]-P[i-1][0])*q,P[i-1][1]+(P[i][1]-P[i-1][1])*q]);
+    tp.forEach((x,i)=>{
+      const [px,py]=P[i],w=Math.min(60,Math.max(libroMisura('titolo',4.6*PDF_PT,x.nome),x.ora?libroMisura('etichetta',2.6*PDF_PT,x.ora)+2:0));
+      let meglio=null;
+      for(const [dx,dy,anc] of [[-8,13,'start'],[4,-6,'start'],[-4,12,'end'],[4,12,'start'],[-4,-6,'end'],[0,12,'end']]){
+        const x0=anc==='start'?px+dx:px+dx-w,b=[x0,py+dy-4.4,x0+w,py+dy+(x.ora?5.6:1)];
+        let costo=Math.abs(dy)/30;
+        if(b[0]<6||b[2]>D-6||b[1]<sotto-6||b[3]>Hd-14)costo+=500;
+        occupati.forEach(o=>{if(tocca(b,o))costo+=120;});
+        sullaLinea.forEach(q=>{if(q[0]>b[0]-1&&q[0]<b[2]+1&&q[1]>b[1]-1&&q[1]<b[3]+1)costo+=15;});
+        if(!meglio||costo<meglio.costo)meglio={costo,dx,dy,anc,b};
+      }
+      occupati.push(meglio.b);
+      fig.push(iR('titolo',px+meglio.dx,py+meglio.dy,4.6,x.nome,COP.panna,meglio.anc,0,60));
+      if(x.ora)fig.push(iEt(px+meglio.dx,py+meglio.dy+4.8,2.6,x.ora,COP.oroChiaro,meglio.anc,.16));
+    });
+  }
+  const frase=S('frase','',tv('Frase scritta a mano'),{lunga:true});
+  if(frase)fig.push(libroCor(10,Hd-10,5.2,frase,COP.oroChiaro,'start',D-20));
+  return {fondo,els:[{k:'gruppo',m:[k,0,0,k,0,0],figli:fig}]};
+}
+/* «Da Kyoto a Nara · col treno delle 09:12» */
+function libroIntDaA(G){
+  const pz=[G.da?tv('da {1} a {2}',G.da,G.citta):(G.cc.join(' · ')||G.citta)];
+  if(G.mezzo&&G.mezzo.ora&&LIBRO_MEZZI_COL[G.mezzo.mezzo])pz.push(tv(LIBRO_MEZZI_COL[G.mezzo.mezzo],G.mezzo.ora));
+  return pz.filter(Boolean).join(' · ');
+}
+/* la pagina di fronte: una foto sola, grande (o due), la riga da dove a
+   dove, e il numero del giorno enorme nel colore del nome */
+function libroIntManifestoDestra(pag,ctx,W,H,G,S,ff){
+  const k=Math.min(W,H)/200,A=LIBRO_ABB,cp=libroIntCoppia(ctx),fondo=[{k:'rett',x:-A,y:-A,w:W+2*A,h:H+2*A,col:COP.panna}],els=[];
+  const fh=H-80*k,fw=W-28*k;
+  if(ff[1]){const w=(fw-6*k)/2;els.push({k:'foto',ref:ff[0],x:14*k,y:14*k,w,h:fh},{k:'foto',ref:ff[1],x:14*k+w+6*k,y:14*k,w,h:fh});}
+  else if(ff[0])els.push({k:'foto',ref:ff[0],x:14*k,y:14*k,w:fw,h:fh});
+  const riga=S('didascalia',libroIntDaA(G),tv('La riga sotto la foto'));
+  /* le didascalie di chi fa il libro, sotto le loro foto; la riga scende */
+  const dd=ff.slice(0,2).map(x=>libroIntDida(ctx,pag,x).nome),wf=ff[1]?(fw-6*k)/2:fw;
+  dd.forEach((d,i)=>{if(d)els.push(iR('titolo',14*k+i*(wf+6*k),14*k+fh+8*k,4.6*k,d,COP.ink,'start',0,wf));});
+  const giu=dd.some(Boolean)?8:0;
+  els.push(iEt(14*k,(ff.length?14+12+giu:40)*k+(ff.length?fh:0),2.8*k,riga,COP.inkSoft,'start',.16,fw));
+  els.push(iR('titolo',W-14*k,H-10*k,46*k,S('numero',G.n0===G.nN?String(G.n0):G.n0+'–'+G.nN,tv('Il numero del giorno')),cp.nome,'end'));
+  return {fondo,els,numero:ctx.numero?iR('testo',14*k,H-10*k,3.2*k,String(ctx.numero),COP.inkSoft):null};
+}
+/* Le pagine di foto: a sinistra la carta con una foto sola e molto spazio
+   intorno; a destra il colore pieno del nome col nome della citta' enorme.
+   Con piu' foto, una griglia pulita. */
+function libroIntManifestoFoto(pag,ctx,W,H,S,ff){
+  const k=Math.min(W,H)/200,A=LIBRO_ABB,cp=libroIntCoppia(ctx),D=W/k,Hd=H/k,n=Math.min(6,ff.length),t=ctx.t||{};
+  const pieno=!!(ctx.numero&&ctx.numero%2===1&&n&&n<=2),fondoCol=pieno?cp.nome:COP.panna,testo=pieno?COP.panna:COP.inkSoft;
+  const fondo=[{k:'rett',x:-A,y:-A,w:W+2*A,h:H+2*A,col:fondoCol}],fig=[];
+  const ar=x=>{const f=ctx.schede&&ctx.schede.get(x);return f&&f.w&&f.h?f.w/f.h:1.3;};
+  const et=q=>[q.nome,q.citta,q.g?libroCopData(q.g,{day:'numeric',month:'long'}):''].filter(Boolean).join(' · ');
+  if(!n)return {fondo,els:[]};
+  if(pieno){
+    const q0=libroIntDida(ctx,pag,ff[0]),N=iNomeGrande(S('titolo',q0.citta||libroTitoloDi(t),tv('Titolo della pagina')),8,6,D-16,60,COP.panna);
+    fig.push(N.el);
+    const y0=6+N.misura+18,h=Hd-y0-22;
+    if(n===1){const a=Math.max(.75,Math.min(1.5,ar(ff[0]))),hh=Math.min(h,(D-80)/a),ww=hh*a;fig.push({k:'foto',ref:ff[0],x:D/2-ww/2,y:y0,w:ww,h:hh});fig.push(iEt(D/2-ww/2,y0+hh+8,2.8,[q0.nome,q0.g?libroCopData(q0.g,{day:'numeric',month:'long'}):''].filter(Boolean).join(' · '),COP.panna,'start',.16,D-28));}
+    else{const ww=(D-36-6)/2;ff.slice(0,2).forEach((x,i)=>{const q=libroIntDida(ctx,pag,x);fig.push({k:'foto',ref:x,x:18+i*(ww+6),y:y0,w:ww,h},iEt(18+i*(ww+6),y0+h+8,2.6,[q.nome,q.g?libroCopData(q.g,{day:'numeric',month:'short'}):''].filter(Boolean).join(' · '),COP.panna,'start',.16,ww));});}
+  }else if(n===1){
+    const q=libroIntDida(ctx,pag,ff[0]),a=Math.max(.66,Math.min(1.6,ar(ff[0])));
+    let w=108,h=144;if(a>=1){w=Math.min(D-40,150);h=w/a;}else{h=Math.min(Hd-56,144*(Hd/200));w=h*a;}
+    const x=D/2-w/2,y=20;
+    fig.push({k:'foto',ref:ff[0],x,y,w,h});
+    if(q.nome)fig.push(libroCor(x,y+h+14,5.4,q.nome,cp.nome,'start',D-x-14));
+    fig.push(iEt(x,y+h+(q.nome?21.4:14),2.8,[q.citta,q.g?libroCopData(q.g,{day:'numeric',month:'long'}):''].filter(Boolean).join(' · '),COP.inkSoft,'start',.16,D-x-14));
+  }else{
+    /* la griglia: due colonne (tre sulle pagine larghe), le foto dritte,
+       il nome sotto */
+    const cols=n<=2?n:(D>Hd*1.2?3:2),rows=Math.ceil(n/cols),gx=8,gy=16,x0=14,y0=20,cw=(D-2*x0-gx*(cols-1))/cols,ch=(Hd-y0-24-gy*(rows-1))/rows-8;
+    ff.slice(0,n).forEach((x,i)=>{
+      const c=i%cols,r=Math.floor(i/cols),q=libroIntDida(ctx,pag,x),X=x0+c*(cw+gx),Y=y0+r*(ch+8+gy);
+      fig.push({k:'foto',ref:x,x:X,y:Y,w:cw,h:ch},iEt(X,Y+ch+6,2.6,et(q),COP.inkSoft,'start',.16,cw));
+    });
+  }
+  const sx=!(ctx.numero%2);
+  return {fondo,els:[{k:'gruppo',m:[k,0,0,k,0,0],figli:fig}],numero:ctx.numero?iR('testo',sx?14*k:W-14*k,H-7*k,3.2*k,String(ctx.numero),testo,sx?'start':'end'):null};
+}
+
+/* ----- La tua foto ----- */
+/* I colori d'accento: quelli presi dalla foto di copertina (libroVeloCalcola
+   li cerca insieme al velo), se no quelli dell'anteprima (il rosso della
+   pagoda e il cielo sopra il Fuji). */
+function libroIntAccenti(ctx){
+  const l=ctx&&ctx.libro,cop=l&&(l.pagine||[]).find(p=>p.tipo==='copertina'),a=(cop&&cop.accenti)||{};
+  return {cielo:a.freddo||INT.cielo,cieloChiaro:a.freddoChiaro||INT.cieloChiaro,rosso:a.caldo||INT.rosso,rossoChiaro:a.caldoChiaro||INT.rossoChiaro};
+}
+function libroMischia(a,b,q){
+  const A=parseInt(String(a).slice(1),16),B=parseInt(String(b).slice(1),16),m=s=>Math.round(((A>>s)&255)*(1-q)+((B>>s)&255)*q);
+  return '#'+[16,8,0].map(s=>m(s).toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+/* il cielo del giorno: dal tempo che ha fatto (il codice del meteo tenuto
+   per quel giorno); senza meteo, il cielo della copertina */
+function libroIntCielo(t,G,acc){
+  const w=G.d0&&((t&&t.weather)||{})[G.d0.date],c=w&&w.code!=null&&isFinite(+w.code)?+w.code:null;
+  const alto=c==null?acc.cielo:c===0?'#7FA6CE':c<=3?'#93AEC8':c<=49?'#AEB8BD':c<=67?'#7D8C9B':c<=77?'#B7C6D6':c<=82?'#7D8C9B':'#6E7E90';
+  return {alto,mezzo:alto==='#7FA6CE'?'#BFD3E2':libroMischia(alto,'#FFFFFF',.5),sole:c==null||c<=3};
+}
+/* la striscia di cielo in cima: dal colore del giorno alla carta */
+function iCieloStriscia(W,h,cielo){
+  const A=LIBRO_ABB;
+  return [{k:'rett',x:-A,y:-A,w:W+2*A,h:A,col:cielo.alto},{k:'sfuma',x:-A,y:0,w:W+2*A,h,col:cielo.alto,fermate:[[0,1,cielo.alto],[.45,1,cielo.mezzo],[.8,1,'#F0E4C8'],[1,1,COP.carta]]}];
+}
+/* La pagina che apre il giorno: il cielo del giorno, il nome della citta'
+   con la riga in corsivo accanto, la foto stampata con la carta strappata,
+   un foglietto con lo scotch e un adesivo. */
+function libroIntFotoApertura(pag,ctx,W,H,G,S,foto){
+  const Z=iZona(0,0,W,H),k=Z.k,acc=libroIntAccenti(ctx),cielo=libroIntCielo(ctx.t,G,acc);
+  const fondo=[...iCarta(W,H,COP.carta),...iCieloStriscia(W,64*k,cielo)],els=[];
+  const occ=S('occhiello',libroIntOcchiello(G),tv('La riga in cima'));
+  const tit=S('titolo',G.cc.join(' · ')||G.citta,tv('Titolo della pagina'));
+  const sot=S('sotto',libroIntSotto(ctx.t,G),tv('La riga sotto il titolo'));
+  const T=libroTit(14,52,32,tit,COP.ink,'start',W/k*.62),testa=[iEt(16,20,3.2,occ,COP.oroTesto,'start',.2,W/k-32),T];
+  /* la riga accanto al nome, su due righe; se non ci sta, sotto */
+  const xs=14+(T.w||0)+8,ws=W/k-14-xs;
+  if(sot){
+    if(ws>=40){libroRighe('corsivo',6.6*PDF_PT,sot,ws).slice(0,2).forEach((r,i)=>testa.push(iR('corsivo',xs,42+i*8,6.6,r,INT.oroFrase,'start',0,ws)));}
+    else testa.push(libroCor(16,62,6.2,sot,INT.oroFrase,'start',W/k-32));
+  }
+  els.push(Z.porta(testa,0,0));
+  if(foto)els.push(Z.porta(iStampa(foto,18,74,118,82,-2,{scotch:false,strappo:true,bordo:3}),77,115));
+  const M=G.mezzo,nota=S('nota',M&&M.ora?[tv(LIBRO_MEZZI_ORA[M.mezzo],M.ora),M.nota].filter(Boolean).join('\n'):'',tv('Foglietto'),{lunga:true,vecchio:pag.nota||null});
+  if(nota)els.push(Z.porta(iFoglietto(26,164,66,2.4,nota,acc.cieloChiaro),59,175));
+  const ades=S('adesivo',G.n0===1?tv('primo giorno!'):G.nN===G.N&&G.N>1?tv('ultimo giorno!'):'',tv('Adesivo'));
+  if(ades)els.push(Z.porta(iAdesivo(foto?120:150,172,ades,acc.rossoChiaro,-5,6.6),foto?120:150,172));
+  return {fondo,els};
+}
+/* la pagina di fronte: il sole del giorno, la foto stampata in piccolo, e il
+   biglietto «Il giorno» con le ore, i punti d'oro, le tappe e le note */
+function libroIntFotoDestra(pag,ctx,W,H,G,S,ff){
+  const Z=iZona(0,0,W,H),k=Z.k,acc=libroIntAccenti(ctx),cielo=libroIntCielo(ctx.t,G,acc);
+  const fondo=[...iCarta(W,H,COP.carta),...iCieloStriscia(W,64*k,cielo)],els=[],alto=[];
+  if(cielo.sole)alto.push({k:'tracciato',d:libroCerchioD(100,22,9),col:INT.sole,a:.9});
+  alto.push({k:'tracciato',d:'M36 40 C56 34 80 36 96 30 C108 26 118 28 130 25',tratto:{col:'#FFFFFF',a:.6,w:2.2,capo:'round'}});
+  const dd=ff.map(x=>libroIntDida(ctx,pag,x).nome);
+  if(ff[0])alto.push(iStampa(ff[0],136,12,42,56,5,{dida:dd[0]}));
+  if(ff[1])alto.push(iStampa(ff[1],16,12,58,42,-3,{dida:dd[1]}));
+  const ades=S('adesivo','',tv('Adesivo'));
+  els.push(Z.porta(alto,100,0));
+  /* il biglietto del giorno: alto quanto le sue righe, al massimo fin
+     dove la pagina lascia */
+  const n=G.tappe.length,y0=76*k,fino=H-22*k,passo=15.4*k*(Z.ky>Z.k*1.05?1.3:1);
+  const y1=Math.min(fino,Math.max(y0+102*k,y0+40*k+Math.max(0,n-1)*passo)),ch=y1-y0,x0=W/2-78*k,cw=162*k;
+  const scheda=[{k:'tracciato',d:libroRettD(x0,y0,cw,ch,3*k),col:COP.bianco,tratto:{col:COP.ink,a:.22,w:.35*k},ombra:{dx:0,dy:.8*k,s:.9*k,col:COP.ink,a:.3}},
+    {k:'tracciato',d:`M${libroZ(x0+30*k)} ${libroZ(y0+6*k)}V${libroZ(y1-6*k)}`,tratto:{col:COP.inkSoft,w:.5*k,trattini:[1.4*k,1.4*k]}},
+    iEt(x0+8*k,y0+9*k,3*k,S('et:giorno',tv('Il giorno'),tv('Etichetta «{1}»',tv('Il giorno'))),COP.oroTesto,'start',.2,20*k)];
+  if(n){
+    const r0=y0+24*k,rN=y1-16*k,min=9*k,mass=15.4*k*(Z.ky>Z.k*1.05?1.3:1),max=Math.max(1,Math.floor((rN-r0)/min)+1),q=Math.min(n,max);
+    const sp=q>1?Math.max(min,Math.min(mass,(rN-r0)/(q-1))):mass,righe=n>max?G.tappe.slice(0,max-1):G.tappe;
+    scheda.push({k:'tracciato',d:`M${libroZ(x0+34*k)} ${libroZ(r0-2*k)}V${libroZ(r0+(righe.length-1)*sp)}`,tratto:{col:COP.oro,w:.9*k,trattini:[2*k,1.6*k]}});
+    righe.forEach((x,i)=>{
+      const y=r0+i*sp;
+      if(x.ora)scheda.push(iR('titolo',x0+24*k,y,6*k,x.ora,COP.ink,'end'));
+      scheda.push({k:'tracciato',d:libroCerchioD(x0+34*k,y-2*k,1.6*k),col:COP.oro,tratto:{col:COP.ink,w:.35*k}});
+      scheda.push(iR('etichetta',x0+42*k,y-.4*k,4.4*k,x.nome,COP.ink,'start',0,cw-50*k));
+      if(x.nota&&sp>=12*k)scheda.push(iR('corsivo',x0+42*k,y+5*k,3.5*k,x.nota,INT.oroFrase,'start',0,cw-50*k));
+      if(!i&&x.ora)scheda.push({k:'gruppo',m:[k,0,0,k,x0+15.6*k,y-1.8*k],figli:[iCerchiata(0,0,21,10)]});
+    });
+    if(n>max)scheda.push(iR('corsivo',x0+42*k,r0+(max-1)*sp,3.4*k,tp(n-max+1,'e un\'altra tappa','e altre {1} tappe'),INT.oroFrase));
+  }
+  els.push({k:'gruppo',m:libroRuota(-1.2,W/2,(y0+y1)/2),figli:scheda});
+  if(ades)els.push({k:'gruppo',m:[k,0,0,k,W/2-100*k,0],figli:[iAdesivo(100,72,ades,acc.cieloChiaro,4,6)]});
+  return {fondo,els};
+}
+/* le pagine di foto: le stampe con lo scotch e la carta strappata, un
+   foglietto e un adesivo, sotto una striscia del cielo */
+const INT_STAMPE={
+  1:[[30,32,140,104,-2]],
+  2:[[20,30,70,96,-3],[106,42,66,100,4]],
+  3:[[16,28,98,66,-2],[126,22,56,74,5],[36,112,112,72,1.6,1]],
+  4:[[16,30,78,58,-2.5],[106,26,76,60,3],[20,108,76,58,2],[104,106,80,62,-2,1]],
+  5:[[14,28,58,78,-3],[82,32,52,70,3],[142,24,46,62,-2],[18,122,80,56,2],[110,116,76,60,-1.5,1]],
+  6:[[12,28,56,70,-3],[74,24,56,72,2.5],[136,30,52,66,-2],[14,114,56,66,2],[76,118,56,62,-1.5],[138,112,50,68,3]]
+};
+function libroIntFotoFoto(pag,ctx,W,H,S,ff){
+  const Z=iZona(0,0,W,H),k=Z.k,A=LIBRO_ABB,acc=libroIntAccenti(ctx),n=Math.min(6,ff.length);
+  const fondo=[...iCarta(W,H,COP.carta),{k:'sfuma',x:-A,y:-A,w:W+2*A,h:34*k+A,col:acc.cielo,fermate:[[0,.55],[1,0]]}],els=[];
+  els.push(Z.porta([iEt(16,16,3.2,S('occhiello',libroIntOcchielloFoto(ctx,pag,ff),tv('La riga in cima')),COP.oroTesto,'start',.2,W/k-32)],0,0));
+  if(n){
+    const ar=x=>{const f=ctx.schede&&ctx.schede.get(x);return f&&f.w&&f.h?f.w/f.h:1.3;};
+    const scatole=INT_STAMPE[n].map(([x,y,w,h,r,s])=>({x,y,w,h,r,s}));
+    const dove=iAssegna(ff.slice(0,n),scatole,ar);
+    scatole.forEach((b,i)=>{if(dove[i]){const dida=libroIntDida(ctx,pag,dove[i]).nome;els.push(Z.porta(iStampa(dove[i],b.x,b.y,b.w,b.h,b.r,b.s?{scotch:false,strappo:true,bordo:3,dida}:{dida}),b.x+b.w/2,b.y+b.h/2));}});
+  }
+  const nota=S('nota','',tv('Foglietto'),{lunga:true,vecchio:pag.nota||null}),ades=S('adesivo','',tv('Adesivo'));
+  if(nota&&n<=2)els.push(Z.porta(iFoglietto(28,n===1?150:146,78,-2.6,nota,acc.cieloChiaro),67,160));
+  if(ades&&n<=3)els.push(Z.porta(iAdesivo(150,n===3?190:170,ades,acc.rossoChiaro,-6,6.6),150,170));
+  return {fondo,els};
+}
+
+/* ----- le pagine comuni a tutti gli stili ----- */
+/* il numero di pagina dell'anteprima: piccolo, in basso, a sinistra sulle
+   pagine pari e a destra sulle dispari */
+function libroIntNumero(ctx,W,H,k,col=COP.inkSoft){
+  if(!ctx.numero)return null;
+  const sx=!(ctx.numero%2);
+  return iR('testo',sx?14*k:W-14*k,H-7*k,3.2*k,String(ctx.numero),col,sx?'start':'end');
+}
+/* la carta dello stile, per le pagine senza un disegno loro */
+function libroIntFondo(stile,W,H,k,ctx){
+  const A=LIBRO_ABB;
+  if(stile==='passaporto')return iTrama(W,H,k);
+  if(stile==='manifesto')return [{k:'rett',x:-A,y:-A,w:W+2*A,h:H+2*A,col:COP.panna}];
+  if(stile==='biglietto')return iCarta(W,H,COP.panna);
+  if(stile==='foto'){const acc=libroIntAccenti(ctx);return [...iCarta(W,H,COP.carta),{k:'sfuma',x:-A,y:-A,w:W+2*A,h:34*k+A,col:acc.cielo,fermate:[[0,.55],[1,0]]}];}
+  return iCarta(W,H,COP.carta);
+}
+/* i colori della mappa del percorso in ogni stile */
+const INT_TINTE_MAPPA={
+  mappa:{mare:'#CADBD6',terra:'#FBF5E7',confine:'#8E8166',rotta:'#C9962C'},
+  foto:{mare:'#D5E2EC',terra:'#FBF5E7',confine:'#A89B80',rotta:'#C9962C'},
+  biglietto:{mare:'#E4DDCB',terra:'#FBF5E7',confine:'#A89B80',rotta:'#B4472F'},
+  passaporto:{mare:'#DCE3E8',terra:'#FAF7EE',confine:'#8A99A5',rotta:'#2A3A5E'},
+  manifesto:{mare:'#E7DECB',terra:'#FBF5E7',confine:'#A89B80',rotta:'#B9442C'}
+};
+/* una foto con la cornice dello stile, dentro una scatola */
+function libroIntCornice(stile,ref,x,y,w,h,rot,ctx,pag,G,i){
+  if(stile==='mappa'){const r=Math.min(w,h)/2-1.6;return iTondo(ref,x+w/2,y+h/2,r);}
+  if(stile==='biglietto'){const q=libroIntFotoNome(ctx,pag,G,ref);return [iTagliando(ref,x,y,w,h,rot,'N° '+String(G.n0).padStart(3,'0')+'·'+(i+1),q.nome,q.ora)];}
+  if(stile==='passaporto')return iFotoVisto(ref,x+1.6,y+1.6,w-3.2,h-3.2);
+  if(stile==='manifesto')return [{k:'foto',ref,x,y,w,h}];
+  return [iStampa(ref,x+2.6,y+2.6,w-5.2,h-5.2,rot)];
+}
+/* «La mappa del giorno» (Premium): la cartina disegnata delle tappe e due
+   foto con la cornice dello stile */
+function libroIntMappaModello(pag,ctx,W,H,G,S,ff,stile){
+  const k=Math.min(W,H)/200,fondo=libroIntFondo(stile,W,H,k,ctx),els=[],largo=W>H*1.15;
+  els.push(iEt(14*k,18*k,3.2*k,S('occhiello',libroIntOcchiello(G),tv('La riga in cima')),stile==='passaporto'?INT.navy:COP.oroTesto,'start',.2,W-28*k));
+  const R=largo?{x:12*k,y:26*k,w:(W-24*k)*.56,h:H-40*k}:{x:12*k,y:26*k,w:W-24*k,h:(H-40*k)*.56};
+  if(G.tappe.some(x=>x.punto))els.push(...libroIntCartina(R,k,G,S,ctx,pag,null));
+  const Zf=largo?{x:R.x+R.w+8*k,y:R.y,w:W-12*k-(R.x+R.w+8*k),h:R.h}:{x:12*k,y:R.y+R.h+8*k,w:W-24*k,h:H-14*k-(R.y+R.h+8*k)};
+  ff.slice(0,2).forEach((ref,i)=>{
+    const b=largo?{x:Zf.x,y:Zf.y+i*Zf.h/2,w:Zf.w,h:Zf.h/2-4*k}:{x:Zf.x+i*Zf.w/2,y:Zf.y,w:Zf.w/2-4*k,h:Zf.h};
+    els.push({k:'gruppo',m:[1,0,0,1,0,0],figli:libroIntCornice(stile,ref,b.x,b.y,b.w,b.h,i?2:-2,ctx,pag,G,i)});
+  });
+  return {fondo,els};
+}
+/* «A tutta pagina» (Premium): la foto fino al bordo, e la citta' su un
+   pezzo di carta (sul blu notte nel Passaporto, sul colore pieno nel
+   Manifesto) */
+function libroIntPiena(pag,ctx,W,H,G,S,ref,stile){
+  const k=Math.min(W,H)/200,A=LIBRO_ABB,fondo=[{k:'foto',ref,x:-A,y:-A,w:W+2*A,h:H+2*A}];
+  const cp=stile==='manifesto'?libroIntCoppia(ctx):null;
+  const carta=stile==='passaporto'?COP.notte:stile==='manifesto'?cp.sagoma:COP.carta,scuro=stile==='passaporto'||stile==='manifesto';
+  const occ=S('occhiello',libroIntOcchiello(G),tv('La riga in cima')),tit=S('titolo',G.cc.join(' · ')||G.citta,tv('Titolo della pagina'));
+  const w=Math.min(120*k,W-28*k),x=14*k,h=30*k,y=H-14*k-h;
+  const els=[{k:'gruppo',x,y,w,h,r:-0.8,ombra:true,figli:[{k:'rett',x:0,y:0,w,h,col:carta},
+    iEt(6*k,10*k,3*k,occ,scuro?COP.pOroT:COP.oroTesto,'start',.2,w-12*k),libroTit(6*k,23*k,12*k,tit,scuro?(stile==='passaporto'?COP.pOro:COP.panna):COP.ink,'start',w-12*k)]}];
+  return {fondo,els,numero:null};
+}
+/* La pagina di un giorno senza la sua apertura davanti (i libri fatti
+   prima, o una pagina aggiunta a mano): il disegno scende un po' e in cima
+   va il giorno col suo nome. */
+function libroDopoApertura(pag,ctx){
+  const pp=(ctx&&ctx.libro&&ctx.libro.pagine)||[],i=pp.indexOf(pag),p=i>0?pp[i-1]:null;
+  return !!(p&&p.tipo==='apertura'&&(p.giorni||[])[0]===(pag.giorni||[])[0]);
+}
+function libroIntConTesta(r,pag,ctx,W,H,G,S,stile){
+  const k=Math.min(W,H)/200,hT=34*k,q=(H-hT)/H;
+  const occ=S('occhiello',libroIntOcchiello(G),tv('La riga in cima')),tit=S('titolo',G.cc.join(' · ')||G.citta,tv('Titolo della pagina'));
+  const testa=[iEt(14*k,16*k,3.2*k,occ,stile==='passaporto'?INT.navy:COP.oroTesto,'start',.2,W-28*k),libroTit(14*k,30*k,12*k,tit,COP.ink,'start',W-28*k)];
+  return {fondo:r.fondo,els:[...testa,{k:'gruppo',m:[q,0,0,q,(W-W*q)/2,hT],figli:r.els}],numero:r.numero};
+}
+/* Una pagina dentro il libro nello stile della copertina: il fondo, i
+   pezzi e il numero. null: la pagina si disegna col disegno di sempre (il
+   percorso, i numeri e i crediti, che dello stile prendono la carta). */
+function libroInterno(pag,ctx,W,H,S){
+  const stile=libroStileInterno(ctx),t=ctx.t||{},k=Math.min(W,H)/200;
+  const dentro=x=>x&&!(ctx.fuori&&ctx.fuori(x));
+  let r=null;
+  if(pag.tipo==='apertura'){
+    const G=libroGiornoDi(t,pag.giorni||[]),foto=INT_APERTURA_FOTO[stile]?(pag.foto||[]).filter(dentro)[0]||null:null;
+    r=stile==='biglietto'?libroIntBigliettoApertura(pag,ctx,W,H,G,S):stile==='passaporto'?libroIntPassaportoApertura(pag,ctx,W,H,G,S)
+      :stile==='manifesto'?libroIntManifestoApertura(pag,ctx,W,H,G,S):stile==='foto'?libroIntFotoApertura(pag,ctx,W,H,G,S,foto):libroIntMappaApertura(pag,ctx,W,H,G,S,foto);
+    if(r.numero===undefined)r.numero=stile==='passaporto'||stile==='manifesto'?null:libroIntNumero(ctx,W,H,k);
+    return r;
+  }
+  if(pag.tipo!=='giorno')return null;
+  /* le scritte che il disegno usa, per sapere quali parole di chi fa il
+     libro non hanno posto in questo stile (libroIntResto) */
+  const S0=S,usate=new Set();S=(chiave,...a)=>{usate.add(chiave);return S0(chiave,...a);};
+  const m=libroModelloVero(pag,!!ctx.premium),ff=(pag.foto||[]).filter(dentro),G=libroGiornoDi(t,pag.giorni||[]);
+  if(m==='piena'&&ff[0])r=libroIntPiena(pag,ctx,W,H,G,S,ff[0],stile);
+  else if(m==='mappa')r=libroIntMappaModello(pag,ctx,W,H,G,S,ff,stile);
+  else if(!pag.seguito&&(m==='una'||m==='frase'||m==='due')){
+    const f2=ff.slice(0,m==='due'?2:1);
+    r=stile==='biglietto'?libroIntBigliettoDestra(pag,ctx,W,H,G,S,f2):stile==='passaporto'?libroIntPassaportoDestra(pag,ctx,W,H,G,S,f2)
+      :stile==='manifesto'?libroIntManifestoDestra(pag,ctx,W,H,G,S,f2):stile==='foto'?libroIntFotoDestra(pag,ctx,W,H,G,S,f2):libroIntMappaDestra(pag,ctx,W,H,G,S,f2);
+    if(!libroDopoApertura(pag,ctx))r=libroIntConTesta(r,pag,ctx,W,H,G,S,stile);
+  }else{
+    const f2=ff.slice(0,Math.max(1,(LIBRO_MODELLI[m]||{n:1}).n));
+    r=stile==='biglietto'?libroIntBigliettoFoto(pag,ctx,W,H,S,f2):stile==='passaporto'?libroIntPassaportoFoto(pag,ctx,W,H,S,f2)
+      :stile==='manifesto'?libroIntManifestoFoto(pag,ctx,W,H,S,f2):stile==='foto'?libroIntFotoFoto(pag,ctx,W,H,S,f2):libroIntMappaFoto(pag,ctx,W,H,S,f2);
+  }
+  if(r.numero===undefined)r.numero=stile==='passaporto'?libroIntNumeroPassaporto(ctx,W,H,k):libroIntNumero(ctx,W,H,k);
+  return m==='piena'&&ff[0]?r:libroIntResto(r,pag,W,H,S0,usate);
+}
+/* Le parole di chi fa il libro non si perdono: la frase a mano e il
+   foglietto di una pagina del giorno che il disegno di questo stile non ha
+   (un libro fatto prima degli interni, o scritto con un'altra copertina)
+   vanno in una riga in corsivo in fondo alla pagina, e restano in «Le
+   scritte», dove si cambiano o si tolgono. */
+function libroIntResto(r,pag,W,H,S,usate){
+  const tt=pag.testi||{},vecchio={frase:pag.frase,nota:pag.nota};
+  const c=x=>String((Object.prototype.hasOwnProperty.call(tt,x)&&tt[x]!=null?tt[x]:vecchio[x])||'').trim();
+  const resto=['frase','nota'].filter(x=>!usate.has(x)&&c(x));
+  if(!resto.length)return r;
+  const testo=resto.map(x=>S(x,'',x==='frase'?tv('Frase scritta a mano'):tv('Foglietto'),{lunga:true,vecchio:vecchio[x]||null}).trim().replace(/\s*\n\s*/g,' · ')).filter(Boolean).join(' · ');
+  if(!testo)return r;
+  const k=Math.min(W,H)/200,hB=16*k,q=(H-hB)/H,f=(r.fondo||[]).find(x=>x.k==='rett'&&x.col),scuro=!!(f&&libroScuro(f.col));
+  return {fondo:r.fondo,els:[{k:'gruppo',m:[q,0,0,q,(W-W*q)/2,0],figli:r.els},libroCor(W/2,H-hB/2,5.6*k,testo,scuro?COP.pOro:INT.oroFrase,'middle',W-64*k)],numero:r.numero};
+}
+/* un colore scuro (per scriverci sopra chiaro) */
+function libroScuro(col){
+  const h=String(col||'').replace('#','');if(h.length<6)return false;
+  const [R,G,B]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255);
+  return .2126*R+.7152*G+.0722*B<.45;
+}
+/* Le foto della pagina d'apertura nei cambi di stile: la Mappa d'oro e «La
+   tua foto» ne mettono una nell'apertura, gli altri stili no. Passando a uno
+   stile che non la mostra, la foto va nella pagina del giorno subito dopo
+   (in cima); tornando, la prima foto di quella pagina (se ne ha almeno due)
+   torna nell'apertura. Cosi' nessuna foto resta nel libro senza vedersi. */
+function libroApertureFoto(l,stile){
+  const pp=(l&&l.pagine)||[],mostra=!!INT_APERTURA_FOTO[stile];
+  pp.forEach((p,i)=>{
+    if(p.tipo!=='apertura')return;
+    const g=pp[i+1],stesso=g&&g.tipo==='giorno'&&(g.giorni||[])[0]===(p.giorni||[])[0];
+    if(!mostra&&(p.foto||[]).length){
+      if(stesso){g.foto=[...p.foto,...(g.foto||[]).filter(x=>!p.foto.includes(x))];const n=(LIBRO_MODELLI[g.modello]||{n:1}).n;if(g.foto.length>n)g.modello=g.foto.length>=2?(app.premium&&g.foto.length>=3?(g.foto.length>=6?'sei':g.foto.length>=4?'quattro':'tre'):'due'):g.modello;}
+      p.foto=[];
+    }else if(mostra&&!(p.foto||[]).length&&stesso&&(g.foto||[]).length>=2){
+      p.foto=[g.foto[0]];g.foto=g.foto.slice(1);
+      const n=g.foto.length;g.modello=n===1?(g.modello==='frase'?'frase':'una'):g.modello==='due'||n===2?'due':g.modello;
+    }
+  });
+}
+
 /* ----- il disegno di una pagina -----
    Un disegno e' una lista di pezzi in millimetri, dal bordo di taglio in
    alto a sinistra (oltre il bordo, fino a LIBRO_ABB, c'e' l'abbondanza):
@@ -39229,19 +40699,6 @@ function libroT(k,testo,x,y,w,h,{pt=11,min=7,max=3,col=LIBRO_COL.ink,allinea='sx
   const a=libroAdatta(k,pt,min,s,spazio?w*0.9:w,h,max,il);
   return {k:'testo',car:k,x,y,w,h:a.righe.length*a.lh,righe:a.righe,pt:a.pt,lh:a.lh,col,allinea,spazio:spazio*a.pt};
 }
-/* Il timbro del giorno: due cerchi d'oro, «GIORNO», il numero e la data. */
-function libroTimbro(cx,cy,d,num,data,r,s,parola){
-  const R=d/2,e=LIBRO_COL.oroTesto;
-  const etich=parola!=null?parola:tv(num.length>3?'GIORNI':'GIORNO');
-  return {k:'gruppo',x:cx-R,y:cy-R,w:d,h:d,r,figli:[
-    {k:'cerchio',cx:R,cy:R,r:R-0.4,col:LIBRO_COL.carta,a:0.82},
-    {k:'cerchio',cx:R,cy:R,r:R-0.4,col:LIBRO_COL.oro,tratto:0.5*s},
-    {k:'cerchio',cx:R,cy:R,r:R-1.9*s,col:LIBRO_COL.oro,tratto:0.22*s,trattini:[0.7*s,0.55*s]},
-    libroT('etichetta',etich,0,R*0.42,d,3.5*s,{pt:5.2*s,min:3.5,max:1,col:e,allinea:'centro',spazio:0.12,maiuscolo:true}),
-    libroT('titolo',num,0,R*0.62,d,9*s,{pt:(num.length>3?12:17)*s,min:7,max:1,col:e,allinea:'centro'}),
-    libroT('etichetta',data,0,R*1.38,d,3.5*s,{pt:4.8*s,min:3.2,max:1,col:e,allinea:'centro',spazio:0.06,maiuscolo:true})
-  ]};
-}
 /* L'umore di un giorno del libro: dal tempo che ha fatto (il codice del
    meteo che l'app ha tenuto per quel giorno), per tutta la giornata, non
    per l'ora in cui si guarda il libro. Senza meteo, niente (si scrive a
@@ -39253,43 +40710,6 @@ function libroUmoreDi(t,d,quanti){
   const c=+w.code;
   return tv(LIBRO_UMORI[c===0?0:c<=3?1:c<=49?2:c<=67?3:c<=77?4:c<=82?5:c<=99?6:7]);
 }
-/* Le tappe dei giorni di una pagina, con l'ora (un giorno solo) o senza
-   (piu' giorni): «09:00 Fushimi Inari · 12:00 Kiyomizu-dera». */
-function libroTappeDi(t,giorni){
-  const uno=giorni.length===1,out=[];
-  giorni.forEach(g=>{
-    const aa=((libroGiorno(t,g)||{}).activities||[]).filter(a=>a.name&&a.type!=='flight').slice().sort((a,b)=>String(a.time||'99').localeCompare(String(b.time||'99')));
-    aa.forEach(a=>{const n=nomeDaMostrare(a.name,t);const x=uno&&/^\d{1,2}:\d{2}$/.test(String(a.time||''))?a.time+' '+n:n;if(!out.includes(x))out.push(x);});
-  });
-  return out.join(' · ');
-}
-/* Il biglietto con le tappe nella testata della pagina (come quello della
-   doppia pagina dell'anteprima e di Oggi): carta bianca, un taglio
-   tratteggiato, l'etichetta e le tappe. */
-function libroBigliettoTappe(x,y,w,testo,s,seme,parola){
-  const pad=2.4*s,lw=13*s;
-  const tx=libroT('testo',testo,lw+pad,pad,w-lw-2*pad,11*s,{pt:8*s,min:6,max:2,col:LIBRO_COL.inkSoft,il:1.3});
-  const h=Math.max(9*s,tx.h+2*pad);
-  const et=libroT('etichetta',parola!=null?parola:tv('Le tappe'),pad*0.8,h/2-2*s,lw-pad,4*s,{pt:5.2*s,min:3.8,max:1,col:LIBRO_COL.oroTesto,spazio:0.12,maiuscolo:true});
-  return {k:'gruppo',x,y,w,h,r:0,figli:[
-    {k:'tracciato',d:`M${libroZ(1.6*s)} 0H${libroZ(w-1.6*s)}Q${libroZ(w)} 0 ${libroZ(w)} ${libroZ(1.6*s)}V${libroZ(h-1.6*s)}Q${libroZ(w)} ${libroZ(h)} ${libroZ(w-1.6*s)} ${libroZ(h)}H${libroZ(1.6*s)}Q0 ${libroZ(h)} 0 ${libroZ(h-1.6*s)}V${libroZ(1.6*s)}Q0 0 ${libroZ(1.6*s)} 0Z`,col:LIBRO_COL.bianco,tratto:{col:LIBRO_COL.ink,a:.22,w:.3}},
-    {k:'tracciato',d:`M${libroZ(lw)} ${libroZ(1.4*s)}V${libroZ(h-1.4*s)}`,tratto:{col:LIBRO_COL.inkSoft,w:.35,trattini:[1.2*s,1.2*s]}},
-    et,tx]};
-}
-/* Il foglietto con lo scotch, come .foglietto: carta, ombra, scotch in
-   cima e il testo (a mano se e' corto). */
-function libroFoglietto(x,y,w,testo,titolo,r,s,seme){
-  const pad=3.2*s,mano=String(testo).length<=48;
-  const tt=titolo?libroT('etichetta',titolo,pad,pad+1.2*s,w-2*pad,4*s,{pt:6.2*s,min:4.5,max:1,col:LIBRO_COL.oroTesto,spazio:0.14,maiuscolo:true}):null;
-  const y0=tt?tt.y+tt.h+1.2*s:pad+1.6*s;
-  const tx=libroT(mano?'mano':'testo',testo,pad,y0,w-2*pad,40*s,mano?{pt:13*s,min:9,max:3,il:1.08}:{pt:8.6*s,min:6.5,max:7,il:1.32});
-  const h=y0+tx.h+pad;
-  return {k:'gruppo',x,y,w,h,r,ombra:true,figli:[
-    {k:'rett',x:0,y:0,w,h,col:LIBRO_COL.carta},
-    ...(tt?[tt]:[]),tx,
-    {k:'gruppo',x:w/2-11*s,y:-3.2*s,w:22*s,h:7*s,r:-4,figli:[{k:'poli',pp:libroScotch(22*s,7*s,seme),col:LIBRO_COL.nastro,a:0.62}]}
-  ]};
-}
 /* L'adesivo scritto a mano: una striscia d'oro, come .adesivo.nastro. */
 function libroAdesivo(x,y,testo,r,s){
   const pt=12.5*s,w=libroMisura('mano',pt,testo)+6*s,h=pt*25.4/72*1.05+3.2*s;
@@ -39297,28 +40717,6 @@ function libroAdesivo(x,y,testo,r,s){
     {k:'poli',pp:[[0,h*0.14],[w*0.03,0],[w*0.97,h*0.06],[w,h*0.22],[w*0.98,h],[w*0.04,h*0.94],[0,h*0.78]],col:LIBRO_COL.nastro},
     libroT('mano',testo,0,1.6*s,w,h,{pt,min:8,max:1,col:'#14110B',allinea:'centro',il:1})
   ]};
-}
-/* Una foto stampata: il bordo di carta (piu' alto sotto se c'e' la
-   didascalia), l'ombra, lo scotch; oppure strappata (niente bordo, un lato
-   a denti). Dentro, la foto riempie la sua scatola. */
-function libroStampa(ref,x,y,w,h,{r=0,s=1,did='',nastro=true,strappo='',seme='',bordo=null}={}){
-  const b=bordo!=null?bordo:Math.max(1.6,Math.min(w,h)*0.035)*s,sotto=did?Math.max(b,6.5*s):b;
-  const figli=[];
-  if(strappo){
-    figli.push({k:'foto',ref,x:0,y:0,w,h,clip:libroStrappo(w,h,seme,strappo)});
-  }else{
-    figli.push({k:'rett',x:0,y:0,w,h,col:LIBRO_COL.bianco},{k:'foto',ref,x:b,y:b,w:w-2*b,h:h-b-sotto});
-    if(did)figli.push(libroT('mano',did,b,h-sotto+0.6*s,w-2*b,sotto-1*s,{pt:10.5*s,min:7,max:1,col:LIBRO_COL.inkSoft,allinea:'centro',il:1}));
-  }
-  if(nastro)figli.push({k:'gruppo',x:w/2-10*s,y:-3.4*s,w:20*s,h:6.6*s,r:(libroCaso('r'+seme)()-0.5)*10,figli:[{k:'poli',pp:libroScotch(20*s,6.6*s,seme),col:LIBRO_COL.nastro,a:0.6}]});
-  return {k:'gruppo',x,y,w,h,r,ombra:true,figli};
-}
-/* La scatola di una foto dentro uno spazio: le proporzioni della foto (se
-   si sanno), senza uscire dallo spazio. */
-function libroScatola(f,W,H,min,max){
-  let ar=f&&f.w&&f.h?f.w/f.h:4/3;ar=Math.max(min||0.66,Math.min(max||1.6,ar));
-  let w=W,h=w/ar;if(h>H){h=H;w=h*ar;}
-  return {w,h};
 }
 function libroNumeroGiorno(t,data){const i=(t.days||[]).findIndex(d=>d.date===data);return i>=0?i+1:0;}
 /* Il disegno di una pagina. ctx: t (il viaggio), libro, schede (chiave →
@@ -39336,8 +40734,11 @@ function libroDisegno(pag,ctx){
      Premium, la firma del piano gratuito. */
   let sopraFoto=false;
   const suCarta=(pezzi,x,y,w,h,r)=>({k:'gruppo',x,y,w,h,r,ombra:true,figli:[{k:'rett',x:0,y:0,w,h,col:LIBRO_COL.carta},...pezzi.map(e=>Object.assign({},e,{x:e.x-x,y:e.y-y}))]});
+  /* lo stile della copertina, per le pagine dentro il libro (GLI INTERNI
+     NELLO STILE DELLA COPERTINA) */
+  const stileI=pag.tipo==='copertina'||pag.tipo==='bianca'?null:libroStileInterno(ctx);
   const fine=()=>{
-    if(ctx.numero&&!sopraFoto)els.push(libroT('etichetta',String(ctx.numero),ctx.numero%2?W-M-12*s:M,H-M*0.62,12*s,4*s,{pt:6.5*s,min:5,max:1,col:LIBRO_COL.inkSoft,allinea:ctx.numero%2?'dx':'sx'}));
+    if(ctx.numero&&!sopraFoto){const nn=stileI==='passaporto'?libroIntNumeroPassaporto(ctx,W,H,s):libroIntNumero(ctx,W,H,s);if(nn)els.push(nn);}
     if(ctx.firma){
       const tx=tv('Creato con GeppGo'),pt=7*s,lw=libroMisura('etichetta',pt,tx)+1,lg=6*s,tot=lg+2*s+lw,x0=(W-tot)/2,y0=H-M*0.95;
       els.push({k:'logo',x:x0,y:y0-lg*0.78,w:lg,h:lg},libroT('etichetta',tx,x0+lg+2*s,y0-lg*0.55,lw+2,lg,{pt,min:5,max:1,col:LIBRO_COL.inkSoft}));
@@ -39352,6 +40753,11 @@ function libroDisegno(pag,ctx){
     return fine();
   }
   const S=libroScrittaDi(ctx,pag);
+  /* le aperture dei giorni e le pagine dei giorni, nello stile della
+     copertina; il percorso, i numeri e i crediti ne prendono la carta */
+  const I=libroInterno(pag,ctx,W,H,S);
+  if(I){els.length=0;els.push(...I.fondo,...I.els);if(I.numero)els.push(I.numero);sopraFoto=true;return fine();}
+  els.splice(0,1,...libroIntFondo(stileI,W,H,s,ctx));
   if(pag.tipo==='percorso'){
     const occ=S('periodo',libroDateDi(t),tv('Date'));let y=M;
     if(occ){const o=libroT('etichetta',occ,M,y,cw,5*s,{pt:7.5*s,min:5.5,max:1,col:LIBRO_COL.oroTesto,spazio:0.14,maiuscolo:true});els.push(o);y+=o.h+2*s;}
@@ -39366,7 +40772,7 @@ function libroDisegno(pag,ctx){
       /* i giorni sulla mappa: un tondo d'oro col numero, nel punto di mezzo
          delle tappe di ogni giorno */
       const segni=[];(t.days||[]).forEach((d,i)=>{const pp=(d.activities||[]).map(a=>actLoc(t,a)).filter(Boolean);if(pp.length)segni.push({n:i+1,lat:pp.reduce((a,p)=>a+(+p.lat),0)/pp.length,lng:pp.reduce((a,p)=>a+(+p.lng),0)/pp.length});});
-      els.push({k:'mappa',x:M,y,w:cw,h:hm,m,segni:segni.length<=40?segni:segni.filter((x,i)=>i%Math.ceil(segni.length/40)===0),s});
+      els.push({k:'mappa',x:M,y,w:cw,h:hm,m,segni:segni.length<=40?segni:segni.filter((x,i)=>i%Math.ceil(segni.length/40)===0),s,tinta:INT_TINTE_MAPPA[stileI]||null});
     }
     if(sotto){sotto.y=y+hm+6*s;els.push(sotto);}
     return fine();
@@ -39412,128 +40818,8 @@ function libroDisegno(pag,ctx){
     els.push(libroT('testo',tv('Sagome dei paesi: Natural Earth, di pubblico dominio.'),M,y,cw,12*s,{pt:8.5*s,min:6,max:2,il:1.4,col:LIBRO_COL.inkSoft}));
     return fine();
   }
-  /* LE PAGINE DEI GIORNI. In cima il timbro del giorno, la citta' e le
-     tappe; in fondo la frase scritta a mano; in mezzo le foto del modello. */
-  const giorni=pag.giorni||[],d0=libroGiorno(t,giorni[0]),dN=libroGiorno(t,giorni[giorni.length-1]);
-  const n0=libroNumeroGiorno(t,giorni[0]),nN=libroNumeroGiorno(t,giorni[giorni.length-1]);
-  /* le scritte della pagina: tutte si cambiano, e «Ripristina» torna a
-     quelle automatiche (libroScrittaDi). Il titolo, la frase e il
-     foglietto dei libri di prima stavano in pag.titolo, pag.frase e
-     pag.nota: valgono ancora. (S e' quella della pagina, sopra.) */
-  const num=S('timbro:num',n0&&nN&&nN!==n0?n0+'–'+nN:String(n0||''),tv('Il numero sul timbro'));
-  const dataTxt=S('timbro:data',giorni[0]?new Date(giorni[0]+'T12:00:00').toLocaleDateString(loc(),{day:'numeric',month:'short'}).replace(/\.$/,''):'',tv('La data sul timbro'));
-  const m=libroModelloVero(pag,!!ctx.premium),piena=m==='piena';
-  const titolo=S('titolo',d0?libroCittaDi(t,d0):'',tv('Titolo della pagina'),{vecchio:pag.titolo||null});
-  const tappe=[...new Set(giorni.flatMap(g=>(libroGiorno(t,g)||{activities:[]}).activities.filter(a=>a.name&&a.type!=='flight').map(a=>nomeDaMostrare(a.name,t))))];
-  let top=M;
-  if(!pag.seguito){
-    const st=24*s,parola=S('timbro:parola',tv(String(num).length>3?'GIORNI':'GIORNO'),tv('La parola sul timbro'));
-    const intesta=[libroTimbro(M+st/2,M+st/2,st,num,dataTxt,-8,s,parola)];
-    const tx=M+st+5*s,tw=W-M-tx;
-    const ti=titolo?libroT('titolo',titolo,tx,M+1.5*s,tw,10*s,{pt:21*s,min:12,max:1}):null;
-    if(ti)intesta.push(ti);
-    /* l'umore del giorno, dal tempo che ha fatto (come in Oggi, ma per
-       tutta la giornata), in corsivo d'oro sotto la citta' */
-    const umore=S('umore',libroUmoreDi(t,d0,giorni.length),tv('Umore del giorno'));
-    let y=M+(ti?ti.h+2*s:1.5*s);
-    if(umore){const u=libroT('corsivo',umore,tx,y,tw,6*s,{pt:10.5*s,min:7,max:1,col:LIBRO_COL.oroTesto});intesta.push(u);y+=u.h+1.6*s;}
-    /* il biglietto con le tappe del giorno e le loro ore */
-    const tappeTxt=S('tappe',libroTappeDi(t,giorni),tv('Le tappe'),{lunga:true});
-    if(tappeTxt)intesta.push(libroBigliettoTappe(tx,y,tw,tappeTxt,s,pag.id,S('tappe:parola',tv('Le tappe'),tv('La parola sul biglietto'))));
-    /* la testata e' alta quanto il timbro, o quanto le sue scritte */
-    const alta=Math.max(st,...intesta.map(e=>e.y+(e.h||0)-M));
-    if(piena){
-      /* a tutta pagina il timbro e il titolo stanno su un foglietto */
-      els.push({k:'gruppo',x:M-3*s,y:M-3*s,w:W-2*M+6*s,h:alta+6*s,r:-0.8,ombra:true,figli:[{k:'rett',x:0,y:0,w:W-2*M+6*s,h:alta+6*s,col:LIBRO_COL.carta},
-        ...intesta.map(e=>Object.assign({},e,e.k==='gruppo'?{x:e.x-M+3*s,y:e.y-M+3*s}:{x:e.x-M+3*s,y:e.y-M+3*s}))]});
-    }else els.push(...intesta);
-    top=M+alta+7*s;
-  }else{
-    const et=libroT('etichetta',S('etichetta',titolo?num+' · '+titolo:tv('Giorno {1}',num),tv('La riga in cima')),M,M,cw,5*s,{pt:7*s,min:5,max:1,col:LIBRO_COL.oroTesto,spazio:0.12,maiuscolo:true});
-    if(piena){
-      const r0=et.righe[0]||'',lw=Math.min(cw,libroMisura('etichetta',et.pt,r0)+(et.spazio||0)*25.4/72*Math.max(0,[...r0].length-1));
-      els.push(suCarta([et],M-3*s,M-3*s,lw+6*s,et.h+6*s,-0.8));
-    }else els.push(et);
-    top=M+9*s;
-  }
-  const autoFrase=giorni.length>1||pag.seguito?'':libroFraseDi(t,d0);
-  const frase=String(S('frase',autoFrase,tv('Frase scritta a mano'),{lunga:true,vecchio:pag.frase!=null&&pag.frase!==autoFrase?pag.frase:null})||'').trim();
-  const nota=String(S('nota','',tv('Foglietto'),{lunga:true,vecchio:pag.nota||null})||'').trim();
-  const fraseEl=frase?libroT('mano',frase,M+6*s,0,cw-12*s,22*s,{pt:(m==='frase'?24:18)*s,min:11,max:m==='frase'?5:2,allinea:'centro',il:1.05}):null;
-  const basso=H-M-(fraseEl&&m!=='frase'&&!piena?fraseEl.h+6*s:4*s);
-  const area={x:M,y:top,w:cw,h:Math.max(30*s,basso-top)};
-  const ff=(pag.foto||[]).filter(k=>k&&!(ctx.fuori&&ctx.fuori(k)));
-  const did=k=>(pag.did&&pag.did[k])||'';
-  const seme=i=>pag.id+'-'+i;
-  if(m==='piena'&&ff[0]){
-    sopraFoto=true;
-    els.splice(1,0,{k:'foto',ref:ff[0],x:-LIBRO_ABB,y:-LIBRO_ABB,w:W+2*LIBRO_ABB,h:H+2*LIBRO_ABB});
-    if(fraseEl)els.push(libroFoglietto(M+cw*0.18,H-M-fraseEl.h-12*s,cw*0.64,frase,'',1.2,s,seme(9)));
-    if(nota)els.push(libroFoglietto(W-M-62*s,M+34*s,62*s,nota,'',2,s,seme(8)));
-    return fine();
-  }
-  if(m==='mappa'){
-    const pp=giorni.flatMap(g=>((libroGiorno(t,g)||{}).activities||[]).map(a=>actLoc(t,a)).filter(Boolean));
-    const hm=area.h*(largo?1:0.5);
-    const mm=libroMappa(pp,largo?area.w*0.5:area.w,hm,libroSagome);
-    if(mm)els.push({k:'mappa',x:area.x,y:area.y,w:largo?area.w*0.5:area.w,h:hm,m:mm,numeri:true,s});
-    const zona=largo?{x:area.x+area.w*0.53,y:area.y,w:area.w*0.47,h:area.h}:{x:area.x,y:area.y+hm+6*s,w:area.w,h:area.h-hm-6*s};
-    ff.slice(0,2).forEach((k,i)=>{
-      const sc=libroScatola(scheda(k),largo?zona.w:zona.w*0.48,largo?zona.h*0.47:zona.h);
-      const x=largo?zona.x+(zona.w-sc.w)/2:zona.x+i*zona.w*0.52+(zona.w*0.48-sc.w)/2,y=largo?zona.y+i*zona.h*0.53:zona.y;
-      els.push(libroStampa(k,x,y,sc.w,sc.h,{r:i?2.2:-1.8,s,did:did(k),seme:seme(i)}));
-    });
-  }else if(m==='una'||(m==='frase'&&ff.length)){
-    const k=ff[0],z=m==='frase'?(largo?{x:area.x,y:area.y,w:area.w*0.55,h:area.h}:{x:area.x,y:area.y,w:area.w,h:area.h*0.6}):area;
-    if(k){
-      const sc=libroScatola(scheda(k),z.w*(m==='una'?0.94:0.96),z.h*(m==='una'?0.96:0.94),0.6,1.8);
-      const x=z.x+(z.w-sc.w)/2,y=z.y+(z.h-sc.h)/2;
-      const strappo=m==='frase'?'b':'';
-      els.push(libroStampa(k,x,y,sc.w,sc.h,{r:m==='una'?-1.4:0.8,s,did:strappo?'':did(k),seme:seme(0),strappo,nastro:!strappo}));
-      if(nota)els.push(libroFoglietto(Math.min(W-M-60*s,x+sc.w-46*s),Math.min(H-M-30*s,y+sc.h-14*s),60*s,nota,'',2.2,s,seme(5)));
-    }
-    if(m==='frase'&&fraseEl){
-      const fz=largo?{x:area.x+area.w*0.6,y:area.y,w:area.w*0.4,h:area.h}:{x:area.x,y:area.y+area.h*0.64,w:area.w,h:H-M-(area.y+area.h*0.64)};
-      const f2=libroT('mano',frase,fz.x+2*s,0,fz.w-4*s,fz.h,{pt:24*s,min:11,max:5,allinea:'centro',il:1.05});
-      f2.y=fz.y+(fz.h-f2.h)/2;
-      els.push({k:'gruppo',x:0,y:0,w:W,h:H,r:-1.2,figli:[f2]});
-    }
-  }else if(m==='frase'){
-    /* senza foto: la frase grande e le tappe su un foglietto */
-    if(fraseEl){const f2=libroT('mano',frase,area.x+6*s,0,area.w-12*s,area.h*0.55,{pt:30*s,min:12,max:5,allinea:'centro',il:1.05});f2.y=area.y+area.h*0.08;els.push({k:'gruppo',x:0,y:0,w:W,h:H,r:-1.5,figli:[f2]});}
-    if(tappe.length)els.push(libroFoglietto(area.x+area.w*0.22,area.y+area.h*0.62,area.w*0.56,S('foglietto:tappe',tappe.join(' · '),tv('Il foglietto delle tappe'),{lunga:true}),S('foglietto:titolo',tv('Le tappe'),tv('Il titolo del foglietto')),1.4,s,seme(6)));
-    if(nota)els.push(libroFoglietto(area.x+area.w*0.1,area.y+area.h*0.38,area.w*0.5,nota,'',-2,s,seme(7)));
-  }else if(m==='due'){
-    const [a,b]=ff;
-    if(largo){
-      if(a){const sc=libroScatola(scheda(a),area.w*0.52,area.h*0.92);els.push(libroStampa(a,area.x,area.y+(area.h-sc.h)*0.2,sc.w,sc.h,{r:-2,s,did:did(a),seme:seme(0)}));}
-      if(b){const sc=libroScatola(scheda(b),area.w*0.44,area.h*0.8);els.push(libroStampa(b,area.x+area.w-sc.w,area.y+area.h-sc.h,sc.w,sc.h,{r:2.6,s,did:did(b),seme:seme(1)}));}
-    }else if(a&&b&&!libroOrizzontale(scheda(a))&&!libroOrizzontale(scheda(b))){
-      /* due foto in piedi: una accanto all'altra, sfalsate */
-      const sa=libroScatola(scheda(a),area.w*0.5,area.h*0.84),sb=libroScatola(scheda(b),area.w*0.47,area.h*0.8);
-      els.push(libroStampa(a,area.x,area.y,sa.w,sa.h,{r:-2,s,did:did(a),seme:seme(0)}));
-      els.push(libroStampa(b,area.x+area.w-sb.w,area.y+area.h-sb.h,sb.w,sb.h,{r:2.2,s,did:did(b),seme:seme(1)}));
-    }else{
-      if(a){const sc=libroScatola(scheda(a),area.w*0.7,area.h*0.6);els.push(libroStampa(a,area.x,area.y,sc.w,sc.h,{r:-2,s,did:did(a),seme:seme(0)}));}
-      if(b){const sc=libroScatola(scheda(b),area.w*0.56,area.h*0.5);els.push(libroStampa(b,area.x+area.w-sc.w,area.y+area.h-sc.h,sc.w,sc.h,{r:2.4,s,did:did(b),seme:seme(1),strappo:did(b)?'':'d',nastro:!!did(b)}));}
-    }
-    if(nota)els.push(libroFoglietto(area.x+(largo?area.w*0.36:area.w*0.02),area.y+area.h*(largo?0.66:0.72),56*s,nota,'',-2,s,seme(5)));
-  }else if(m==='tre'){
-    const [a,b,c]=ff,col=largo?0.5:0.56;
-    if(a){const sc=libroScatola(scheda(a),area.w*col,area.h*0.92);els.push(libroStampa(a,area.x,area.y+(area.h-sc.h)/2,sc.w,sc.h,{r:-2.2,s,did:did(a),seme:seme(0)}));}
-    if(b){const sc=libroScatola(scheda(b),area.w*(1-col)-2*s,area.h*0.47);els.push(libroStampa(b,area.x+area.w-sc.w,area.y,sc.w,sc.h,{r:2,s,did:did(b),seme:seme(1)}));}
-    if(c){const sc=libroScatola(scheda(c),area.w*(1-col)-2*s,area.h*0.47);els.push(libroStampa(c,area.x+area.w-sc.w-3*s,area.y+area.h-sc.h,sc.w,sc.h,{r:-1.4,s,did:did(c),seme:seme(2)}));}
-    if(nota)els.push(libroFoglietto(area.x+area.w*0.3,area.y+area.h*0.7,54*s,nota,'',1.8,s,seme(5)));
-  }else if(m==='quattro'||m==='sei'){
-    const n=m==='quattro'?4:6,cols=m==='quattro'?2:(largo?3:2),rows=Math.ceil(n/cols);
-    const gx=5*s,gy=6*s,cwid=(area.w-gx*(cols-1))/cols,chei=(area.h-gy*(rows-1))/rows;
-    ff.slice(0,n).forEach((k,i)=>{
-      const cx=area.x+(i%cols)*(cwid+gx),cy=area.y+Math.floor(i/cols)*(chei+gy);
-      const sc=libroScatola(scheda(k),cwid,chei,0.75,1.5);
-      els.push(libroStampa(k,cx+(cwid-sc.w)/2,cy+(chei-sc.h)/2,sc.w,sc.h,{r:m==='sei'?0:[-1.6,1.2,1.4,-1.1][i%4],s,did:did(k),seme:seme(i),nastro:m==='quattro'&&i<2}));
-    });
-  }
-  if(fraseEl&&m!=='frase'){fraseEl.y=basso+3*s;els.push({k:'gruppo',x:0,y:0,w:W,h:H,r:-1.1,figli:[fraseEl]});}
+  /* una pagina di un tipo che questa versione non conosce (fatta da una
+     versione piu' nuova su un altro telefono): la carta e il numero */
   return fine();
 }
 
@@ -39558,11 +40844,11 @@ function libroLogoSvg(x,y,w,h){
 /* La mappa di una pagina: il mare, i paesi, il filo delle tappe, i tondi, e
    per un viaggio in una citta' sola il paese in un angolo. */
 function libroMappaSvg(e){
-  const m=e.m,s=e.s||1,z=v=>v.toFixed(2);
+  const m=e.m,s=e.s||1,z=v=>v.toFixed(2),C=libroMappaTinta(e);
   const anelli=rr=>rr.map(r=>'M'+r.map(q=>z(q[0])+' '+z(q[1])).join('L')+'Z').join('');
-  let h=`<rect width="${z(e.w)}" height="${z(e.h)}" fill="${LIBRO_COL.mare}"/>`;
-  if(m.paesi.length)h+=`<path d="${anelli(m.paesi)}" fill="${LIBRO_COL.terra}" stroke="${LIBRO_COL.confine}" stroke-width="0.18" stroke-linejoin="round"/>`;
-  if(m.rotta.length>1)h+=`<polyline points="${m.rotta.map(q=>z(q[0])+','+z(q[1])).join(' ')}" fill="none" stroke="${LIBRO_COL.ocra}" stroke-width="${z(0.6*s)}" stroke-dasharray="${z(1.6*s)} ${z(1.1*s)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  let h=`<rect width="${z(e.w)}" height="${z(e.h)}" fill="${C.mare}"/>`;
+  if(m.paesi.length)h+=`<path d="${anelli(m.paesi)}" fill="${C.terra}" stroke="${C.confine}" stroke-width="0.18" stroke-linejoin="round"/>`;
+  if(m.rotta.length>1)h+=`<polyline points="${m.rotta.map(q=>z(q[0])+','+z(q[1])).join(' ')}" fill="none" stroke="${C.rotta}" stroke-width="${z(0.6*s)}" stroke-dasharray="${z(1.6*s)} ${z(1.1*s)}" stroke-linecap="round" stroke-linejoin="round"/>`;
   libroSegni(e).forEach(x=>{h+=`<circle cx="${z(x.x)}" cy="${z(x.y)}" r="${z(x.r)}" fill="${x.pieno?LIBRO_COL.oro:LIBRO_COL.ink}" stroke="${LIBRO_COL.bianco}" stroke-width="${z(0.35*s)}"/>`+(x.n?`<text x="${z(x.x)}" y="${z(x.y+x.r*0.36)}" text-anchor="middle" font-size="${z(x.r*1.05)}" font-family="${LIBRO_CAR.etichetta.css},${LIBRO_CAR.etichetta.riserva}" font-weight="700" fill="${LIBRO_COL.ink}">${x.n}</text>`:'');});
   if(m.inserto){
     const I=m.inserto,ox=e.w-I.l-3*s,oy=e.h-I.l-3*s;
@@ -39570,6 +40856,9 @@ function libroMappaSvg(e){
   }
   return h;
 }
+/* i colori della mappa: quelli dello stile del libro (la mappa del
+   percorso), se no quelli di sempre */
+function libroMappaTinta(e){const t=e&&e.tinta||{};return {mare:t.mare||LIBRO_COL.mare,terra:t.terra||LIBRO_COL.terra,confine:t.confine||LIBRO_COL.confine,rotta:t.rotta||LIBRO_COL.ocra};}
 /* I tondi sulla mappa: i giorni (percorso), le tappe numerate (la mappa del
    giorno), o i soli capi del filo. */
 function libroSegni(e){
@@ -39621,7 +40910,7 @@ function libroSvgPezzi(els){
     if(e.k==='tracciato')return libroTracciatoSvg(e);
     if(e.k==='sfuma'){
       const id='lbs'+(++libroClip);
-      return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${e.fermate.map(([t,a])=>`<stop offset="${libroZ(t)}" stop-color="${e.col}" stop-opacity="${libroZ(a)}"/>`).join('')}</linearGradient>`+
+      return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${e.fermate.map(([t,a,c])=>`<stop offset="${libroZ(t)}" stop-color="${c||e.col}" stop-opacity="${libroZ(a)}"/>`).join('')}</linearGradient>`+
         `<rect x="${libroZ(e.x)}" y="${libroZ(e.y)}" width="${libroZ(e.w)}" height="${libroZ(e.h)}" fill="url(#${id})"/>`;
     }
     if(e.k==='grana'){
@@ -39633,6 +40922,8 @@ function libroSvgPezzi(els){
     }
     if(e.k==='mappa')return `<svg x="${libroZ(e.x)}" y="${libroZ(e.y)}" width="${libroZ(e.w)}" height="${libroZ(e.h)}" viewBox="0 0 ${libroZ(e.w)} ${libroZ(e.h)}">${libroMappaSvg(e)}</svg>`;
     if(e.k==='logo')return libroLogoSvg(e.x,e.y,e.w,e.h);
+    /* un gruppo che si vede solo dentro un tracciato (la cartina del giorno) */
+    if(e.k==='ritaglio'){const id='lbr'+(++libroClip);return `<clipPath id="${id}"><path d="${esc(e.d)}"/></clipPath><g clip-path="url(#${id})">${libroSvgPezzi(e.figli)}</g>`;}
     if(e.k==='gruppo'&&e.m)return `<g transform="matrix(${e.m.map(v=>String(Math.round(v*1e4)/1e4)).join(' ')})">${libroSvgPezzi(e.figli)}</g>`;
     if(e.k==='gruppo'){
       let ombra='';
@@ -39823,17 +41114,26 @@ function libroGranaPixel(wMm,hMm){
   return {px,W,H};
 }
 async function libroGranaPdf(pdf,p,e){
-  const g=libroGranaPixel(e.w,e.h);
-  p.immagine(await pdf.rgba(g.px,g.W,g.H),e.x,e.y,e.w,e.h);
+  /* la stessa grana per tutte le pagine della stessa misura: un'immagine
+     sola nel file. Con gli interni ogni pagina ha la sua carta, e farla
+     pagina per pagina erano 48 immagini uguali (29 MB in piu' nel PDF, e
+     la memoria per farle) */
+  const k=libroZ(e.w)+'x'+libroZ(e.h);
+  pdf._grana=pdf._grana||new Map();
+  let im=pdf._grana.get(k);
+  if(!im){const g=libroGranaPixel(e.w,e.h);im=await pdf.rgba(g.px,g.W,g.H);pdf._grana.set(k,im);}
+  p.immagine(im,e.x,e.y,e.w,e.h);
 }
 /* La sfumatura nel PDF: un'immagine alta 256 punti e larga uno, col colore
    fermo e la trasparenza che cambia, allargata sulla scatola. */
 async function libroSfumaPdf(pdf,p,e){
-  const N=256,px=new Uint8ClampedArray(N*4),c=parseInt(String(e.col).slice(1),16),ff=e.fermate;
+  /* ogni fermata col suo colore (il cielo di «La tua foto»), o quello della
+     sfumatura */
+  const N=256,px=new Uint8ClampedArray(N*4),rgb=c=>{const n=parseInt(String(c||e.col).slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255];},ff=e.fermate.map(([t,a,c])=>[t,a,rgb(c)]);
   for(let i=0;i<N;i++){
-    const t=i/(N-1);let a=ff[0][1];
-    for(let j=1;j<ff.length;j++){if(t<=ff[j][0]){const [t0,a0]=ff[j-1],[t1,a1]=ff[j];a=t1>t0?a0+(a1-a0)*(t-t0)/(t1-t0):a1;break;}a=ff[j][1];}
-    px.set([(c>>16)&255,(c>>8)&255,c&255,Math.round(Math.max(0,Math.min(1,a))*255)],i*4);
+    const t=i/(N-1);let a=ff[0][1],c=ff[0][2];
+    for(let j=1;j<ff.length;j++){if(t<=ff[j][0]){const [t0,a0,c0]=ff[j-1],[t1,a1,c1]=ff[j],q=t1>t0?(t-t0)/(t1-t0):1;a=a0+(a1-a0)*q;c=c0.map((v,x)=>v+(c1[x]-v)*q);break;}a=ff[j][1];c=ff[j][2];}
+    px.set([Math.round(c[0]),Math.round(c[1]),Math.round(c[2]),Math.round(Math.max(0,Math.min(1,a))*255)],i*4);
   }
   p.immagine(await pdf.rgba(px,1,N,true),e.x,e.y,e.w,e.h);
 }
@@ -39877,7 +41177,11 @@ function libroHtml(pag,ctx,etichetta){
    quelle di Wikimedia restavano a 330 px. Ogni foto diventa un indirizzo
    blob una volta sola: la stessa foto in dieci pagine e' un file solo in
    memoria, non dieci copie di una stringa da cinquanta kilobyte. */
-const LIBRO_GRADINI=[720,1080,1440,2160];
+/* 600 e 900 (dicembre 2026): con le pagine nello stile della copertina
+   molte foto chiedono poco piu' della miniatura (un tondo da 92 mm su un
+   telefono: 494 px), e il gradino da 720 era una foto decodificata grande
+   il doppio di quello che serve */
+const LIBRO_GRADINI=[600,720,900,1080,1440,2160];
 const libroUrlMini=new Map(),libroUrlMisure=new Map(),libroMiniPx=new Map();
 function libroBlobUrl(dataUrl){try{return URL.createObjectURL(dataUrlABlob(dataUrl));}catch(e){return '';}}
 /* I pixel che il file deve avere per quella scatola a schermo: la pagina
@@ -39930,12 +41234,23 @@ async function libroFotoMeglio(f,el){
   const lavoro=libroInCoda(async()=>{
     /* le pagine gia' sfogliate via, quando tocca a loro: niente da fare */
     if(els.every(x=>x&&!x.isConnected))return '';
+    /* la media, se basta: la foto piena non si tocca (vedi LA FOTO MEDIA
+       DEL LIBRO). A schermo pero' va il gradino che basta, non la media:
+       una foto decodificata a 1440 px occupa quattro volte una a 720, e il
+       motore le tiene tutte quelle della pagina (con la media mostrata
+       intera, sfogliando, 759 MB invece di 622) */
+    const media=lato<=LIBRO_MEDIA,gradino=async d=>{const x=await fotoRidotta(d,{lato,q:0.9}).catch(()=>'');return x?libroBlobUrl(x):'';};
+    if(media){const md=await libroMediaDi(f.id);if(md&&md.data)return gradino(md.data);}
     let v=await fotoUna(f.id);
     if(v&&!v.data&&v.percorso)v=await fotoPiena(v);
     if(!v||!v.data)return '';
-    const dato=await fotoRidotta(v.data,{lato,q:0.9}).catch(()=>'');
+    if(!media){const dato=await fotoRidotta(v.data,{lato,q:0.9}).catch(()=>'');v=null;return dato?libroBlobUrl(dato):'';}
+    /* senza la media: si fa adesso, e serve anche alle prossime volte */
+    const md=await fotoRidotta(v.data,{lato:LIBRO_MEDIA,q:0.88}).catch(()=>'');
     v=null;
-    return dato?libroBlobUrl(dato):'';
+    if(!md)return '';
+    await libroMediaMetti(f.id,md);
+    return gradino(md);
   }).catch(()=>'').then(u=>{
     libroMeglioInVolo.delete(k);
     if(!u)return '';
@@ -40015,6 +41330,7 @@ async function libroPezzoPdf(pdf,p,e,ctx){
   else if(e.k==='mappa')libroMappaPdf(p,e);
   else if(e.k==='logo')p.immagine(await libroLogoPdf(pdf),e.x,e.y,e.w,e.h);
   else if(e.k==='gruppo'&&e.m){p.q();p.matrice(e.m);for(const f of e.figli)await libroPezzoPdf(pdf,p,f,ctx);p.Q();}
+  else if(e.k==='ritaglio'){p.q();p.ritaglia(()=>p.pezzi(libroPezzi(e.d)));for(const f of e.figli)await libroPezzoPdf(pdf,p,f,ctx);p.Q();}
   else if(e.k==='gruppo'){
     p.q();p.ruota(e.x+e.w/2,e.y+e.h/2,e.r||0);p.ops.push(`1 0 0 1 ${p.P(-e.w/2,-e.h/2)} cm`);
     if(e.ombra){
@@ -40053,15 +41369,15 @@ async function libroTestoPdf(pdf,p,e,ctx){
   }
 }
 function libroMappaPdf(p,e){
-  const m=e.m,s=e.s||1;
+  const m=e.m,s=e.s||1,C=libroMappaTinta(e);
   p.q();p.ops.push(`1 0 0 1 ${p.P(e.x,e.y)} cm`);
   p.ritaglia(()=>p.rett(0,0,e.w,e.h));
-  p.pieno(LIBRO_COL.mare,1,()=>p.rett(0,0,e.w,e.h));
+  p.pieno(C.mare,1,()=>p.rett(0,0,e.w,e.h));
   if(m.paesi.length){
-    p.pieno(LIBRO_COL.terra,1,()=>m.paesi.forEach(r=>p.poligono(r)));
-    p.tratto(LIBRO_COL.confine,0.18,1,()=>m.paesi.forEach(r=>p.poligono(r)));
+    p.pieno(C.terra,1,()=>m.paesi.forEach(r=>p.poligono(r)));
+    p.tratto(C.confine,0.18,1,()=>m.paesi.forEach(r=>p.poligono(r)));
   }
-  if(m.rotta.length>1)p.tratto(LIBRO_COL.ocra,0.6*s,1,()=>m.rotta.forEach((q,i)=>p.ops.push(p.P(q[0],q[1])+(i?' l':' m'))),[1.6*s,1.1*s]);
+  if(m.rotta.length>1)p.tratto(C.rotta,0.6*s,1,()=>m.rotta.forEach((q,i)=>p.ops.push(p.P(q[0],q[1])+(i?' l':' m'))),[1.6*s,1.1*s]);
   libroSegni(e).forEach(x=>{
     p.pieno(x.pieno?LIBRO_COL.oro:LIBRO_COL.ink,1,()=>p.cerchio(x.x,x.y,x.r));
     p.tratto(LIBRO_COL.bianco,0.35*s,1,()=>p.cerchio(x.x,x.y,x.r));
@@ -40147,10 +41463,16 @@ async function libroPrepara(t,{rifai=false}={}){
   const lista=await libroFotoDelViaggio(t.id),premium=!!app.premium;
   /* l'impronta di quello da cui il libro nasce: le foto, i giorni, il
      piano, e quello che chi lo fa ha tenuto fuori */
-  const fu=l?Object.keys(l.fuori||{}).filter(k=>l.fuori[k]).sort().join(',')+'/'+Object.keys(l.fuoriChi||{}).filter(k=>l.fuoriChi[k]).sort().join(','):'';
+  /* uguale anche per un libro che non c'e' ancora: con '' al primo giro e
+     '/' dopo, il libro appena nato si rifaceva alla prima occasione, e la
+     pagina aperta non c'era piu' */
+  const fo=(l&&l.fuori)||{},fc=(l&&l.fuoriChi)||{};
+  const fu=Object.keys(fo).filter(k=>fo[k]).sort().join(',')+'/'+Object.keys(fc).filter(k=>fc[k]).sort().join(',');
   /* c2: le copertine delle anteprime (dicembre 2026): i libri ancora
-     automatici si rifanno una volta, e prendono la Mappa d'oro con le foto */
-  const impronta='c2|'+lista.map(libroChiave).join(',')+'|'+(t.days||[]).map(d=>d.date+':'+(d.activities||[]).length).join(',')+'|'+premium+'|'+(l&&l.wiki?1:0)+'|'+fu;
+     automatici si rifanno una volta, e prendono la Mappa d'oro con le foto;
+     c3: gli interni nello stile della copertina, con l'apertura di ogni
+     giorno */
+  const impronta='c3|'+lista.map(libroChiave).join(',')+'|'+(t.days||[]).map(d=>d.date+':'+(d.activities||[]).length).join(',')+'|'+premium+'|'+(l&&l.wiki?1:0)+'|'+fu;
   if(!l||rifai||(l.auto&&l.impronta!==impronta)){
     const fuori=(l&&l.fuori)||{},fuoriChi=(l&&l.fuoriChi)||{};
     const usabili=lista.filter(f=>!fuori[libroChiave(f)]&&!fuori['l:'+f.id]&&!(f.chi&&f.chi!==myUid&&fuoriChi[f.chi]));
@@ -40229,7 +41551,7 @@ function libroFotoBasse(libro,ctx,vere){
     if(pag.tipo!=='copertina')numero++;
     const d=libroDisegno(pag,Object.assign({},ctx,{numero:0,firma:false}));
     const giro=(els)=>els.forEach(e=>{
-      if(e.k==='gruppo')return giro(e.figli);
+      if(e.k==='gruppo'||e.k==='ritaglio')return giro(e.figli);
       if(e.k!=='foto')return;
       const px=libroPxFile(e,ctx,vere);if(!px||!px.w||!px.h)return;
       /* con un taglio (la foto ingrandita in copertina) si vede solo una
@@ -40299,7 +41621,8 @@ async function libroJpeg(pdf,ref,wMm,hMm,ctx,taglio){
   else{sw=iw;sh=iw/ar;if(sh>ih){sh=ih;sw=ih*ar;}sx=(iw-sw)/2;sy=(ih-sh)/2;}
   const tw=Math.max(1,Math.min(Math.round(sw),Math.ceil(wMm/25.4*LIBRO_DPI))),th=Math.max(1,Math.round(tw/ar));
   const cv=document.createElement('canvas');cv.width=tw;cv.height=th;
-  const g=cv.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  /* sul processore, come in fotoSuTela */
+  const g=cv.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   g.drawImage(bm,sx,sy,sw,sh,0,0,tw,th);
   if(bm.close)bm.close();
   const blob=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',0.9));
@@ -40486,6 +41809,7 @@ function libroDescrivi(p,t,ctx){
   if(p.tipo==='crediti')return tv('Le foto di questo libro');
   if(p.tipo==='bianca')return tv('Pagina bianca');
   const g=p.giorni||[],d=libroGiorno(t,g[0]),nG=libroNumeroGiorno(t,g[0]);
+  if(p.tipo==='apertura')return [nG?tv('Apertura del giorno {1}',nG):tv('Apertura del giorno'),d?libroCittaDi(t,d):''].filter(Boolean).join(' · ');
   const dove=p.titolo||(d?libroCittaDi(t,d):'');
   const ff=(p.foto||[]).filter(k=>k&&!(ctx&&ctx.fuori&&ctx.fuori(k))).length;
   return [nG?tv('Giorno {1}',nG):'',dove,tp(ff,'{1} foto','{1} foto')].filter(Boolean).join(' · ');
@@ -40504,6 +41828,8 @@ async function apriLibro(id){
   await libroPrepara(t);
   libroSegna();
   await libroDisegnaSezione();
+  /* le medie delle foto che non ci sono piu', una volta per apertura dell'app */
+  setTimeout(libroMediePota,4000);
 }
 /* ===== DI NUOVO AL LIBRO =====
    iPhone chiude la pagina quando la memoria non basta (un libro pieno di
@@ -40648,7 +41974,7 @@ async function apriLibroPagina(pid){
 /* Le foto di una pagina, compatte (senza buchi), e quelle che mancano al
    modello prese dai giorni della pagina fra quelle che il libro non usa. */
 function libroRiempiVuoti(p,l,ctx){
-  const n=(LIBRO_MODELLI[p.modello]||{n:1}).n;
+  const n=p.tipo==='apertura'?(INT_APERTURA_FOTO[libroStileInterno(Object.assign({},ctx||{},{libro:l}))]?1:0):(LIBRO_MODELLI[p.modello]||{n:1}).n;
   p.foto=(p.foto||[]).filter(Boolean);
   if(p.foto.length>=n||!ctx)return;
   const usate=new Set(libroFotoUsate(l,ctx));
@@ -40675,6 +42001,7 @@ async function libroDisegnaPagina(soloAnteprima){
   let h=ante;
   if(p.tipo==='copertina')h+=libroCampiCopertina(p,l,t,ctx);
   else if(p.tipo==='giorno')h+=libroCampiGiorno(p,l,t,ctx);
+  else if(p.tipo==='apertura')h+=libroCampiApertura(p,l,t,ctx);
   else if(p.tipo==='crediti')h+=`<p class="lb-nota">${esc(tv('Questa pagina dice chi ha fatto le foto: resta finché nel libro ci sono foto dei compagni o di Wikimedia.'))}</p>`;
   h+=libroCampiScritte(cx.scritte);
   if(p.tipo!=='copertina'){
@@ -40758,21 +42085,54 @@ function libroCampiScritte(ss){
   }).join('');
   return `<section class="lbp-scritte" aria-labelledby="lbpScrL"><h3 class="lbp-sez" id="lbpScrL">${esc(tv('Le scritte'))}</h3><p class="lb-nota">${esc(tv('Ogni scritta si può cambiare; «Ripristina» torna a quella dell\'app. Il viaggio non cambia.'))}</p>${righe}</section>`;
 }
+/* La pagina che apre un giorno: il giorno, e la foto se lo stile della
+   copertina ne mette una (la Mappa d'oro sulla cartina, «La tua foto»
+   stampata col bordo strappato). Le scritte stanno in «Le scritte». */
+function libroCampiApertura(p,l,t,ctx){
+  const stile=libroStileInterno(Object.assign({},ctx,{libro:l})),giorni=(t.days||[]).filter(d=>d&&d.date);
+  const scelto=giorni.findIndex(d=>d.date===(p.giorni||[])[0]);
+  let h=`<p class="lb-nota">${esc(tv('Questa pagina apre il giorno: di fronte ci sono le sue foto e l\'orario. Ha lo stile della copertina.'))}</p>`;
+  if(INT_APERTURA_FOTO[stile])h+=`<div class="fg"><label id="lbpFotoL">${esc(tv('La foto'))}</label><ul class="lbp-slots" aria-labelledby="lbpFotoL">${libroSlot(p,0,ctx,false)}</ul>${libroDiretteTasti('pagina',0)}</div>`;
+  if(giorni.length>1)h+=`<div class="fg"><label id="lbpGioL">${esc(tv('Il giorno'))}</label><div class="giorni lbp-giorni" role="group" aria-labelledby="lbpGioL">${caselleGiorni(giorni.map(d=>({date:d.date})),{scelto,tocca:j=>`libroGiornoPagina(${j})`})}</div></div>`;
+  return h;
+}
+/* La didascalia di una foto si scrive solo dove lo stile la disegna: non
+   nel Passaporto di fronte all'apertura (il visto ha i suoi campi), non a
+   tutta pagina, e nella mappa del giorno solo sui tagliandi del Biglietto. */
+function libroDidVisibili(p,ctx){
+  if(!p||p.tipo!=='giorno')return false;
+  const stile=libroStileInterno(ctx),m=libroModelloVero(p,!!app.premium);
+  if(m==='piena')return false;
+  if(m==='mappa')return stile==='biglietto';
+  return p.seguito||!(m==='una'||m==='frase'||m==='due')||stile!=='passaporto';
+}
+/* Mette l'apertura davanti alla pagina del giorno aperta (che non ce l'ha). */
+function libroAggiungiApertura(){
+  const t=libroViaggio(),l=libroDi(t),p=libroPagina();if(!t||!l||!p||p.tipo!=='giorno')return;
+  if(!app.premium&&libroContate(l)>=LIBRO_GRATIS){libroSoloPremium('pagine');return;}
+  const i=l.pagine.indexOf(p);if(i<1)return;
+  const ap={id:libroNuovoId(),tipo:'apertura',giorni:(p.giorni||[]).slice(),foto:[]};
+  l.pagine.splice(i,0,ap);
+  libroApertureFoto(l,libroStileInterno(Object.assign({},libroAperto&&libroAperto.ctx||{},{t,libro:l})));
+  libroDopoTocco();
+  toast(tv('Apertura del giorno aggiunta'));
+}
 function libroCampiGiorno(p,l,t,ctx){
   const premium=!!app.premium,m=LIBRO_MODELLI[p.modello]?p.modello:'una',vero=libroModelloVero(p,premium);
   const modelli=Object.keys(LIBRO_MODELLI).map(k=>{
     const M=LIBRO_MODELLI[k],chiuso=!premium&&!M.gratis,on=k===m;
     return `<button type="button" class="chip lbp-modello${on?' on':''}" aria-pressed="${on}" onclick="libroModello('${k}')">${esc(tv(M.nome))}${chiuso?`<span class="lbp-prem">${esc(tv('Premium'))}</span>`:''}</button>`;
   }).join('');
-  const n=LIBRO_MODELLI[m].n,ff=(p.foto||[]).filter(Boolean);
-  const slots=[];for(let i=0;i<Math.min(n,ff.length+1);i++)slots.push(libroSlot(p,i,ctx,true));
+  const n=LIBRO_MODELLI[m].n,ff=(p.foto||[]).filter(Boolean),did=libroDidVisibili(p,Object.assign({},ctx,{libro:l}));
+  const slots=[];for(let i=0;i<Math.min(n,ff.length+1);i++)slots.push(libroSlot(p,i,ctx,did));
   const giorni=(t.days||[]).filter(d=>d&&d.date);
   const scelto=giorni.findIndex(d=>d.date===(p.giorni||[])[0]);
   const d0=libroGiorno(t,(p.giorni||[])[0]);
   return (vero!==m?`<p class="lb-nota">${esc(tv('Col piano gratuito questa pagina si stampa col modello {1}.',tv(LIBRO_MODELLI[vero].nome)))}</p>`:'')+
     `<div class="fg"><label id="lbpModL">${esc(tv('Impaginazione'))}</label><div class="lbp-modelli" role="group" aria-labelledby="lbpModL">${modelli}</div></div>`+
-    `<div class="fg"><label id="lbpFotoL">${esc(tv('Le foto'))}</label><ul class="lbp-slots" aria-labelledby="lbpFotoL">${slots.join('')}</ul></div>`+
+    `<div class="fg"><label id="lbpFotoL">${esc(tv('Le foto'))}</label><ul class="lbp-slots" aria-labelledby="lbpFotoL">${slots.join('')}</ul>${libroDiretteTasti('pagina')}</div>`+
     (giorni.length>1?`<div class="fg"><label id="lbpGioL">${esc(tv('Il giorno'))}</label><div class="giorni lbp-giorni" role="group" aria-labelledby="lbpGioL">${caselleGiorni(giorni.map(d=>({date:d.date})),{scelto,tocca:j=>`libroGiornoPagina(${j})`})}</div></div>`:'')+
+    (!p.seguito&&!libroDopoApertura(p,Object.assign({},ctx,{libro:l}))?`<button class="btn btn-secondario btn-block lbp-apertura" onclick="libroAggiungiApertura()">${ico('piu')}${esc(tv('Aggiungi l\'apertura del giorno'))}</button>`:'')+
     /* il titolo, l'umore, le tappe, la frase scritta a mano e il foglietto
        stanno in «Le scritte», con le altre scritte della pagina */
     '';
@@ -40823,6 +42183,7 @@ function libroStile(k){
   if(k==='foto'&&!p.mia){const f=libroFotoCopertina((ctx&&ctx.lista)||[]);if(f)p.mia=libroChiave(f);}
   if(k==='mappa'&&!Array.isArray(p.tondi))p.tondi=libroCopTondiDi(p,ctx);
   p.foto=libroCopFotoDi(p,ctx);
+  libroApertureFoto(l,libroStileVero(p,Object.assign({},ctx||{},{t,libro:l})));
   if(k==='manifesto'||k==='mappa')libroSagomePoi(l);
   if(k==='foto')libroVeloCalcola(p);
   libroDopoTocco();
@@ -40918,10 +42279,11 @@ async function libroCopDalRullino(inp){
   const file=inp&&inp.files&&inp.files[0];if(inp)inp.value='';
   const t=libroViaggio(),l=libroDi(t),p=libroPagina();if(!file||!t||!l||!p)return;
   try{
-    const url=await preparaFoto(file,FOTO_QUALITA.originale),mini=await fotoMiniDaFile(file).catch(()=>fotoMini(url)).catch(()=>'');
+    const url=await preparaFoto(file,FOTO_QUALITA.originale),mm=await libroMiniEMedia(file,url),mini=mm.mini;
     const rec={id:uid()+'_'+Math.floor(Math.random()*9999),tripId:t.id,date:(t.days&&t.days[0]&&t.days[0].date)||t.start||'',data:url,mini,ts:Date.now(),chi:myUid||null,originale:true,soloQui:true};
     const db=await idbP();
     await new Promise((ok,no)=>{const q=db.transaction('ph','readwrite');q.objectStore('ph').put(rec);q.oncomplete=ok;q.onerror=q.onabort=()=>no(q.error);});
+    await libroMediaMetti(rec.id,mm.media);
     await libroSchedaMetti(libroSchedaDa(rec));
     const sc=libroSchedaDa(rec);
     p.stile='foto';delete p.mappa;p.mia='l:'+rec.id;p.foto=[p.mia];p.taglio={fx:.5,fy:.5,z:1,ar:sc&&sc.w&&sc.h?sc.w/sc.h:1.5};delete p.velo;
@@ -41060,7 +42422,8 @@ async function apriLibroScegli(i){
     const w=[];suoi.forEach(g=>{const d=libroGiorno(t,g);((d&&d.activities)||[]).forEach(a=>{const u=fotoTappa(t,a);if(u&&!w.includes(u))w.push(u);});});
     if(w.length)h+=`<h3 class="lbc-g">${esc(tv('Le foto dei posti (Wikimedia Commons)'))}</h3><ul class="lbc-griglia">${w.map((u,j)=>tasto('w:'+u,tv('Foto del posto {1}',j+1),usate.has('w:'+u))).join('')}</ul>`;
   }
-  if(!h)h=`<p class="lb-nota">${esc(tv('In questo viaggio non ci sono ancora foto: mettile nel diario dei giorni, o prendile dal rullino.'))}</p><button class="btn btn-secondario btn-block" onclick="closeSheet('mLibroScegli');libroDalRullinoQui()">${ico('immagine')}${esc(tv('Aggiungi le originali dal rullino'))}</button>`;
+  if(!h)h=`<p class="lb-nota">${esc(tv('In questo viaggio non ci sono ancora foto: mettile nel diario dei giorni, o prendile dal rullino.'))}</p>`;
+  if(i!=='cop')h=`<div class="lbc-dirette"><p class="lb-nota">${esc(tv('Una foto che non è nel viaggio: prendila dal rullino, o scattala adesso.'))}</p>${libroDiretteTasti('slot',i)}</div>`+h;
   const box=document.getElementById('lbcBody');box.innerHTML=h;
   openSheet('mLibroScegli');
   libroRiempi(box,ctx,false);
@@ -41113,6 +42476,8 @@ async function libroFotoDisegna(){
     <label class="split-item lbf-chi"><input type="checkbox" ${l.wiki?'checked':''} onchange="libroWiki(this.checked)"><span><b>${esc(tv('Le foto dei posti, nei giorni senza foto'))}</b><small>${esc(tv('Da Wikimedia Commons: chi le ha fatte va nella pagina dei crediti.'))}</small></span></label>
     ${griglia||`<p class="lb-nota">${esc(tv('In questo viaggio non ci sono ancora foto: mettile nel diario dei giorni, o prendile dal rullino.'))}</p>`}
     <button class="btn btn-secondario btn-block lbf-rullino" onclick="libroDalRullinoQui()">${ico('immagine')}${esc(tv('Aggiungi le originali dal rullino'))}</button>
+    <button class="btn btn-secondario btn-block lbf-scatta" onclick="libroScegliDirette('libro','scatto')">${ico('fotocamera')}${esc(tv('Scatta una foto'))}</button>
+    <p class="lb-nota lbp-dirette-stato" role="status" aria-live="polite"></p>
     <p class="lb-nota">${esc(tv('Le originali restano intere su questo telefono, per la stampa. Se condividi il libro, ai compagni arrivano alla qualità Alta.'))}</p>`;
   libroRiempi(box,ctx,false);
 }
@@ -41584,9 +42949,10 @@ async function libroRullinoScelte(inp){
     stato(tv('Metto da parte le foto… {1} di {2}',i+1,lette.length),50+48*i/lette.length);
     try{
       const url=await preparaFoto(x.file,FOTO_QUALITA.originale);
-      const mini=await fotoMiniDaFile(x.file).catch(()=>fotoMini(url)).catch(()=>'');
+      const mm=await libroMiniEMedia(x.file,url),mini=mm.mini;
       const rec={id:uid()+'_'+Math.floor(Math.random()*9999),tripId:t.id,date:giornoDi(x.data),data:url,mini,ts:x.ts,chi:myUid||null,originale:true,soloQui:true};
       await new Promise((ok,no)=>{const q=db.transaction('ph','readwrite');q.objectStore('ph').put(rec);q.oncomplete=ok;q.onerror=q.onabort=()=>no(q.error);});
+      await libroMediaMetti(rec.id,mm.media);
       await libroSchedaMetti(libroSchedaDa(rec));
       messe++;if(x.daFile)senzaData++;
     }catch(e){
@@ -41613,6 +42979,127 @@ async function libroRullinoScelte(inp){
   if(pieno)setTimeout(()=>toast(tv('Lo spazio del telefono per le foto è finito: le altre non sono entrate. Libera un po\' di spazio, o scegli meno foto.')),2600);
   else if(saltate)setTimeout(()=>toast(tp(saltate,'{1} foto non si è potuta leggere.','{1} foto non si sono potute leggere.')),2600);
   if(senzaData)setTimeout(()=>toast(tp(senzaData,'{1} foto non diceva quando è stata scattata: è andata nel giorno del file.','{1} foto non dicevano quando sono state scattate: sono andate nel giorno del file.')),saltate?5200:2600);
+}
+
+/* ===== LE FOTO MESSE DIRETTAMENTE NEL LIBRO (dicembre 2026) =====
+   Una foto si mette nel libro senza passare dal diario del viaggio: dal
+   rullino (anche tante insieme) o scattata adesso con la fotocamera, dalla
+   pagina che si sta cambiando, dalla scelta di una foto e dal foglio «Le
+   foto». Come le originali del rullino, resta intera su questo telefono
+   (originale, soloQui) e va nel giorno in cui e' stata scattata, se e' un
+   giorno del viaggio; se no (una foto fatta adesso, a viaggio finito, o
+   senza data) nel giorno della pagina, e dal foglio «Le foto» nel giorno del
+   viaggio piu' vicino. Poi va dove si vede: nel posto scelto, nei posti
+   liberi della pagina (col Premium la pagina prende un modello con piu'
+   foto, fino a sei), o, dal foglio «Le foto», nelle pagine del suo giorno;
+   un libro ancora automatico si rifa' da solo. Le foto che non trovano
+   posto restano nel viaggio, e la scelta delle foto le mostra. Una foto per
+   volta, come il rullino: le originali pesano. */
+let libroDirette=null;
+function libroScegliDirette(dove,quale,slot){
+  libroDirette={dove,slot:slot==null?null:slot,pid:libroPag};
+  const el=document.getElementById(quale==='scatto'?'lbDirScatto':'lbDirRullino');if(el)el.click();
+}
+/* i tasti, uguali dove compaiono */
+function libroDiretteTasti(dove,slot){
+  const a=slot==null?'':','+JSON.stringify(slot);
+  return `<div class="lbp-dirette"><button class="btn btn-secondario btn-compatto" onclick="libroScegliDirette('${dove}','rullino'${a})">${ico('immagine')}${esc(tv('Dal rullino'))}</button>`+
+    `<button class="btn btn-secondario btn-compatto" onclick="libroScegliDirette('${dove}','scatto'${a})">${ico('fotocamera')}${esc(tv('Scatta una foto'))}</button></div>`+
+    `<p class="lb-nota lbp-dirette-stato" role="status" aria-live="polite"></p>`;
+}
+function libroDiretteStato(testo){document.querySelectorAll('.lbp-dirette-stato').forEach(e=>{e.textContent=testo||'';});document.querySelectorAll('.lbp-dirette button').forEach(b=>{b.disabled=!!testo;});}
+/* Le foto nel diario del viaggio, intere su questo telefono: le chiavi del
+   libro di quelle messe, e quante non si sono lette o non ci stavano. */
+async function libroFotoDaFile(files,t,{giorno=null,stato=null}={}){
+  let exif=null;
+  try{await caricaLibreria('exifr');exif=window.exifr||null;}catch(e){console.log('Le date delle foto arrivano dal file: exifr non c\'e\'.',e);}
+  const date=(t.days||[]).map(d=>d.date),vicino=x=>!date.length?x:date.includes(x)?x:date.reduce((m,y)=>Math.abs(new Date(y)-new Date(x))<Math.abs(new Date(m)-new Date(x))?y:m,date[0]);
+  const out={chiavi:[],saltate:0,pieno:false};
+  const db=await idbP();
+  for(let i=0;i<files.length;i++){
+    if(stato)stato(i+1,files.length);
+    try{
+      const x=await libroLeggiScatto(files[i],exif);
+      const data=date.includes(x.data)?x.data:(giorno||vicino(x.data));
+      const url=await preparaFoto(files[i],FOTO_QUALITA.originale);
+      const mm=await libroMiniEMedia(files[i],url),mini=mm.mini;
+      const rec={id:uid()+'_'+Math.floor(Math.random()*9999),tripId:t.id,date:data,data:url,mini,ts:x.ts,chi:myUid||null,originale:true,soloQui:true};
+      await new Promise((ok,no)=>{const q=db.transaction('ph','readwrite');q.objectStore('ph').put(rec);q.oncomplete=ok;q.onerror=q.onabort=()=>no(q.error);});
+      await libroMediaMetti(rec.id,mm.media);
+      await libroSchedaMetti(libroSchedaDa(rec));
+      out.chiavi.push('l:'+rec.id);
+    }catch(e){
+      if(e&&(e.name==='QuotaExceededError'||/quota/i.test(String(e.message||'')))){console.log('Spazio per le foto finito:',e);out.pieno=true;break;}
+      console.log('Foto non letta:',files[i]&&files[i].name,e);out.saltate++;
+    }
+  }
+  return out;
+}
+/* le foto nuove in una pagina: prima nel posto scelto, poi nei posti
+   liberi; poi la pagina di un giorno prende un modello con piu' foto: «Due
+   foto» col piano gratuito, fino a sei col Premium. «A tutta pagina» e «La
+   mappa del giorno» restano come sono: li ha scelti chi fa il libro, e la
+   foto in piu' resta nel viaggio. */
+function libroMettiNellaPagina(p,chiavi,slot){
+  const nuove=chiavi.slice(),ff=(p.foto||[]).filter(Boolean);let messe=0;
+  const posti=()=>p.tipo==='apertura'?1:(LIBRO_MODELLI[p.modello]||{n:1}).n;
+  if(slot!=null&&typeof slot==='number'&&nuove.length){const i=Math.min(slot,ff.length,posti()-1);ff[i]=nuove.shift();messe++;}
+  while(nuove.length&&ff.length<posti()){ff.push(nuove.shift());messe++;}
+  if(nuove.length&&p.tipo==='giorno'&&p.modello!=='piena'&&p.modello!=='mappa'){
+    const tot=Math.min(app.premium?6:2,ff.length+nuove.length);
+    const m=tot<=2?'due':tot===3?'tre':tot<=5?'quattro':'sei';
+    /* cinque foto: «Quattro foto», e la quinta resta nel viaggio (una
+       pagina da sei con un buco non si stampa) */
+    if(LIBRO_MODELLI[m].n>posti())p.modello=m;
+    while(nuove.length&&ff.length<posti()){ff.push(nuove.shift());messe++;}
+  }
+  p.foto=ff;
+  return messe;
+}
+/* dal foglio «Le foto»: ogni foto nei posti liberi delle pagine del suo
+   giorno */
+function libroMettiNeiGiorni(l,chiavi,ctx){
+  let messe=0;
+  chiavi.forEach(k=>{
+    const f=ctx&&ctx.schede.get(k),g=f&&f.date;if(!g)return;
+    const pp=(l.pagine||[]).filter(x=>x.tipo==='giorno'&&(x.giorni||[]).includes(g));
+    /* prima un posto libero, poi una pagina che ne prende uno in piu' */
+    const libera=pp.find(x=>(x.foto||[]).filter(Boolean).length<(LIBRO_MODELLI[x.modello]||{n:1}).n);
+    if(libera){libera.foto=(libera.foto||[]).filter(Boolean).concat(k);messe++;return;}
+    if(pp.some(x=>libroMettiNellaPagina(x,[k],null)))messe++;
+  });
+  return messe;
+}
+async function libroFotoDirette(inp){
+  const files=[...((inp&&inp.files)||[])].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|heic|heif|png|webp)$/i.test(f.name||''));if(inp)inp.value='';
+  const D=libroDirette;libroDirette=null;
+  const t=libroViaggio(),l=libroDi(t);if(!files.length||!t||!l||!D)return;
+  const p=D.pid?(l.pagine||[]).find(x=>x.id===D.pid):null;
+  libroDiretteStato(tv('Metto da parte le foto…'));
+  let r;
+  try{r=await libroFotoDaFile(files,t,{giorno:D.dove!=='libro'&&p?(p.giorni||[])[0]||null:null,stato:(i,n)=>libroDiretteStato(tv('Metto da parte le foto… {1} di {2}',i,n))});}
+  finally{libroDiretteStato('');}
+  if(!r.chiavi.length){toast(r.pieno?tv('Lo spazio del telefono per le foto è finito: libera un po\' di spazio, o scegli meno foto.'):tv('Questa foto non si è potuta leggere. Prova con un\'altra.'));return;}
+  libroAperto.ctx=await libroContesto(t,l);
+  let messe=0;
+  if(D.dove==='libro'){
+    if(l.auto){await libroPrepara(t);messe=r.chiavi.length;}
+    else{messe=libroMettiNeiGiorni(l,r.chiavi,libroAperto.ctx);if(messe)libroCambiato(t,l);}
+  }else if(p){messe=libroMettiNellaPagina(p,r.chiavi,D.slot);if(messe)libroCambiato(t,l);}
+  libroAperto.ctx=await libroContesto(t,l);
+  const sc=document.getElementById('mLibroScegli');if(sc&&sc.classList.contains('active'))closeSheet('mLibroScegli');
+  const pg=document.getElementById('mLibroPagina');if(pg&&pg.classList.contains('active'))libroDisegnaPagina();
+  const fo=document.getElementById('mLibroFoto');if(fo&&fo.classList.contains('active'))libroFotoDisegna();
+  libroDisegnaSezione();
+  /* un messaggio per volta: quello che e' andato, poi quello che manca */
+  const resto=r.chiavi.length-messe;
+  const nelViaggio=()=>toast(tp(resto,'{1} foto è nel viaggio: la trovi in «Scegli una foto».','{1} foto sono nel viaggio: le trovi in «Scegli una foto».'));
+  /* nessuna nella pagina (era piena): solo dove sono andate */
+  if(!messe){nelViaggio();return;}
+  toast(D.dove==='libro'?tp(messe,'{1} foto nel libro.','{1} foto nel libro.'):tp(messe,'{1} foto nella pagina.','{1} foto nella pagina.'));
+  if(resto>0)setTimeout(nelViaggio,2600);
+  else if(r.pieno)setTimeout(()=>toast(tv('Lo spazio del telefono per le foto è finito: le altre non sono entrate. Libera un po\' di spazio, o scegli meno foto.')),2600);
+  else if(r.saltate)setTimeout(()=>toast(tp(r.saltate,'{1} foto non si è potuta leggere.','{1} foto non si sono potute leggere.')),2600);
 }
 
 /* ===== IL CALENDARIO CHE SI AGGIORNA (miglioria 13b) =====
