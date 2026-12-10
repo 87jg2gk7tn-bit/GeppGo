@@ -152,7 +152,10 @@ quel file è la memoria.
 - **Due telefoni, nessuna perdita**: un viaggio si unisce lista per lista
   (spese, tappe, alberghi, biglietti, posti, persone: per id, con le lapidi
   `_del*` di quello che è stato tolto) e, per il resto, campo per campo con
-  l'ora della modifica (`_ct`, che mette `save()`); i viaggi senza ore si
+  l'ora della modifica (`_ct`, che mette `save()`); gli alloggi anche dentro,
+  campo per campo, ognuno con le sue ore (`h._ct`, `unisciAlloggi`), e dopo
+  l'unione le loro tappe di check-in e check-out non si doppiano
+  (`alloggiRiparaTappe`); i viaggi senza ore si
   uniscono a tre vie con l'ultima copia arrivata al cloud. `syncPush` legge
   il cloud prima di scrivere. La valigia, le impostazioni e il tetto di spesa
   della persona (chiave `tetto:<id del viaggio>`) stanno nella tabella
@@ -306,7 +309,8 @@ quel file è la memoria.
   del viaggio) e «Fotolibro», nel menu dei viaggi, sotto il nome del viaggio
   aperto: le righine o il nome in alto, poi la voce. La barra in basso (sugli schermi
   larghi sta di lato, la stessa) ha cinque voci con la parola sotto l'icona: Oggi · Programma · Scopri · Spese ·
-  Prenotazioni; Hotel e Biglietti sono le due schede di Prenotazioni,
+  Prenotazioni; Alloggi (fino a dicembre 2026 «Hotel») e Biglietti sono le
+  due schede di Prenotazioni,
   Identifica è una riga in cima a Scopri. In francese la barra dice Accueil
   · Agenda · Découvrir · Dépenses · Réservations: «Aujourd'hui» e
   «Programme» a 320 px non ci stavano, e la schermata si chiama «Agenda»
@@ -387,9 +391,47 @@ quel file è la memoria.
   `theme_color` del manifest. Su iPhone `apple-mobile-web-app-status-bar-style`
   resta `default`: con `black-translucent` le scritte del telefono sono
   bianche e sul panna sparirebbero.
+- **Gli alloggi** (dicembre 2026, blocchi «GLI ALLOGGI» nell'HTML): dove
+  si dorme ogni notte, anche senza un nome. Stanno dove stavano gli hotel
+  (`t.hotels`, con `checkIn` e `checkOut`: le notti dal check-in al giorno
+  prima del check-out, sempre di seguito), con tre campi in più: `tipo`
+  (`ALLOGGI_TIPI`: hotel, casa, bb, ostello, campeggio, amici, altro, ognuno
+  con la sua icona), `via` e `note`. Senza `tipo` un alloggio è un Hotel, e
+  lo dice chi lo legge (`tipoAlloggio`): niente si riscrive, se no ogni
+  telefono aggiornato rimanderebbe al cloud tutti i viaggi. Il nome è
+  facoltativo, e si mostra sempre con `nomeAlloggio` (il nome, se no il
+  tipo e la via: «Casa · Via Roma 12»), mai con `h.name`; la posizione no:
+  il foglio «Alloggio» (`apriAlloggio`, lo stesso dal Programma, «+
+  Aggiungi › Alloggio», e da Prenotazioni › Alloggi) la vuole, in uno dei
+  tre modi del campo «Dove» (la ricerca di sempre, `cercaAlloggio`; un link
+  di Google Maps, anche corto; «Scegli sulla mappa», col segno fermo al
+  centro). La via di un punto (la mappa, un link) non si chiede sul punto:
+  la posizione esce sempre arrotondata a circa 200 metri, e «che via c'è
+  qui» darebbe quella di un isolato vicino. Si chiedono a Overpass, dal
+  ponte, gli indirizzi del quadretto, e il più vicino al punto vero lo
+  sceglie il telefono (`viaVicina`, entro 60 m: se no niente via, e il foglio
+  lo dice); quartiere e città vengono da Nominatim (`reverseDettagli`). Un
+  alloggio per notte: se una notte ce l'ha già, il foglio chiede
+  «Sostituisci» (l'altro si accorcia, si divide in due o se ne va) o
+  «Lascia» (il nuovo prende solo le notti libere; se sono in due pezzi,
+  due alloggi uguali). Le tappe di check-in e check-out portano
+  `alloggio:'in'|'out'` (quelle di prima si riconoscono dal nome, in cinque
+  lingue) e si cambiano al loro posto, con lo stesso id (`alTappe`): le ore
+  scelte (se no 15:00 e 10:00) solo quando la tappa nasce o l'ora cambia,
+  così quella spostata a mano resta. «Rientro all'alloggio» (era «Rientro
+  in hotel», `alloggio:'rientro'`) porta all'alloggio di quella notte, di
+  qualsiasi tipo; senza, propone di aggiungerlo. La categoria delle spese
+  resta `Hotel` (le spese e i tetti di prima, `tettoCat_Hotel`) e si
+  mostra «Alloggio» (`nomeCat`). I vecchi indirizzi (`#hotel`, `#hotels`,
+  `vaiAlPosto('hotel')`, `apriPrenotazioni('hotel')`) aprono Alloggi. Il
+  calendario dà il nome nella lingua del suo link (`nomeAlloggio` in
+  `calendario/regole.mjs`, con le parole dell'app: una prova le
+  confronta). Niente da cambiare nel database: gli alloggi stanno nel
+  viaggio. `test/prova-alloggi.js`.
 - **Link di Google Maps**: si leggono tutti con `leggiLinkMappa` (Scopri,
-  ricerca e foglio degli hotel, mail dell'hotel, indirizzo di una tappa, tasto
-  Condividi). Quelli corti li apre la funzione `link-mappe`, che segue i
+  il campo «Dove» del foglio dell'alloggio, mail dell'hotel, indirizzo di una
+  tappa, tasto Condividi). Un posto trovato col solo nome scritto nel link
+  resta «approssimativo», e l'app lo dice. Quelli corti li apre la funzione `link-mappe`, che segue i
   rimandi solo dentro Google Maps, legge «continue» dalla pagina dei consensi,
   si ferma a 8 secondi e ha un limite di richieste (le regole in
   `link-mappe/regole.mjs`, provate da `test/prova-installazione.js`). Senza

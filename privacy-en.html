@@ -80,10 +80,11 @@ you of this after your first trip, and at most once a week.</p>
 
 <h3>What you write in the trip</h3>
 <p>Names of your travel mates, stops, times, expenses and how to split them,
-places to stay, tickets, notes. It’s needed to make the trip work, and that is
+places to stay (a hotel, but also a house, or the friends and family who put
+you up: the address and the notes you write), tickets, notes. It’s needed to make the trip work, and that is
 the only reason it is kept.</p>
 <p>Some of this information <strong>concerns other people</strong>: the
-travel mates you add. See the box at the top.</p>
+travel mates you add and, if you stay with friends or family, their address. See the box at the top.</p>
 <p>If you import a trip from a file (Excel, Numbers, CSV) or from copied
 cells, the file <strong>is read on your phone</strong> and we don’t send it to
 anyone: it becomes a trip like the others. To put the places on the map we
@@ -138,14 +139,14 @@ to anyone.</p>
 
 <h3>The self-updating calendar</h3>
 <p>For a trip in the cloud you can create a calendar link: once added to your
-phone’s calendar, stops with a time, hotel check-ins and check-outs and
+phone’s calendar, stops with a time, the check-ins and check-outs of places to stay and
 ticketed journeys appear there and update by themselves when the trip
 changes. For this the database keeps a row with the <strong>link
 code</strong> (long and random, chosen by the database), who created it, for
 which trip, in which language and when.</p>
 <ul>
 <li><strong>Anyone with the link can see the itinerary</strong>: the names of
-the stops, the times, the places with address and coordinates, the hotels and
+the stops, the times, the places with address and coordinates, the places to stay and
 the ticketed journeys. Not the notes, not the expenses, not the ticket codes,
 not your travel mates’ names. The app says so before giving you the link:
 only give it to people you choose.</li>
@@ -167,7 +168,7 @@ coordinates.</li>
 <h3>The itinerary PDF</h3>
 <p>The itinerary PDF is made <strong>on your phone</strong>: we don’t receive
 it, and it only goes where you send it with the Share sheet. It contains the
-trip day by day (stops, times, addresses, hotels) and, if you choose, the
+trip day by day (stops, times, addresses, places to stay) and, if you choose, the
 costs, the notes and the list of tickets — never the codes or QR codes.
 Whoever receives it sees what it contains. The piece that makes the PDF is
 downloaded the first time from jsDelivr (see the table below) and then stays
@@ -366,7 +367,7 @@ needs to do its part.</p>
 <tr><td>Supabase</td><td>Email, trip content, photos, your packing list and your settings, calendar links, your photo books</td><td>Database and storage: it’s the app’s cloud</td></tr>
 <tr><td>GeppGo’s AI bridge and <b>Cloudflare Workers AI</b>, where the Gemma model runs</td><td>What you ask the assistant, with the part of the trip needed to answer, the photos you ask it to recognise and the pages of scanned PDFs (see «What you ask the assistant»). The bridge also sees the IP address</td><td>Answering in the chat, suggesting and arranging stops, reading an itinerary or a hotel’s email, recognising a place from a photo</td></tr>
 <tr><td><b>Tavily</b>, through the AI bridge</td><td>Only a search line: place names, the destination, a date and the topic — <b>not</b> who you are or your IP address (see «Web searches»)</td><td>The assistant’s web searches: whether a place needs booking and, in the chat, facts that change</td></tr>
-<tr><td>OpenStreetMap: Nominatim, Overpass</td><td>Coordinates and names of places searched for; for the photo book from your camera roll, the location of the photos that have one</td><td>Finding places, what’s nearby, the stops’ opening hours, checking the places of a pasted list, the names of the places in the photo book’s photos</td></tr>
+<tr><td>OpenStreetMap: Nominatim, Overpass</td><td>Coordinates and names of places searched for; for the photo book from your camera roll, the location of the photos that have one</td><td>Finding places, what’s nearby, the stops’ opening hours, checking the places of a pasted list, the names of the places in the photo book’s photos, the street of a place to stay chosen on the map (the addresses of the square of about 200 metres are requested, and the phone picks the nearest)</td></tr>
 <tr><td>FOSSGIS (routing.openstreetmap.de), the route service on the OpenStreetMap map</td><td>The coordinates of two stops of the trip at a time — <b>not</b> where you are</td><td>The real time on foot, by bike and by car between one stop and the next in the schedule. The answer stays on the phone, so it isn’t asked twice</td></tr>
 <tr><td>Copies of the OpenStreetMap map run by others: <b>kumi.systems</b> (Austria), <b>private.coffee</b> (Austria), <b>maps.mail.ru</b> (Russia)</td><td>What you are looking for and a point on a grid of about 200 metres. If the request comes from the phone — that is, when the bridge doesn’t respond — they also see the IP address</td><td>The same map data, when the main server doesn’t respond. Without them, when that one is queued the app finds nothing</td></tr>
 <tr><td>The map bridge, on Supabase</td><td>What you are looking for (a toilet, a cash machine, an address, the name of a hotel) and, when needed, a point on a grid of about 200 metres — <b>not</b> exactly where you are. Nothing that says who you are.</td><td>Asking the map once for everyone, instead of from every phone</td></tr>

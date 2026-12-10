@@ -81,10 +81,12 @@ vez por semana.</p>
 
 <h3>O que escreves na viagem</h3>
 <p>Nomes dos companheiros, paragens, horários, despesas e como dividi-las,
-alojamentos, bilhetes, notas. Serve para a viagem funcionar, e é o único
+alojamentos (um hotel, mas também uma casa, ou os amigos e a família que te
+recebem: a morada e as notas que escreves), bilhetes, notas. Serve para a viagem funcionar, e é o único
 motivo pelo qual é guardado.</p>
 <p>Algumas destas informações <strong>dizem respeito a outras
-pessoas</strong>: os companheiros que adicionas. Vê o quadro lá em cima.</p>
+pessoas</strong>: os companheiros que adicionas e, se dormires em casa de
+amigos ou familiares, a morada deles. Vê o quadro lá em cima.</p>
 <p>Se importares uma viagem de um ficheiro (Excel, Numbers, CSV) ou de células
 copiadas, o ficheiro <strong>é lido no teu telemóvel</strong> e não o enviamos
 a ninguém: torna-se uma viagem como as outras. Para pôr os locais no mapa
@@ -373,7 +375,7 @@ precisa para fazer a sua parte.</p>
 <tr><td>Supabase</td><td>E-mail, conteúdo das viagens, fotos, a tua mala e as tuas definições, as ligações do calendário, os teus fotolivros</td><td>Base de dados e arquivo: é a nuvem da app</td></tr>
 <tr><td>A ponte IA do GeppGo e o <b>Cloudflare Workers AI</b>, onde funciona o modelo Gemma</td><td>O que perguntas ao assistente, com a parte da viagem que é precisa para responder, as fotos que lhe pedes para reconhecer e as páginas dos PDF digitalizados (vê «O que perguntas ao assistente»). A ponte vê também o endereço IP</td><td>Responder no chat, propor e organizar paragens, ler um itinerário ou o e-mail de um hotel, reconhecer um sítio numa foto</td></tr>
 <tr><td>O <b>Tavily</b>, através da ponte IA</td><td>Só uma linha de pesquisa: nomes de sítios, o destino, uma data e o assunto — <b>não</b> quem és nem o teu endereço IP (vê «As pesquisas na web»)</td><td>As pesquisas na web do assistente: se um sítio tem de ser reservado e, no chat, os factos que mudam</td></tr>
-<tr><td>OpenStreetMap: Nominatim, Overpass</td><td>Coordenadas e nomes dos locais procurados; para o fotolivro do rolo da câmara, a localização das fotos que a têm</td><td>Encontrar sítios, o que há por perto, os horários de abertura das paragens, a verificação dos sítios de uma lista colada, o nome dos sítios das fotos do fotolivro</td></tr>
+<tr><td>OpenStreetMap: Nominatim, Overpass</td><td>Coordenadas e nomes dos locais procurados; para o fotolivro do rolo da câmara, a localização das fotos que a têm</td><td>Encontrar sítios, o que há por perto, os horários de abertura das paragens, a verificação dos sítios de uma lista colada, o nome dos sítios das fotos do fotolivro, a rua de um alojamento escolhido no mapa (pedem-se as moradas do quadrado de cerca de 200 metros, e o telemóvel escolhe a mais próxima)</td></tr>
 <tr><td>FOSSGIS (routing.openstreetmap.de), o serviço de percursos do mapa do OpenStreetMap</td><td>As coordenadas de duas paragens da viagem de cada vez — <b>não</b> onde estás tu</td><td>O tempo real a pé, de bicicleta e de carro entre uma paragem e a seguinte do roteiro. A resposta fica no telemóvel, para não se perguntar duas vezes</td></tr>
 <tr><td>Cópias do mapa do OpenStreetMap mantidas por outros: <b>kumi.systems</b> (Áustria), <b>private.coffee</b> (Áustria), <b>maps.mail.ru</b> (Rússia)</td><td>O que estás a procurar e um ponto de uma grelha de cerca de 200 metros. Se o pedido sair do telemóvel — ou seja, quando a ponte não responde — veem também o endereço IP</td><td>Os mesmos dados do mapa, quando o servidor principal não responde. Sem elas, quando esse está em fila de espera, a app não encontra nada</td></tr>
 <tr><td>A ponte do mapa, no Supabase</td><td>O que estás a procurar (uma casa de banho, um multibanco, uma morada, o nome de um hotel) e, quando é preciso, um ponto de uma grelha de cerca de 200 metros — <b>não</b> onde estás exatamente. Nada que diga quem és.</td><td>Perguntar ao mapa uma só vez para todos, em vez de a partir de cada telemóvel</td></tr>

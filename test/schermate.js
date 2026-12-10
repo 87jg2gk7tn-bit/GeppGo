@@ -58,7 +58,7 @@ const VALIGIA = ['Carta d\'identità o passaporto', 'Caricabatterie', 'Spazzolin
    dell'assistente): non si traduce, e nel confronto si copre con un
    segnaposto. Niente parole vere qui dentro: «Si parte» coprirebbe anche
    «Si parte domani», che è una frase dell'app. */
-const SCRITTI = ['Kinkakuji', 'Hachiko 17:00', 'Zeta-1', 'Zeta-2', 'Zeta-3', 'Islanda', 'Reykjavik', 'Wanda', 'Vito', 'q@x.it'];
+const SCRITTI = ['Kinkakuji', 'Hachiko 17:00', 'Zeta-1', 'Zeta-2', 'Zeta-3', 'Islanda', 'Reykjavik', 'Wanda', 'Vito', 'q@x.it', 'Shijo-dori 5'];
 
 /* ── i passi: come si arriva a ogni schermata e finestra di MAPPA_APP ──────
    Uno per voce della mappa (la barra in basso, il cassetto, la scheda del
@@ -117,7 +117,11 @@ const PASSI = [
   ['tetti di spesa', TETTI + 'apriTetti()', TETTI_VIA], ['tetti di spesa da compagno', TETTI + 'T()._admin=false;apriTetti()', TETTI_VIA],
   ['home col tetto', TETTI + "go('plan')", TETTI_VIA],
   ['biglietti', "go('tickets')"], ['nuovo biglietto', 'openTicketSheet()'], ['biglietto grande', 'openTicketBig(7)'],
-  ['hotel', "go('hotels')"], ['nuovo hotel', "pendingHotel={name:'Ryokan Hoshi',lat:35,lng:135.76,address:'Kyoto',editId:null};apriFoglioHotel(T())"], ['modifica hotel', 'editHotel(5)'], ['mail hotel', 'apriMailHotel()'],
+  /* dagli alloggi (dicembre 2026) il foglio è «Alloggio»: un hotel trovato,
+     quello vuoto dal Programma, e la domanda della notte già occupata */
+  ['hotel', "go('hotels')"], ['nuovo hotel', "apriAlloggio({prima:{tipo:'hotel',nome:'Ryokan Hoshi',pos:{lat:35,lng:135.76,address:'Kyoto',via:''}}})"], ['modifica hotel', 'editHotel(5)'], ['mail hotel', 'apriMailHotel()'],
+  ['alloggio dal programma', "openDay(2);apriAlloggio({notte:'" + D[2] + "'})"],
+  ['alloggio, notte occupata', "apriAlloggio({notte:'" + D[0] + "'});alTipo('casa');alStato.pos={lat:35.01,lng:135.77,address:'Shijo-dori 5, Kyoto',via:'Shijo-dori 5'};alDisegna();alSalva()"],
   ['identifica', "go('identify')"],
   ['profilo', "go('trips')"],
   ['profilo con account', "session={user:{id:'io',email:'q@x.it'}};renderProfile();go('trips')", 'session=null;renderProfile()'],

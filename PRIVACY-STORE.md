@@ -34,7 +34,7 @@ Ricavato leggendo il codice, non a ricordo.
 | Contact Info → **Email Address** | L'email dell'account | App Functionality |
 | Identifiers → **User ID** | L'id dell'utente su Supabase | App Functionality |
 | User Content → **Photos or Videos** | Le foto del diario, e di ognuna una copia piccola | App Functionality |
-| User Content → **Other User Content** | Viaggi, tappe, spese (coi tetti di spesa del gruppo), note, biglietti; la valigia di ogni viaggio, il proprio tetto di spesa e alcune impostazioni (navigatore, qualità delle foto, avvisi di prossimità, tema, il proprio nome), che legge solo l'utente stesso; il link del calendario che si aggiorna (un codice per persona e per viaggio, tabella `calendari`); i fotolibri (tabella `libri`: le pagine, le frasi e quali foto ci sono, una riga per persona e per viaggio, che vede solo chi l'ha fatto finché non lo condivide coi compagni del viaggio) | App Functionality |
+| User Content → **Other User Content** | Viaggi, tappe, spese (coi tetti di spesa del gruppo), note, biglietti, alloggi (anche una casa o gli amici e i parenti che ospitano: l'indirizzo e le note); la valigia di ogni viaggio, il proprio tetto di spesa e alcune impostazioni (navigatore, qualità delle foto, avvisi di prossimità, tema, il proprio nome), che legge solo l'utente stesso; il link del calendario che si aggiorna (un codice per persona e per viaggio, tabella `calendari`); i fotolibri (tabella `libri`: le pagine, le frasi e quali foto ci sono, una riga per persona e per viaggio, che vede solo chi l'ha fatto finché non lo condivide coi compagni del viaggio) | App Functionality |
 | User Content → **Customer Support** | Le segnalazioni sulle foto | App Functionality |
 
 Per ognuna: **Used for App Functionality**, non per pubblicità, non per
@@ -225,6 +225,16 @@ condiviso e non collegato all'utente; la privacy policy lo dice già.
 
 Alla domanda *"l'utente può chiedere la cancellazione?"*: sì, dall'app.
 
+**Gli alloggi** (dicembre 2026). Un alloggio può essere la casa di amici o
+parenti, con l'indirizzo: è un dato di altre persone, come i nomi dei
+compagni, e la privacy policy lo dice. Sta nel viaggio («Other User
+Content», sopra), lo vedono i compagni del viaggio e va nel calendario e nel
+PDF come gli alberghi di prima (le note dell'alloggio nel PDF solo se si
+scelgono le note, nel calendario mai). Per la via di un punto scelto sulla
+mappa la posizione esce arrotondata come sempre: si chiedono a Overpass (dal
+ponte) gli indirizzi del quadretto di circa 200 metri, e il più vicino lo
+sceglie il telefono. Nessun servizio nuovo.
+
 ---
 
 ## Due cose che restano da fare, e non sono codice
@@ -380,7 +390,7 @@ miglioria 13b). Il link del calendario è una riga della tabella `calendari`
 (un codice di 64 caratteri a caso, di chi è, il viaggio, la lingua, quando):
 dichiarato sopra fra gli «Other User Content». La funzione `calendario` su
 Supabase risponde senza chiave a chi ha il link, perché il calendario di
-iPhone non ne manda: dà l'itinerario (tappe, orari, posti, alberghi, i
+iPhone non ne manda: dà l'itinerario (tappe, orari, posti, alloggi, i
 viaggi dei biglietti), mai note, spese, codici dei biglietti o nomi dei
 compagni, e non scrive niente di chi chiede. A scaricarlo è il calendario
 dell'utente (o i server del suo account, iCloud o Google, se il calendario è

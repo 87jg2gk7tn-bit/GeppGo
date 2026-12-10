@@ -44,6 +44,29 @@ const TESTI = {
   fr: { nome: 'GeppGo · {1}', descr: 'Le voyage « {1} » sur GeppGo : il se met à jour tout seul quand le voyage change.', ora: 'Heure locale : {1} ({2})', mappa: 'Ouvrir dans Google Maps : {1}', dentro: 'Arrivée · {1}', fuori: 'Départ · {1}' },
   pt: { nome: 'GeppGo · {1}', descr: 'A viagem «{1}» no GeppGo: atualiza-se sozinha quando a viagem muda.', ora: 'Hora local: {1} ({2})', mappa: 'Abrir no Google Maps: {1}', dentro: 'Entrada · {1}', fuori: 'Saída · {1}' },
 };
+/* GLI ALLOGGI (dicembre 2026): un alloggio puo' non avere un nome; nel
+   calendario si chiama come nell'app (nomeAlloggio): il tipo e la via,
+   «Casa · Via Roma 12», o il solo tipo. Le parole sono quelle dell'app. */
+const TIPI_ALLOGGIO = {
+  it: { hotel: 'Hotel', casa: 'Casa', bb: 'B&B', ostello: 'Ostello', campeggio: 'Campeggio', amici: 'Da amici', altro: 'Alloggio' },
+  en: { hotel: 'Hotel', casa: 'House', bb: 'B&B', ostello: 'Hostel', campeggio: 'Campsite', amici: 'With friends', altro: 'Accommodation' },
+  es: { hotel: 'Hotel', casa: 'Casa', bb: 'B&B', ostello: 'Albergue', campeggio: 'Camping', amici: 'Con amigos', altro: 'Alojamiento' },
+  fr: { hotel: 'Hôtel', casa: 'Maison', bb: 'Chambre d’hôtes', ostello: 'Auberge de jeunesse', campeggio: 'Camping', amici: 'Chez des amis', altro: 'Hébergement' },
+  pt: { hotel: 'Hotel', casa: 'Casa', bb: 'B&B', ostello: 'Hostel', campeggio: 'Parque de campismo', amici: 'Com amigos', altro: 'Alojamento' }
+};
+const VIA_RE = /(^|[\s'])(via|viale|v\.le|vicolo|piazza|p\.za|piazzale|corso|largo|lungomare|lungotevere|strada|salita|rue|avenue|av\.|boulevard|bd|bld|place|quai|all[ée]e|impasse|chemin|calle|c\/|avenida|avda\.?|plaza|paseo|carrer|ronda|rua|travessa|pra[çc]a|estrada|street|st\.|road|rd\.|lane|square|strasse|stra[ßs]e|str\.|platz|gasse|weg)(\s|$)/i;
+function viaDaIndirizzo(ind) {
+  const parti = String(ind || '').split(',').map(x => x.trim()).filter(Boolean);
+  for (let i = 0; i < parti.length - 1; i++) if (/^\d+[a-z]?(\s?(bis|ter))?$/i.test(parti[i]) && VIA_RE.test(parti[i + 1])) { parti.splice(i, 2, parti[i + 1] + ' ' + parti[i]); break; }
+  return parti.find(x => VIA_RE.test(x)) || '';
+}
+export function nomeAlloggio(h, lingua) {
+  const n = String(h?.name || '').trim();
+  if (n) return n;
+  const tipi = TIPI_ALLOGGIO[lingua] || TIPI_ALLOGGIO.it;
+  const tipo = tipi[h?.tipo] || tipi.hotel, via = String(h?.via || '').trim() || viaDaIndirizzo(h?.address);
+  return via ? tipo + ' · ' + via : tipo;
+}
 function testo(lingua, chiave, ...v) {
   const t = (TESTI[lingua] || TESTI.it)[chiave];
   return t.replace(/\{(\d)\}/g, (_, n) => String(v[n - 1] ?? ''));
@@ -189,11 +212,11 @@ export function calendarioIcs(viaggio, { cid, lingua = 'it', ora = new Date() } 
     if (!h) continue;
     for (const [tipo, data, oraH] of [['dentro', h.checkIn, h.oraCheckIn], ['fuori', h.checkOut, h.oraCheckOut]]) {
       if (!DATA_RE.test(data || '') || coperti.has(h.id + '|' + data)) continue;
-      const zona = zonaDelGiorno(v, data), link = linkMappa(h.lat ?? null, h.lng ?? null, h.address || h.name);
+      const zona = zonaDelGiorno(v, data), link = linkMappa(h.lat ?? null, h.lng ?? null, h.address || nomeAlloggio(h, L));
       const campi = ORA_RE.test(oraH || '')
         ? quando(data, oraH, piuMinuti(data, oraH, 30).data, piuMinuti(data, oraH, 30).ora, zona)
         : ['DTSTART;VALUE=DATE:' + dataNuda(data), 'DTEND;VALUE=DATE:' + dataNuda(piuGiorni(data, 1))];
-      campi.push('SUMMARY:' + scappa(testo(L, tipo, h.name || '')));
+      campi.push('SUMMARY:' + scappa(testo(L, tipo, nomeAlloggio(h, L))));
       if (h.address) campi.push('LOCATION:' + scappa(h.address));
       if (link) campi.push('URL:' + link, 'DESCRIPTION:' + scappa([h.address, testo(L, 'mappa', link)].filter(Boolean).join('\n')));
       evento((tipo === 'dentro' ? 'checkin-' : 'checkout-') + h.id + '@' + dom, campi);

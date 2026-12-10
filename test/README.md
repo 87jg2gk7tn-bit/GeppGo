@@ -2226,3 +2226,44 @@ mai oltre 64 MB.
 
 Controprova (6 dicembre): sul codice di prima importare le foto arrivava a
 2 GB, sfogliare a 2,1 e il PDF a 2,2 (ora 410-535 MB).
+
+## Gli alloggi (dicembre 2026)
+
+```sh
+node test/prova-alloggi.js        # nove gruppi; o solo alcuni: node test/prova-alloggi.js 2 6
+```
+
+Il viaggio è a Milano, otto giorni e sette notti. Finti la ricerca degli
+indirizzi («via roma N» è una casa, «hotel sakura» un albergo; all'indietro
+Via Dante col numero che viene dal punto), la funzione dei link corti
+(ridà un link lungo con le coordinate) e jsPDF dal pacchetto installato;
+MapLibre lo serve il recinto, ed Esri risponde finto. I gruppi:
+
+1. dal Programma, «+ Aggiungi › Alloggio», uno per ognuno dei sette tipi,
+   col nome e senza, con la via cercata, col link corto e col punto sulla
+   mappa: il nome mostrato («Casa · Via Roma 12»), la posizione, il
+   check-in e il check-out nel Programma;
+2. le notti: di seguito, la notte occupata con «Lascia» (niente, o le
+   notti libere anche in due pezzi) e «Sostituisci» (l'altro si accorcia o
+   si divide), il costo che diventa la spesa «Alloggio»;
+3. «Rientro all'alloggio»: alla casa di quella notte; senza alloggio la
+   proposta, e il rientro dopo il salvataggio;
+4. gli hotel di prima: niente riscritto, di tipo Hotel, cambiati senza
+   perdere niente (il codice, l'ora spostata a mano, il rientro); i vecchi
+   indirizzi aprono Alloggi;
+5. ovunque valeva l'hotel: Oggi, le mappe, i tempi e la partenza della
+   giornata, la scheda del posto, il fotolibro, il PDF, il calendario (anche
+   in inglese), e le parole dei tipi del calendario uguali a quelle dell'app;
+6. due telefoni: ogni campo con la sua ora, lo stesso alloggio cambiato dai
+   due, un alloggio che arriva senza perdere la spesa dell'altro, le tappe
+   che non si doppiano (anche quella spostata di giorno da uno solo);
+7. cinque lingue a 320, 390, 430 e 1024 px, axe sul foglio e sulla scheda;
+8. un alloggio per notte anche da fuori: la mail di conferma su una notte
+   occupata apre il foglio con la domanda, la lista dell'assistente lascia
+   le notti a chi le aveva;
+9. nessun errore in pagina.
+
+Controprova (10 dicembre): sul codice di prima 2 su 11 (passano solo
+«niente riscritto», che lì non c'era niente da riscrivere, e «nessun
+errore»): il foglio non c'è, e Oggi mostra una casa senza nome come
+«L'albergo: ».

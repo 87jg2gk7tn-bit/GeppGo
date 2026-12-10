@@ -92,8 +92,10 @@ const TUTTO = { id: 7, name: 'Hotel Josef', address: 'Rybná 20, Praha 1',
       piene: celle.filter(x => !x.classList.contains('manca')).length,
       vuote: celle.filter(x => x.classList.contains('manca')).length,
       testo: (cop ? cop.innerText : '').replace(/\s+/g, ' ').trim(),
-      /* Non basta dire che manca: da qui si deve poter rimediare. */
-      tasto: !!document.querySelector('#hotelNotti button')
+      /* Non basta dire che manca: da qui si deve poter rimediare. Dagli
+         alloggi (dicembre 2026) anche ogni notte e' un tasto, quindi il
+         tasto del rimedio si cerca per nome: «Aggiungine uno». */
+      tasto: !!document.querySelector('#hotelNotti .ht-cerca')
     };
   });
   ok('le notti del viaggio si vedono tutte, una per una', visto.cè && visto.quante === 4,
@@ -103,15 +105,18 @@ const TUTTO = { id: 7, name: 'Hotel Josef', address: 'Rybná 20, Praha 1',
   ok('e c\'è scritto quale notte manca, col suo nome',
      /Manca il letto/i.test(visto.testo), visto.testo.slice(0, 70));
   ok('e un tasto per rimediare, invece di un cartello', visto.tasto === true);
-  /* Il tasto deve portare dove si cerca, non stare lì per bellezza. */
-  ok('il tasto porta davvero sulla ricerca',
-     await page.evaluate(async () => {
-       const b = document.querySelector('#hotelNotti button');
-       if (!b) return false;
-       b.click();
-       await new Promise(x => setTimeout(x, 500));
-       return document.activeElement === document.getElementById('hotSearch');
-     }) === true);
+  /* Il tasto deve portare dove si rimedia, non stare lì per bellezza: il
+     foglio dell'alloggio, già sulla notte che manca. */
+  const rimedio = await page.evaluate(async () => {
+    const b = document.querySelector('#hotelNotti .ht-cerca');
+    if (!b) return {};
+    b.click();
+    await new Promise(x => setTimeout(x, 500));
+    const m = document.getElementById('mAlloggio');
+    return { aperto: !!m && m.classList.contains('active'), notti: (typeof alStato !== 'undefined' && alStato) ? alStato.notti : [] };
+  });
+  ok('il tasto apre davvero il foglio dell\'alloggio, sulla notte che manca',
+     rimedio.aperto === true && rimedio.notti.length === 1 && rimedio.notti[0] === g(2), JSON.stringify(rimedio));
   await page.close();
 
   // ══ quanto costa e se è pagato: c'erano, e non si vedevano ═══════════
@@ -138,7 +143,7 @@ const TUTTO = { id: 7, name: 'Hotel Josef', address: 'Rybná 20, Praha 1',
   page = await apri(stato([TUTTO]));
   const pieno = await page.evaluate(() => ({
     testo: ((document.getElementById('hotelNotti') || {}).innerText || '').replace(/\s+/g, ' ').trim(),
-    tasto: !!document.querySelector('#hotelNotti button'),
+    tasto: !!document.querySelector('#hotelNotti .ht-cerca'),
     vuote: [...document.querySelectorAll('#hotelNotti .ht-n')].filter(x => !x.classList.contains('ok')).length
   }));
   ok('con tutte le notti coperte non resta nessun buco', pieno.vuote === 0, pieno.vuote + ' vuote');
@@ -151,17 +156,22 @@ const TUTTO = { id: 7, name: 'Hotel Josef', address: 'Rybná 20, Praha 1',
   page = await apri(stato([]));
   const vuoto = await page.evaluate(() => {
     const t = ((document.getElementById('hotelNotti') || {}).innerText || '').replace(/\s+/g, ' ').trim();
-    return { testo: t, tasto: (document.querySelector('#hotelNotti button') || {}).textContent,
+    const agg = document.getElementById('alAggiungi');
+    return { testo: t, tasto: agg ? agg.textContent.trim() : '',
              /* «Mancano 4 notti su 4» sarebbe un conto inutile. */
-             nienteConto: !/4 notti su 4/.test(t) };
+             nienteConto: !/4 notti su 4/.test(t),
+             /* e lo stesso tasto detto due volte, nella striscia e sotto */
+             doppio: !!document.querySelector('#hotelNotti .ht-cerca') };
   });
   ok('senza alcun alloggio le notti si vedono lo stesso, tutte vuote',
      /Nessuna delle 4 notti/i.test(vuoto.testo), vuoto.testo.slice(0, 60));
   ok('e non fa il conto inutile «4 su 4»', vuoto.nienteConto === true);
+  /* Dagli alloggi il tasto è «Aggiungi un alloggio», sotto la striscia, e
+     nella striscia non si ripete. */
   ok('e il tasto è quello pieno: è l\'unica cosa da fare qui',
-     /Cerca un hotel/i.test(vuoto.tasto || '')
+     /Aggiungi un alloggio/i.test(vuoto.tasto || '') && vuoto.doppio === false
        && await page.evaluate(() => {
-         const b = document.querySelector('#hotelNotti button');
+         const b = document.getElementById('alAggiungi');
          return !!b && b.classList.contains('btn-primario');
        }),
      vuoto.tasto);
@@ -172,9 +182,10 @@ const TUTTO = { id: 7, name: 'Hotel Josef', address: 'Rybná 20, Praha 1',
   const giornata = await page.evaluate(() => ({
     notti: typeof nottiViaggio === 'function' ? nottiViaggio(T()).length : -1,
     striscia: ((document.getElementById('hotelNotti') || {}).innerHTML || '').trim().length,
-    /* Lì il cartello ci sta: non c'è nessuna notte da disegnare. */
+    /* Lì il cartello ci sta: non c'è nessuna notte da disegnare. L'azione
+       è «Aggiungi un alloggio», subito sopra (dagli alloggi c'è sempre). */
     cartello: (document.querySelector('#hotelList .empty-t') || {}).textContent || '',
-    azione: !!document.querySelector('#hotelList .empty button')
+    azione: (() => { const b = document.getElementById('alAggiungi'); return !!b && !!b.offsetParent; })()
   }));
   ok('un viaggio tutto in giornata non ha notti', giornata.notti === 0, giornata.notti + ' notti');
   ok('e la striscia non compare', giornata.striscia === 0, giornata.striscia + ' caratteri');
@@ -210,10 +221,10 @@ const TUTTO = { id: 7, name: 'Hotel Josef', address: 'Rybná 20, Praha 1',
     const mod = b.find(x => /Modifica/.test(x.textContent));
     if (mod) mod.click();
     await new Promise(x => setTimeout(x, 350));
-    const del = document.getElementById('haDel');
+    const del = document.getElementById('alElimina');
     return { quanti: b.length,
              conParola: b.filter(x => /\p{L}{3,}/u.test(x.textContent)).length,
-             elimina: !!del && getComputedStyle(del).display !== 'none' && !!del.querySelector('.btn-elimina')
+             elimina: !!del && !del.hidden && getComputedStyle(del).display !== 'none' && !!del.querySelector('.btn-elimina')
                // dopo c'è solo il piede fisso con «Salva»
                && (!del.nextElementSibling || del.nextElementSibling.classList.contains('sheet-piede')) };
   });
@@ -226,9 +237,10 @@ const TUTTO = { id: 7, name: 'Hotel Josef', address: 'Rybná 20, Praha 1',
   page = await apri(stato([JOSEF, LILIE]));
   const mappa = await page.evaluate(() => {
     const m = typeof MAPPA_APP === 'string' ? MAPPA_APP : '';
-    /* dalla Layout 2 gli alberghi sono la scheda «Hotel» di Prenotazioni */
+    /* dalla Layout 2 gli alberghi sono una scheda di Prenotazioni, dagli
+       alloggi (dicembre 2026) «Alloggi» */
     const h = (m.split(/\n- Prenotazioni\b/)[1] || '').split(/\n/)[0];
-    return { cè: /Hotel: gli alloggi/.test(h), diceNotti: /notti/i.test(h) };
+    return { cè: /Alloggi: dove si dorme/.test(h), diceNotti: /notti/i.test(h) };
   });
   ok('la mappa dell\'assistente racconta anche le notti coperte',
      mappa.cè === true && mappa.diceNotti === true);

@@ -429,8 +429,9 @@ const scena = (codice, notte) => `(() => { const t = T(), w = t.weather[t.days[0
       document.getElementById('segBiglietti').click(); const c = stato();
       return [a, b, c];
     });
-    ok('6. Prenotazioni ha il controllo a schede «Biglietti | Hotel» e le schede funzionano',
-      schede[0].pagina === 'prenotazioni' && schede[1].hotel && !schede[1].biglietti && schede[1].seg === 'Biglietti|Hotel*' && schede[2].biglietti && !schede[2].hotel && schede[2].seg === 'Biglietti*|Hotel', JSON.stringify(schede.map(s => s.seg)));
+    /* dagli alloggi (dicembre 2026) la scheda «Hotel» si chiama «Alloggi» */
+    ok('6. Prenotazioni ha il controllo a schede «Biglietti | Alloggi» e le schede funzionano',
+      schede[0].pagina === 'prenotazioni' && schede[1].hotel && !schede[1].biglietti && schede[1].seg === 'Biglietti|Alloggi*' && schede[2].biglietti && !schede[2].hotel && schede[2].seg === 'Biglietti*|Alloggi', JSON.stringify(schede.map(s => s.seg)));
     ok('6. le schede sono le schermate di prima: in Biglietti l\'elenco dei biglietti, in Hotel le notti e gli alberghi',
       await p.evaluate(() => !!document.querySelector('#tickets #ticketsList .ticket') && !!document.querySelector('#hotels #hotelNotti .ht-cop') && !!document.querySelector('#hotels #hotelList .card')));
     /* Quale scheda all'apertura. */
@@ -608,7 +609,7 @@ const scena = (codice, notte) => `(() => { const t = T(), w = t.weather[t.days[0
       ['il menu dei viaggi: il gruppo del viaggio aperto con le cinque azioni, prima di «Aggiungi viaggio»', /"A raccolta".*"Bagagli".*"Compagni".*"Condividi".*"Viaggio".*"Aggiungi viaggio"/.test(m.cassetto)],
       ['la Home: le cinque azioni non ci sono più, «Cosa cerchi» da solo', /NON sono piu' in Home/.test(m.home) && /da solo/.test(m.home)],
       ['Scopri: Identifica in cima', /"Identifica"/.test(m.scopri)],
-      ['Prenotazioni: le due schede e quale si apre', /"Biglietti" e "Hotel"/.test(m.pren) && /24 ore/.test(m.pren)],
+      ['Prenotazioni: le due schede e quale si apre', /"Biglietti" e "Alloggi"/.test(m.pren) && /24 ore/.test(m.pren)],
       ['il Programma ha la sua voce', !!m.programma],
       ['niente percorsi vecchi', !m.vecchie.length],
       ['e l\'assistente riceve la voce giusta (bagagli → menu dei viaggi, Identifica → Scopri, hotel → Prenotazioni)', /menu dei viaggi/.test(m.bagagli) && /- Scopri: in cima la riga "Identifica"/.test(m.identifica) && /- Prenotazioni/.test(m.hotel)]

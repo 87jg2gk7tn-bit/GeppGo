@@ -83,10 +83,12 @@ premier voyage, et au plus une fois par semaine.</p>
 
 <h3>Ce que tu écris dans le voyage</h3>
 <p>Noms des compagnons, étapes, horaires, dépenses et façon de les partager,
-hébergements, billets, notes. Cela sert à faire fonctionner le voyage, et
+hébergements (un hôtel, mais aussi une maison, ou les amis et la famille qui
+t’hébergent : l’adresse et les notes que tu écris), billets, notes. Cela sert à faire fonctionner le voyage, et
 c’est la seule raison pour laquelle c’est conservé.</p>
 <p>Une partie de ces informations <strong>concerne d’autres personnes</strong> :
-les compagnons que tu ajoutes. Vois l’encadré en haut.</p>
+les compagnons que tu ajoutes et, si tu dors chez des amis ou de la famille,
+leur adresse. Vois l’encadré en haut.</p>
 <p>Si tu importes un voyage depuis un fichier (Excel, Numbers, CSV) ou depuis
 des cellules copiées, le fichier <strong>est lu sur ton téléphone</strong> et
 nous ne l’envoyons à personne : il devient un voyage comme les autres. Pour
@@ -391,7 +393,7 @@ lui sert pour faire sa part.</p>
 <tr><td>Supabase</td><td>E-mail, contenu des voyages, photos, ta valise et tes réglages, les liens d’agenda, tes livres photo</td><td>Base de données et stockage : c’est le cloud de l’appli</td></tr>
 <tr><td>Le pont IA de GeppGo et <b>Cloudflare Workers AI</b>, où tourne le modèle Gemma</td><td>Ce que tu demandes à l’assistant, avec la partie du voyage qui sert à répondre, les photos que tu lui fais reconnaître et les pages des PDF scannés (vois « Ce que tu demandes à l’assistant »). Le pont voit aussi l’adresse IP</td><td>Répondre dans le chat, proposer et arranger les étapes, lire un itinéraire ou l’e-mail d’un hôtel, reconnaître un lieu sur une photo</td></tr>
 <tr><td><b>Tavily</b>, à travers le pont IA</td><td>Seulement une ligne de recherche : noms de lieux, la destination, une date et le sujet — <b>pas</b> qui tu es ni ton adresse IP (vois « Les recherches sur le web »)</td><td>Les recherches sur le web de l’assistant : s’il faut réserver un lieu et, dans le chat, les informations qui changent</td></tr>
-<tr><td>OpenStreetMap : Nominatim, Overpass</td><td>Coordonnées et noms des lieux cherchés ; pour le livre photo fait avec la pellicule, la position des photos qui en ont une</td><td>Trouver des lieux, ce qu’il y a autour, les horaires d’ouverture des étapes, la vérification des lieux d’une liste collée, le nom des lieux des photos du livre photo</td></tr>
+<tr><td>OpenStreetMap : Nominatim, Overpass</td><td>Coordonnées et noms des lieux cherchés ; pour le livre photo fait avec la pellicule, la position des photos qui en ont une</td><td>Trouver des lieux, ce qu’il y a autour, les horaires d’ouverture des étapes, la vérification des lieux d’une liste collée, le nom des lieux des photos du livre photo, la rue d’un hébergement choisi sur la carte (on demande les adresses du carré d’environ 200 mètres, et le téléphone choisit la plus proche)</td></tr>
 <tr><td>FOSSGIS (routing.openstreetmap.de), le service d’itinéraires de la carte OpenStreetMap</td><td>Les coordonnées de deux étapes du voyage à la fois — <b>pas</b> l’endroit où tu es</td><td>Le vrai temps à pied, à vélo et en voiture entre une étape et la suivante du programme. La réponse reste dans le téléphone, pour ne pas la demander deux fois</td></tr>
 <tr><td>Copies de la carte OpenStreetMap tenues par d’autres : <b>kumi.systems</b> (Autriche), <b>private.coffee</b> (Autriche), <b>maps.mail.ru</b> (Russie)</td><td>Ce que tu cherches et un point d’une grille d’environ 200 mètres. Si la demande part du téléphone — c’est-à-dire quand le pont ne répond pas — elles voient aussi l’adresse IP</td><td>Les mêmes données de la carte, quand le serveur principal ne répond pas. Sans elles, quand celui-ci est saturé, l’appli ne trouve rien</td></tr>
 <tr><td>Le pont de la carte, sur Supabase</td><td>Ce que tu cherches (des toilettes, un distributeur, une adresse, le nom d’un hôtel) et, quand il le faut, un point d’une grille d’environ 200 mètres — <b>pas</b> l’endroit exact où tu es. Rien qui dise qui tu es.</td><td>Interroger la carte une seule fois pour tout le monde, au lieu de le faire depuis chaque téléphone</td></tr>
