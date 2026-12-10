@@ -44,22 +44,28 @@ jobs:
       # Il numero del progetto non è un segreto: sta già dentro l'app, in
       # chiaro, perché il telefono deve sapere a chi parlare. Il segreto è il
       # token qui sotto, che è la cosa con cui si pubblica.
+      #
+      # --yes (dicembre 2026): dalla CLI 3 prima di pubblicare si chiede una
+      # conferma, e qui non c'è nessuno che risponda: senza, la CLI si ferma
+      # dicendo «Nothing was changed», e la funzione online resta quella di
+      # prima. --project-ref è deprecato e sparirà con la CLI 4, che
+      # «version: latest» prenderebbe da sola: allora diventa --remote=<ref>.
       - name: Pubblica «vicini» — le ricerche qui intorno
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy vicini --project-ref cyolhqndurgwbivxcssf
+        run: supabase functions deploy vicini --project-ref cyolhqndurgwbivxcssf --yes
 
       - name: Pubblica «geo» — gli indirizzi e gli alberghi
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy geo --project-ref cyolhqndurgwbivxcssf
+        run: supabase functions deploy geo --project-ref cyolhqndurgwbivxcssf --yes
 
       # Segue i rimandi dei link corti (maps.app.goo.gl) solo dentro Google
       # Maps: le regole stanno in supabase/functions/link-mappe/regole.mjs.
       - name: Pubblica «link-mappe» — i link corti di Google Maps
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy link-mappe --project-ref cyolhqndurgwbivxcssf
+        run: supabase functions deploy link-mappe --project-ref cyolhqndurgwbivxcssf --yes
 
       # Il calendario del telefono non manda nessuna chiave: questa si
       # pubblica senza il controllo del token (--no-verify-jwt), e la
@@ -68,7 +74,7 @@ jobs:
       - name: Pubblica «calendario» — il calendario che si aggiorna
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy calendario --project-ref cyolhqndurgwbivxcssf --no-verify-jwt
+        run: supabase functions deploy calendario --project-ref cyolhqndurgwbivxcssf --no-verify-jwt --yes
 
       - name: Dì com'è andata
         run: |

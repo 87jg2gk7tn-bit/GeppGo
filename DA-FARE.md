@@ -2478,6 +2478,13 @@ CLAUDE.md («Gli alloggi»); qui le scelte e le cose scoperte facendolo.
   notte fuori vista non si sceglie senza scorrere, e a 320 px sette notti
   non ci stanno. Nella striscia di Alloggi la fila scorre ancora: è il
   selettore dei giorni di tutta l'app.
+- **Le funzioni non si pubblicavano più** (trovato all'unione, 10
+  dicembre): dalla CLI 3 di Supabase `functions deploy` chiede una
+  conferma, e su GitHub nessuno risponde: si fermava con «Nothing was
+  changed», e la funzione del calendario online restava quella di prima
+  (l'ultima pubblicazione riuscita era del 20 ottobre). In `funzioni.yml`
+  c'è ora `--yes`. `--project-ref` è deprecato e sparirà con la CLI 4
+  («version: latest» la prenderà da sola): allora diventa `--remote=<ref>`.
 - **Cosa resta, se servirà**: la mail di conferma fa sempre un Hotel (un
   appartamento o un B&B si riconoscerebbero dal testo); un viaggio senza
   notti (in giornata) non ha alloggi, e il foglio lo dice; «Da amici o
