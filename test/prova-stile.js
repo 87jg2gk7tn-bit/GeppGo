@@ -234,7 +234,8 @@ const SOLO_SEGNO = ['crocetta', 'mappa', 'barra in alto', 'tragitto in Time Tabl
         const testo = (el.innerText || '').replace(/\s+/g, ' ').trim();
         const emoji = [...testo.matchAll(/\p{Extended_Pictographic}\uFE0F?/gu)].map(m => m[0].replace(/\uFE0F/g, '')).filter(e => !contenuto.has(e));
         out.push({ tipo, cl: (typeof el.className === 'string' ? el.className : '').trim().slice(0, 50), testo: testo.slice(0, 40),
-          parole: /\p{L}{2,}/u.test(testo), nome: el.getAttribute('aria-label') || el.title || '', emoji });
+          /* «B&B» è una parola (un tipo di alloggio), non un segno */
+          parole: /\p{L}{2,}|\p{L}&\p{L}/u.test(testo), nome: el.getAttribute('aria-label') || el.title || '', emoji });
       });
       return out;
     }, [STRATO, visibile, TIPI]) });
@@ -283,8 +284,8 @@ const SOLO_SEGNO = ['crocetta', 'mappa', 'barra in alto', 'tragitto in Time Tabl
   /* ── 5: i fogli con l'azione principale ─────────────────────────────── */
   if (fare(5)) await prova('5', async () => {
     const FOGLI = [['Nuovo viaggio', 'openNewTrip()'], ['Nuova spesa', 'openExpense()'], ['Modifica spesa', 'openExpense(202)'],
-      ['Aggiungi biglietto', 'openTicketSheet()'], ['Nuovo albergo', "pendingHotel={name:'Ryokan Hoshi',lat:35,lng:135.76,address:'Kyoto',editId:null};apriFoglioHotel(T())"],
-      ['Modifica albergo', 'editHotel(5)'], ['Nuova tappa', 'openActDetail(0,null)'], ['Modifica tappa', 'openActDetail(0,11)'],
+      ['Aggiungi biglietto', 'openTicketSheet()'], ['Nuovo alloggio', "apriAlloggio({prima:{tipo:'hotel',nome:'Ryokan Hoshi',pos:{lat:35,lng:135.76,address:'Kyoto',via:''}}})"],
+      ['Modifica alloggio', 'editHotel(5)'], ['Nuova tappa', 'openActDetail(0,null)'], ['Modifica tappa', 'openActDetail(0,11)'],
       ['Salva luogo', "openSavePOI({name:'Kinkakuji',lat:35.039,lng:135.729})"], ['Modifica luogo', 'openEditPOI(91)'], ['Giorni', 'openTripDates()'],
       ['Aggiungi giorno', 'openAddDay()'], ['Aggiungi persona', "openSheet('mPerson')"], ['Consigli', 'openSuggestSheet()'],
       ['Autopilota', 'openDay(0);openGenForDay()'], ['Voce della valigia', "openPacking();editPackItem('v0')"]];

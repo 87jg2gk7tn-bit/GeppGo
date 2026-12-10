@@ -2418,6 +2418,71 @@ di 120. Con la prossima funzione grossa non ci sarebbe più stata.
     150 ms di ritardo su `libroContesto` la prova di prima fallisce 3 volte
     su 3, quella nuova passa 3 su 3.
 
+### Gli alloggi: hotel, case e altro (10 dicembre 2026): fatto
+
+Ogni notte del viaggio ha il suo alloggio, di qualsiasi tipo (Hotel, Casa o
+appartamento, B&B, Ostello, Campeggio, Da amici o parenti, Altro), anche
+senza un nome: basta l'indirizzo. Si aggiunge dal Programma («+ Aggiungi ›
+Alloggio») e da Prenotazioni › Alloggi (era «Hotel»). Come funziona sta in
+CLAUDE.md («Gli alloggi»); qui le scelte e le cose scoperte facendolo.
+
+- **Le scelte, col via del 9 dicembre**: le notti di un alloggio sono
+  sempre di seguito (restano `checkIn` e `checkOut`, che leggono il PDF, il
+  calendario e i telefoni non ancora aggiornati); «Lascia» con le notti
+  libere in due pezzi fa due alloggi uguali; senza ore il check-in va alle
+  15:00 e il check-out alle 10:00, come prima; la categoria delle spese
+  resta `Hotel` e si legge «Alloggio»; la ricerca dell'albergo per nome è
+  entrata nel foglio, nel campo «Dove».
+- **Niente si riscrive**: il tipo che manca lo legge `tipoAlloggio` come
+  Hotel. Scriverlo in ogni alberghetto di prima, all'avvio, avrebbe fatto
+  rimandare al cloud tutti i viaggi da ogni telefono aggiornato (prova 4).
+- **Le tappe si cambiano al loro posto**: prima, salvando un albergo, le
+  sue tappe si cancellavano e si rifacevano alle ore di serie: il check-in
+  spostato a mano alle 16:30 tornava alle 15:00, e con due telefoni la
+  tappa cancellata da uno e rifatta dall'altro con un id nuovo diventava un
+  doppione. Ora `alTappe` tiene lo stesso id e cambia solo quello che è
+  cambiato.
+- **Due telefoni, la tappa spostata in due giorni** (trovato dalla prova
+  6): spostare il check-out a un altro giorno non è una cancellazione. Le
+  giornate si uniscono giorno per giorno, e l'unione vedeva la stessa tappa
+  nel giorno vecchio (dal telefono che non l'aveva spostata) e nel nuovo, e
+  le teneva tutte e due. `alloggiRiparaTappe`, dopo l'unione, tiene una
+  tappa sola per alloggio e per ruolo, nel giorno giusto (a parità quella
+  con l'id più piccolo: la stessa scelta sui due telefoni, così non si
+  rimbalzano), e non ne crea mai: due telefoni ne creerebbero due diverse.
+- **La via di un punto sulla mappa** (trovato rileggendo il ponte): dal
+  telefono una posizione esce solo arrotondata a 0,002 gradi (circa 220 ×
+  160 metri a Milano), e il ponte rifiuta le altre. Il «che via c'è qui» di
+  Nominatim, chiesto sul punto arrotondato, dava la via di un isolato vicino
+  e un civico quasi sempre sbagliato: «Casa · Via Dante 21» per una casa in
+  Via Roma. Ora la via viene dagli indirizzi del quadretto (Overpass, dal
+  ponte, come le ricerche qui intorno), e il più vicino al punto vero lo
+  sceglie il telefono, entro 60 metri (`viaVicina`); se non ce n'è, niente
+  via e il foglio lo dice. Le prove della prima versione non lo vedevano: il
+  Nominatim finto dava una via per qualunque punto. Ora un Overpass finto ha
+  gli indirizzi a griglia, col civico che dice dove stanno (prova 1).
+- **Il link col solo nome**: nel foglio dell'hotel di prima un posto
+  trovato col nome scritto nel link restava «approssimativo». Nella prima
+  versione del foglio nuovo il link si prendeva da solo come esatto: ora
+  resta approssimativo e l'app lo dice (prova-installazione 7).
+- **Un alloggio per notte anche da fuori**: la mail di conferma, se le sue
+  notti hanno già un alloggio, apre il foglio già riempito con la domanda
+  (prima ne faceva un secondo sulla stessa notte); la lista dell'assistente
+  lascia le notti a chi le aveva, come «Lascia», e lo dice: spesso è lo
+  stesso albergo scritto in un altro modo, e un doppione non serve.
+- **Le parole del calendario**: la funzione `calendario` non legge il
+  dizionario dell'app, quindi i nomi dei tipi stanno scritti due volte. Una
+  prova li confronta (prova 5): «Altro» era «Place to stay» e «Logement»
+  nel calendario, «Accommodation» e «Hébergement» nell'app.
+- **Le notti nel foglio vanno a capo**: in una fila che scorre di lato una
+  notte fuori vista non si sceglie senza scorrere, e a 320 px sette notti
+  non ci stanno. Nella striscia di Alloggi la fila scorre ancora: è il
+  selettore dei giorni di tutta l'app.
+- **Cosa resta, se servirà**: la mail di conferma fa sempre un Hotel (un
+  appartamento o un B&B si riconoscerebbero dal testo); un viaggio senza
+  notti (in giornata) non ha alloggi, e il foglio lo dice; «Da amici o
+  parenti» ha il costo come gli altri, anche se di solito non serve.
+
 ### Le pagine dentro il libro nello stile della copertina, nell'app (7 dicembre 2026): fatto
 
 Tutto il libro prende lo stile della copertina, uguale all'anteprima

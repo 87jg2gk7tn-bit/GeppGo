@@ -557,7 +557,8 @@ function leggiIcs(testo) {
     pdfBase = base;
     const a = leggiPdf(base.buf), b = leggiPdf(conCosti.buf);
     ok('2. e\' un PDF vero: copertina, giorni e la fine, piu\' di una pagina', base.buf.slice(0, 5).toString() === '%PDF-' && /%%EOF\s*$/.test(base.buf.toString('latin1')) && a.pagine >= 2, a.pagine + ' pagine, ' + Math.round(base.byte / 1024) + ' KB');
-    const copertina = ['Giappone', atteso.date, 'Tokyo', 'Compagni di viaggio: Zelda, Yuri e Ximena', '4 giorni · 5 tappe · 1 albergo'];
+    /* dagli alloggi (dicembre 2026) la copertina conta gli alloggi */
+    const copertina = ['Giappone', atteso.date, 'Tokyo', 'Compagni di viaggio: Zelda, Yuri e Ximena', '4 giorni · 5 tappe · 1 alloggio'];
     ok('2. la copertina: nome, date, destinazione e compagni', copertina.every(x => a.righe.includes(x)), copertina.filter(x => !a.righe.includes(x)).join(' | ') || 'tutto');
     ok('2. giorno per giorno, con la data', atteso.giorni.every(x => a.righe.includes(x)), atteso.giorni.filter(x => !a.righe.includes(x)).join(' | ') || atteso.giorni.length + ' giorni');
     const tappe = ['09:30–11:00', 'Fushimi Inari', '12:00–13:00', 'Nishiki', '15:00–16:30', '10:00–12:00', 'Todaiji', 'Caffè Crème brûlée à Nara', 'Giornata libera'];

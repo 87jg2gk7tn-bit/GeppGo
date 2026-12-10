@@ -132,24 +132,34 @@ const PUNTI = {
     await page.evaluate(() => { adPoiPick = null; return adAddrFind(); });
     return page.evaluate(() => ({ lat: adPoiPick && adPoiPick.lat, lng: adPoiPick && adPoiPick.lng, testo: document.getElementById('adAddrHint').textContent }));
   },
+  /* Dagli alloggi (dicembre 2026) la ricerca e il campo della posizione
+     sono uno solo, «Dove» nel foglio dell'alloggio: un link si legge appena
+     incollato, e se porta a un posto solo il foglio lo prende da sé. */
   async ricercaHotel(page, link) {
-    await page.evaluate(() => { document.querySelectorAll('.modal.active').forEach(m => closeSheet(m.id)); go('hotels'); lastHotRes = []; });
-    await page.fill('#hotSearch', link);
-    await page.waitForFunction(() => { const b = document.getElementById('hotResults'); return lastHotRes.length || /Google Maps|link|enlace|lien|ligação/i.test(b.textContent) && !/…$/.test(b.textContent.trim()); }, null, { timeout: 20000 }).catch(() => {});
-    return page.evaluate(() => ({ lat: lastHotRes[0] && lastHotRes[0].lat, lng: lastHotRes[0] && lastHotRes[0].lon, nota: lastHotRes[0] && lastHotRes[0]._come, testo: document.getElementById('hotResults').textContent }));
+    await page.evaluate(() => { document.querySelectorAll('.modal.active').forEach(m => closeSheet(m.id)); document.querySelectorAll('.toast').forEach(x => x.remove()); apriAlloggio({}); });
+    await page.waitForSelector('#alCerca', { state: 'visible' });
+    await page.fill('#alCerca', link);
+    await page.waitForFunction(() => { const b = document.getElementById('alRisultati'); return (alStato && alStato.pos) || b.querySelector('.al-ris') || /Google Maps|link|enlace|lien|ligação/i.test(b.textContent) && !/…$/.test(b.textContent.trim()); }, null, { timeout: 20000 }).catch(() => {});
+    return page.evaluate(() => {
+      const r = (alStato && alStato.pos) || null, primo = alRisultati[0] || null;
+      return { lat: r ? r.lat : primo && +primo.lat, lng: r ? r.lng : primo && +primo.lon, approx: r && r.approx,
+               nota: primo && primo._come, avviso: (document.querySelector('.toast') || {}).textContent || '', testo: document.getElementById('alRisultati').textContent };
+    });
   },
+  /* Il link incollato e «Salva alloggio» toccato subito, prima che la
+     ricerca parta: il foglio lo legge salvando. */
   async foglioHotel(page, link) {
     await page.evaluate(() => {
       document.querySelectorAll('.modal.active').forEach(m => closeSheet(m.id));
-      pendingHotel = { name: 'Albergo del link', lat: null, lng: null, address: '', editId: null, approx: true };
-      apriFoglioHotel(T(), '');
+      apriAlloggio({}); alTipo('hotel');
+      document.getElementById('alNome').value = 'Albergo del link';
     });
-    await page.fill('#haPos', link);
-    await page.evaluate(() => saveHotelAdd());
+    await page.fill('#alCerca', link);
+    await page.evaluate(() => alSalva());
     return page.evaluate(() => {
       const h = (T().hotels || []).find(x => x.name === 'Albergo del link');
-      const esito = { lat: h && h.lat, lng: h && h.lng, approx: h && h.approx, testo: (document.getElementById('haPosNota') || {}).textContent || '' };
-      if (h) { T().hotels = T().hotels.filter(x => x !== h); save(); }
+      const esito = { lat: h && h.lat, lng: h && h.lng, approx: h && h.approx, testo: (document.querySelector('.toast') || {}).textContent || '' };
+      if (h) { alElimina(T(), h.id); save(); }
       return esito;
     });
   },
@@ -481,11 +491,12 @@ const testaPng = buf => ({ png: buf.slice(1, 4).toString('ascii') === 'PNG', w: 
     const esiti = {};
     for (const [nome, fare] of Object.entries(PUNTI)) esiti[nome] = await fare(page, 'https://maps.app.goo.gl/Kinkaku1');
     const giusti = Object.entries(esiti).filter(([, e]) => vicino(e.lat, LAT_K) && vicino(e.lng, LNG_K)).map(([n]) => n);
-    ok('6. e l\'app ne ricava le coordinate giuste ovunque si incolla un posto: luoghi, ricerca degli hotel, foglio dell\'hotel, mail dell\'hotel, tappe',
+    ok('6. e l\'app ne ricava le coordinate giuste ovunque si incolla un posto: luoghi, foglio dell\'alloggio (incollato e salvando), mail dell\'hotel, tappe',
        giusti.length === 5, Object.entries(esiti).map(([n, e]) => `${n} ${e.lat},${e.lng}`).join(' · '));
     ok('6. dicendo da dove viene la posizione (preso dal link di Google Maps)',
-       /preso dal link di Google Maps/.test(esiti.ricercaHotel.nota || '') && /Posizione presa dal link di Google Maps/.test(esiti.mailHotel.testo) && esiti.mailHotel.approx === false,
-       `${esiti.ricercaHotel.nota} / ${esiti.mailHotel.testo}`);
+       /preso dal link di Google Maps/.test(esiti.ricercaHotel.nota || '') && /Posizione presa dal link di Google Maps/.test(esiti.ricercaHotel.avviso) && esiti.ricercaHotel.approx === false
+         && esiti.foglioHotel.approx === false && /Posizione presa dal link di Google Maps/.test(esiti.mailHotel.testo) && esiti.mailHotel.approx === false,
+       `${esiti.ricercaHotel.nota} · ${esiti.ricercaHotel.avviso} / ${esiti.mailHotel.testo}`);
     const prima = fin.viste.length;
     await PUNTI.tappa(page, KINKAKU);
     ok('6. un link lungo con le coordinate si legge sul telefono, senza chiedere niente al servizio', fin.viste.length === prima, `${fin.viste.length - prima} richieste`);
@@ -500,11 +511,12 @@ const testaPng = buf => ({ png: buf.slice(1, 4).toString('ascii') === 'PNG', w: 
     const esiti = {};
     for (const nome of ['tappa', 'ricercaHotel', 'luoghi', 'foglioHotel']) esiti[nome] = await PUNTI[nome](page, 'https://maps.app.goo.gl/Ryokan2');
     const giusti = Object.entries(esiti).filter(([, e]) => vicino(e.lat, LAT_R) && vicino(e.lng, LNG_R)).map(([n]) => n);
-    ok('7. un link senza coordinate ma col nome del posto: l\'app lo trova con la sua ricerca (tappe, hotel, luoghi)',
+    ok('7. un link senza coordinate ma col nome del posto: l\'app lo trova con la sua ricerca (tappe, alloggi, luoghi)',
        giusti.length === 4 && domande.some(u => /Ryokan(\+|%20| )Hoshi/i.test(u)),
        Object.entries(esiti).map(([n, e]) => `${n} ${e.lat},${e.lng}`).join(' · '));
-    ok('7. e dice che l\'ha trovato col nome, perché un nome comune può sbagliare',
-       /trovato dal nome nel link/.test(esiti.ricercaHotel.nota || '') && esiti.foglioHotel.approx === true, `${esiti.ricercaHotel.nota} / approssimativa: ${esiti.foglioHotel.approx}`);
+    ok('7. e dice che l\'ha trovato col nome, perché un nome comune può sbagliare: la posizione resta approssimativa',
+       /trovato dal nome nel link/.test(esiti.ricercaHotel.nota || '') && /Trovato dal nome nel link: controlla/.test(esiti.ricercaHotel.avviso) && esiti.ricercaHotel.approx === true && esiti.foglioHotel.approx === true,
+       `${esiti.ricercaHotel.nota} · ${esiti.ricercaHotel.avviso} / approssimativa: ${esiti.ricercaHotel.approx}, salvando ${esiti.foglioHotel.approx}`);
     await page.close();
   }
 
@@ -579,7 +591,7 @@ const testaPng = buf => ({ png: buf.slice(1, 4).toString('ascii') === 'PNG', w: 
         const lt = await PUNTI.luoghi(page, 'https://maps.app.goo.gl/Kinkaku1');
         scritte.push(['#searchResults', lt.testo]);
         const ht = await PUNTI.ricercaHotel(page, 'https://maps.app.goo.gl/Kinkaku1');
-        scritte.push(['#hotResults', ht.testo]);
+        scritte.push(['#alRisultati', ht.testo]);
         const tt = await PUNTI.tappa(page, 'https://evil.example/posto');
         scritte.push(['#adAddrHint', tt.testo]);
         const att = await page.evaluate(() => typeof MSG_LINK === 'undefined' ? ['(nessuna frase)', '(nessuna frase)'] : [tv(MSG_LINK.tempo), tv(MSG_LINK.non_ammesso)]);
@@ -594,7 +606,7 @@ const testaPng = buf => ({ png: buf.slice(1, 4).toString('ascii') === 'PNG', w: 
         await PUNTI.luoghi(page, 'https://maps.app.goo.gl/Kinkaku1');
         misure.push(...await page.evaluate(() => { const el = document.querySelector('#searchResults .res') || document.getElementById('searchResults'); const b = el.getBoundingClientRect(); return b.right > innerWidth + 0.5 || el.scrollWidth > el.clientWidth + 1 ? ['#searchResults esce'] : []; }));
         await PUNTI.ricercaHotel(page, 'https://maps.app.goo.gl/Kinkaku1');
-        misure.push(...await page.evaluate(() => { const el = document.querySelector('#hotResults > div') || document.getElementById('hotResults'); const b = el.getBoundingClientRect(); return b.right > innerWidth + 0.5 || el.scrollWidth > el.clientWidth + 1 ? ['#hotResults esce'] : []; }));
+        misure.push(...await page.evaluate(() => { const el = document.querySelector('#alRisultati > *') || document.getElementById('alRisultati'); const b = el.getBoundingClientRect(); return b.right > innerWidth + 0.5 || el.scrollWidth > el.clientWidth + 1 ? ['#alRisultati esce'] : []; }));
         fuori.push(...misure.map(m => `${lingua} ${larghezza}: ${m}`));
         visti.push(`${lingua} ${larghezza}`);
         await page.close();

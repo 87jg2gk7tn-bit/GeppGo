@@ -24,7 +24,7 @@ const stato = {trips:[{id:1730000000001,name:'Praga',destination:'Praga',currenc
 
   // i tre tasti non sono più nella riga
   const chip = await p.evaluate(()=>[...document.querySelectorAll('#mDay .tt-az')].map(x=>x.textContent.trim()));
-  ok('"Rientro in hotel" non è più nella riga', !chip.some(x=>/Rientro in hotel/.test(x)), chip.join(' | '));
+  ok('"Rientro all\'alloggio" (era "Rientro in hotel") non è più nella riga', !chip.some(x=>/Rientro (in hotel|all'alloggio)/.test(x)), chip.join(' | '));
   ok('"Importa lista" non è più nella riga', !chip.some(x=>/Importa lista/.test(x)));
   ok('"+ Foto" non è più nella riga', !chip.some(x=>/\+ Foto/.test(x)));
   /* Le azioni sulla giornata sono quattro, in due file: due si usano
@@ -42,7 +42,9 @@ const stato = {trips:[{id:1730000000001,name:'Praga',destination:'Praga',currenc
                                 testo:document.getElementById('addSceltaBody').innerText,
                                 titolo:document.getElementById('addSceltaTitle').textContent}));
   ok('il "+" apre il menu', m.aperto);
-  [['Nuova attività',/Nuova attività/],['Attività salvata',/Attività salvata/],['Rientro in hotel',/Rientro in hotel/],
+  /* dagli alloggi (dicembre 2026) «Rientro in hotel» è «Rientro all'alloggio», e
+     accanto c'è «Alloggio», per agganciare dove si dorme */
+  [['Nuova attività',/Nuova attività/],['Attività salvata',/Attività salvata/],['Alloggio',/(^|\n)Alloggio\b/],['Rientro all\'alloggio',/Rientro all'alloggio/],
    ['Foto',/Foto/],['Importa lista',/Importa lista/]].forEach(([che,re])=>ok(`nel menu c'è "${che}"`, re.test(m.testo)));
   ok('e dice quanti luoghi salvati sono liberi', /2 luoghi salvati/.test(m.testo), (m.testo.match(/\d+ luog\w+ salvat\w+[^\n]*/)||[''])[0]);
 

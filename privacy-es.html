@@ -81,10 +81,11 @@ por semana.</p>
 
 <h3>Lo que escribes en el viaje</h3>
 <p>Nombres de los compañeros, paradas, horarios, gastos y cómo repartirlos,
-alojamientos, billetes, notas. Sirve para que el viaje funcione, y solo por eso
+alojamientos (un hotel, pero también una casa, o los amigos y familiares que
+te alojan: la dirección y las notas que escribes), billetes, notas. Sirve para que el viaje funcione, y solo por eso
 se guarda.</p>
 <p>Parte de esta información <strong>se refiere a otras personas</strong>: los
-compañeros que añades. Mira el recuadro de arriba.</p>
+compañeros que añades y, si duermes en casa de amigos o familiares, su dirección. Mira el recuadro de arriba.</p>
 <p>Si importas un viaje desde un archivo (Excel, Numbers, CSV) o desde celdas
 copiadas, el archivo <strong>se lee en tu teléfono</strong> y no se lo enviamos
 a nadie: se convierte en un viaje como los demás. Para poner los lugares en el
@@ -366,7 +367,7 @@ necesita para hacer su parte.</p>
 <tr><td>Supabase</td><td>Correo, contenido de los viajes, fotos, tu maleta y tus ajustes, los enlaces del calendario, tus fotolibros</td><td>Base de datos y almacenamiento: es la nube de la app</td></tr>
 <tr><td>El puente IA de GeppGo y <b>Cloudflare Workers AI</b>, donde funciona el modelo Gemma</td><td>Lo que preguntas al asistente, con la parte del viaje que hace falta para responder, las fotos que le pides reconocer y las páginas de los PDF escaneados (mira «Lo que preguntas al asistente»). El puente ve también la dirección IP</td><td>Responder en el chat, sugerir y ordenar las paradas, leer un itinerario o el correo de un hotel, reconocer un lugar en una foto</td></tr>
 <tr><td><b>Tavily</b>, a través del puente IA</td><td>Solo una línea de búsqueda: nombres de lugares, el destino, una fecha y el tema — <b>no</b> quién eres ni tu dirección IP (mira «Búsquedas en la web»)</td><td>Las búsquedas en la web del asistente: si un lugar hay que reservarlo y, en el chat, los datos que cambian</td></tr>
-<tr><td>OpenStreetMap: Nominatim, Overpass</td><td>Coordenadas y nombres de los lugares buscados; para el fotolibro del carrete, la ubicación de las fotos que la tienen</td><td>Encontrar lugares, qué hay cerca, los horarios de las paradas, comprobar los lugares de una lista pegada, el nombre de los sitios de las fotos del fotolibro</td></tr>
+<tr><td>OpenStreetMap: Nominatim, Overpass</td><td>Coordenadas y nombres de los lugares buscados; para el fotolibro del carrete, la ubicación de las fotos que la tienen</td><td>Encontrar lugares, qué hay cerca, los horarios de las paradas, comprobar los lugares de una lista pegada, el nombre de los sitios de las fotos del fotolibro, la calle de un alojamiento elegido en el mapa (se piden las direcciones del cuadrado de unos 200 metros, y la más cercana la elige el teléfono)</td></tr>
 <tr><td>FOSSGIS (routing.openstreetmap.de), el servicio de rutas del mapa de OpenStreetMap</td><td>Las coordenadas de dos paradas del viaje cada vez — <b>no</b> dónde estás</td><td>El tiempo real a pie, en bici y en coche entre una parada y la siguiente del programa. La respuesta se queda en el teléfono, para no preguntarla dos veces</td></tr>
 <tr><td>Copias del mapa de OpenStreetMap gestionadas por otros: <b>kumi.systems</b> (Austria), <b>private.coffee</b> (Austria), <b>maps.mail.ru</b> (Rusia)</td><td>Lo que buscas y un punto en una cuadrícula de unos 200 metros. Si la petición sale del teléfono — es decir, cuando el puente no responde — ven también la dirección IP</td><td>Los mismos datos del mapa, cuando el servidor principal no responde. Sin ellas, cuando ese está en cola la app no encuentra nada</td></tr>
 <tr><td>El puente de los mapas, en Supabase</td><td>Lo que buscas (un baño, un cajero, una dirección, el nombre de un hotel) y, cuando hace falta, un punto en una cuadrícula de unos 200 metros — <b>no</b> dónde estás exactamente. Nada que diga quién eres.</td><td>Preguntar al mapa una vez para todos, en lugar de desde cada teléfono</td></tr>

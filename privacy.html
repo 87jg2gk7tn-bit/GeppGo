@@ -78,11 +78,12 @@ l'app te lo ricorda dopo il primo viaggio, e al massimo una volta a
 settimana.</p>
 
 <h3>Quello che scrivi nel viaggio</h3>
-<p>Nomi dei compagni, tappe, orari, spese e come dividerle, hotel, biglietti,
-note. Serve a far funzionare il viaggio, ed è l'unico motivo per cui viene
+<p>Nomi dei compagni, tappe, orari, spese e come dividerle, alloggi (un hotel,
+ma anche una casa, o gli amici e i parenti che ti ospitano: l'indirizzo e le
+note che scrivi), biglietti, note. Serve a far funzionare il viaggio, ed è l'unico motivo per cui viene
 conservato.</p>
 <p>Alcune di queste informazioni <strong>riguardano altre persone</strong>: i
-compagni che aggiungi. Vedi il riquadro in cima.</p>
+compagni che aggiungi e, se dormi da amici o parenti, il loro indirizzo. Vedi il riquadro in cima.</p>
 <p>Se importi un viaggio da un file (Excel, Numbers, CSV) o da celle copiate,
 il file <strong>si legge sul tuo telefono</strong> e non lo mandiamo a
 nessuno: diventa un viaggio come gli altri. Per mettere i luoghi sulla mappa
@@ -136,13 +137,13 @@ nessuno.</p>
 <h3>Il calendario che si aggiorna</h3>
 <p>Per un viaggio nel cloud puoi creare un link al calendario: aggiunto al
 calendario del telefono, le tappe con l'orario, i check-in e i check-out degli
-alberghi e i viaggi dei biglietti compaiono lì e si aggiornano da soli quando
+alloggi e i viaggi dei biglietti compaiono lì e si aggiornano da soli quando
 il viaggio cambia. Per farlo il database tiene una riga col <strong>codice del
 link</strong> (lungo e a caso, lo sceglie il database), chi l'ha creato, per
 quale viaggio, in che lingua e quando.</p>
 <ul>
 <li><strong>Chi ha il link vede l'itinerario</strong>: i nomi delle tappe, gli
-orari, i posti con l'indirizzo e le coordinate, gli alberghi e i viaggi dei
+orari, i posti con l'indirizzo e le coordinate, gli alloggi e i viaggi dei
 biglietti. Non le note, non le spese, non i codici dei biglietti, non i nomi
 dei compagni. L'app lo dice prima di darti il link: dallo solo a chi vuoi
 tu.</li>
@@ -163,7 +164,7 @@ Open-Meteo il fuso orario della destinazione, con le sue coordinate.</li>
 <h3>Il PDF dell'itinerario</h3>
 <p>Il PDF dell'itinerario si fa <strong>sul tuo telefono</strong>: non lo
 riceviamo, e va solo dove lo mandi tu col foglio Condividi. Dentro c'è il
-viaggio giorno per giorno (tappe, orari, indirizzi, alberghi) e, se lo
+viaggio giorno per giorno (tappe, orari, indirizzi, alloggi) e, se lo
 scegli, i costi, le note e l'elenco dei biglietti — mai i codici o i QR. Chi
 lo riceve vede quello che contiene. Il pezzo che fa il PDF si scarica la
 prima volta da jsDelivr (vedi la tabella qui sotto) e poi resta sul
@@ -362,7 +363,7 @@ serve per fare la sua parte.</p>
 <tr><td>Supabase</td><td>Email, contenuto dei viaggi, foto, la tua valigia e le tue impostazioni, i link del calendario, i tuoi fotolibri</td><td>Database e archivio: è il cloud dell'app</td></tr>
 <tr><td>Il ponte IA di GeppGo e <b>Cloudflare Workers AI</b>, dove gira il modello Gemma</td><td>Quello che chiedi all'assistente, con il pezzo di viaggio che serve a rispondere, le foto che gli fai riconoscere e le pagine dei PDF scansionati (vedi «Quello che chiedi all'assistente»). Il ponte vede anche l'indirizzo IP</td><td>Rispondere in chat, proporre e sistemare tappe, leggere un itinerario o la mail di un albergo, riconoscere un posto da una foto</td></tr>
 <tr><td><b>Tavily</b>, attraverso il ponte IA</td><td>Solo una riga di ricerca: nomi di posti, la destinazione, una data e l'argomento — <b>non</b> chi sei né il tuo indirizzo IP (vedi «Le ricerche sul web»)</td><td>Le ricerche sul web dell'assistente: se un posto va prenotato e, in chat, i fatti che cambiano</td></tr>
-<tr><td>OpenStreetMap: Nominatim, Overpass</td><td>Coordinate e nomi di luoghi cercati; per il fotolibro dal rullino, la posizione delle foto che ce l'hanno</td><td>Trovare posti, cosa c'è vicino, gli orari di apertura delle tappe, il controllo dei posti di una lista incollata, il nome dei posti delle foto del fotolibro</td></tr>
+<tr><td>OpenStreetMap: Nominatim, Overpass</td><td>Coordinate e nomi di luoghi cercati; per il fotolibro dal rullino, la posizione delle foto che ce l'hanno</td><td>Trovare posti, cosa c'è vicino, gli orari di apertura delle tappe, il controllo dei posti di una lista incollata, il nome dei posti delle foto del fotolibro, la via di un alloggio scelto sulla mappa (si chiedono gli indirizzi del quadretto di circa 200 metri, e il più vicino lo sceglie il telefono)</td></tr>
 <tr><td>FOSSGIS (routing.openstreetmap.de), il servizio dei percorsi sulla mappa di OpenStreetMap</td><td>Le coordinate di due tappe del viaggio alla volta — <b>non</b> dove sei tu</td><td>Il tempo vero a piedi, in bici e in auto fra una tappa e l'altra del Programma. La risposta resta nel telefono, così non si chiede due volte</td></tr>
 <tr><td>Copie della mappa OpenStreetMap tenute su da altri: <b>kumi.systems</b> (Austria), <b>private.coffee</b> (Austria), <b>maps.mail.ru</b> (Russia)</td><td>Cosa stai cercando e un punto di una griglia di circa 200 metri. Se la richiesta parte dal telefono — cioè quando il ponte non risponde — vedono anche l'indirizzo IP</td><td>Gli stessi dati della mappa, quando il server principale non risponde. Senza di loro, quando quello è in coda l'app non trova niente</td></tr>
 <tr><td>Il ponte della mappa, su Supabase</td><td>Cosa stai cercando (un bagno, un bancomat, un indirizzo, il nome di un albergo) e, quando serve, un punto di una griglia di circa 200 metri — <b>non</b> dove sei di preciso. Niente che dica chi sei.</td><td>Chiedere alla mappa una volta sola per tutti, invece che da ogni telefono</td></tr>
