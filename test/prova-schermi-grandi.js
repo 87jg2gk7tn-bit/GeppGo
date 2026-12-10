@@ -583,6 +583,10 @@ const CONFRONTA = async ([a, b]) => {
         await chiudiFogli(p); await p.waitForTimeout(80);
         await p.evaluate(js); await ferma(p, 900);
         await p.evaluate(() => { document.querySelectorAll('.toast,.tt-scorri').forEach(x => x.remove()); });
+        /* Dagli alloggi (dicembre 2026) la categoria di spesa «Hotel» si legge
+           «Alloggio», apposta (la guarda prova-alloggi): la pillola ha la
+           stessa scritta nelle due versioni, e il resto si confronta. */
+        await p.evaluate(() => { document.querySelectorAll('#expCatChips .chip[onclick*="\'Hotel\'"]').forEach(c => { c.textContent = '🏨 Hotel'; }); });
         out.push([nome, (await p.screenshot({ type: 'png' })).toString('base64')]);
       }
       await p.close();

@@ -190,7 +190,12 @@ const FUNZIONI = [
   ['la mappa di tutto il viaggio, dalla scheda del viaggio', 1, [...VIAGGIO, VOCE('#tripZoomBody button', /Tutto il viaggio/)], 'mViaggioMappa', SCHEDA],
   ['la mappa di tutto il viaggio, dal Programma', 1, [GIORNATA, VOCE('#dayMapWrap .mappa-tutto', /Tutto il viaggio/)], 'mViaggioMappa'],
   ['Identifica, da Scopri', 1, [BARRA('discover'), VOCE('#discover .sc-identifica', /Identifica/)], 'pagina:identify'],
-  ['gli alberghi, in Prenotazioni', 1, [BARRA('prenotazioni'), VOCE('#prenSeg .seg-btn', /Hotel/)], 'prenotazioni:hotel'],
+  /* dagli alloggi (dicembre 2026) la scheda «Hotel» si chiama «Alloggi»; un
+     alloggio si aggiunge da lì e dal Programma, col foglio «Alloggio»: una
+     cosa che si prepara, dietro una scheda o il menu «Aggiungi» */
+  ['gli alloggi, in Prenotazioni', 1, [BARRA('prenotazioni'), VOCE('#prenSeg .seg-btn', /Alloggi/)], 'prenotazioni:hotel'],
+  ['aggiungere un alloggio, da Prenotazioni › Alloggi', 1, [BARRA('prenotazioni'), VOCE('#prenSeg .seg-btn', /Alloggi/), VOCE('#alAggiungi', /Aggiungi un alloggio/)], 'mAlloggio', 'dietro una scheda: 2 dalla pagina della barra'],
+  ['aggiungere un alloggio, dal Programma', 1, [BARRA('mDay'), VOCE('#ttFab', /Aggiungi/), VOCE('#addSceltaBody .riga', /^Alloggio/)], 'mAlloggio', 'dietro il menu «Aggiungi»: 2 dalla pagina della barra'],
   ['Su misura, in un viaggio senza giorni', 2, [VOCE('#homeHero .hh-sumisura', /Su misura/)], 'importa:itin'],
   ['ordinare il giro', 1, [GIORNATA, VOCE('#mDay .tt-az', /Ordina il giro/)], 'spia:sistemaGiornata'],
   ['l\'Autopilota', 1, [GIORNATA, VOCE('#mDay .tt-az', /Autopilota/)], 'spia:openGenForDay'],
