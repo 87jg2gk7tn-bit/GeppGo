@@ -402,7 +402,9 @@ quel file è la memoria.
   facoltativo, e si mostra sempre con `nomeAlloggio` (il nome, se no il
   tipo e la via: «Casa · Via Roma 12»), mai con `h.name`; la posizione no:
   il foglio «Alloggio» (`apriAlloggio`, lo stesso dal Programma, «+
-  Aggiungi › Alloggio», e da Prenotazioni › Alloggi) la vuole, in uno dei
+  Aggiungi › Alloggio», dalla Home, dove «+ Aggiungi» chiede «Cosa
+  aggiungi?», «Nuova attività» o «Alloggio» per la notte del giorno
+  guardato (`homeAdd`), e da Prenotazioni › Alloggi) la vuole, in uno dei
   tre modi del campo «Dove» (la ricerca di sempre, `cercaAlloggio`; un link
   di Google Maps, anche corto; «Scegli sulla mappa», col segno fermo al
   centro). La via di un punto (la mappa, un link) non si chiede sul punto:

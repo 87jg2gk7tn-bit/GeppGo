@@ -32,7 +32,11 @@
       conferma su una notte occupata apre il foglio con la domanda (e
       «Sostituisci» tiene quello che diceva la mail), su notti libere salva
       come prima; la lista dell'assistente lascia le notti a chi le aveva;
-   9. nessun errore in pagina.
+   9. dalla Home (12 dicembre 2026): «+ Aggiungi» chiede «Cosa aggiungi?»,
+      «Alloggio» apre il foglio sulla notte del giorno guardato in Home e
+      «Nuova attività» l'attività di quel giorno; la scheda «Aggiungi la
+      prima tappa» va dritta all'attività; cinque lingue, tasti da 44;
+  10. nessun errore in pagina.
 
    `node test/prova-alloggi.js` (o solo alcuni gruppi: `node test/prova-alloggi.js 2 5`).
    Controprova: APP_URL col file del codice di prima. */
@@ -654,7 +658,57 @@ function testoPdf(buf) {
     await page.close();
   });
 
-  ok('9. nessun errore in pagina', !errori.length, errori.slice(0, 3).join(' | '));
+  /* ── 9. dalla Home ───────────────────────────────────────────────────── */
+  if (fare(9)) await prova('9', async () => {
+    const page = await apri(browser);
+    /* si guarda il terzo giorno, non oggi: conta il giorno mostrato */
+    await page.evaluate(() => { go('plan'); selHomeDay(2); });
+    await page.waitForTimeout(300);
+    const tocca = async () => { await chiudiTutto(page); await page.waitForTimeout(200); await page.locator('#plan .hh-add').click(); await page.waitForSelector('#mAddScelta.active', { timeout: 5000 }); };
+    await tocca();
+    const scelta = await page.evaluate(() => ({ titolo: document.getElementById('addSceltaTitle').textContent, voci: [...document.querySelectorAll('#addSceltaBody .riga b')].map(b => b.textContent),
+      nome: document.querySelector('#plan .hh-add').getAttribute('aria-label') }));
+    ok('9. dalla Home «+ Aggiungi» chiede cosa: «Nuova attività» o «Alloggio»', scelta.titolo === 'Cosa aggiungi?' && JSON.stringify(scelta.voci) === JSON.stringify(['Nuova attività', 'Alloggio']) && scelta.nome === 'Aggiungi alla giornata', JSON.stringify(scelta));
+    await page.locator('#addSceltaBody .riga', { hasText: /^Alloggio/ }).click();
+    await nelFoglio(page);
+    const notte = await page.evaluate(() => ({ notti: alStato.notti.join(','), titolo: document.getElementById('alTitolo').textContent }));
+    ok('9. «Alloggio» apre il foglio dell\'alloggio sulla notte del giorno guardato in Home', notte.notti === G[2] && notte.titolo === 'Nuovo alloggio', JSON.stringify(notte));
+    await tocca();
+    await page.locator('#addSceltaBody .riga', { hasText: /^Nuova attività/ }).click();
+    await page.waitForSelector('#mActDetail.active', { timeout: 5000 });
+    const att = await page.evaluate(() => ({ giorno: document.getElementById('adDay').value, alloggio: document.getElementById('mAlloggio').classList.contains('active') }));
+    ok('9. «Nuova attività» apre l\'attività di quel giorno, come prima', att.giorno === '2' && !att.alloggio, JSON.stringify(att));
+    /* la scheda del giorno vuoto dice «Aggiungi la prima tappa»: va dritta */
+    await chiudiTutto(page); await page.waitForTimeout(200);
+    await page.locator('#plan .stampa.bianca .lastra').click();
+    await page.waitForTimeout(400);
+    const dritta = await page.evaluate(() => ({ attivita: document.getElementById('mActDetail').classList.contains('active'), scelta: document.getElementById('mAddScelta').classList.contains('active') }));
+    ok('9. la scheda «Aggiungi la prima tappa» va dritta all\'attività, senza chiedere', dritta.attivita && !dritta.scelta, JSON.stringify(dritta));
+    await page.close();
+    /* cinque lingue, 320 e 390 px: niente italiano, niente fuori, tasti da 44 */
+    const male = [];
+    for (const lingua of ['it', 'en', 'es', 'fr', 'pt']) for (const larghezza of [320, 390]) {
+      const p = await apri(browser, { lingua, larghezza });
+      await p.evaluate(() => { go('plan'); });
+      await p.waitForTimeout(300);
+      await p.locator('#plan .hh-add').click();
+      await p.waitForSelector('#mAddScelta.active', { timeout: 5000 });
+      await p.waitForTimeout(250);
+      const m = await p.evaluate(() => {
+        const sh = document.querySelector('#mAddScelta .sheet'), r = sh.getBoundingClientRect();
+        const testi = [document.getElementById('addSceltaTitle').textContent, ...[...document.querySelectorAll('#addSceltaBody .riga')].map(x => x.innerText.replace(/\s+/g, ' ').trim())];
+        const fuori = [...sh.querySelectorAll('button')].filter(b => b.offsetParent && b.getBoundingClientRect().right > r.right + 1).length;
+        const bassi = [...document.querySelectorAll('#addSceltaBody .riga')].filter(b => b.getBoundingClientRect().height < 44).length;
+        return { testi, fuori, bassi };
+      });
+      const italiano = lingua !== 'it' && m.testi.some(x => /Cosa aggiungi|Nuova attività|La scrivi tu|Dove dormi/.test(x));
+      if (italiano || m.fuori || m.bassi) male.push(`${lingua} ${larghezza}: ${italiano ? 'italiano ' + m.testi.join(' | ') : ''}${m.fuori ? ' fuori ' + m.fuori : ''}${m.bassi ? ' bassi ' + m.bassi : ''}`);
+      await p.close();
+    }
+    ok('9. la scelta in cinque lingue, a 320 e 390 px: tradotta, dentro lo schermo, tasti da 44', !male.length, male.join(' | ') || '10 schermate');
+  });
+
+  ok('10. nessun errore in pagina', !errori.length, errori.slice(0, 3).join(' | '));
   await browser.close();
   const num = x => parseInt((x.match(/^\s*(?:OK|FALLITO)\s+(\d+)/) || [])[1] || '99', 10);
   r.sort((a, b) => num(a) - num(b)).forEach(x => console.log(x));

@@ -121,6 +121,7 @@ const PASSI = [
      quello vuoto dal Programma, e la domanda della notte già occupata */
   ['hotel', "go('hotels')"], ['nuovo hotel', "apriAlloggio({prima:{tipo:'hotel',nome:'Ryokan Hoshi',pos:{lat:35,lng:135.76,address:'Kyoto',via:''}}})"], ['modifica hotel', 'editHotel(5)'], ['mail hotel', 'apriMailHotel()'],
   ['alloggio dal programma', "openDay(2);apriAlloggio({notte:'" + D[2] + "'})"],
+  ['aggiungi dalla home', "go('plan');homeAdd()"],
   ['alloggio, notte occupata', "apriAlloggio({notte:'" + D[0] + "'});alTipo('casa');alStato.pos={lat:35.01,lng:135.77,address:'Shijo-dori 5, Kyoto',via:'Shijo-dori 5'};alDisegna();alSalva()"],
   ['identifica', "go('identify')"],
   ['profilo', "go('trips')"],

@@ -15,7 +15,7 @@
 
    E i pezzi delle mappe gia' guardate, ma solo quanto Esri permette (vedi
    «Le mappe senza rete», in fondo). */
-const CACHE_NAME = 'geppgo-shell-v68';
+const CACHE_NAME = 'geppgo-shell-v69';
 const CACHE_LIBRERIE = CACHE_NAME.replace('-shell-', '-librerie-');
 const SHELL_URLS = ['./', './index.html', './Index%202.1.html', './manifest.webmanifest', './icona.svg'];
 /* Le stesse di LIBRERIE in Index 2.1.html: una prova controlla che restino
