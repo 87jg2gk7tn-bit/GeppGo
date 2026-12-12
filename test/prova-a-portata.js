@@ -159,7 +159,10 @@ const FUNZIONI = [
   ['il Profilo', 1, [PROFILO], 'pagina:trips'],
   ['il GPS', 1, [VOCE('#gpsPill', /GPS/)], 'spia:toggleGPS'],
   ['il meteo', 1, [VOCE('#homeHero .hh-grado', /Meteo/)], 'mMeteo'],
-  ['aggiungere una tappa dalla Home', 1, [VOCE('#plan .hh-add', /Aggiungi/)], 'mActDetail'],
+  /* dal 12 dicembre 2026 il «+ Aggiungi» della Home chiede cosa: un'attività
+     o l'alloggio della notte (prima apriva dritto l'attività) */
+  ['aggiungere una tappa dalla Home', 1, [VOCE('#plan .hh-add', /Aggiungi/), VOCE('#addSceltaBody .riga', /^Nuova attività/)], 'mActDetail'],
+  ['aggiungere un alloggio dalla Home', 1, [VOCE('#plan .hh-add', /Aggiungi/), VOCE('#addSceltaBody .riga', /^Alloggio/)], 'mAlloggio'],
   ['la scheda del viaggio', 1, VIAGGIO, 'mTripZoom'],
   /* le azioni del viaggio, nel menu dei viaggi (Layout 2) */
   ['A raccolta', 1, [NOME, VOCE('#vgAzioni .vg-az', /A raccolta/)], 'spia:raccoltaDalMenu'],

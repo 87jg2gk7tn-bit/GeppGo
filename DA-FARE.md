@@ -2485,6 +2485,12 @@ CLAUDE.md («Gli alloggi»); qui le scelte e le cose scoperte facendolo.
   (l'ultima pubblicazione riuscita era del 20 ottobre). In `funzioni.yml`
   c'è ora `--yes`. `--project-ref` è deprecato e sparirà con la CLI 4
   («version: latest» la prenderà da sola): allora diventa `--remote=<ref>`.
+- **Dalla Home** (12 dicembre, chiesto dal telefono): «+ Aggiungi» accanto
+  a «La giornata» apriva dritto la nuova attività, e l'alloggio dalla Home
+  non si trovava. Ora chiede «Cosa aggiungi?» nello stesso pannello del
+  Programma: «Nuova attività» (il giorno guardato) o «Alloggio» (la notte
+  di quel giorno). La scheda «Aggiungi la prima tappa» del giorno vuoto
+  resta dritta all'attività, perché lo dice (prova-alloggi 9).
 - **Cosa resta, se servirà**: la mail di conferma fa sempre un Hotel (un
   appartamento o un B&B si riconoscerebbero dal testo); un viaggio senza
   notti (in giornata) non ha alloggi, e il foglio lo dice; «Da amici o

@@ -2230,7 +2230,7 @@ Controprova (6 dicembre): sul codice di prima importare le foto arrivava a
 ## Gli alloggi (dicembre 2026)
 
 ```sh
-node test/prova-alloggi.js        # nove gruppi; o solo alcuni: node test/prova-alloggi.js 2 6
+node test/prova-alloggi.js        # dieci gruppi; o solo alcuni: node test/prova-alloggi.js 2 6
 ```
 
 Il viaggio è a Milano, otto giorni e sette notti. Finti la ricerca degli
@@ -2261,7 +2261,10 @@ MapLibre lo serve il recinto, ed Esri risponde finto. I gruppi:
 8. un alloggio per notte anche da fuori: la mail di conferma su una notte
    occupata apre il foglio con la domanda, la lista dell'assistente lascia
    le notti a chi le aveva;
-9. nessun errore in pagina.
+9. dalla Home: «+ Aggiungi» chiede «Cosa aggiungi?» («Nuova attività» o
+   «Alloggio», sulla notte del giorno guardato), la scheda «Aggiungi la
+   prima tappa» va dritta all'attività, cinque lingue a 320 e 390 px;
+10. nessun errore in pagina.
 
 Controprova (10 dicembre): sul codice di prima 2 su 11 (passano solo
 «niente riscritto», che lì non c'era niente da riscrivere, e «nessun
