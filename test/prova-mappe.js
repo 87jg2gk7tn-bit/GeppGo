@@ -133,8 +133,25 @@ const giudica = letti => {
     const giorno = await page.evaluate(() => ({ segni: Object.keys(dayMapSegni).length, albergo: document.querySelectorAll('#dayMap .g-albergo').length, percorso: !!dayMapObj.getLayer('g-percorso'),
       alta: Math.round(document.getElementById('dayMap').getBoundingClientRect().height) }));
     ok('1. Programma: le tappe del giorno, l\'albergo della notte e il percorso, in una mappa alta 130 px', giorno.segni === 3 && giorno.albergo === 1 && giorno.percorso && giorno.alta === 130, JSON.stringify(giorno));
-    await page.evaluate(() => Object.values(dayMapSegni)[0].getElement().click());
-    await page.waitForTimeout(500);
+    /* il lato della scheda (sopra o sotto il segnaposto), a ogni cambio,
+       mentre la mappa bassa la sposta per farle posto. Il segnaposto sta a
+       82 px dall'alto, dove l'aveva messo l'inquadratura quando su GitHub la
+       crocetta finiva sopra «Fonti»: la scheda ci sta di poco, e MapLibre
+       la misurava prima senza la punta e poi intera */
+    await page.evaluate(() => { const m = dayMapObj, q = m.project(Object.values(dayMapSegni)[0].getLngLat()); m.panBy([0, q.y - 82], { duration: 0 }); });
+    await page.waitForTimeout(300);
+    await page.evaluate(() => {
+      window.__lati = [];
+      new MutationObserver(() => {
+        const p = document.querySelector('#dayMap .maplibregl-popup'), a = p && (p.className.match(/maplibregl-popup-anchor-([a-z-]+)/) || [])[1];
+        if (a && window.__lati[window.__lati.length - 1] !== a) window.__lati.push(a);
+      }).observe(document.getElementById('dayMap'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      Object.values(dayMapSegni)[0].getElement().click();
+    });
+    await page.waitForFunction(() => !!document.querySelector('#dayMap .maplibregl-popup') && !dayMapObj.isMoving(), null, { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const lati = await page.evaluate(() => window.__lati);
+    ok('1. e la scheda resta dallo stesso lato del segnaposto mentre la mappa le fa posto (saltava sotto, con la crocetta sopra «Fonti», e tornava su)', lati.length === 1, lati.join(' → '));
     const sg = await page.evaluate(() => (document.querySelector('#dayMap .maplibregl-popup .g-scheda-dentro') || {}).innerText || '');
     ok('1. e la scheda del segnaposto dice numero, nome e ora', /^1\. Fushimi Inari\s+ore 09:30/.test(sg.trim()), sg);
 

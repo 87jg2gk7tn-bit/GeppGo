@@ -239,7 +239,10 @@ quel file è la memoria.
   «Tutto il viaggio», i tasti, la citazione: `mappaOstacoli`, `copertoDa`
   di `nuovaMappa`): un segno lì sotto si nasconde, e l'inquadratura lascia
   libero il lato del comando (`cameraLibera`, opzione `raggio` di
-  `camera`). I cartellini dei mezzi stanno solo dove c'è posto
+  `camera`); finché nessuno muove la mappa, l'inquadratura si rifà quando
+  quello che sta sopra cambia (la citazione che si allunga all'arrivo
+  dello stile di Esri, l'avviso, la misura: `reinquadra`). I cartellini
+  dei mezzi stanno solo dove c'è posto
   (`ogCartellini`). `test/prova-gruppi.js`. MapLibre si chiede a schermata
   d'apertura sparita (`dopoLApertura`), mai durante l'avvio, perché non
   contenda la banda alla prima schermata. Ogni mappa porta la citazione

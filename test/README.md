@@ -534,7 +534,11 @@ richieste della service worker.
 
 La prova guarda: ogni mappa (Oggi, Programma stretto e largo, Tutto il viaggio
 col globo, la scheda del viaggio, la scheda di un posto, le mappine di Scopri)
-coi suoi segnaposto, il percorso d'oro e le schede; i toni dei due temi e il
+coi suoi segnaposto, il percorso d'oro e le schede; la scheda di un segnaposto
+che resta dallo stesso lato mentre la mappa bassa del Programma le fa posto
+(sul codice di prima saltava sotto e tornava su, ogni volta: su GitHub, una
+volta su due, la crocetta finiva sopra «Fonti» in prova-pdf-calendario 1); i
+toni dei due temi e il
 cambio di tema; strade e nomi solo da vicino; la chiave su ogni richiesta a
 Esri e nella sola costante `ESRI_CHIAVE` (in tutti i file del repo); la
 citazione «Powered by Esri · © OpenStreetMap · Fonti» che non tocca i tasti
@@ -2275,7 +2279,7 @@ errore»): il foglio non c'è, e Oggi mostra una casa senza nome come
 ## Le mappe ordinate anche da lontano (dicembre 2026)
 
 ```sh
-node test/prova-gruppi.js         # sette gruppi; o solo alcuni: node test/prova-gruppi.js 5 6
+node test/prova-gruppi.js         # otto gruppi; o solo alcuni: node test/prova-gruppi.js 5 6
 ```
 
 Il viaggio è quello che si guastava sul telefono: Giappone, quindici
@@ -2299,7 +2303,13 @@ viaggio», il tasto della posizione, i comandi, la citazione):
 6. Tutto il viaggio: i gruppi contano tutte le tappe e l'alloggio, il tocco
    avvicina, le quattro tappe nello stesso museo aprono il loro elenco e una
    riga apre la tappa;
-7. nessun errore in pagina.
+7. quello che sta sopra cambia dopo l'inquadratura: lo stile di Esri
+   arriva due secondi e mezzo dopo, la citazione si allunga («Powered by
+   Esri · © OpenStreetMap · Fonti») e la mappa si rifà, nessuna tappa
+   sotto; mossa la mappa, l'avviso che compare non la riporta indietro.
+   Sul codice di prima la tappa in basso a destra resta sotto la
+   citazione lunga;
+8. nessun errore in pagina.
 
 Il tocco si fa col dito vero (il mouse al centro del segno a vista), dopo
 aver portato la mappa a schermo: il Programma di un giorno in corso si apre

@@ -2463,6 +2463,30 @@ scelte e le cose scoperte.
   posto o allo zoom massimo.
 - **La riga «6 in viaggio» conta per quello che ha dentro**: una scritta
   corta lascia libera la sua riga (`rettoVero`).
+- **Quello che sta sopra cambia dopo l'inquadratura.** La mappa nasce
+  prima che arrivi lo stile di Esri, con la citazione corta («©
+  OpenStreetMap»); quando arriva, la citazione diventa «Powered by Esri · ©
+  OpenStreetMap · Fonti» e può coprire una tappa che l'inquadratura aveva
+  messo libera, a destra di quella corta. Adesso l'inquadratura fatta
+  dall'app resta sua finché nessuno (la persona o l'app) sposta la mappa, e
+  si rifà quando cambiano la citazione, l'avviso o la misura
+  (`reinquadra`, `reinquadraPresto`). prova-gruppi 7 lo prova con lo stile
+  che arriva due secondi e mezzo dopo; sul codice di prima la tappa resta
+  sotto la citazione.
+- **La scheda di un segnaposto saltava sotto e tornava su** (trovato su
+  GitHub, una volta su due: prova-pdf-calendario 1, la crocetta della
+  scheda sopra «Fonti»; qui sempre, con la macchina carica). MapLibre
+  sceglie a ogni movimento se mettere la scheda sopra o sotto il
+  segnaposto, e la prima volta la misura senza la punta, 20 px in meno
+  (finché non ha la classe del lato, la scheda è una riga e la punta le sta
+  accanto). Nella mappa della giornata, alta 130 px, la scheda si apriva
+  sopra; al primo fotogramma dello spostamento che le fa posto (`aggiusta`)
+  MapLibre la rimisurava intera e la metteva sotto, sopra la citazione, e a
+  spostamento finito di nuovo sopra: per un attimo, lungo quanto la
+  macchina è lenta, la crocetta stava sopra «Fonti». Adesso il lato resta
+  quello dell'apertura (`fermaLato` in `schedaMappa`) e torna a sceglierlo
+  MapLibre solo quando la mappa la muove il dito. prova-mappe 1 segna il
+  lato a ogni cambio: sul codice di prima sopra, sotto, sopra, ogni volta.
 
 ### Gli alloggi: hotel, case e altro (10 dicembre 2026): fatto
 

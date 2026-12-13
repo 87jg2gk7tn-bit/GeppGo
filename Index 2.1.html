@@ -17638,6 +17638,9 @@ function nuovaMappa(el,opz){
   if(menoMovimento())try{m.dragPan.enable({linearity:0,maxSpeed:0});}catch(e){}
   m._g={opz:opz,dati:{},fonte:pronto?'esri':'vuota',pronta:false,scheda:null,io:null,lingua:linguaEsri()};
   mappeVive.add(m);
+  /* uno spostamento che non e' l'inquadratura dell'app (un dito, una tappa
+     accesa, un gruppo che si avvicina) la fa finire: vedi reinquadra */
+  m.on('movestart',()=>{if(!m._g.inqOra)m._g.inq=null;});
   m.on('style.load',()=>{m._g.pronta=true;sovrapponi(m);});
   m.on('error',e=>mappaErrore(m,e));
   if(opz.nome)try{m.getCanvas().setAttribute('aria-label',opz.nome);}catch(e){}
@@ -17682,7 +17685,11 @@ function rimisura(m){
     const el=m.getContainer(),c=m.getCanvas(),w=el.clientWidth,h=el.clientHeight;
     if(!w||!h)return;
     if(Math.round(parseFloat(c.style.width))===w&&Math.round(parseFloat(c.style.height))===h)return;
-    m.resize();m.redraw();
+    /* cambiare misura non e' spostare la mappa: l'inquadratura dell'app
+       resta sua, e si rifa' sulla misura nuova */
+    const g=m._g;if(g)g.inqOra=true;
+    try{m.resize();m.redraw();}finally{if(g)g.inqOra=false;}
+    reinquadra(m);
   }catch(e){}
 }
 /* Un pezzo che non arriva per colpa della chiave: le mappe passano al
@@ -17788,7 +17795,34 @@ function camera(m,punti,opz){
   }catch(e){}
   return {center:punti[0],zoom:opz.max||15};
 }
-function inquadra(m,punti,opz){const cam=camera(m,punti,opz);if(cam)m.jumpTo(cam);}
+function inquadra(m,punti,opz){
+  const cam=camera(m,punti,opz);if(!cam)return;
+  const g=m._g;if(g)g.inqOra=true;
+  /* si tiene solo quella che bada a quello che sta sopra (raggio): le altre
+     non cambierebbero */
+  try{m.jumpTo(cam);}finally{if(g){g.inqOra=false;g.inq=(opz&&opz.raggio!=null)?{punti,opz}:null;}}
+}
+/* L'INQUADRATURA DELL'APP RESTA SUA FINCHE' NIENTE LA SPOSTA. Quello che
+   sta sopra la mappa puo' cambiare dopo che l'app l'ha inquadrata: la
+   citazione nasce corta («© OpenStreetMap») e si allunga quando arriva lo
+   stile di Esri («Powered by Esri · © OpenStreetMap · Fonti», anche su due
+   righe), l'avviso compare e sparisce, il riquadro cambia misura. Una tappa
+   che era libera finiva sotto, e si nascondeva (I GRUPPI SULLA MAPPA): sulla
+   mappa della giornata mancava un segnaposto, e nelle prove la crocetta
+   della sua scheda stava sotto «Fonti». Allora si rifa' l'inquadratura, con
+   gli stessi punti, finche' nessuno (la persona o l'app) ha spostato la
+   mappa: dopo, la mappa e' di chi l'ha mossa. */
+function reinquadra(m){
+  const g=m&&m._g;if(!vivo(m)||!g||!g.inq)return;
+  g.ost=null;
+  const cam=camera(m,g.inq.punti,g.inq.opz);if(!cam)return;
+  g.inqOra=true;
+  try{m.jumpTo(cam);}finally{g.inqOra=false;}
+}
+function reinquadraPresto(m){
+  const g=m&&m._g;if(!g||!g.inq||g.reinqT)return;
+  g.reinqT=requestAnimationFrame(()=>{g.reinqT=0;reinquadra(m);});
+}
 /* Andare in un punto: senza scivolare con «Riduci movimento». */
 function vaiA(m,ll,zoom,subito){
   if(!vivo(m))return;
@@ -17834,6 +17868,19 @@ function schedaMappa(m,mk,contenuto,opz){
     offset:opz.offset||18,className:'g-scheda',focusAfterOpen:true})
     .setLngLat(mk?mk.getLngLat():opz.ll).setDOMContent(dentro).addTo(m);
   m._g.scheda=p;
+  /* IL LATO DELLA SCHEDA NON CAMBIA MENTRE LA MAPPA SI SISTEMA. MapLibre
+     sceglie a ogni movimento se metterla sopra o sotto il segnaposto, e la
+     prima volta la misura senza la punta (20 px in meno): nella mappa bassa
+     della giornata (130 px) al primo fotogramma dello spostamento che la
+     sistema la scheda saltava sotto il segnaposto, con la crocetta sopra
+     «Fonti», e poi tornava su. Il lato resta quello dell'apertura; lo
+     sceglie di nuovo MapLibre solo quando la mappa la muove il dito, e si
+     ferma ancora prima che l'app la sposti (aggiusta). */
+  const fermaLato=()=>{const a=/maplibregl-popup-anchor-([a-z-]+)/.exec((p.getElement()||{}).className||'');if(a&&p.options)p.options.anchor=a[1];};
+  fermaLato();
+  const dito=e=>{if(e&&e.originalEvent&&p.options)p.options.anchor=undefined;};
+  m.on('movestart',dito);
+  p.on('close',()=>m.off('movestart',dito));
   /* il nome della crocetta lo mette MapLibre (paroleMappa); il titolo, per
      chi usa il mouse, lo si mette qui */
   const croce=p.getElement()&&p.getElement().querySelector('.maplibregl-popup-close-button');
@@ -17879,7 +17926,7 @@ function schedaMappa(m,mk,contenuto,opz){
           .filter(([x,y])=>libera(x,y)).sort((u,v)=>Math.hypot(u[0]-dx,u[1]-dy)-Math.hypot(v[0]-dx,v[1]-dy));
         if(strade.length)[dx,dy]=strade[0];
       }
-      if(dx||dy)m.panBy([dx,dy],{duration:menoMovimento()?0:250},{gScheda:true});
+      if(dx||dy){fermaLato();m.panBy([dx,dy],{duration:menoMovimento()?0:250},{gScheda:true});}
     }catch(e){}
   };
   /* Se la mappa si sta muovendo ci pensa la fine del movimento (dopo); e un
@@ -18302,6 +18349,7 @@ function scriviDiritti(m){
   const box=m&&m._g&&m._g.angolo;if(!box)return;
   scriviDirittiIn(box,m._g.fonte,m._g.fonte==='esri'?fontiDa(ESRI_PRONTI[linguaEsri()]):(m._g.fonte==='memoria'?ESRI_FONTI_FOTO:''));
   risistemaScheda(m);
+  reinquadraPresto(m);
 }
 function scriviDirittiIn(box,fonte,fonti){
   const d=box.querySelector('.g-diritti');if(!d)return;
@@ -18325,7 +18373,8 @@ const MAPPA_AVVISI={
 };
 function avvisoMappa(m,motivo){
   const box=m&&m._g&&m._g.angolo,av=box&&box.querySelector('.g-avviso');if(!av)return;
-  if(!motivo){av.hidden=true;av.innerHTML='';return;}
+  if(!motivo){if(!av.hidden)reinquadraPresto(m);av.hidden=true;av.innerHTML='';return;}
+  reinquadraPresto(m);
   av.innerHTML=`<span>${esc(tv(MAPPA_AVVISI[motivo]||MAPPA_AVVISI.servizio))}</span><button type="button" class="btn btn-secondario btn-compatto">${esc(tv('Riprova'))}</button>`;
   av.querySelector('button').onclick=e=>{e.stopPropagation();riprovaMappe();};
   av.hidden=false;
@@ -37947,7 +37996,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-13 13:54';
+const VERSIONE_APP='2026-12-13 19:24';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);

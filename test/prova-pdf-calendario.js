@@ -521,9 +521,18 @@ function leggiIcs(testo) {
     /* la scheda della prima tappa, aperta col tocco sul segnaposto */
     const croce = async sel => {
       await aspetta(q, s => document.querySelectorAll(s + ' .maplibregl-marker').length > 0, sel, 8000);
-      await q.evaluate(s => document.querySelector(s + ' .maplibregl-marker.pin').click(), sel);
+      /* un segnaposto a vista: quelli dentro un gruppo o sotto un tasto sono
+         nascosti (I GRUPPI SULLA MAPPA), e un dito non li tocca */
+      await q.evaluate(s => { window.__aperta = performance.now(); [...document.querySelectorAll(s + ' .maplibregl-marker.pin')].find(e => getComputedStyle(e).visibility !== 'hidden').click(); }, sel);
       await q.waitForSelector(sel + ' .maplibregl-popup-close-button', { timeout: 3000 });
-      await q.waitForTimeout(500);
+      /* il dito tocca la crocetta quando la scheda e' ferma: la mappa si
+         sposta per farle posto (subito, e un secondo sguardo a 700 ms), e
+         senza scheda grafica, carica, qui e su GitHub ci mette anche piu'
+         di mezzo secondo. Il tempo e' quello della pagina, che a volte si
+         ferma. Che la scheda non salti di lato intanto lo prova
+         prova-mappe 1. */
+      await q.waitForFunction(() => performance.now() - window.__aperta > 900 && !dayMapObj.isMoving(), null, { timeout: 10000 }).catch(() => {});
+      await q.waitForTimeout(200);
       return q.evaluate(s => {
         const b = document.querySelector(s + ' .maplibregl-popup-close-button');
         b.scrollIntoView({ block: 'center' });

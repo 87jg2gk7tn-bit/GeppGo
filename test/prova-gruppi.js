@@ -20,7 +20,10 @@
       alloggi, nessun segno sopra un altro o sotto i comandi; il tocco
       avvicina; quattro tappe nello stesso posto aprono il loro elenco, e
       una riga apre la tappa;
-   7. nessun errore in pagina.
+   7. quello che sopra la mappa cambia dopo l'inquadratura (la citazione
+      che si allunga, l'avviso): la mappa si rifa' finche' nessuno l'ha
+      mossa, e nessuna tappa resta sotto;
+   8. nessun errore in pagina.
 
    Sul codice di prima non passa: i segni restano uno sopra l'altro e il
    gruppo non c'e'. */
@@ -58,6 +61,10 @@ GIAPPONE.days[2].activities = [
   att(201, 'Museo nazionale', '09:00', MUSEO[0], MUSEO[1]), att(202, 'Galleria Horyuji', '10:00', MUSEO[0], MUSEO[1]),
   att(203, 'Giardino del museo', '11:00', MUSEO[0], MUSEO[1]), att(204, 'Caffè del museo', '12:00', MUSEO[0], MUSEO[1]),
   att(205, 'Yanaka', '14:00', 35.7270, 139.7660), att(206, 'Nezu', '16:00', 35.7203, 139.7608)];
+/* il quarto giorno: tre tappe, quella piu' a sud sulla riga in basso, a
+   destra della citazione corta e sotto quella lunga (prova 7) */
+GIAPPONE.days[3].activities = [
+  att(301, 'Nord-ovest', '09:00', 35.7200, 139.7000), att(302, 'Nord-est', '11:00', 35.7200, 139.8000), att(303, 'Sud-est', '14:00', 35.6800, 139.7800)];
 const TAPPE_OGGI = GIAPPONE.days[1].activities.length;
 
 /* ── quello che si vede, misurato nella pagina ─────────────────────────────
@@ -294,7 +301,45 @@ const breve = g => `zoom ${g.zoom}, ${g.segni.length} segni` + (g.coppie.length 
     await p.close();
   });
 
-  ok('7. nessun errore in pagina', !errori.length, errori.slice(0, 3).join(' | '));
+  // ── 7. quello che sopra la mappa cambia dopo l'inquadratura ──────────────
+  /* Sul telefono lo stile di Esri arriva dopo che la mappa della giornata si
+     e' inquadrata: la citazione nasce corta e si allunga («Powered by Esri ·
+     © OpenStreetMap · Fonti»), l'avviso compare e sparisce. Una tappa che era
+     libera finiva sotto e spariva (su GitHub, una volta su due, la crocetta
+     della scheda della prima tappa stava sotto «Fonti»). Finche' nessuno ha
+     mosso la mappa, l'inquadratura si rifa'; dopo, la mappa e' di chi l'ha
+     mossa. Qui l'avviso (tre righe e «Riprova») fa la parte della citazione
+     che cresce. */
+  if (fai(7)) await prova('7. dopo l\'inquadratura', async () => {
+    const p = await apri();
+    /* lo stile di Esri arriva due secondi e mezzo dopo, come col campo
+       debole: la mappa nasce con la citazione corta */
+    await p.route(/basemapstyles-api\.arcgis\.com/, async ro => { await new Promise(r => setTimeout(r, 2500)); await ro.fallback(); });
+    await p.evaluate(() => { Object.keys(ESRI_PRONTI).forEach(k => delete ESRI_PRONTI[k]); Object.keys(ESRI_STILI).forEach(k => delete ESRI_STILI[k]); });
+    await p.evaluate(() => openDay(3));
+    await p.waitForFunction(() => !!dayMapObj && document.querySelectorAll('#dayMap .maplibregl-marker').length >= 3, null, { timeout: 10000 });
+    await p.waitForTimeout(400);
+    const corta = await p.evaluate(() => document.querySelector('#dayMap .g-diritti').innerText.trim());
+    await p.waitForFunction(() => dayMapObj._g.fonte === 'esri' && dayMapObj._g.pronta, null, { timeout: 15000 });
+    await p.waitForTimeout(700);
+    const lunga = await p.evaluate(() => document.querySelector('#dayMap .g-diritti').innerText.trim());
+    const sotto = () => p.evaluate(() => [...document.querySelectorAll('#dayMap .maplibregl-marker')].filter(el => el._gNasc && el._gNasc.sotto).map(el => (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 30)));
+    const g = await guarda(p, 'programma'), nasc = await sotto();
+    ok('7. la citazione si allunga dopo l\'inquadratura (arriva lo stile di Esri): la mappa si rifa\', nessuna tappa sotto e nessuna nascosta', !/Esri/.test(corta) && /Esri/.test(lunga) && !g.coperti.length && !g.coppie.length && !nasc.length && g.segni.length >= 3,
+      `«${corta}» → «${lunga}»; ${breve(g)}${nasc.length ? '; nascoste: ' + nasc.join(', ') : ''}`);
+    /* mossa la mappa, quello che arriva dopo non la riporta indietro */
+    const stato = () => p.evaluate(() => { const c = dayMapObj.getCenter(); return [Math.round(c.lng * 1e5), Math.round(c.lat * 1e5), Math.round(dayMapObj.getZoom() * 100)].join(','); });
+    await p.evaluate(() => dayMapObj.panBy([40, 0], { duration: 0 }));
+    await p.waitForTimeout(300);
+    const mossa = await stato();
+    await p.evaluate(() => avvisoMappa(dayMapObj, 'rete'));
+    await p.waitForTimeout(600);
+    const dopo = await stato();
+    ok('7. mossa la mappa, l\'avviso che compare non la riporta indietro', mossa === dopo, `${mossa} → ${dopo}`);
+    await p.close();
+  });
+
+  ok('8. nessun errore in pagina', !errori.length, errori.slice(0, 3).join(' | '));
   await browser.close();
   console.log(r.join('\n'));
   const falliti = r.filter(x => x.includes('FALLITO')).length;
