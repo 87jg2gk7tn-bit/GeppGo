@@ -499,15 +499,20 @@ const SPIA_AVVISI = permesso => {
     await page.evaluate(() => apriMappaViaggio());
     await aspetta(page, () => typeof vmMappa !== 'undefined' && vmMappa && document.querySelectorAll('#vmMappa .maplibregl-marker').length > 0, null, 8000);
     const colori = await page.evaluate(() => COLORI_GIORNI.slice(0, 2));
-    const segni = () => page.evaluate(() => [...document.querySelectorAll('#vmMappa .maplibregl-marker')].map(e => {
-      const pin = e.querySelector('.vm-pin,.vm-grappolo,.vm-casa');
-      return { titolo: e.getAttribute('aria-label') || '', testo: (pin && pin.textContent || '').trim(), colore: pin && pin.classList.contains('vm-pin') ? getComputedStyle(pin).backgroundColor : '', tipo: pin ? pin.className : '' };
+    /* i segni a vista: le tappe sole, gli alberghi soli e i gruppi, che
+       dicono quante tappe e quanti alloggi tengono (I GRUPPI SULLA MAPPA:
+       gli alloggi ci entrano come le tappe) */
+    const segni = () => page.evaluate(() => [...document.querySelectorAll('#vmMappa .maplibregl-marker')].filter(e => getComputedStyle(e).visibility === 'visible').map(e => {
+      const pin = e.querySelector('.vm-pin,.pin-gruppo,.vm-casa');
+      return { titolo: e.getAttribute('aria-label') || '', testo: (pin && pin.textContent || '').trim(), colore: pin && pin.classList.contains('vm-pin') ? getComputedStyle(pin).backgroundColor : '', tipo: pin ? pin.className : '',
+        tappe: pin && pin.dataset.tappe ? Number(pin.dataset.tappe) : 0, alloggi: pin && pin.dataset.alloggi ? Number(pin.dataset.alloggi) : 0 };
     }));
+    const conAlbergo = s => s.some(x => /vm-casa/.test(x.tipo) || x.alloggi > 0);
     const rgb = h => { const n = parseInt(h.slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
     // tutti i giorni: le 4 tappe con una posizione ci sono tutte, sciolte o nei gruppi
     let s = await segni();
-    const tappeTutte = s.filter(x => /vm-pin/.test(x.tipo)).length + s.filter(x => /vm-grappolo/.test(x.tipo)).reduce((n, x) => n + Number(x.testo), 0);
-    ok('7. «Tutti i giorni»: tutte le tappe con una posizione sulla mappa (sciolte o raccolte), e l\'albergo', tappeTutte === 4 && s.some(x => /vm-casa/.test(x.tipo)), s.map(x => x.titolo || x.testo).join(' | '));
+    const tappeTutte = s.filter(x => /vm-pin/.test(x.tipo)).length + s.filter(x => /pin-gruppo/.test(x.tipo)).reduce((n, x) => n + x.tappe, 0);
+    ok('7. «Tutti i giorni»: tutte le tappe con una posizione sulla mappa (sciolte o raccolte), e l\'albergo', tappeTutte === 4 && conAlbergo(s), s.map(x => x.titolo || x.testo).join(' | '));
     /* Lo sfondo e' quello di Esri (finto: test/esri-finto.js), col globo, e
        la citazione con «Powered by Esri» e «© OpenStreetMap» col link ai
        diritti. Le zone gia' viste per l'offline le prova prova-mappa.
@@ -538,11 +543,11 @@ const SPIA_AVVISI = permesso => {
     s = await segni();
     const p2 = s.filter(x => /vm-pin/.test(x.tipo));
     ok('7. Giorno 2: solo la sua tappa con la posizione, col suo colore, e l\'albergo dove si dorme quella notte',
-      p2.length === 1 && p2[0].titolo.startsWith('1. Todaiji') && p2[0].colore === rgb(colori[1]) && s.some(x => /vm-casa/.test(x.tipo)), s.map(x => x.titolo || x.testo).join(' | '));
+      p2.length === 1 && p2[0].titolo.startsWith('1. Todaiji') && p2[0].colore === rgb(colori[1]) && conAlbergo(s), s.map(x => x.titolo || x.testo).join(' | '));
     await page.evaluate(() => vmScegli(2));
     await page.waitForTimeout(400);
     s = await segni();
-    ok('7. Giorno 3: il giorno del check-out l\'albergo non c\'e\' piu\'', !s.some(x => /vm-casa/.test(x.tipo)), s.map(x => x.titolo || x.testo).join(' | ') || 'niente sulla mappa');
+    ok('7. Giorno 3: il giorno del check-out l\'albergo non c\'e\' piu\'', !conAlbergo(s), s.map(x => x.titolo || x.testo).join(' | ') || 'niente sulla mappa');
     // la scheda del segnaposto e la tappa giusta
     await page.evaluate(() => vmScegli(0));
     await page.waitForTimeout(500);
@@ -572,9 +577,9 @@ const SPIA_AVVISI = permesso => {
     ok('7. e «Apri la tappa» apre quella tappa (la sua scheda, come da Oggi)', !aperta.mappa && aperta.scheda && /Nishiki/.test(aperta.nome || '') && aperta.ref && aperta.ref.di === 0 && aperta.ref.id === 12, JSON.stringify(aperta));
     // un gruppo si apre toccandolo: ci si avvicina
     await page.evaluate(() => { closeSheet('mPosto'); apriMappaViaggio(); });
-    await aspetta(page, () => document.querySelectorAll('#vmMappa .vm-grappolo').length > 0, null, 6000);
+    await aspetta(page, () => document.querySelectorAll('#vmMappa .pin-gruppo').length > 0, null, 6000);
     const z0 = await page.evaluate(() => vmMappa.getZoom());
-    await page.click('#vmMappa .maplibregl-marker:has(.vm-grappolo)');
+    await page.click('#vmMappa .maplibregl-marker:has(.pin-gruppo)');
     await page.waitForTimeout(900);
     const z1 = await page.evaluate(() => vmMappa.getZoom());
     ok('7. toccando un gruppo di tappe vicine, la mappa si avvicina', z1 > z0, `zoom ${z0} → ${z1}`);
@@ -604,7 +609,7 @@ const SPIA_AVVISI = permesso => {
     const conto = await page.evaluate(() => {
       const el = [...document.querySelectorAll('#vmMappa .maplibregl-marker')];
       const sciolte = el.filter(e => e.querySelector('.vm-pin')).length;
-      const raccolte = el.filter(e => e.querySelector('.vm-grappolo')).reduce((n, e) => n + Number(e.textContent.trim()), 0);
+      const raccolte = el.filter(e => e.querySelector('.pin-gruppo')).reduce((n, e) => n + Number(e.querySelector('.pin-gruppo').dataset.tappe), 0);
       return { segni: el.length, tappe: sciolte + raccolte };
     });
     ok('8. con 200 tappe la mappa si apre (meno di 3 secondi, attesa del foglio compresa)', nata && apertura < 3000, apertura + ' ms');

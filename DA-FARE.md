@@ -2418,6 +2418,52 @@ di 120. Con la prossima funzione grossa non ci sarebbe più stata.
     150 ms di ritardo su `libroContesto` la prova di prima fallisce 3 volte
     su 3, quella nuova passa 3 su 3.
 
+### Le mappe ordinate anche da lontano (13 dicembre 2026): fatto
+
+Nel Giappone 26, giorno 2, allontanando la mappa fino al globo i
+segnaposto numerati, i cartellini dei mezzi, il letto dell'alloggio e la
+riga «6 in viaggio» coi tondi delle persone stavano uno sopra l'altro. Ora
+da lontano le tappe vicine fanno un gruppo col numero («9 tappe», col letto
+se dentro c'è l'alloggio), che al tocco avvicina; niente sta sotto quello
+che sta sopra la mappa. Come funziona sta in CLAUDE.md («Le mappe»); qui le
+scelte e le cose scoperte.
+
+- **Un blocco solo per le tre mappe** («I GRUPPI SULLA MAPPA»): Oggi, il
+  Programma e Tutto il viaggio facevano ognuna a modo suo (Oggi scostava i
+  segni senza mai unirli, il Programma niente, Tutto il viaggio unirli in
+  un tondo senza contare gli alberghi). Ora le voci (tappe e alloggi) vanno
+  in `mappaGruppi`, che le unisce quando si coprono, e `mappaMostra` mette a
+  vista i singoli e i gruppi.
+- **In Oggi e nel Programma prima si scosta, poi si unisce**: a quella
+  distanza due tappe a seicento metri sono due tondi che si toccano, e
+  unirle subito faceva sparire la giornata in un «2 tappe» anche da vicino.
+  Si uniscono solo quelle che si coprirebbero molto (`vicini`), poi
+  `mappaSgombra` scosta le altre, e chi resta sopra un altro o finirebbe
+  lontano dal suo posto (`scosta`) va in gruppo. Fino a tre tappe nello
+  stesso posto (il check-in e il suo letto) restano separate: un «1 tappa»
+  col letto si capiva peggio.
+- **La misura vera del segno**: la larghezza di un gruppo si stima prima
+  che esista (la scritta misurata su una tela), e due gruppi vicini a volte
+  si toccavano di un pixel (la prova 1 una volta su tre: «3 tappe × 3
+  tappe»). Ora il segno appena nato si misura e, se è più largo della
+  stima, il conto si rifà subito (`mappaOrdina`); quando arriva Fraunces le
+  misure si rifanno.
+- **Sotto i comandi si nasconde, ma l'inquadratura li evita**: un segno
+  sotto la citazione o un tasto si nasconde (mezzo coperto sembrava un
+  errore). Nascondere da solo però toglieva tappe a mappa appena aperta
+  (prova-budget-mappa 7: Todaiji in basso, sotto la citazione). Ora
+  `cameraLibera` prova le inquadrature su una copia della camera, lasciando
+  libero il lato di ogni comando solo se sotto ci finisce qualcosa, e
+  sceglie quella coi punti più grandi: nella mappa bassa del Programma, con
+  «Tutto il viaggio» in alto a destra e la posizione in basso, la giornata
+  si sposta a sinistra invece di rimpicciolire.
+- **Il tocco su un gruppo nella mappa bassa del Programma**: inquadrare le
+  sue tappe in 130 px allontanava invece di avvicinare. Se l'inquadratura
+  non avvicina, si va due passi verso il gruppo; l'elenco solo nello stesso
+  posto o allo zoom massimo.
+- **La riga «6 in viaggio» conta per quello che ha dentro**: una scritta
+  corta lascia libera la sua riga (`rettoVero`).
+
 ### Gli alloggi: hotel, case e altro (10 dicembre 2026): fatto
 
 Ogni notte del viaggio ha il suo alloggio, di qualsiasi tipo (Hotel, Casa o

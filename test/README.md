@@ -1261,13 +1261,14 @@ ore della modifica com'erano, e lascia passare il resto. Le dieci domande:
 6. **Due telefoni e un compagno**: un tetto alzato su un telefono, quello
    del Cibo sull'altro, il nome e una spesa dal compagno, tutti senza rete;
    alla fine tutto insieme, uguale nel cloud e sui tre telefoni.
-7. **La mappa**: tutte le tappe con la posizione (sciolte o nei tondi) e
+7. **La mappa**: tutte le tappe con la posizione (sciolte o nei gruppi, che
+   contano anche l'albergo: vedi «Le mappe ordinate anche da lontano») e
    l'albergo; lo sfondo è quello di Esri (finto), col globo, con «Powered by
    Esri» e «© OpenStreetMap»; nel Giorno 1 i numeri 1, 2, 3 nell'ordine della giornata col
    colore del giorno e la linea; il filtro; l'albergo solo nelle notti in cui
    ci si dorme; la scheda del segnaposto, con la crocetta che si chiama
    «Chiudi» e risponde su 44 px, e «Apri la tappa» sulla tappa giusta; un
-   tocco sul tondo avvicina la mappa (il tondo sta sopra la casetta
+   tocco sul gruppo avvicina la mappa (il gruppo sta sopra la casetta
    dell'albergo, che prima lo copriva).
 8. **200 tappe**: si apre in meno di 3 secondi, ci sono tutte, i segnaposto
    vicini si raccolgono, zoom e spostamenti senza blocchi da mezzo secondo.
@@ -2270,3 +2271,41 @@ Controprova (10 dicembre): sul codice di prima 2 su 11 (passano solo
 «niente riscritto», che lì non c'era niente da riscrivere, e «nessun
 errore»): il foglio non c'è, e Oggi mostra una casa senza nome come
 «L'albergo: ».
+
+## Le mappe ordinate anche da lontano (dicembre 2026)
+
+```sh
+node test/prova-gruppi.js         # sette gruppi; o solo alcuni: node test/prova-gruppi.js 5 6
+```
+
+Il viaggio è quello che si guastava sul telefono: Giappone, quindici
+giorni, sei persone, oggi il secondo giorno, undici tappe a Tokyo col
+rientro all'alloggio; il giorno dopo quattro tappe nello stesso museo.
+Ogni controllo misura nella pagina i segni a vista (il tondo di una tappa
+come tondo, il resto come riquadro) e quello che sta sopra la mappa (le
+scritte della testata per quanto sono lunghe davvero, il meteo, «Tutto il
+viaggio», il tasto della posizione, i comandi, la citazione):
+
+1. Oggi come si apre: nessun segno sopra un altro, niente sotto la
+   testata, i tasti o le schede-foto;
+2. Oggi allontanando passo passo fino al globo: mai niente sopra o sotto;
+   al globo un segno solo, «11 tappe» col letto, e il nome per VoiceOver
+   («11 tappe · 1 alloggio · Tocca per avvicinarti»);
+3. il tocco sul gruppo avvicina la mappa e i segni si separano; la
+   giornata spinta sotto la testata non ci resta sotto;
+4. tema scuro e francese («11 étapes», sul blu notte);
+5. il Programma (la mappa bassa, 130 px): come si apre, il tocco su un
+   gruppo che avvicina anche lì, allontanando, un gruppo solo da lontano;
+6. Tutto il viaggio: i gruppi contano tutte le tappe e l'alloggio, il tocco
+   avvicina, le quattro tappe nello stesso museo aprono il loro elenco e una
+   riga apre la tappa;
+7. nessun errore in pagina.
+
+Il tocco si fa col dito vero (il mouse al centro del segno a vista), dopo
+aver portato la mappa a schermo: il Programma di un giorno in corso si apre
+sulla tappa in corso, sotto la mappa.
+
+Controprova (13 dicembre): sul codice di prima 2 su 19 (passano solo la
+riga «6 in viaggio» e «nessun errore»): i segni e i cartellini dei mezzi
+stanno uno sopra l'altro, le tappe finiscono sotto la testata, la citazione
+e il tasto della posizione, e i gruppi col numero non ci sono.

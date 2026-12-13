@@ -914,7 +914,18 @@ body.dark .avatar.me{color:var(--oro-su)}
 #vmMappa{height:min(58vh,520px);min-height:260px;border-radius:var(--r-ctl);overflow:hidden;background:var(--sand-tint)}
 .vm-vuota{font-size:var(--fs-s);color:var(--ink-soft);line-height:1.5;padding:var(--sp-3) 0}
 .vm-pin{width:26px;height:26px;border-radius:var(--r-pill);border:2px solid var(--su-colore);color:var(--su-colore);display:flex;align-items:center;justify-content:center;font-size:var(--fs-xs);font-weight:700;box-shadow:var(--sh-1)}
-.vm-grappolo{width:34px;height:34px;border-radius:var(--r-pill);border:2px solid var(--su-colore);background:var(--oro-su);color:var(--su-colore);display:flex;align-items:center;justify-content:center;font-size:var(--fs-xs);font-weight:700;box-shadow:var(--sh-1)}
+/* I GRUPPI SULLA MAPPA: il segno allungato col numero («9 tappe»),
+   d'inchiostro col bordo d'oro su tutte le mappe con le tappe, col letto se
+   dentro c'e' un alloggio. Le misure (12 px di margine, il bordo, il letto da
+   16 piu' 4) sono quelle che conta gruppoLargo. Si tocca su 44 px anche ai
+   lati: l'area invisibile e' larga quanto il segno. */
+.pin-gruppo{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:36px;min-width:44px;padding:0 12px;border-radius:var(--r-pill);border:2px solid #E7B94A;background:#14110B;color:#FFFDF7;font-family:'Fraunces',serif;font-size:var(--fs-s);font-weight:700;line-height:1;white-space:nowrap;box-shadow:0 6px 14px rgba(20,17,11,.42),0 1px 3px rgba(20,17,11,.4)}
+.pin-gruppo b{font-weight:700}
+.pin-gruppo .ico{width:16px;height:16px;flex:none;--ico-d:#E7B94A}
+button.g-gruppo-m::after{width:max(44px,100%)}
+.g-gruppo-m.accesa .pin-gruppo{border-color:#FFFDF7;box-shadow:0 0 0 3px #E7B94A,0 6px 14px rgba(20,17,11,.42)}
+body.dark .pin-gruppo{background:rgba(10,18,34,.94);color:#F3ECDC;border-color:#F0BC45;box-shadow:0 0 18px rgba(240,188,69,.35),0 6px 14px rgba(0,0,0,.5)}
+body.dark .pin-gruppo .ico{--ico-d:#F0BC45}
 .vm-casa{background:var(--su-colore);border:2px solid var(--clay);width:30px;height:30px;border-radius:var(--r-ctl);display:flex;align-items:center;justify-content:center;font-size:var(--fs-m)}
 /* I segnaposto delle mappe (segno): tasti veri, senza la veste dei tasti.
    L'area da 44 al tocco parte dal centro anche per i tondi piccoli. Stanno
@@ -2914,7 +2925,7 @@ body.dark .og-spilla.prossima .sp-corpo::after{border-color:#F0BC45}
 .og-casa i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--oro-su);color:var(--panna);border:2px solid var(--bianco-foto);box-shadow:0 5px 12px rgba(20,17,11,.4);--ico-d:var(--nastro)}
 .og-casa i .ico{width:21px;height:21px}
 body.dark .og-casa i{background:var(--nastro);color:var(--oro-su);border-color:rgba(10,18,34,.9);--ico-d:var(--bianco-foto);box-shadow:0 0 18px rgba(240,188,69,.5)}
-.og-palco.mondo .og-spilla,.og-palco.mondo .og-casa,.og-palco.mondo .og-mezzo,.og-palco.mondo .og-giorno-tratto,.og-palco.mondo .g-io{visibility:hidden}
+.og-palco.mondo .og-spilla,.og-palco.mondo .og-casa,.og-palco.mondo .og-gruppo,.og-palco.mondo .og-mezzo,.og-palco.mondo .og-giorno-tratto,.og-palco.mondo .g-io{visibility:hidden}
 .og-palco:not(.mondo) .og-citta-m,.og-palco:not(.mondo) .og-viaggio-tratto{visibility:hidden}
 /* le citta' di tutto il viaggio */
 .og-citta-m{width:12px;height:12px;position:relative;pointer-events:none}
@@ -14772,8 +14783,7 @@ const DIZIONARIO_TETTI={
     'Qui non ci sono ancora tappe.':'There are no stops here yet.',
     '{1}. {2} · Giorno {3}':'{1}. {2} · Day {3}',
     'Apri la tappa':'Open the stop',
-    '{1} tappa qui vicino: tocca per avvicinarti':'{1} stop nearby: tap to zoom in',
-    '{1} tappe qui vicine: tocca per avvicinarti':'{1} stops nearby: tap to zoom in'
+    'Tocca per avvicinarti':'Tap to zoom in'
   },
   es:{
     'Tutto il viaggio ›':'Todo el viaje ›',
@@ -14826,8 +14836,7 @@ const DIZIONARIO_TETTI={
     'Qui non ci sono ancora tappe.':'Aquí todavía no hay paradas.',
     '{1}. {2} · Giorno {3}':'{1}. {2} · Día {3}',
     'Apri la tappa':'Abrir la parada',
-    '{1} tappa qui vicino: tocca per avvicinarti':'{1} parada aquí cerca: toca para acercarte',
-    '{1} tappe qui vicine: tocca per avvicinarti':'{1} paradas aquí cerca: toca para acercarte'
+    'Tocca per avvicinarti':'Toca para acercarte'
   },
   fr:{
     'Tutto il viaggio ›':'Tout le voyage ›',
@@ -14880,8 +14889,7 @@ const DIZIONARIO_TETTI={
     'Qui non ci sono ancora tappe.':'Il n’y a pas encore d’étapes ici.',
     '{1}. {2} · Giorno {3}':'{1}. {2} · Jour {3}',
     'Apri la tappa':'Ouvrir l’étape',
-    '{1} tappa qui vicino: tocca per avvicinarti':'{1} étape tout près : touche pour t’approcher',
-    '{1} tappe qui vicine: tocca per avvicinarti':'{1} étapes tout près : touche pour t’approcher'
+    'Tocca per avvicinarti':'Touche pour t’approcher'
   },
   pt:{
     'Tutto il viaggio ›':'Toda a viagem ›',
@@ -14934,8 +14942,7 @@ const DIZIONARIO_TETTI={
     'Qui non ci sono ancora tappe.':'Aqui ainda não há paragens.',
     '{1}. {2} · Giorno {3}':'{1}. {2} · Dia {3}',
     'Apri la tappa':'Abrir a paragem',
-    '{1} tappa qui vicino: tocca per avvicinarti':'{1} paragem aqui perto: toca para te aproximares',
-    '{1} tappe qui vicine: tocca per avvicinarti':'{1} paragens aqui perto: toca para te aproximares'
+    'Tocca per avvicinarti':'Toca para te aproximares'
   }
 };
 Object.keys(DIZIONARIO_TETTI).forEach(l=>Object.assign(DIZIONARIO[l],DIZIONARIO_TETTI[l]));
@@ -17772,7 +17779,10 @@ function camera(m,punti,opz){
   if(!punti.length)return null;
   if(punti.length===1)return {center:punti[0],zoom:opz.uno!=null?opz.uno:(opz.max||15)};
   try{
-    const c=m.getContainer(),pad=Math.max(0,Math.min(opz.margine!=null?opz.margine:28,Math.floor(Math.min(c.clientWidth,c.clientHeight)/2)-8));
+    const c=m.getContainer();let pad=Math.max(0,Math.min(opz.margine!=null?opz.margine:28,Math.floor(Math.min(c.clientWidth,c.clientHeight)/2)-8));
+    /* raggio: i segni non devono finire sotto i comandi della mappa (I
+       GRUPPI SULLA MAPPA, cameraLibera) */
+    if(opz.raggio!=null&&m._g){const cl=cameraLibera(m,limitiDi(punti),punti,pad,opz.max||15,opz.raggio);if(cl)return cl;}
     const cam=m.cameraForBounds(limitiDi(punti),{padding:pad,maxZoom:opz.max||15});
     if(cam&&cam.center)return {center:cam.center,zoom:cam.zoom};
   }catch(e){}
@@ -17902,6 +17912,362 @@ function chiudiScheda(m){
   if(!m||!m._g||!m._g.scheda)return;
   const p=m._g.scheda;m._g.scheda=null;
   try{p.remove();}catch(e){}
+}
+
+/* ===== I GRUPPI SULLA MAPPA (dicembre 2026) =====
+   Da lontano le tappe di una giornata finiscono nello stesso punto dello
+   schermo: i segnaposto numerati, i letti degli alloggi e i cartellini dei
+   mezzi stavano uno sopra l'altro (il Giappone visto dal globo), non si
+   leggeva niente e il dito non sapeva cosa toccava. Quelli che si
+   coprirebbero diventano un segno solo col numero («9 tappe»), che al tocco
+   avvicina la mappa finche' si separano; se stanno nello stesso posto (il
+   check-in e il suo letto, lo stesso posto in due giorni) o la mappa non si
+   avvicina di piu', apre il loro elenco. Gli alloggi ci entrano come le
+   tappe. E niente resta sotto quello che sta sopra la mappa (la testata di
+   Oggi con la riga «in viaggio», «Tutto il viaggio», il meteo, i tasti, la
+   citazione): mezzo coperto, sembrava un errore. Vale per tutte le mappe
+   con le tappe: Oggi, il Programma, Tutto il viaggio.
+   Una voce e' una cosa da mettere sulla mappa: {k (la chiave), ll
+   ([lng,lat]), r (il raggio a schermo), peso (chi si sposta meno quando due
+   si scostano), tipo ('tappa' o 'alloggio'), el (il segnaposto), posa (come
+   scostarlo)}. Un corpo e' quello che si vede: una voce sola o un gruppo. */
+const GRUPPO_ALTO=36;
+const _gruppiLarghi=new Map();let _gruppiTela=null;
+/* Quanto e' largo il segno di un gruppo prima che esista (serve per sapere
+   se ne tocca un altro): la scritta misurata col suo carattere, il margine e
+   il letto. Quando il segno c'e', conta la sua misura vera. */
+function gruppoLargo(testo,letto){
+  const k=testo+(letto?'+':'');
+  if(_gruppiLarghi.has(k))return _gruppiLarghi.get(k);
+  let w=testo.length*7.6;
+  try{
+    if(!_gruppiTela)_gruppiTela=document.createElement('canvas').getContext('2d');
+    if(_gruppiTela){_gruppiTela.font="700 13px Fraunces, Georgia, serif";w=_gruppiTela.measureText(testo).width;}
+  }catch(e){}
+  const l=Math.max(44,Math.ceil(w+28+(letto?20:0)));
+  _gruppiLarghi.set(k,l);
+  return l;
+}
+function gruppoConti(voci){const c={t:0,a:0};voci.forEach(v=>{if(v.tipo==='alloggio')c.a++;else c.t++;});return c;}
+function gruppoTesto(c){return c.t?tp(c.t,'{1} tappa','{1} tappe'):tp(c.a,'{1} alloggio','{1} alloggi');}
+function gruppoNome(voci){
+  const c=gruppoConti(voci);
+  return [c.t?tp(c.t,'{1} tappa','{1} tappe'):'',c.a?tp(c.a,'{1} alloggio','{1} alloggi'):'',tv('Tocca per avvicinarti')].filter(Boolean).join(' · ');
+}
+/* Il segno: il numero delle tappe («9 tappe»), e il letto (l'icona del suo
+   tipo) se dentro c'e' un alloggio. Quanti sono, per le prove e per chi
+   legge la pagina, sta anche in data-tappe e data-alloggi. */
+function gruppoHtml(voci){
+  const c=gruppoConti(voci),casa=c.a?voci.find(v=>v.tipo==='alloggio'):null;
+  return `<span class="pin-gruppo" data-tappe="${c.t}" data-alloggi="${c.a}"><b>${esc(gruppoTesto(c))}</b>${casa?ico(casa.ico||'letto'):''}</span>`;
+}
+/* Quelli nello stesso posto (il check-in e il suo letto, due tappe nello
+   stesso museo), se sono pochi, restano separati: li scosta mappaSgombra,
+   come prima, ed e' piu' chiaro di un «1 tappa» col letto. */
+function gruppiFratelli(voci){
+  if(voci.length<2||voci.length>3)return false;
+  const b=limitiDi(voci.map(v=>v.ll));
+  return calcDist(b[0][1],b[0][0],b[1][1],b[1][0])<30;
+}
+function gruppoCentro(g){
+  const n=g.voci.length;
+  g.x=g.voci.reduce((s,v)=>s+v.x,0)/n;g.y=g.voci.reduce((s,v)=>s+v.y,0)/n;
+  g.ll=n>1?[g.voci.reduce((s,v)=>s+Number(v.ll[0]),0)/n,g.voci.reduce((s,v)=>s+Number(v.ll[1]),0)/n]:g.voci[0].ll;
+  const c=gruppoConti(g.voci);
+  g.r=n>1?gruppoLargo(gruppoTesto(c),c.a>0)/2:g.voci[0].r;
+  return g;
+}
+/* Chi va con chi: ogni voce va col gruppo piu' vicino che tocca (prima le
+   piu' pesanti: la prossima tappa, poi le altre). vicini: quanto possono
+   avvicinarsi due centri, in parti della somma dei raggi, prima di fare un
+   gruppo (1: appena si toccano; meno, se dopo mappaSgombra li scosta). */
+function gruppiFai(voci,opz){
+  opz=opz||{};
+  const f=opz.vicini!=null?opz.vicini:1,gr=[];
+  voci.slice().sort((a,b)=>(b.peso||0)-(a.peso||0)).forEach(v=>{
+    let meglio=null,dm=Infinity;
+    gr.forEach(g=>{
+      const d=Math.hypot(g.x-v.x,g.y-v.y);
+      if(d>=(g.r+v.r)*f||d>=dm)return;
+      if(opz.sciolti&&gruppiFratelli(g.voci.concat([v])))return;
+      meglio=g;dm=d;
+    });
+    if(meglio){meglio.voci.push(v);gruppoCentro(meglio);}
+    else gr.push(gruppoCentro({voci:[v]}));
+  });
+  return gr;
+}
+/* Due corpi si toccano? I tondi come tondi, i segni dei gruppi come
+   rettangoli (gioco: i pixel che si lasciano passare). */
+function corpiToccano(A,B,gioco){
+  gioco=gioco||0;
+  if(!A.w&&!B.w)return Math.hypot(A.x-B.x,A.y-B.y)<A.r+B.r-gioco;
+  if(!A.w||!B.w){
+    const C=A.w?B:A,R=A.w?A:B;
+    const px=Math.max(R.x-R.w/2,Math.min(C.x,R.x+R.w/2)),py=Math.max(R.y-R.h/2,Math.min(C.y,R.y+R.h/2));
+    return Math.hypot(C.x-px,C.y-py)<C.r-gioco;
+  }
+  return Math.abs(A.x-B.x)<(A.w+B.w)/2-gioco&&Math.abs(A.y-B.y)<(A.h+B.h)/2-gioco;
+}
+/* Un corpo sotto un riquadro (un ostacolo, in coordinate della mappa)? */
+function corpoSotto(c,o){
+  if(c.w)return c.x+c.w/2>o.left&&c.x-c.w/2<o.right&&c.y+c.h/2>o.top&&c.y-c.h/2<o.bottom;
+  const px=Math.max(o.left,Math.min(c.x,o.right)),py=Math.max(o.top,Math.min(c.y,o.bottom));
+  return Math.hypot(c.x-px,c.y-py)<c.r;
+}
+/* Due tappe a seicento metri, viste da qui, stanno una sull'altra: i corpi
+   si scostano quanto basta per non coprirsi, i piu' leggeri di piu'. I
+   sassi (il tasto della posizione) non si muovono. */
+function mappaSgombra(corpi){
+  const n=corpi.length;
+  for(let i=0;i<n;i++){corpi[i].x=corpi[i].ax;corpi[i].y=corpi[i].ay;}
+  for(let k=0;k<30;k++)for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+    const A=corpi[i],B=corpi[j];let dx=B.x-A.x,dy=B.y-A.y;
+    const wb=A.peso/(A.peso+B.peso),wa=1-wb;
+    if(!A.w&&!B.w){
+      let d=Math.sqrt(dx*dx+dy*dy);const min=A.r+B.r+4;
+      if(d>=min)continue;
+      if(d<.5){dx=1;dy=.4*(j-i);d=Math.sqrt(dx*dx+dy*dy);}
+      const s=(min-d)/d;
+      A.x-=dx*s*wa;A.y-=dy*s*wa;B.x+=dx*s*wb;B.y+=dy*s*wb;
+    }else{
+      const px=(A.w?A.w/2:A.r)+(B.w?B.w/2:B.r)+4-Math.abs(dx),py=(A.w?A.h/2:A.r)+(B.w?B.h/2:B.r)+4-Math.abs(dy);
+      if(px<=0||py<=0)continue;
+      if(px<py){const s=(dx>=0?1:-1)*px;A.x-=s*wa;B.x+=s*wb;}
+      else{const s=(dy>=0?1:-1)*py;A.y-=s*wa;B.y+=s*wb;}
+    }
+  }
+}
+/* I corpi come stanno davvero: la voce sola al suo posto, il gruppo nel
+   punto medio delle sue voci, largo quanto la sua scritta. Se dopo essersi
+   scostati (sgombra) due corpi si toccano ancora, i loro gruppi diventano
+   uno, e si rifa' il conto: da lontano tutta la giornata diventa un segno
+   solo, da vicino ognuno torna al suo posto. */
+function mappaGruppi(m,voci,opz){
+  opz=opz||{};
+  const cache=m._g.gruppiSegni||new Map();
+  voci.forEach(v=>{const q=m.project(v.ll);v.x=q.x;v.y=q.y;if(typeof v.raggio==='function')v.r=v.raggio();});
+  let gr=gruppiFai(voci,opz),corpi=[];
+  const sassi=(opz.sassi||[]).map(s=>({x:s.x,y:s.y,ax:s.x,ay:s.y,r:s.r,peso:1e6,sasso:true}));
+  for(let giro=0;giro<8;giro++){
+    corpi=gr.map(g=>{
+      if(g.voci.length===1){const v=g.voci[0];return {g,ax:v.x,ay:v.y,x:v.x,y:v.y,r:v.r,peso:v.peso||1};}
+      const q=m.project(g.ll),s=cache.get(gruppoChiave(g.voci));
+      return {g,ax:q.x,ay:q.y,x:q.x,y:q.y,w:s&&s.w||g.r*2,h:s&&s.h||GRUPPO_ALTO,peso:4};
+    });
+    if(opz.sgombra)mappaSgombra(corpi.concat(sassi));
+    const capo=gr.map((x,i)=>i),trova=i=>capo[i]===i?i:(capo[i]=trova(capo[i]));
+    let unito=false;
+    const unisci=(i,j)=>{const a=trova(i),b=trova(j);if(a!==b){capo[b]=a;unito=true;}};
+    for(let i=0;i<corpi.length;i++)for(let j=i+1;j<corpi.length;j++)if(corpiToccano(corpi[i],corpi[j],opz.gioco||0))unisci(i,j);
+    /* scosta: chi per non coprire i vicini finirebbe lontano dal suo posto
+       (piu' del suo raggio) va in gruppo col vicino piu' vicino. Tre tappe in
+       fila a venti metri, sparpagliate, sembravano altrove. Non i fratelli
+       nello stesso posto, che stanno scostati apposta. */
+    if(opz.scosta&&opz.sgombra)corpi.forEach((c,i)=>{
+      const r=c.w?c.h/2:c.r;
+      if(Math.hypot(c.x-c.ax,c.y-c.ay)<=opz.scosta*r)return;
+      let j=-1,dm=Infinity;
+      corpi.forEach((o,k)=>{if(k===i)return;const d=Math.hypot(o.ax-c.ax,o.ay-c.ay);if(d<dm){dm=d;j=k;}});
+      if(j<0)return;
+      const ro=corpi[j].w?corpi[j].w/2:corpi[j].r;
+      if(dm<(r+ro)*1.5&&!(opz.sciolti&&gruppiFratelli(gr[i].voci.concat(gr[j].voci))))unisci(i,j);
+    });
+    if(!unito)break;
+    const nuovi=new Map();
+    gr.forEach((g,i)=>{const k=trova(i);if(!nuovi.has(k))nuovi.set(k,{voci:[]});nuovi.get(k).voci.push(...g.voci);});
+    gr=[...nuovi.values()].map(gruppoCentro);
+  }
+  return {gruppi:gr,corpi};
+}
+function gruppoChiave(voci){return voci.map(v=>v.k).sort().join('|');}
+/* Nascondere un segnaposto per un motivo (e' in un gruppo, e' sotto un
+   tasto): torna a vista solo quando non ce n'e' piu' nessuno. Nascosto,
+   non si tocca e VoiceOver non lo legge; resta nella pagina, pronto. */
+function segnoNascondi(el,perche,si){
+  if(!el)return;
+  const n=el._gNasc||(el._gNasc={});
+  if(!!n[perche]===!!si)return;
+  n[perche]=!!si;
+  el.style.visibility=Object.keys(n).some(k=>n[k])?'hidden':'';
+}
+/* Quello che sta sopra la mappa, in coordinate della mappa: i comandi, la
+   citazione, i tasti che le stanno sopra (la posizione, «Tutto il
+   viaggio») e quello che dice la mappa stessa (copertoDa: la testata di
+   Oggi, le schede-foto). Una scritta conta per quanto e' lunga davvero: un
+   nome di citta' corto lascia libera la riga. Si rimisura al piu' ogni
+   quarto di secondo: mentre la mappa si muove niente di questo si sposta. */
+function mappaOstacoli(m,subito){
+  const g=m._g,ora=Date.now();
+  if(!subito&&g.ost&&ora-g.ostT<250)return g.ost;
+  const c=m.getContainer(),b=c.getBoundingClientRect();
+  const comandi=[...c.querySelectorAll('.maplibregl-ctrl-group,.g-angolo>:not([hidden])'),...(c.parentElement?c.parentElement.querySelectorAll(':scope>button'):[])];
+  const retti=comandi.map(el=>rettoVero(el,true)).concat(((g.opz.copertoDa&&g.opz.copertoDa())||[]).map(el=>rettoVero(el)));
+  g.ost=retti.map(r=>r&&r.width&&r.height?{left:r.left-b.left-4,top:r.top-b.top-4,right:r.right-b.left+4,bottom:r.bottom-b.top+4}:null).filter(Boolean);
+  g.ostT=ora;
+  return g.ost;
+}
+/* intero: tutto il riquadro (un tasto, la citazione col suo fondo); se no
+   un blocco di testo (o una riga come «6 in viaggio» coi tondi delle
+   persone) conta per quello che ha dentro */
+function rettoVero(el,intero){
+  if(!el||!el.isConnected)return null;
+  const cs=getComputedStyle(el);
+  if(cs.display==='none'||cs.visibility==='hidden')return null;
+  if(!intero&&(cs.display==='block'||cs.display==='flex')&&el.tagName!=='BUTTON'){
+    try{const r=document.createRange();r.selectNodeContents(el);const q=r.getBoundingClientRect();if(q.width&&q.height)return q;}catch(e){}
+  }
+  return el.getBoundingClientRect();
+}
+/* Mettere a vista quello che dice mappaGruppi: le voci sole al loro posto
+   (scostate), i gruppi col loro segno (uno per gruppo, tenuto finche' il
+   gruppo resta uguale: farne uno nuovo a ogni fotogramma costa), e niente
+   sotto gli ostacoli. Il segno di un gruppo e' acceso se dentro c'e' la
+   tappa accesa. Torna i corpi a vista, per chi deve stare fra loro (i
+   cartellini dei mezzi). */
+function mappaMostra(m,res,opz){
+  opz=opz||{};
+  const cache=m._g.gruppiSegni||(m._g.gruppiSegni=new Map()),usati=new Set(),ost=opz.ostacoli||[],visti=[];
+  res.corpi.forEach(c=>{
+    const g=c.g,sotto=ost.some(o=>corpoSotto(c,o));
+    if(g.voci.length===1){
+      const v=g.voci[0];
+      if(v.posa)v.posa(c.x,c.y,c.ax,c.ay);
+      segnoNascondi(v.el,'gruppo',false);segnoNascondi(v.el,'sotto',sotto);
+      if(!sotto)visti.push(c);
+      return;
+    }
+    g.voci.forEach(v=>segnoNascondi(v.el,'gruppo',true));
+    const k=gruppoChiave(g.voci);usati.add(k);
+    let s=cache.get(k);
+    if(!s){
+      const voci=g.voci;
+      const mk=segno(m,g.ll,gruppoHtml(voci),{classe:'g-gruppo-m'+(opz.classe?' '+opz.classe:''),nome:gruppoNome(voci),sopra:5,tocco:()=>opz.apri&&opz.apri(voci,mk)});
+      s={mk,el:mk.getElement()};
+      s.w=gruppoMisurato(voci,s.el,c.w,m);s.h=s.el.offsetHeight||GRUPPO_ALTO;
+      cache.set(k,s);
+      c.w=s.w;c.h=s.h;
+    }
+    posaSegno(s.el)(c.x,c.y,c.ax,c.ay);
+    s.el.classList.toggle('accesa',g.voci.some(v=>v.el&&(v.el.classList.contains('accesa')||v.el.classList.contains('scelto'))));
+    segnoNascondi(s.el,'sotto',sotto);
+    if(!sotto)visti.push(c);
+  });
+  cache.forEach((s,k)=>{if(!usati.has(k)){try{s.mk.remove();}catch(e){}cache.delete(k);}});
+  return visti;
+}
+/* La misura vera del segno di un gruppo appena nato: da li' la stima di
+   quella scritta e' esatta. Se e' piu' largo della stima, chi ordina la
+   mappa rifa' il conto subito (gruppiRifai): con la misura sbagliata due
+   gruppi vicini potevano toccarsi di qualche pixel. */
+function gruppoMisurato(voci,el,stima,m){
+  const w=el.offsetWidth;if(!w)return stima;
+  const c=gruppoConti(voci);
+  _gruppiLarghi.set(gruppoTesto(c)+(c.a?'+':''),w);
+  if(w>stima+.5&&m)m._g.gruppiRifai=true;
+  return w;
+}
+/* Ordinare una mappa: chi va in gruppo, poi a vista. Due volte se un segno
+   nuovo e' venuto piu' largo del previsto. */
+function mappaOrdina(m,voci,opz){
+  let res=null,visti=[];
+  for(let k=0;k<3;k++){
+    m._g.gruppiRifai=false;
+    res=mappaGruppi(m,voci,opz);
+    visti=mappaMostra(m,res,opz);
+    if(!m._g.gruppiRifai)break;
+  }
+  return {res,visti};
+}
+/* Il carattere vero arriva dopo (Fraunces): le scritte dei gruppi cambiano
+   larghezza, e le misure si rifanno. */
+try{if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{
+  _gruppiLarghi.clear();
+  mappeVive.forEach(m=>{if(m._g&&m._g.gruppiSegni)m._g.gruppiSegni.forEach(s=>{s.w=s.el.offsetWidth||s.w;s.h=s.el.offsetHeight||s.h;});});
+  try{ogRidisegna();}catch(e){}
+  try{dayMapOrdina();}catch(e){}
+  try{vmDisegnaSegni();}catch(e){}
+});}catch(e){}
+/* Inquadrare dei punti senza metterli sotto quello che sta sopra la mappa
+   (la citazione in basso, lo zoom in alto, i tasti di lato). Ogni comando
+   sta attaccato a uno o due lati: per non averci niente sotto, uno di quei
+   lati prende il margine che serve (piu' il raggio r dei segni), oppure
+   niente, se sotto non ci arriva nessun punto. Si provano tutte le scelte
+   su una copia della camera (la mappa non si muove) e vince quella che
+   lascia i punti piu' grandi senza niente sotto: nella mappa bassa del
+   Programma, con «Tutto il viaggio» in alto a destra e la posizione in
+   basso, la giornata si sposta a sinistra invece di rimpicciolire. Mai
+   margini che lascino ai punti meno di un terzo della mappa. */
+function cameraLibera(m,bb,punti,pad,max,r){
+  let tr=null;try{tr=m.transform.clone();}catch(e){return null;}
+  if(!tr||typeof tr.locationToScreenPoint!=='function')return null;
+  const c=m.getContainer(),W=c.clientWidth,H=c.clientHeight,LL=maplibregl.LngLat;
+  const ost=mappaOstacoli(m,true).filter(o=>o.right>0&&o.left<W&&o.bottom>0&&o.top<H&&!(o.right-o.left>W*.9&&o.bottom-o.top>H*.9));
+  const lati=ost.map(o=>{
+    const serve={top:o.bottom+r+4,bottom:H-o.top+r+4,left:o.right+r+4,right:W-o.left+r+4};
+    const vicino={top:o.top,bottom:H-o.bottom,left:o.left,right:W-o.right},min=Math.min(...Object.values(vicino));
+    return [null].concat(Object.keys(serve).filter(k=>vicino[k]<=min+16).map(k=>[k,serve[k]]));
+  });
+  const ll=punti.map(p=>LL.convert(p));
+  const prova=scelta=>{
+    const mg={top:pad,bottom:pad,left:pad,right:pad};
+    scelta.forEach(s=>{if(s&&s[1]>mg[s[0]])mg[s[0]]=s[1];});
+    if(mg.top+mg.bottom>H*2/3||mg.left+mg.right>W*2/3)return null;
+    const cam=m.cameraForBounds(bb,{padding:mg,maxZoom:max});
+    if(!cam||!cam.center)return null;
+    tr.setZoom(cam.zoom);tr.setCenter(LL.convert(cam.center));if(cam.bearing!=null)tr.setBearing(cam.bearing);
+    let sotto=0;
+    ll.forEach(p=>{const q=tr.locationToScreenPoint(p);if(ost.some(o=>corpoSotto({x:q.x,y:q.y,r},o)))sotto++;});
+    return {cam,sotto};
+  };
+  let top=null;
+  const giro=(i,scelta)=>{
+    if(i===lati.length){
+      const v=prova(scelta);
+      if(v&&(!top||v.sotto<top.sotto||(v.sotto===top.sotto&&v.cam.zoom>top.cam.zoom)))top=v;
+      return;
+    }
+    lati[i].forEach(s=>giro(i+1,scelta.concat([s])));
+  };
+  if(lati.length<=6)giro(0,[]);
+  return top?{center:top.cam.center,zoom:top.cam.zoom}:null;
+}
+function mappaTogliGruppi(m){
+  if(!m||!m._g||!m._g.gruppiSegni)return;
+  m._g.gruppiSegni.forEach(s=>{try{s.mk.remove();}catch(e){}});
+  m._g.gruppiSegni.clear();
+}
+/* Il tocco su un gruppo (Programma, Tutto il viaggio): ci si avvicina
+   finche' le sue tappe stanno tutte nel riquadro; se sono nello stesso
+   posto, o la mappa non si avvicina di piu', si apre il loro elenco. */
+function gruppoAvvicina(m,voci,mk,lista,max){
+  if(!vivo(m))return;
+  max=max||17;
+  const pp=voci.map(v=>v.ll),b=limitiDi(pp),stesso=calcDist(b[0][1],b[0][0],b[1][1],b[1][0])<15,z=m.getZoom();
+  if(stesso||z>=max-.05){schedaMappa(m,mk,lista,{offset:22});return;}
+  const c=m.getContainer();
+  let cam=camera(m,pp,{margine:Math.min(56,Math.round(Math.min(c.clientWidth,c.clientHeight)/5)),max,raggio:Math.max(16,...voci.map(v=>v.r||0))});
+  /* le sue tappe non stanno tutte in una mappa piu' vicina (la mappa bassa
+     del Programma): ci si avvicina lo stesso, due passi verso il gruppo */
+  if(!cam||cam.zoom<=z+.05)cam={center:gruppoCentroGeo(pp),zoom:Math.min(max,z+2)};
+  if(menoMovimento())m.jumpTo(cam);else m.easeTo(Object.assign({duration:450},cam));
+}
+function gruppoCentroGeo(pp){return [pp.reduce((s,p)=>s+Number(p[0]),0)/pp.length,pp.reduce((s,p)=>s+Number(p[1]),0)/pp.length];}
+/* L'elenco di un gruppo: una riga per tappa o alloggio, ognuna un tasto.
+   righe: [{testo, sotto, fai (il codice del tocco)}]. */
+function gruppoLista(righe){
+  const d=document.createElement('div');d.className='vm-pop';
+  d.innerHTML=`<div class="vm-pop-lista">${righe.map(r=>`<button type="button" class="btn btn-secondario" onclick="${esc(r.fai)}">${esc(r.testo)}${r.sotto?`<br><span style="font-weight:600;font-size:var(--fs-xs)">${esc(r.sotto)}</span>`:''}</button>`).join('')}</div>`;
+  return d;
+}
+/* L'alloggio scelto dall'elenco di un gruppo: si chiude quello che sta
+   sopra (la scheda sulla mappa, il foglio di Tutto il viaggio) e si apre
+   il suo foglio. */
+function mappaApriAlloggio(id){
+  [homeMapObj,dayMapObj,vmMappa].forEach(m=>{if(m)chiudiScheda(m);});
+  const vm=document.getElementById('mViaggioMappa');
+  if(vm&&vm.classList.contains('active'))closeSheet('mViaggioMappa');
+  apriAlloggio({id});
 }
 
 /* LA CITAZIONE, su ogni mappa e in un angolo senza tasti: «Powered by Esri»
@@ -19377,8 +19743,10 @@ function nomeTappa(n,a){return [n+'. '+nomeDaMostrare(a.name,T()),a.time?tv('ore
    Il percorso e' un segno di penna sopra la fotografia (ogCurva): curve
    tirate sullo schermo, tratteggio d'oro per i mezzi, puntini a piedi, un
    filo sottile dall'albergo, coi cartellini del mezzo e dei minuti presi dai
-   tempi del Programma (computeDayTravel). Segnaposto e cartellini si scostano
-   quanto basta per non coprirsi (ogSgombra); il percorso resta sui punti veri.
+   tempi del Programma (computeDayTravel). I segnaposto si scostano quanto
+   basta per non coprirsi, quelli troppo vicini diventano un gruppo, e i
+   cartellini stanno solo dove c'e' posto (I GRUPPI SULLA MAPPA,
+   ogRidisegna); il percorso resta sui punti veri.
    Si muove con due dita: con un dito si scorre la pagina (nuovaMappa, dueDita).
    «Tutto il viaggio» allarga la stessa mappa alle citta' del viaggio, e «Torna
    a oggi» rimette la giornata: una dissolvenza e un salto, non un volo (un
@@ -19438,11 +19806,18 @@ function ogCentro(t,day,pts){
 function ogCasa(t,day){
   if(!t||!day)return null;
   const h=hotelMorningRef(t,day)||hotelFor(t,day.date);
-  return h&&h.lat!=null&&h.lng!=null?{lat:Number(h.lat),lng:Number(h.lng),nome:nomeAlloggio(h),ico:icoAlloggio(h)}:null;
+  return h&&h.lat!=null&&h.lng!=null?{id:h.id,lat:Number(h.lat),lng:Number(h.lng),nome:nomeAlloggio(h),ico:icoAlloggio(h)}:null;
+}
+/* Quello che sta sopra la mappa di Oggi (vedi I GRUPPI SULLA MAPPA): la
+   testata (il giorno, la citta', la frase del tempo, la riga «in viaggio»
+   coi tondi dei compagni, il meteo, «Tutto il viaggio») e le schede-foto. */
+function ogCoperto(){
+  const pal=document.querySelector('#plan .og-palco');
+  return pal?[...pal.querySelectorAll('.og-testa .og-occhiello,.og-testa .hh-city,.og-testa .hh-mood,.og-testa .hh-meta,.og-testa .og-gradi,#ogTutto,.og-tappe .stampa,.og-tappe .og-chiave')]:[];
 }
 function homeMappaNasce(t,day,pts,chiave){
   const c=ogCentro(t,day,pts);if(!c)return;
-  homeMapObj=nuovaMappa('homeMap',{centro:c,zoom:ZOOM_TAPPA,diritti:'dv',nome:tv('Mappa della giornata'),inclinata:true,globo:true,dueDita:true});
+  homeMapObj=nuovaMappa('homeMap',{centro:c,zoom:ZOOM_TAPPA,diritti:'dv',nome:tv('Mappa della giornata'),inclinata:true,globo:true,dueDita:true,copertoDa:ogCoperto});
   if(!homeMapObj)return;
   homeMappaRiempi(t,day,pts,chiave,false);
 }
@@ -19515,6 +19890,7 @@ function ogTogliDisegno(m){
   const g=m._g.og;
   (g.el||[]).forEach(el=>{try{el.remove();}catch(e){}});
   (g.segni||[]).forEach(mk=>{try{mk.remove();}catch(e){}});
+  mappaTogliGruppi(m);m._g.ost=null;
   m._g.og=null;
 }
 /* IL DISEGNO A PENNA della giornata: il velo ai bordi, il percorso, i
@@ -19524,7 +19900,7 @@ function ogTogliDisegno(m){
 function ogDisegna(m,t,day,pts,casa){
   ogTogliDisegno(m);
   const NS='http://www.w3.org/2000/svg',cc=m.getCanvasContainer();
-  const g=m._g.og={tratti:[],leghe:[],corpi:[],punti:[],el:[],segni:[],citta:null};
+  const g=m._g.og={tratti:[],leghe:[],voci:[],el:[],segni:[],citta:null};
   let dopo=cc.querySelector(':scope > .cm-cielo')||m.getCanvas();
   const metti=el=>{cc.insertBefore(el,dopo.nextSibling);dopo=el;g.el.push(el);return el;};
   const orlo=document.createElement('div');orlo.className='og-orlo';metti(orlo);
@@ -19535,12 +19911,12 @@ function ogDisegna(m,t,day,pts,casa){
   const linea=(gr,cl)=>{const p=document.createElementNS(NS,'path');p.setAttribute('class',cl);gr.appendChild(p);return p;};
   const ll=x=>[Number(x.loc.lng),Number(x.loc.lat)];
   /* il filo sottile dall'albergo alla prima tappa */
-  if(casa&&pts.length)g.tratti.push({da:[casa.lng,casa.lat],a:ll(pts[0]),curva:-.2,ombra:linea(gG,'ombra sottile'),oro:linea(gG,'oro sottile')});
+  if(casa&&pts.length)g.tratti.push({kDa:'casa',kA:'t'+pts[0].a.id,da:[casa.lng,casa.lat],a:ll(pts[0]),curva:-.2,ombra:linea(gG,'ombra sottile'),oro:linea(gG,'oro sottile')});
   let viaggio=null;try{viaggio=computeDayTravel(day,t);}catch(e){}
   for(let k=1;k<pts.length;k++){
     const x=pts[k],est=viaggio&&viaggio.segs?viaggio.segs.get(x.a.id):null;
     const mezzo=(est&&est.mode)||x.a.segTravelMode||day.travelMode||'walk';
-    const tr={da:ll(pts[k-1]),a:ll(x),curva:k%2?.2:-.2,ombra:linea(gG,'ombra'),oro:linea(gG,'oro'+(mezzo==='walk'?' passi':''))};
+    const tr={kDa:'t'+pts[k-1].a.id,kA:'t'+x.a.id,da:ll(pts[k-1]),a:ll(x),curva:k%2?.2:-.2,ombra:linea(gG,'ombra'),oro:linea(gG,'oro'+(mezzo==='walk'?' passi':''))};
     if(est&&x.a.travelState!=='skip'&&est.minutes>0){
       const c=document.createElement('div');c.className='og-mezzo';c.setAttribute('role','img');
       c.setAttribute('aria-label',tv(modeNome(mezzo))+', '+tp(est.minutes,'{1} minuto','{1} minuti'));
@@ -19558,19 +19934,18 @@ function ogDisegna(m,t,day,pts,casa){
     const mk=segno(m,ll(x),`<span class="sp-corpo" style="--k:${n+1}"><span class="sp-foto" style="--tipo-c:${tipo.c}" data-tipo="${tipo.i}">${foto?`<img ${fotoAttr(foto,{sizes:prossima?'87px':'72px',misure:[120,250,330]})} alt="">`:`<span class="s-tipo" aria-hidden="true">${ico(tipo.i)}</span>`}</span><b>${n+1}</b></span>`,
       {classe:'og-spilla'+(prossima?' prossima':''),nome:nomeTappa(n+1,x.a),sopra:prossima?3:2,tocco:()=>ogToccaSegno(x.i)});
     homeMapMarks.push(mk);
-    const corpo=mk.getElement().firstChild;
-    g.punti.push({ll:ll(x),r:prossima?31:25});
-    g.corpi.push({r:prossima?31:25,peso:prossima?5:3,ancora:()=>m.project(ll(x)),posa:(a,b,ax,ay)=>{corpo.style.transform=`translate(${(a-ax).toFixed(1)}px,${(b-ay).toFixed(1)}px)`;}});
+    const el=mk.getElement(),corpo=el.firstChild;
+    g.voci.push({k:'t'+x.a.id,tipo:'tappa',ll:ll(x),r:prossima?31:25,peso:prossima?5:3,el,i:x.i,n:n+1,a:x.a,
+      posa:(a,b,ax,ay)=>{corpo.style.transform=`translate(${(a-ax).toFixed(1)}px,${(b-ay).toFixed(1)}px)`;}});
   });
   fotoNitide(m.getContainer());
   if(casa){
     const mk=segno(m,[casa.lng,casa.lat],`<i>${ico(casa.ico||'letto')}</i>`,{classe:'og-casa',fermo:true});
     const el=mk.getElement();el.removeAttribute('aria-hidden');el.setAttribute('role','img');el.setAttribute('aria-label',tv('L\'alloggio: {1}',casa.nome));
     g.segni.push(mk);
-    g.punti.push({ll:[casa.lng,casa.lat],r:19});
-    g.corpi.push({r:19,peso:2,ancora:()=>m.project([casa.lng,casa.lat]),posa:(a,b,ax,ay)=>{el.firstChild.style.transform=`translate(${(a-ax).toFixed(1)}px,${(b-ay).toFixed(1)}px)`;}});
+    g.voci.push({k:'casa',tipo:'alloggio',ll:[casa.lng,casa.lat],r:19,peso:2,el,ico:casa.ico,id:casa.id,nome:casa.nome,
+      posa:(a,b,ax,ay)=>{el.firstChild.style.transform=`translate(${(a-ax).toFixed(1)}px,${(b-ay).toFixed(1)}px)`;}});
   }
-  g.tratti.forEach(tr=>{if(tr.cartellino)g.corpi.push({r:21,peso:1,ancora:()=>({x:tr.mx||0,y:tr.my||0}),posa:(a,b)=>{tr.cartellino.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`;}});});
   if(!m._g.ogAscolta){m._g.ogAscolta=true;m.on('move',ogRidisegna);m.on('resize',ogRimisura);}
 }
 /* La mappa ha cambiato misura (la pagina torna a schermo, il telefono gira):
@@ -19579,6 +19954,7 @@ function ogRimisura(){
   ogCoda(document.querySelector('#plan .og-tappe'));
   const m=homeMapObj;if(!vivo(m))return;
   if(m._g.og)m._g.og.fab=undefined;
+  m._g.ost=null;
   /* da una a due colonne (il telefono gira, la finestra si allarga): il
      cielo cambia posto e la giornata si inquadra nella striscia nuova */
   const pal=m.getContainer().closest('.og-palco');
@@ -19594,45 +19970,75 @@ function ogRimisura(){
 }
 /* Un tratto e' una curva tirata fra i due capi sullo schermo, non sulla
    terra: resta un segno di penna sopra la fotografia, coi puntini sempre
-   uguali anche quando la mappa e' inclinata. Il cartellino del mezzo sta sul
-   tratto, nel punto piu' lontano dai segnaposto. */
-function ogCurva(m,tr,fermi){
+   uguali anche quando la mappa e' inclinata. I tre punti della curva restano
+   per il cartellino del mezzo (ogCartellini). */
+function ogCurva(m,tr){
   const a=m.project(tr.da),b=m.project(tr.a),dx=b.x-a.x,dy=b.y-a.y;
   const cx=(a.x+b.x)/2-dy*tr.curva,cy=(a.y+b.y)/2+dx*tr.curva;
   const d='M'+a.x.toFixed(1)+' '+a.y.toFixed(1)+'Q'+cx.toFixed(1)+' '+cy.toFixed(1)+' '+b.x.toFixed(1)+' '+b.y.toFixed(1);
   tr.ombra.setAttribute('d',d);tr.oro.setAttribute('d',d);
-  if(!tr.cartellino)return;
-  let meglio=-1e9;
-  [.5,.42,.58,.34,.66,.27,.73].forEach(u=>{
-    const x=(1-u)*(1-u)*a.x+2*(1-u)*u*cx+u*u*b.x,y=(1-u)*(1-u)*a.y+2*(1-u)*u*cy+u*u*b.y;
-    let largo=fermi.length?Math.min(...fermi.map(f=>Math.hypot(f.x-x,f.y-y)-f.r)):26;
-    if(largo>26)largo=26+(.5-Math.abs(u-.5))*4;
-    if(largo>meglio){meglio=largo;tr.mx=x;tr.my=y;}
-  });
+  tr.p=[a.x,a.y,cx,cy,b.x,b.y];
 }
-/* Due tappe a seicento metri, viste da qui, stanno una sull'altra: i
-   segnaposto e i cartellini si scostano quanto basta per non coprirsi. */
-function ogSgombra(corpi){
-  const n=corpi.length;
-  for(let i=0;i<n;i++){const a=corpi[i].ancora();corpi[i].ax=corpi[i].x=a.x;corpi[i].ay=corpi[i].y=a.y;}
-  for(let k=0;k<30;k++)for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
-    const A=corpi[i],B=corpi[j];let dx=B.x-A.x,dy=B.y-A.y,d=Math.sqrt(dx*dx+dy*dy);const min=A.r+B.r+4;
-    if(d>=min)continue;
-    if(d<.5){dx=1;dy=.4*(j-i);d=Math.sqrt(dx*dx+dy*dy);}
-    const s=(min-d)/d,wb=A.peso/(A.peso+B.peso),wa=1-wb;
-    A.x-=dx*s*wa;A.y-=dy*s*wa;B.x+=dx*s*wb;B.y+=dy*s*wb;
-  }
-  for(let i=0;i<n;i++)corpi[i].posa(corpi[i].x,corpi[i].y,corpi[i].ax,corpi[i].ay);
-}
+/* Segnaposto, gruppi e cartellini a ogni movimento (vedi I GRUPPI SULLA
+   MAPPA): le tappe vicine si scostano quanto basta per non coprirsi, quelle
+   troppo vicine (da lontano, tutta la giornata) diventano un gruppo, e
+   niente resta sotto la testata, le schede o i tasti. Il tasto della
+   posizione e' un sasso: i segnaposto gli girano intorno. */
 function ogRidisegna(){
   const m=homeMapObj;if(!vivo(m)||!m._g.og||m._g.og.fermo)return;
   const g=m._g.og;
-  if(ogMondo){(g.leghe||[]).forEach(tr=>ogCurva(m,tr,[]));return;}
-  const fermi=g.punti.map(p=>{const q=m.project(p.ll);return {x:q.x,y:q.y,r:p.r};});
-  g.tratti.forEach(tr=>ogCurva(m,tr,fermi));
-  /* il tasto della posizione e' un sasso: i segnaposto gli girano intorno */
+  if(ogMondo){(g.leghe||[]).forEach(tr=>ogCurva(m,tr));ogCittaLibere(m,g);return;}
   if(g.fab===undefined)g.fab=ogDoveFab(m);
-  ogSgombra(g.fab?g.corpi.concat([{r:24,peso:1e6,ancora:()=>g.fab,posa:()=>{}}]):g.corpi);
+  const ost=mappaOstacoli(m);
+  const {res,visti}=mappaOrdina(m,g.voci,{sgombra:true,sciolti:true,vicini:.35,scosta:1,sassi:g.fab?[{x:g.fab.x,y:g.fab.y,r:24}]:[],ostacoli:ost,classe:'og-gruppo',apri:ogApriGruppo});
+  ogCartellini(m,g,res,visti,ost);
+}
+/* I CARTELLINI DEI MEZZI («🚇 25′») stanno sul loro tratto, nel primo punto
+   libero partendo da meta' strada: mai sopra un segnaposto, un gruppo, un
+   altro cartellino o quello che sta sopra la mappa. Se non c'e' posto non
+   si vedono, e tornano avvicinandosi. Un tratto fra due tappe dello stesso
+   gruppo non si disegna: sarebbe un ricciolo sotto il numero. */
+function ogCartellini(m,g,res,visti,ost){
+  const dove=new Map();
+  res.gruppi.forEach(gr=>{if(gr.voci.length>1)gr.voci.forEach(v=>dove.set(v.k,gr));});
+  const c=m.getContainer(),W=c.clientWidth,H=c.clientHeight,messi=[];
+  g.tratti.forEach(tr=>{
+    const gd=dove.get(tr.kDa),dentro=!!gd&&gd===dove.get(tr.kA);
+    segnoNascondi(tr.ombra,'gruppo',dentro);segnoNascondi(tr.oro,'gruppo',dentro);
+    ogCurva(m,tr);
+    if(!tr.cartellino)return;
+    let posto=null;
+    if(!dentro){
+      const lw=tr.w||(tr.w=tr.cartellino.offsetWidth)||52,[ax,ay,cx,cy,bx,by]=tr.p;
+      for(const u of [.5,.42,.58,.34,.66,.27,.73,.2,.8]){
+        const x=(1-u)*(1-u)*ax+2*(1-u)*u*cx+u*u*bx,y=(1-u)*(1-u)*ay+2*(1-u)*u*cy+u*u*by;
+        /* il cartellino e' largo lw e alto 26, col punto 26 px dentro il suo
+           bordo sinistro (vedi .og-mezzo); 2 px di respiro intorno */
+        const q={x:x-26+lw/2,y,w:lw+4,h:30};
+        if(q.x-q.w/2<0||q.x+q.w/2>W||q.y-q.h/2<0||q.y+q.h/2>H)continue;
+        if(visti.some(b=>corpiToccano(q,b))||messi.some(b=>corpiToccano(q,b))||ost.some(o=>corpoSotto(q,o)))continue;
+        posto={x,y,q};break;
+      }
+    }
+    if(posto){tr.mx=posto.x;tr.my=posto.y;tr.cartellino.style.transform=`translate(${posto.x.toFixed(1)}px,${posto.y.toFixed(1)}px)`;messi.push(posto.q);}
+    segnoNascondi(tr.cartellino,'posto',!posto);
+  });
+}
+/* «Tutto il viaggio»: le citta' non stanno sotto la testata o i tasti, e
+   due nomi non si coprono (resta quella di oggi, poi le altre in ordine). */
+function ogCittaLibere(m,g){
+  if(!g.citta||!g.cittaSegni)return;
+  const ost=mappaOstacoli(m),messi=[];
+  const ordine=g.cittaSegni.map((s,i)=>i).sort((a,b)=>(g.cittaSegni[b].qui?1:0)-(g.cittaSegni[a].qui?1:0)||a-b);
+  ordine.forEach(i=>{
+    const s=g.cittaSegni[i],q=m.project(s.ll);
+    if(!s.w){const sp=s.el.querySelector('span');s.w=Math.max(18,sp&&sp.offsetWidth||0);s.h=(sp&&sp.offsetTop+sp.offsetHeight)||30;}
+    /* il pallino in alto e il nome sotto: un rettangolo largo quanto il nome */
+    const b={x:q.x,y:q.y+s.h/2-6,w:s.w+4,h:s.h+4};
+    const via=ost.some(o=>corpoSotto(b,o))||messi.some(x=>corpiToccano(b,x));
+    segnoNascondi(s.el,'sotto',via);
+    if(!via)messi.push(b);
+  });
 }
 /* Dov'e' il tasto della posizione dentro la mappa (si misura una volta: si
    sposta solo se cambia la pagina, e allora lo rimisura ogRimisura). */
@@ -19676,14 +20082,18 @@ function ogStriscia(m){
    Si prova ogni direzione e per ognuna si cerca lo zoom per dimezzamento;
    fra un tentativo e l'altro la mappa non si disegna, quindi non si scarica
    niente, e il percorso aspetta (fermo). */
-function ogInquadra(m,punti){
-  const s=ogStriscia(m),pitch=temaMappa()==='scuro'?56:48;
+/* opz (il tocco su un gruppo, ogApriGruppo): max e min, lo zoom piu' vicino
+   e piu' lontano; bearing, solo quel lato (la mappa non gira sotto il dito);
+   solo, si calcola e basta, senza spostare la mappa. */
+function ogInquadra(m,punti,opz){
+  opz=opz||{};
+  const s=ogStriscia(m),pitch=temaMappa()==='scuro'?56:48,zMax=opz.max||ZOOM_TAPPA;
   const pad={top:Math.max(0,s.alto),bottom:Math.max(0,s.H-s.basso),left:0,right:0};
   const g=m._g.og;if(g)g.fermo=true;
-  const fine=v=>{m.jumpTo(v);if(g)g.fermo=false;return v;};
+  const fine=v=>{if(!opz.solo)m.jumpTo(v);if(g)g.fermo=false;return v;};
   punti=(punti||[]).filter(p=>p&&isFinite(p[0])&&isFinite(p[1]));
   if(!punti.length)return fine({center:m.getCenter().toArray(),zoom:m.getZoom(),pitch,bearing:0,padding:pad});
-  if(punti.length===1)return fine({center:punti[0],zoom:ZOOM_TAPPA,pitch,bearing:0,padding:pad});
+  if(punti.length===1)return fine({center:punti[0],zoom:zMax,pitch,bearing:opz.bearing||0,padding:pad});
   /* Le prove si fanno su una copia della camera, non sulla mappa: spostarla
      davvero a ogni prova (fino a 384 volte) la faceva ridisegnare e
      risvegliava ogni segnaposto a ogni passo, migliaia di fotogrammi chiesti
@@ -19705,8 +20115,8 @@ function ogInquadra(m,punti){
   const sta=q=>q.x1-q.x0<=larg&&q.y1-q.y0<=alt;
   const centro0=[punti.reduce((a,p)=>a+p[0],0)/punti.length,punti.reduce((a,p)=>a+p[1],0)/punti.length];
   let top=null;
-  for(let b=-180;b<180;b+=15){
-    let lo=8,hi=ZOOM_TAPPA,c=centro0,z=lo;
+  for(let b=opz.bearing!=null?opz.bearing:-180;b<(opz.bearing!=null?opz.bearing+1:180);b+=15){
+    let lo=opz.min!=null?opz.min:8,hi=zMax,c=centro0,z=lo;
     for(let k=0;k<10;k++){const zz=(lo+hi)/2;metti({center:c,zoom:zz,pitch,bearing:b,padding:pad});if(sta(misura()))lo=zz;else hi=zz;}
     z=lo;
     /* il centro dei punti al centro della striscia: due giri, e se dopo lo
@@ -19735,6 +20145,27 @@ function ogApre(m,pal,da){
   pal.classList.add('apre');
   setTimeout(()=>pal.classList.remove('apre'),3200);
 }
+/* Il tocco su un gruppo in Oggi: la mappa si avvicina alle sue tappe, dallo
+   stesso lato e con la stessa inclinazione, finche' stanno tutte nella
+   striscia libera, e li' si separano. Nello stesso posto, o se la mappa non
+   si avvicina di piu', l'elenco: ogni tappa porta in mano la sua
+   scheda-foto, come il tocco sul suo segnaposto. */
+function ogApriGruppo(voci,mk){
+  const m=homeMapObj;if(!vivo(m)||!m._g.og)return;
+  homeToccata=true;
+  const pp=voci.map(v=>v.ll),b=limitiDi(pp),stesso=calcDist(b[0][1],b[0][0],b[1][1],b[1][0])<15,z=m.getZoom(),MAX=17.5;
+  if(stesso||z>=MAX-.05){
+    const righe=voci.slice().sort((x,y)=>(x.n||0)-(y.n||0)).map(x=>x.tipo==='alloggio'?
+      {testo:x.nome||tv('Alloggio'),sotto:tv('Alloggio'),fai:'mappaApriAlloggio('+JSON.stringify(String(x.id))+')'}:
+      {testo:nomeTappa(x.n,x.a),fai:'chiudiScheda(homeMapObj);ogToccaSegno('+x.i+')'});
+    schedaMappa(m,mk,()=>gruppoLista(righe),{offset:24});
+    return;
+  }
+  let v=ogInquadra(m,pp,{max:MAX,min:1,bearing:m.getBearing(),solo:true});
+  /* tutte insieme non stanno piu' vicine: due passi verso il gruppo */
+  if(!v||v.zoom<=z+.05)v={center:gruppoCentroGeo(pp),zoom:Math.min(MAX,z+2)};
+  if(menoMovimento())m.jumpTo(v);else m.easeTo(Object.assign({duration:450},v));
+}
 /* Il tocco su un segnaposto: la sua scheda-foto viene in mano (la fila la
    porta li') e si accendono tutte e due, senza muovere la mappa. */
 function ogToccaSegno(i){
@@ -19748,6 +20179,8 @@ function homeMapSelect(cardIdx){
   let sel=-1;
   homeMapPts.forEach((x,n)=>{if(x.i===cardIdx)sel=n;});
   homeMapMarks.forEach((mk,n)=>{const el=mk.getElement();el.classList.toggle('accesa',homeToccata&&n===sel);el.style.zIndex=n===sel?'4':(el.classList.contains('prossima')?'3':'2');});
+  /* il gruppo che tiene la tappa in mano si accende con lei */
+  if(homeMapObj._g.og&&!ogMondo)ogRidisegna();
   // Nessun segnaposto per questa tappa: si dice perche', invece di tacere.
   const nota=document.getElementById('homeMapNote');
   if(nota)nota.hidden=!(sel<0&&homeMapPts.length>0);
@@ -19841,9 +20274,10 @@ function ogTuttoIlViaggio(){
         const citta=ogCittaDelViaggio(t),NS='http://www.w3.org/2000/svg',gV=g.svg.querySelector('.og-viaggio-tratto');
         const qui=(t.days[homeSoonDi]&&cittaDelGiorno(t,t.days[homeSoonDi]))||'';
         const oggi=homeSoonDay&&homeSoonDay.date===todayISO();
+        g.cittaSegni=[];
         g.citta=citta.map(c=>{
           const el=segno(m,c.ll,`<i></i><span translate="no">${esc(c.nome===qui&&oggi?tv('{1} · sei qui',c.nome):c.nome)}</span>`,{classe:'og-citta-m'+(c.nome===qui?' qui':''),fermo:true});
-          g.segni.push(el);return c;
+          g.segni.push(el);g.cittaSegni.push({el:el.getElement(),ll:c.ll,qui:c.nome===qui});return c;
         });
         for(let k=1;k<citta.length;k++){
           const mk=(cl)=>{const p=document.createElementNS(NS,'path');p.setAttribute('class',cl);gV.appendChild(p);return p;};
@@ -19857,6 +20291,7 @@ function ogTuttoIlViaggio(){
         if(cam)m.jumpTo({center:cam.center,zoom:Math.max(1.5,cam.zoom-.25),pitch,bearing:-10});
       }else if(punti.length)m.jumpTo({center:punti[0],zoom:9,pitch:36,bearing:-10});
     }else if(m._g.vistaOggi)m.jumpTo(m._g.vistaOggi);
+    m._g.ost=null;
     ogRidisegna();
     pal.classList.remove('cambio');
   };
@@ -22552,9 +22987,9 @@ const MAPPA_APP=`COM'E' FATTA GEPPGO, per le domande sull'app stessa:
 - Importare un viaggio da un foglio di Excel, Numbers, Fogli Google o da un CSV: in Home quando non c'e' ancora un viaggio ("Importa da Excel o CSV"), in cima al foglio "Nuovo viaggio" ("Hai gia' il viaggio su Excel? Importalo") e nel cassetto delle tre righine, sotto "Aggiungi viaggio" ("Importa da Excel"). Si sceglie il file (.xlsx, .xls, .csv, .txt, anche Numbers) oppure si incollano nel riquadro "Incolla le celle" le celle copiate dal foglio e si tocca "Leggi le celle". Una riga per ogni attivita', con la data (anche scritta una volta sola per tutto il giorno, o i giorni numerati 1, 2, 3 piu' la data del primo giorno) e, se c'e', l'ora. L'app riconosce da sola le colonne (data, ora, fine, durata, attivita', luogo, indirizzo, citta', note, costo, valuta, link, tipo) in cinque lingue e mostra cosa ha capito: ogni colonna ha un menu per cambiarlo (se il foglio non ha i nomi delle colonne si scelgono li'), sotto c'e' l'anteprima di come diventera' il viaggio, e poi le righe da sistemare (data non riconosciuta, riga vuota), ognuna da correggere o da saltare. Si sceglie se fare un viaggio nuovo (conta nel limite del piano gratuito) o aggiungere le righe al viaggio aperto (prima l'app salva un punto di ripristino). Le righe di tipo hotel, alloggio, airbnb o B&B diventano alloggi (di tipo Hotel) con check-in e check-out; i costi diventano spese previste in Soldi. Alla fine c'e' il riepilogo (giorni, attivita', hotel, righe saltate, luoghi da sistemare) e l'app cerca da sola le posizioni dei luoghi, una al secondo, con una barra che avanza: quelli che non trova restano con la scritta "senza posizione" nel Programma, e si sistemano aprendo l'attivita'. Limiti: 5 MB e 1.000 righe. "Scarica un modello da compilare" da' un file Excel con le colonne giuste e due righe d'esempio, nella lingua dell'app. Il file si legge sul telefono e non viene mandato a nessuno. Un itinerario scritto (non una tabella) lo puo' leggere l'assistente: l'app lo propone quando non vede colonne.
 - Il primo avvio: tre schermate di presentazione (il viaggio giorno per giorno, il gruppo in un'app, i conti in ogni valuta), che si scorrono col dito o con "Avanti", si saltano con "Salta" e non tornano piu'. Chi apre l'app da un invito non le vede e va dritto al suo invito. Poi la schermata di accesso, con tre tasti grandi: "Crea un account", "Accedi" e "Prova senza account". Con l'account i viaggi sono su tutti i propri dispositivi e si condividono con gli amici; senza, restano solo su quel telefono. Per registrarsi si scrivono email, password e conferma e basta un tocco su "Crea account"; se serve confermare l'email l'app lo dice ("Ti abbiamo mandato un'email: apri il link per confermare, poi torna qui") e poi si entra con "Accedi".
 - La posizione: all'apertura l'app non la chiede mai. La chiede la prima volta che si usa una cosa che ne ha bisogno ("Cosa cerchi qui intorno?", "A raccolta", il GPS con gli avvisi vicino alle tappe e il "dove sono" sulla mappa): prima un foglio dice a cosa serve, con "Continua" e "Non ora", e solo dopo "Continua" il telefono chiede il permesso. Chi l'aveva gia' data non vede niente di nuovo. Senza posizione la home resta piena: citta' e meteo vengono dalla destinazione del viaggio. Se il permesso e' stato negato, si riattiva dalle impostazioni del telefono.
-- Home: si chiama "Oggi" (ridisegnata come le anteprime approvate). In cima il CIELO del posto, col tempo che fa e l'ora di la', e sopra il cielo la riga "GIORNO 2 DI 6", il nome della citta' grande, la frase del tempo ("sera limpida") e la riga "alba alle 6:24 · 3 in viaggio" coi tondi delle persone; a destra la luna o il sole e la temperatura ("22° · Meteo ›"), che apre il meteo. In alto a destra "Tutto il viaggio". Il cielo sfuma nella MAPPA DELLA GIORNATA, a tutta larghezza e un po' inclinata: le tappe del giorno sono tondi con la foto del posto (o il colore e l'icona del tipo), il bordo bianco e il numero; la prossima tappa e' piu' grande, d'oro; l'alloggio di stanotte e' il tondo con l'icona del suo tipo (il letto per un hotel, la casa, la tazza del B&B, i letti a castello dell'ostello, la tenda del campeggio, le persone per amici e parenti, la chiave per gli altri); il percorso e' tratteggiato in oro (a puntini a piedi) coi cartellini del mezzo e dei minuti. LA MAPPA SI MUOVE CON DUE DITA: con un dito si scorre la pagina (lo dice la mappa stessa, se ci si prova); sul computer si ingrandisce con Ctrl (o ⌘) e la rotellina. Il tondo col mirino, a destra sulla mappa sopra le schede, mostra dove sei. "Tutto il viaggio" allarga la stessa mappa alle citta' di tutto il viaggio, unite in oro, con quella di oggi evidenziata ("Kyoto · sei qui"); il tasto diventa "Torna a oggi". La mappa con tutte le tappe di tutti i giorni sta nel Programma e nella scheda del viaggio. Sul fondo della mappa c'e' la FILA DELLE SCHEDE-FOTO delle tappe, un po' storte e sovrapposte, con l'ora e il nome sulla foto; si scorre col dito. La scheda piu' a sinistra e' quella "in mano": il suo segnaposto si accende, e toccando un segnaposto la fila va alla sua scheda. In fondo alla fila c'e' il cartellino dell'alloggio di stanotte ("STANOTTE", con l'icona del tipo), che apre gli alloggi. Toccando una scheda-foto si apre la SCHEDA DEL POSTO di quella tappa. Su qualche scheda c'e' un adesivo scritto a mano: "da non perdere" sulle tappe essenziali, "prenotato" su quelle col biglietto o la prenotazione fatta, e accanto alla frase del tempo "primo giorno!" o "ultimo giorno!"; mai piu' di tre. Sotto le schede c'e' il BIGLIETTO della tappa in mano, con lo strappo tratteggiato: dice se e' in corso, fra poco, piu' tardi, domani o gia' passata (era il riquadro "Fra poco" con l'anello), il nome, le note e quanto ci vuole a piedi da dove sei; dall'altra parte dello strappo l'ora cerchiata d'oro e "la scheda ›"; toccandolo si apre la scheda del posto. A viaggio finito il biglietto dice "Viaggio concluso" e porta al ricordo; sotto c'e' il foglietto "Fotolibro", che apre il libro del viaggio. Se la giornata e' vuota, al posto delle schede c'e' una stampa bianca, "Questa giornata è ancora vuota · Aggiungi la prima tappa". Prima del viaggio la Home mostra il primo giorno ("primo giorno!"), dopo il viaggio l'ultimo. Senza nessun viaggio il cielo dice "Si parte?" coi tasti "Aggiungi viaggio", "Ho un codice", "Importa da Excel o CSV" e "Crea un fotolibro dalle tue foto". Di notte, col tema scuro, la mappa riempie tutto lo schermo e schede e biglietto ci stanno sopra, di vetro blu. Sugli schermi larghi (un iPad, un computer, l'interno dell'iPhone Duo) la Home ha due colonne, come il Programma: a sinistra il cielo con la citta', le schede e il biglietto; a destra la mappa, alta quanto lo schermo. Sotto il biglietto ci sono "La giornata" con "Aggiungi" accanto (chiede "Cosa aggiungi?": "Nuova attivita'" per una tappa di quel giorno, o "Alloggio" per dove si dorme la notte di quel giorno) e la fila dei giorni (ven 7, sab 8, dom 9...): un tocco cambia la giornata mostrata, due tocchi sullo stesso giorno aprono il Programma su quel giorno. Sotto i giorni c'e' UN TASTO SOLO, "Cosa cerchi qui intorno?": si tocca e si apre l'elenco di quello che si puo' cercare intorno a dove sei, in quest'ordine - stazione dei treni, metropolitana (l'ENTRATA piu' vicina, non il centro della stazione), fermata del bus (con le linee che ci passano, quando la mappa le sa), bagno pubblico, area fumatori, bancomat, supermarket, farmacia, ristorante (con la cucina, quando la mappa la sa) e bar - nel senso di dove bere qualcosa di alcolico: cocktail bar, pub, birrerie; il bar della colazione non c'e'. Cercano col GPS sulla mappa di OpenStreetMap, allargando il giro finche' non trovano qualcosa. Se il servizio della mappa non risponde l'app RIPROVA DA SOLA su server diversi, senza chiedere niente. E se dopo qualche secondo la mappa non ha ancora trovato niente, parte da sola una RICERCA VELOCE su altri due servizi di OpenStreetMap (Photon e Nominatim): i suoi risultati compaiono subito con la scritta "Trovati con la ricerca veloce", e se poi la mappa risponde la sua lista, piu' ricca di dettagli (orari, se si paga), prende il loro posto. Se non risponde proprio nessuno, mostra L'ULTIMA RISPOSTA CHE AVEVA, dicendo di quando e' - e intanto continua a cercare da sola quella di adesso, che prende il suo posto appena arriva. Solo se non c'e' nemmeno quella dice che non ce l'ha fatta, e scrive cosa e' andato storto. Quello che salta fuori solo dal nome viene controllato: una "Stazione Carabinieri" o una "stazione di servizio" non sono la stazione dei treni e non vengono mostrate. QUANTO SI ALLARGANO dipende da cosa si cerca: stazione dei treni e metropolitana arrivano fino a VENTI CHILOMETRI, a scalini (1, 2, 3, 5, 10, 20 km), perche' se stai in un paese fuori citta' il metro sta in citta' ed e' quello che volevi sapere; il bus si ferma a dieci; bagni, aree fumatori e bancomat restano entro cinque, perche' un bagno a venti chilometri non serve a nessuno; supermarket, farmacie, ristoranti e bar arrivano fino a otto, e ristoranti e bar partono da un giro piu' stretto (500 metri) perche' in centro ce ne sono tanti. Ci si ferma al primo giro che trova qualcosa: in centro il primo basta. Per stazione, metro e bus ogni posto compare UNA volta sola: le tre entrate della stessa fermata del metro, i due lati della strada della stessa fermata del bus, la stazione segnata due volte diventano una riga, la piu' vicina. Bagni e bancomat no: due sportelli della stessa banca in due vie diverse sono due bancomat. Supermarket, farmacie, ristoranti e bar stanno in mezzo: lo stesso negozio segnato due volte (l'entrata e l'edificio) diventa una riga, ma due supermercati con lo stesso nome in due vie diverse restano due. Prima erano sei pillole separate in home: adesso no. "Cosa cerchi qui intorno?" sta da solo, largo quanto la riga. "A raccolta", "Bagagli", "Compagni", "Condividi" e "Viaggio" NON sono piu' in Home: stanno nel menu dei viaggi (le tre righine, o il nome del viaggio in alto), sotto il nome del viaggio aperto. I bagagli stanno li', e anche nella scheda del viaggio ("Bagagli"). In cima alla lista bagagli c'e' il tasto "Importa una lista": si tocca e si apre il riquadro dove incollare un elenco o allegare un PDF, che vengono divisi per categoria. Nei 7 giorni prima della partenza e il primo giorno del viaggio, sotto i giorni e la ricerca c'e' anche la scheda "Prepara la valigia": dice quante voci sono pronte (per esempio "12 su 30 pronte") e ha il tasto "Apri la lista"; si chiude con la X e torna il giorno dopo; dal secondo giorno del viaggio non c'e' piu'. "Condividi" c'e' anche di fianco a ogni viaggio nell'elenco del Profilo e dentro la scheda del viaggio. Le cose che governano il viaggio (concludere, rinominare, i giorni, i consigli, il ripristino) stanno nella scheda del viaggio, che si apre dal menu dei viaggi col tasto "Viaggio", toccando il titolo in cima al Programma, oppure dal Profilo toccando il viaggio; in Home la riga in cima ("GIORNO 2 DI 6") e il nome della citta' aprono il Programma su quel giorno, e aprono la scheda del viaggio solo se il viaggio non ha ancora giorni. Nella scheda ci sono anche "Il ricordo" (anche a viaggio in corso), "Diario PDF", "PDF dell'itinerario" e "Calendario che si aggiorna" (per i viaggi nel cloud; senza account al suo posto c'e' "Esporta nel calendario"), e accanto a "Il ricordo" c'e' "Fotolibro". Accanto a "La giornata" c'e' "Aggiungi": chiede se aggiungi una "Nuova attivita'" a quel giorno o l'"Alloggio" di quella notte (la scheda "Aggiungi la prima tappa" di un giorno vuoto va dritta all'attivita'). In un viaggio che non ha ancora giorni, in Home c'e' anche "Su misura": l'assistente prepara l'itinerario.
+- Home: si chiama "Oggi" (ridisegnata come le anteprime approvate). In cima il CIELO del posto, col tempo che fa e l'ora di la', e sopra il cielo la riga "GIORNO 2 DI 6", il nome della citta' grande, la frase del tempo ("sera limpida") e la riga "alba alle 6:24 · 3 in viaggio" coi tondi delle persone; a destra la luna o il sole e la temperatura ("22° · Meteo ›"), che apre il meteo. In alto a destra "Tutto il viaggio". Il cielo sfuma nella MAPPA DELLA GIORNATA, a tutta larghezza e un po' inclinata: le tappe del giorno sono tondi con la foto del posto (o il colore e l'icona del tipo), il bordo bianco e il numero; la prossima tappa e' piu' grande, d'oro; l'alloggio di stanotte e' il tondo con l'icona del suo tipo (il letto per un hotel, la casa, la tazza del B&B, i letti a castello dell'ostello, la tenda del campeggio, le persone per amici e parenti, la chiave per gli altri); il percorso e' tratteggiato in oro (a puntini a piedi) coi cartellini del mezzo e dei minuti. LA MAPPA SI MUOVE CON DUE DITA: con un dito si scorre la pagina (lo dice la mappa stessa, se ci si prova); sul computer si ingrandisce con Ctrl (o ⌘) e la rotellina. DA LONTANO le tappe vicine diventano un segno solo col numero ("9 tappe", col letto se dentro c'e' l'alloggio): toccandolo la mappa si avvicina finche' si separano, e se sono nello stesso posto si apre il loro elenco. I tempi di spostamento sulla mappa ("🚇 25′") compaiono solo dove c'e' posto, e niente resta sotto la testata, il meteo, "Tutto il viaggio" o il tasto della posizione. Il tondo col mirino, a destra sulla mappa sopra le schede, mostra dove sei. "Tutto il viaggio" allarga la stessa mappa alle citta' di tutto il viaggio, unite in oro, con quella di oggi evidenziata ("Kyoto · sei qui"); il tasto diventa "Torna a oggi". La mappa con tutte le tappe di tutti i giorni sta nel Programma e nella scheda del viaggio. Sul fondo della mappa c'e' la FILA DELLE SCHEDE-FOTO delle tappe, un po' storte e sovrapposte, con l'ora e il nome sulla foto; si scorre col dito. La scheda piu' a sinistra e' quella "in mano": il suo segnaposto si accende, e toccando un segnaposto la fila va alla sua scheda. In fondo alla fila c'e' il cartellino dell'alloggio di stanotte ("STANOTTE", con l'icona del tipo), che apre gli alloggi. Toccando una scheda-foto si apre la SCHEDA DEL POSTO di quella tappa. Su qualche scheda c'e' un adesivo scritto a mano: "da non perdere" sulle tappe essenziali, "prenotato" su quelle col biglietto o la prenotazione fatta, e accanto alla frase del tempo "primo giorno!" o "ultimo giorno!"; mai piu' di tre. Sotto le schede c'e' il BIGLIETTO della tappa in mano, con lo strappo tratteggiato: dice se e' in corso, fra poco, piu' tardi, domani o gia' passata (era il riquadro "Fra poco" con l'anello), il nome, le note e quanto ci vuole a piedi da dove sei; dall'altra parte dello strappo l'ora cerchiata d'oro e "la scheda ›"; toccandolo si apre la scheda del posto. A viaggio finito il biglietto dice "Viaggio concluso" e porta al ricordo; sotto c'e' il foglietto "Fotolibro", che apre il libro del viaggio. Se la giornata e' vuota, al posto delle schede c'e' una stampa bianca, "Questa giornata è ancora vuota · Aggiungi la prima tappa". Prima del viaggio la Home mostra il primo giorno ("primo giorno!"), dopo il viaggio l'ultimo. Senza nessun viaggio il cielo dice "Si parte?" coi tasti "Aggiungi viaggio", "Ho un codice", "Importa da Excel o CSV" e "Crea un fotolibro dalle tue foto". Di notte, col tema scuro, la mappa riempie tutto lo schermo e schede e biglietto ci stanno sopra, di vetro blu. Sugli schermi larghi (un iPad, un computer, l'interno dell'iPhone Duo) la Home ha due colonne, come il Programma: a sinistra il cielo con la citta', le schede e il biglietto; a destra la mappa, alta quanto lo schermo. Sotto il biglietto ci sono "La giornata" con "Aggiungi" accanto (chiede "Cosa aggiungi?": "Nuova attivita'" per una tappa di quel giorno, o "Alloggio" per dove si dorme la notte di quel giorno) e la fila dei giorni (ven 7, sab 8, dom 9...): un tocco cambia la giornata mostrata, due tocchi sullo stesso giorno aprono il Programma su quel giorno. Sotto i giorni c'e' UN TASTO SOLO, "Cosa cerchi qui intorno?": si tocca e si apre l'elenco di quello che si puo' cercare intorno a dove sei, in quest'ordine - stazione dei treni, metropolitana (l'ENTRATA piu' vicina, non il centro della stazione), fermata del bus (con le linee che ci passano, quando la mappa le sa), bagno pubblico, area fumatori, bancomat, supermarket, farmacia, ristorante (con la cucina, quando la mappa la sa) e bar - nel senso di dove bere qualcosa di alcolico: cocktail bar, pub, birrerie; il bar della colazione non c'e'. Cercano col GPS sulla mappa di OpenStreetMap, allargando il giro finche' non trovano qualcosa. Se il servizio della mappa non risponde l'app RIPROVA DA SOLA su server diversi, senza chiedere niente. E se dopo qualche secondo la mappa non ha ancora trovato niente, parte da sola una RICERCA VELOCE su altri due servizi di OpenStreetMap (Photon e Nominatim): i suoi risultati compaiono subito con la scritta "Trovati con la ricerca veloce", e se poi la mappa risponde la sua lista, piu' ricca di dettagli (orari, se si paga), prende il loro posto. Se non risponde proprio nessuno, mostra L'ULTIMA RISPOSTA CHE AVEVA, dicendo di quando e' - e intanto continua a cercare da sola quella di adesso, che prende il suo posto appena arriva. Solo se non c'e' nemmeno quella dice che non ce l'ha fatta, e scrive cosa e' andato storto. Quello che salta fuori solo dal nome viene controllato: una "Stazione Carabinieri" o una "stazione di servizio" non sono la stazione dei treni e non vengono mostrate. QUANTO SI ALLARGANO dipende da cosa si cerca: stazione dei treni e metropolitana arrivano fino a VENTI CHILOMETRI, a scalini (1, 2, 3, 5, 10, 20 km), perche' se stai in un paese fuori citta' il metro sta in citta' ed e' quello che volevi sapere; il bus si ferma a dieci; bagni, aree fumatori e bancomat restano entro cinque, perche' un bagno a venti chilometri non serve a nessuno; supermarket, farmacie, ristoranti e bar arrivano fino a otto, e ristoranti e bar partono da un giro piu' stretto (500 metri) perche' in centro ce ne sono tanti. Ci si ferma al primo giro che trova qualcosa: in centro il primo basta. Per stazione, metro e bus ogni posto compare UNA volta sola: le tre entrate della stessa fermata del metro, i due lati della strada della stessa fermata del bus, la stazione segnata due volte diventano una riga, la piu' vicina. Bagni e bancomat no: due sportelli della stessa banca in due vie diverse sono due bancomat. Supermarket, farmacie, ristoranti e bar stanno in mezzo: lo stesso negozio segnato due volte (l'entrata e l'edificio) diventa una riga, ma due supermercati con lo stesso nome in due vie diverse restano due. Prima erano sei pillole separate in home: adesso no. "Cosa cerchi qui intorno?" sta da solo, largo quanto la riga. "A raccolta", "Bagagli", "Compagni", "Condividi" e "Viaggio" NON sono piu' in Home: stanno nel menu dei viaggi (le tre righine, o il nome del viaggio in alto), sotto il nome del viaggio aperto. I bagagli stanno li', e anche nella scheda del viaggio ("Bagagli"). In cima alla lista bagagli c'e' il tasto "Importa una lista": si tocca e si apre il riquadro dove incollare un elenco o allegare un PDF, che vengono divisi per categoria. Nei 7 giorni prima della partenza e il primo giorno del viaggio, sotto i giorni e la ricerca c'e' anche la scheda "Prepara la valigia": dice quante voci sono pronte (per esempio "12 su 30 pronte") e ha il tasto "Apri la lista"; si chiude con la X e torna il giorno dopo; dal secondo giorno del viaggio non c'e' piu'. "Condividi" c'e' anche di fianco a ogni viaggio nell'elenco del Profilo e dentro la scheda del viaggio. Le cose che governano il viaggio (concludere, rinominare, i giorni, i consigli, il ripristino) stanno nella scheda del viaggio, che si apre dal menu dei viaggi col tasto "Viaggio", toccando il titolo in cima al Programma, oppure dal Profilo toccando il viaggio; in Home la riga in cima ("GIORNO 2 DI 6") e il nome della citta' aprono il Programma su quel giorno, e aprono la scheda del viaggio solo se il viaggio non ha ancora giorni. Nella scheda ci sono anche "Il ricordo" (anche a viaggio in corso), "Diario PDF", "PDF dell'itinerario" e "Calendario che si aggiorna" (per i viaggi nel cloud; senza account al suo posto c'e' "Esporta nel calendario"), e accanto a "Il ricordo" c'e' "Fotolibro". Accanto a "La giornata" c'e' "Aggiungi": chiede se aggiungi una "Nuova attivita'" a quel giorno o l'"Alloggio" di quella notte (la scheda "Aggiungi la prima tappa" di un giorno vuoto va dritta all'attivita'). In un viaggio che non ha ancora giorni, in Home c'e' anche "Su misura": l'assistente prepara l'itinerario.
 - LA SCHEDA DEL POSTO: una scheda sola, uguale da dovunque la si apra - toccando una scheda-foto o il biglietto in Home, una tappa nel Programma, un risultato di Scopri, "Apri la scheda" sotto il risultato di Identifica, un luogo salvato o "Nel programma". Ha preso il posto del menu della tappa (Info, Note, Apri il Programma, Naviga, Biglietto, Modifica attività) e del foglio "Luogo": quelle voci stanno tutte qui. In cima la foto grande del posto col bordo di carta strappata (senza foto, il colore e l'icona del tipo), il tipo e la zona, il nome enorme; il tasto "‹" in alto a sinistra torna dove si era ("Oggi", "Programma", "Scopri"...). Sotto il nome una frase scritta a mano: la descrizione breve di Wikipedia nella lingua dell'app, o se manca quella dell'assistente. Per una tappa: la riga col giorno, l'ora, la durata e con chi (un tocco apre il Programma su quel giorno), e il tasto d'oro "Naviga" (apre Apple Maps o Google Maps col mezzo del tratto); per un posto che non e' ancora nel programma il tasto d'oro e' "+ Aggiungi al programma": con un tocco lo mette nel giorno che stai guardando (o oggi), al primo orario libero dopo l'ultima tappa, e il tasto dice dov'e' finito, con "Cambia" per spostarlo. I biglietti collegati alla tappa hanno la forma di biglietto: toccandoli si apre il biglietto grande col codice. Poi i FOGLIETTI scritti a mano con lo scotch: gli orari di quel giorno (da OpenStreetMap), la prenotazione ("da prenotare", "prenotato"), l'indirizzo (breve: via e numero, quartiere, citta'; un tocco sul foglietto lo mostra completo, un altro lo riaccorcia), il sito, il telefono, e LE NOTE della tappa, ognuna su un foglietto: toccandolo si scrive o si cambia la nota ("Scrivi una nota" se non ce n'e'). La riga in corsivo d'oro "Ti piacerà perché…" la scrive l'assistente una volta sola per posto e la tiene nel viaggio (la vedono anche i compagni); se l'assistente non c'e', o i consigli del viaggio sono spenti, non compare. "Un po' di storia" viene da Wikipedia ("continua" e "Leggi su Wikipedia"). Le altre foto del posto vengono da Wikimedia Commons, con "foto di …" scritto a mano e i crediti sotto. Le foto dei posti sono solo quelle di Wikimedia con una licenza libera (CC0, pubblico dominio, CC BY, CC BY-SA): le altre non si mostrano, e al loro posto c'e' il colore del tipo di tappa. I crediti dicono chi ha fatto la foto, la licenza, il collegamento alla pagina del file e "modificata" (nell'app sono ritagliate); in Oggi e in Scopri c'e' la riga "Crediti delle foto" in fondo. In fondo la cartina ferma col posto e da dove ci si arriva (la tappa prima o l'alloggio), la distanza e i minuti, e "Come ci arrivi" col mezzo da scegliere (a piedi, in bici, in macchina, in treno, in metro, in bus, o "non necessario"). Le altre azioni hanno la loro voce: "Modifica", "Sposta" (giorno e ora in un foglio piccolo; la durata resta quella) e "Aggiungi biglietto" (il biglietto nasce gia' attaccato alla tappa); per un posto fuori programma "Naviga" e "Salva tra i luoghi" (il foglio completo, con viaggio, giorno e ora). "Elimina la tappa" e' rosso, in fondo e staccato. Le foto si scaricano alla misura dello schermo e solo quando ci si arriva; una foto piccola non si ingrandisce: la copertina si fa piu' bassa, o resta il colore del tipo. Check-in e check-out mostrano solo la foto dell'albergo (se no il colore e l'icona del tipo di alloggio), mai mappe o stemmi. Il nome in cima e' senza l'indirizzo, anche se la tappa lo ha nel nome (il nome salvato resta intero, in "Modifica").
-- Programma: la giornata ora per ora (si chiamava Time Table). In cima, grande, c'e' la data del giorno che stai guardando; sotto la striscia dei giorni, dove un tocco cambia giorno. Sulla mappa della giornata c'e' "Tutto il viaggio ›", che apre la mappa di tutto il viaggio (nei giorni senza mappa, una riga al suo posto). Sopra la griglia ci sono QUATTRO tasti, due righe da due: le due cose che si fanno camminando, "Naviga la giornata" (apre il navigatore col giro di tutto il giorno, dalla prima tappa all'ultima e le altre come soste; sta solo qui, non in home) e "Chiedi all'assistente" (una chat su quella giornata, dove "PDF" allega un PDF), e sotto le due che si usano mentre il viaggio si costruisce, "Ordina il giro" (rimette in fila con l'IA le tappe che ci sono gia') e "Autopilota" (gli incolli un elenco di posti e li mette lui in orario). "Costruisci la giornata" non c'e' piu'. Se la giornata e' oggi, una riga color mattone attraversa la griglia all'ora che e' adesso, e si sposta da sola. Tutto quello che si AGGIUNGE a una giornata sta dietro il tasto "Aggiungi", in basso a destra, che apre un menu con sei voci: "Nuova attività" (da scrivere), "Attività salvata" (pesca dai luoghi salvati che non sono ancora in nessuna giornata, con gli essenziali in cima), "Alloggio" (il foglio dell'alloggio, gia' sulla notte del giorno che stai guardando), "Rientro all'alloggio" (si chiamava "Rientro in hotel": la tappa che chiude la giornata, legata all'alloggio di quella notte, di qualsiasi tipo; se quella notte non c'e' un alloggio propone di aggiungerlo, e salvato l'alloggio mette da sola anche la tappa del rientro), "Foto" e "Importa lista". Le tappe si spostano tenendole premute, e si allungano tirando il bordo di sotto (o con due dita, allargandole sul riquadro). Se lo spostamento o l'allungamento viene male, il tasto "Annulla" rimette gli orari com'erano: compare in basso a sinistra, dalla parte opposta a "Aggiungi", solo subito dopo una modifica e per qualche secondo, poi se ne va. Vale per l'ultima modifica fatta, e si azzera cambiando giorno. Il giorno si cambia anche scorrendo col dito sulla giornata: la prima volta che si apre il Programma, sotto i giorni, una riga lo dice ("Scorri con un dito ← → per cambiare giorno"), e poi non torna. Fra una tappa e l'altra c'e' la striscia del tratto: tempo e distanza, e l'icona del mezzo da toccare per cambiarlo (e' piccola, ma risponde anche un po' intorno). I mezzi sono sei: a piedi, in bici, in macchina, in treno, in metro e in bus. A piedi, in bici e in macchina il tempo e' quello vero sulle strade, calcolato da un servizio di percorsi e tenuto nel telefono (si vede anche senza rete); finche' non arriva, e coi mezzi pubblici sempre, il tempo e' una stima e ha davanti il segno "≈". La stima dei mezzi pubblici conta anche i minuti per arrivare alla fermata, aspettare e uscire. Il navigatore di GeppGo dentro l'app non c'e' piu': ogni tasto per farsi portare apre Apple Maps o Google Maps col mezzo del tratto (in bici Apple Maps apre il percorso a piedi). Quale dei due si sceglie nel Profilo, sotto Impostazioni; chi aveva scelto il navigatore di GeppGo, al primo percorso sceglie fra i due. Sugli schermi larghi (un iPad, un computer, l'interno dell'iPhone Duo) il Programma ha due colonne: le tappe della giornata a sinistra e la mappa grande a destra, che resta ferma mentre la giornata scorre; i giorni stanno sopra tutte e due. Li' toccando una tappa la si vede accesa sulla mappa (il segnaposto diventa scuro con l'anello d'oro, e la mappa ci va), e un altro tocco - o "Apri" nella scheda del segnaposto - apre la sua scheda del posto; toccando un segnaposto si accende la sua tappa, e la giornata scorre fin li'. I giorni affiancati in orizzontale non ci sono piu': al loro posto c'e' la mappa, e un altro giorno si apre toccandolo in cima.
+- Programma: la giornata ora per ora (si chiamava Time Table). In cima, grande, c'e' la data del giorno che stai guardando; sotto la striscia dei giorni, dove un tocco cambia giorno. Sulla mappa della giornata c'e' "Tutto il viaggio ›", che apre la mappa di tutto il viaggio (nei giorni senza mappa, una riga al suo posto); da lontano, anche li', le tappe vicine fanno un segno solo col numero ("9 tappe"), che al tocco avvicina la mappa. Sopra la griglia ci sono QUATTRO tasti, due righe da due: le due cose che si fanno camminando, "Naviga la giornata" (apre il navigatore col giro di tutto il giorno, dalla prima tappa all'ultima e le altre come soste; sta solo qui, non in home) e "Chiedi all'assistente" (una chat su quella giornata, dove "PDF" allega un PDF), e sotto le due che si usano mentre il viaggio si costruisce, "Ordina il giro" (rimette in fila con l'IA le tappe che ci sono gia') e "Autopilota" (gli incolli un elenco di posti e li mette lui in orario). "Costruisci la giornata" non c'e' piu'. Se la giornata e' oggi, una riga color mattone attraversa la griglia all'ora che e' adesso, e si sposta da sola. Tutto quello che si AGGIUNGE a una giornata sta dietro il tasto "Aggiungi", in basso a destra, che apre un menu con sei voci: "Nuova attività" (da scrivere), "Attività salvata" (pesca dai luoghi salvati che non sono ancora in nessuna giornata, con gli essenziali in cima), "Alloggio" (il foglio dell'alloggio, gia' sulla notte del giorno che stai guardando), "Rientro all'alloggio" (si chiamava "Rientro in hotel": la tappa che chiude la giornata, legata all'alloggio di quella notte, di qualsiasi tipo; se quella notte non c'e' un alloggio propone di aggiungerlo, e salvato l'alloggio mette da sola anche la tappa del rientro), "Foto" e "Importa lista". Le tappe si spostano tenendole premute, e si allungano tirando il bordo di sotto (o con due dita, allargandole sul riquadro). Se lo spostamento o l'allungamento viene male, il tasto "Annulla" rimette gli orari com'erano: compare in basso a sinistra, dalla parte opposta a "Aggiungi", solo subito dopo una modifica e per qualche secondo, poi se ne va. Vale per l'ultima modifica fatta, e si azzera cambiando giorno. Il giorno si cambia anche scorrendo col dito sulla giornata: la prima volta che si apre il Programma, sotto i giorni, una riga lo dice ("Scorri con un dito ← → per cambiare giorno"), e poi non torna. Fra una tappa e l'altra c'e' la striscia del tratto: tempo e distanza, e l'icona del mezzo da toccare per cambiarlo (e' piccola, ma risponde anche un po' intorno). I mezzi sono sei: a piedi, in bici, in macchina, in treno, in metro e in bus. A piedi, in bici e in macchina il tempo e' quello vero sulle strade, calcolato da un servizio di percorsi e tenuto nel telefono (si vede anche senza rete); finche' non arriva, e coi mezzi pubblici sempre, il tempo e' una stima e ha davanti il segno "≈". La stima dei mezzi pubblici conta anche i minuti per arrivare alla fermata, aspettare e uscire. Il navigatore di GeppGo dentro l'app non c'e' piu': ogni tasto per farsi portare apre Apple Maps o Google Maps col mezzo del tratto (in bici Apple Maps apre il percorso a piedi). Quale dei due si sceglie nel Profilo, sotto Impostazioni; chi aveva scelto il navigatore di GeppGo, al primo percorso sceglie fra i due. Sugli schermi larghi (un iPad, un computer, l'interno dell'iPhone Duo) il Programma ha due colonne: le tappe della giornata a sinistra e la mappa grande a destra, che resta ferma mentre la giornata scorre; i giorni stanno sopra tutte e due. Li' toccando una tappa la si vede accesa sulla mappa (il segnaposto diventa scuro con l'anello d'oro, e la mappa ci va), e un altro tocco - o "Apri" nella scheda del segnaposto - apre la sua scheda del posto; toccando un segnaposto si accende la sua tappa, e la giornata scorre fin li'. I giorni affiancati in orizzontale non ci sono piu': al loro posto c'e' la mappa, e un altro giorno si apre toccandolo in cima.
 - Scopri: in cima la riga "Identifica" (si fotografa un monumento o un edificio e l'app dice cos'e', un po' di storia e se serve prenotare; da li' si torna con "Scopri"), poi tre schede. "Cerca" per trovare posti e salvarli, "Assistente" (questa: si puo' scrivere, incollare un itinerario o allegare un PDF col tasto "PDF"), "Importa" che a sua volta ha "Posti da un reel", "Su misura" (farsi costruire l'itinerario; c'e' anche in Home nei viaggi senza giorni e come spunta nel foglio "Nuovo viaggio") e "Prenotazione" (c'e' anche in Prenotazioni › Biglietti, "Prenotazione dalla mail"). In "Cerca", sotto la ricerca, c'e' l'interruttore "Consigli nei dintorni": acceso, l'app propone posti in linea con quelli salvati e avvisa quando ci si passa vicino (e' lo stesso di "Consigli attivi/off" nella scheda del viaggio).
 - "Prenotazione" e' il lettore delle mail di conferma: si incolla il testo della mail (o le arriva da solo col tasto Condividi del telefono) e ne ricava tipo, nome, luoghi, date, orari, codice di prenotazione e totale. Riconosce voli, treni, autobus, traghetti, alloggi, noleggio auto, ristoranti e attivita', e legge le mail scritte in italiano, inglese, spagnolo, francese e portoghese - la mail arriva nella lingua del sito su cui hai prenotato, non nella tua. Se nella mail ci sono andata E ritorno le trova tutte e due e si aggiungono una per volta. Gate, terminal, binario, carrozza e posto finiscono nelle note dell'attivita'. Tutto questo succede dentro il telefono: il testo della prenotazione non viene mandato a nessuno.
 - Spese: chi ha pagato cosa e i conti del gruppo. Aggiungendo una spesa la si puo' agganciare a una o piu' tappe del viaggio: comparira' dentro ognuna di quelle tappe nel Programma, restando una spesa sola nei conti. Come e' divisa la spesa non cambia mai per via di un collegamento: lo decide chi la scrive. Sotto la cifra di ogni spesa divisa si legge quante persone mancano ("2 persone mancanti", o "tutti a posto"): quella scritta e' anche il tasto che apre l'elenco di chi deve ancora dare la sua parte, dove si tocca il nome di chi ha pagato. Toccando la spesa si apre per modificarla; "Elimina spesa", in rosso, sta in fondo al suo foglio. Nella scheda "Saldi" su ogni persona e su ogni riga di "come pareggiare" c'e' il tasto verde "Pagato": si tocca e si registra il rimborso, anche fra due altri. Per aggiungere una spesa c'e' "Spesa" (col +) in cima, accanto al nome del viaggio, e "Aggiungi spesa" in fondo. Nella scheda in cima ci sono anche "Compagni", "Condividi" e "Concludi" (o "Riapri", per un viaggio concluso). Budget: quanto si sta spendendo rispetto al previsto. In tutte e due, di fianco alla cifra grossa c'e' una tendina con la valuta: si sceglie e tutti i numeri della pagina si leggono in quella, convertiti. Le spese restano registrate nella valuta del viaggio: cambia solo come si leggono. Una spesa fatta in un'altra valuta si converte col cambio del giorno, che l'app scarica quando c'e' rete e tiene in memoria: senza rete usa l'ultimo che ha e sotto la cifra scrive "cambio del" con la data. Se un cambio non l'ha proprio, la spesa si salva lo stesso ma resta "cambio in attesa": si vede nella sua valuta, non entra in totali, saldi e budget (lo dice una riga "N spese non ancora incluse") e ci entra da sola appena torna la rete. Il cambio si puo' anche scrivere a mano nel campo "Cambio" della spesa (per esempio quello della propria banca): scritto a mano non viene mai cambiato da solo. Il cambio di una spesa resta quello con cui e' stata segnata: correggerne descrizione, persone, data o cifra non lo rifa' col cambio di oggi. Si ricalcola solo cambiando la valuta della spesa, o con "Ricalcola col cambio attuale". Le spese vecchie in un'altra valuta salvate con cambio 1 sono segnate "da verificare": aprendo il viaggio un avviso le elenca e offre "Ricalcola col cambio attuale", "Inserisco io il cambio" o "Va bene così". In cima alla sezione c'e' un interruttore fra "Spese" e "Budget": Spese e' l'elenco di chi ha pagato cosa con le sue schede "Spese" e "Saldi", Budget e' il totale del viaggio diviso per categoria (Voli, Alloggio, Cibo, Attrazioni, Trasporti, Shopping) con la tendina per vedere i conti di una persona sola. Nel Budget c'e' anche la scheda dei tetti di spesa (vedi "I tetti di spesa").
@@ -22580,7 +23015,7 @@ const MAPPA_APP=`COM'E' FATTA GEPPGO, per le domande sull'app stessa:
 - Invitare i compagni: "Condividi" nel menu dei viaggi (o "Condividi" di fianco al viaggio nell'elenco del Profilo, o dentro la scheda del viaggio) da' un link e un QR. Con un account, "Copia il link" e il tocco sul link stesso lo copiano negli appunti, e "Copia il codice" (nella tendina "Se il link non funziona, c'e' il codice") copia il codice di riserva; compare una conferma breve. Su iPhone c'e' anche "Invia il link", che apre il tasto Condividi del telefono. Se il telefono non lascia copiare, il testo resta a schermo gia' selezionato: si tiene premuto e si sceglie "Copia". Chi riceve il link apre l'app, crea il suo account ed entra nel viaggio scegliendo chi e'. Un link che porta a un server diverso da quello che usa GeppGo viene ignorato e l'app dice "Questo invito non e' valido": non e' un guasto, e' una protezione contro i link finti - basta farsi mandare un invito nuovo, fatto dall'app. Chi ha ricevuto un link o un codice puo' incollarlo anche in "Ho un codice" (in Home quando non c'e' ancora un viaggio, e nel Profilo accanto ad "Aggiungi viaggio"): il codice nel campo in alto, il link intero nel riquadro "Ti hanno mandato un link?". Nessun link puo' cambiare il server dell'app: lo si cambia solo a mano, da un pannello tecnico per chi ha un server suo, che non ha un tasto: si apre tenendo premuta per due secondi la riga della versione nel Profilo.
 - I link di Google Maps: si incollano, anche quelli corti di "Condividi" (maps.app.goo.gl), nella ricerca di Scopri › "Cerca", nel campo "Dove" del foglio dell'alloggio, nella posizione a mano della mail dell'hotel e nell'indirizzo di una tappa: l'app legge il posto dal link (le coordinate, oppure il nome, che poi cerca). Su Android, condividendo un posto da Google Maps a GeppGo, si apre Scopri › "Cerca" con quel posto, da aprire e salvare nel viaggio. Se un link non si riesce a leggere l'app lo dice, e si incolla l'indirizzo.
 - I tetti di spesa: in Spese › Budget, la scheda "Tetti di spesa" (si apre anche dalla scheda del viaggio: "Viaggio" nel menu dei viaggi › "Tetti di spesa"). Tre tipi di tetto, tutti facoltativi e nella valuta del viaggio: il tetto del gruppo, per tutto il viaggio; un tetto per categoria (Voli, Alloggio, Cibo, Attrazioni, Trasporti, Shopping), sempre del gruppo; e il tuo tetto, per la tua parte delle spese, che e' privato: lo vedi solo tu, i compagni no. I tetti del gruppo li vedono tutti, ma li impostano e li cambiano solo gli admin del viaggio. Per ogni tetto si legge quanto e' speso, quanto resta, la percentuale e "restano X per i prossimi N giorni, cioe' Y al giorno". Le spese previste (non ancora pagate) non contano nello speso: una riga dice "con le previste arriveresti a Z". Le spese in attesa di cambio restano fuori finche' il cambio non arriva, e una riga lo dice. All'80% e al 100% arriva un avviso, una volta sola per soglia, come gli altri avvisi (notifica se e' permessa, se no un banner nell'app); se un admin cambia il tetto, gli avvisi ripartono per quello nuovo. Quando un tetto passa l'80%, in Home compare una riga che porta al Budget.
-- La mappa di tutto il viaggio: tutte le tappe di tutti i giorni su una mappa, un colore per giorno, coi numeri nell'ordine della giornata, la linea che le unisce giorno per giorno e gli alberghi con la casetta. Si apre da "Tutto il viaggio ›" sulla mappa della giornata nel Programma e dalla scheda del viaggio ("Viaggio" nel menu dei viaggi › "Tutto il viaggio"). In cima si sceglie "Tutti i giorni" o un giorno solo ("Giorno 1", "Giorno 2"...); all'apertura la mappa inquadra tutto. Toccando un numero compare una scheda con nome, giorno e ora, e il tasto "Apri la tappa". Dove le tappe sono tante e vicine diventano un tondo scuro col numero delle tappe: toccandolo ci si avvicina. Da lontano la mappa e' un globo: la terra tonda, col suo cielo. "Elenco" mostra le stesse tappe in fila, giorno per giorno (anche quelle senza posizione): e' anche il modo di usarla con VoiceOver. Senza rete si vedono le zone della mappa gia' viste (per il tempo che Esri permette).
+- La mappa di tutto il viaggio: tutte le tappe di tutti i giorni su una mappa, un colore per giorno, coi numeri nell'ordine della giornata, la linea che le unisce giorno per giorno e gli alberghi con la casetta. Si apre da "Tutto il viaggio ›" sulla mappa della giornata nel Programma e dalla scheda del viaggio ("Viaggio" nel menu dei viaggi › "Tutto il viaggio"). In cima si sceglie "Tutti i giorni" o un giorno solo ("Giorno 1", "Giorno 2"...); all'apertura la mappa inquadra tutto. Toccando un numero compare una scheda con nome, giorno e ora, e il tasto "Apri la tappa". Dove le tappe sono vicine diventano un segno scuro col numero ("9 tappe", col letto se dentro c'e' un alloggio): toccandolo ci si avvicina, e se stanno nello stesso posto (lo stesso museo in due giorni) si apre il loro elenco, dove ogni riga apre la tappa. Da lontano la mappa e' un globo: la terra tonda, col suo cielo. "Elenco" mostra le stesse tappe in fila, giorno per giorno (anche quelle senza posizione): e' anche il modo di usarla con VoiceOver. Senza rete si vedono le zone della mappa gia' viste (per il tempo che Esri permette).
 - Il PDF dell'itinerario: dalla scheda del viaggio ("Viaggio" nel menu dei viaggi › "PDF dell'itinerario", accanto a "Diario PDF"). E' un PDF da mandare a chi parte con te prima di partire: la copertina (nome, date, destinazione, compagni), poi giorno per giorno le tappe con l'ora, il posto, l'indirizzo e il link "Apri in Google Maps", gli spostamenti fra una tappa e l'altra col mezzo e il tempo, e l'alloggio di ogni notte con l'indirizzo e l'ora del check-in. Prima di crearlo si sceglie cosa metterci: "Includi i costi" (spento all'inizio), "Includi le note" e "Includi l'elenco dei biglietti" - i codici e i QR dei biglietti non ci vanno mai, restano nell'app. Si tocca "Crea il PDF", poi "Condividi o salva": si apre il foglio Condividi del telefono col file "Itinerario - nome del viaggio.pdf", da mandare in chat o salvare in File (dove il foglio Condividi non c'e', il tasto e' "Scarica il PDF"). E' scritto nella lingua dell'app, e i nomi dei posti si leggono in ogni alfabeto, anche giapponese e cinese. Il "Diario PDF" e' un'altra cosa: il racconto del viaggio con le foto, che passa dalla stampa del telefono.
 - Il calendario che si aggiorna: dalla scheda del viaggio ("Viaggio" nel menu dei viaggi › "Calendario che si aggiorna"), per i viaggi nel cloud (serve l'account). Si tocca "Crea il link" e poi "Aggiungi al calendario": il calendario del telefono chiede di iscriversi, e da li' le tappe con l'orario, i check-in e i check-out degli alberghi e i viaggi dei biglietti compaiono nel calendario e si aggiornano da soli quando il viaggio cambia (una tappa spostata si sposta, una cancellata sparisce; il calendario del telefono lo riguarda da solo, ogni tanto, quindi un cambio non compare nello stesso istante). Gli orari sono quelli del posto: a casa si vedono nell'ora di casa, in viaggio in quella di li'. "Copia il link" lo copia, per un altro calendario. Chi ha il link vede l'itinerario (non le note, non le spese, non i biglietti): "Disattiva il link" lo spegne, e "Crea un link nuovo" ne fa un altro e spegne quello di prima. Il link e' di una persona sola; chi esce dal viaggio, o ne viene tolto, lo perde. Senza account, o per un viaggio solo sul telefono, al suo posto c'e' "Esporta nel calendario": un file .ics fatto una volta, che non si aggiorna (c'e' anche in fondo al foglio del calendario: "Oppure scarica un file .ics, una volta sola"). Il file passa dal foglio Condividi del telefono (si sceglie Calendario, una mail o File); reimportato aggiorna gli stessi eventi invece di raddoppiarli, e le note non ci vanno.
 - Eliminare (una spesa, un alloggio, un luogo salvato, una voce della valigia, una tappa, un viaggio, l'account) si fa sempre dal suo foglio o dalla sua scheda: il tasto rosso sta in fondo, staccato dal resto. Sulle righe ci sono "Modifica" e la freccia, non il cestino.
@@ -31634,6 +32069,9 @@ function ttRiaccendi(){
     if(on)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current');
   });
   Object.keys(dayMapSegni).forEach(k=>{const el=dayMapSegni[k].getElement(),on=Number(k)===ttScelta;el.classList.toggle('scelto',on);el.style.zIndex=on?'3':'2';});
+  /* acceso, il tondo e' piu' grande: i vicini si riscostano, e il gruppo
+     che lo tiene si accende */
+  dayMapOrdina();
 }
 function ttApriScelta(id){
   chiudiScheda(dayMapObj);
@@ -31925,6 +32363,7 @@ function buildDayMap(){
     /* «Apri» c'e' solo nel Programma largo (lo mostra il foglio di stile):
        li' il tocco su un segnaposto accende la tappa, e dalla mappa la si
        apre senza tornare alla giornata. */
+    const voci=[];
     pts.forEach((a,i2)=>{
       const foto=fotoTappa(t,a);
       const mk=segno(dayMapObj,[a.lng,a.lat],htmlTappa(i2+1,foto),{classe:classiTappa(a,a.id===ttScelta,foto),nome:nomeTappa(i2+1,a),offset:foto?26:16,sopra:2,
@@ -31932,9 +32371,22 @@ function buildDayMap(){
         tocco:()=>{if(ttLargo())ttEvidenzia(a.id,false);}});
       mk._n=i2+1;mk._a=a;
       dayMapSegni[a.id]=mk;
+      const el=mk.getElement();
+      /* i raggi dei tondi del foglio di stile (.pin, .pin.con-foto), col
+         numero che sporge */
+      voci.push({k:'t'+a.id,tipo:'tappa',ll:[Number(a.lng),Number(a.lat)],el,a,n:i2+1,peso:2,posa:posaSegno(el),
+        raggio:()=>el.classList.contains('con-foto')?(el.classList.contains('scelto')?27:22):(el.classList.contains('scelto')?16:13)});
     });
     fotoNitide(dayMapObj.getContainer());
-    if(hh)segno(dayMapObj,[hh.lng,hh.lat],`<span class="vm-casa">${ico(icoAlloggio(hh))}</span>`,{classe:'g-albergo',nome:tv('Alloggio: {1}',nomeAlloggio(hh)),offset:20,scheda:`<strong translate="no">${esc(nomeAlloggio(hh))}</strong>`});
+    if(hh){
+      const mk=segno(dayMapObj,[hh.lng,hh.lat],`<span class="vm-casa">${ico(icoAlloggio(hh))}</span>`,{classe:'g-albergo',nome:tv('Alloggio: {1}',nomeAlloggio(hh)),offset:20,scheda:`<strong translate="no">${esc(nomeAlloggio(hh))}</strong>`});
+      const el=mk.getElement();
+      voci.push({k:'casa',tipo:'alloggio',ll:[Number(hh.lng),Number(hh.lat)],r:16,peso:1,el,ico:icoAlloggio(hh),id:hh.id,nome:nomeAlloggio(hh),posa:posaSegno(el)});
+    }
+    /* da lontano le tappe vicine fanno un gruppo (I GRUPPI SULLA MAPPA) */
+    dayMapObj._g.voci=voci;
+    dayMapObj.on('move',dayMapOrdina);
+    dayMapObj.on('resize',()=>{if(dayMapObj)dayMapObj._g.ost=null;dayMapOrdina();});
     /* il percorso della giornata, nell'ordine delle tappe */
     datiMappa(dayMapObj,'percorso',[percorsoGeo(pts.map(a=>[Number(a.lng),Number(a.lat)]))]);
     /* La propria posizione si vede, ma non entra nell'inquadratura: partendo
@@ -31942,10 +32394,29 @@ function buildDayMap(){
        fin li', mostrando mezzo continente invece della giornata. Il tasto
        della bussola resta per andarci quando serve. */
     if(myPos&&gpsId!==null)dayMeMarker=ioMetti(dayMapObj);
-    inquadra(dayMapObj,pts.map(a=>[a.lng,a.lat]).concat(hh?[[hh.lng,hh.lat]]:[]),{margine:28,max:15});
-    setTimeout(()=>rimisura(dayMapObj),120);
+    inquadra(dayMapObj,pts.map(a=>[a.lng,a.lat]).concat(hh?[[hh.lng,hh.lat]]:[]),{margine:28,max:15,raggio:Math.max(16,...voci.map(v=>v.raggio?v.raggio():v.r))});
+    dayMapOrdina();
+    setTimeout(()=>{rimisura(dayMapObj);dayMapOrdina();},120);
     ttMisure();
   },320);
+}
+/* I segnaposto della giornata a ogni movimento: scostati quanto basta, in
+   gruppo da lontano, mai sotto i tasti della mappa (I GRUPPI SULLA MAPPA).
+   Il tocco su un gruppo avvicina la mappa; nello stesso posto, l'elenco,
+   dove ogni tappa si apre. */
+function dayMapOrdina(){
+  const m=dayMapObj;if(!vivo(m)||!m._g.voci)return;
+  mappaOrdina(m,m._g.voci,{sgombra:true,sciolti:true,vicini:.5,scosta:1,ostacoli:mappaOstacoli(m),classe:'tt-gruppo',apri:(voci,mk)=>gruppoAvvicina(m,voci,mk,()=>gruppoLista(voci.slice().sort((x,y)=>(x.n||0)-(y.n||0)).map(x=>x.tipo==='alloggio'?
+    {testo:x.nome,sotto:tv('Alloggio'),fai:'mappaApriAlloggio('+JSON.stringify(String(x.id))+')'}:
+    {testo:nomeTappa(x.n,x.a),fai:'ttApriScelta('+JSON.stringify(x.a.id)+')'})),17)});
+}
+/* Scostare un segnaposto senza toccare la sua trasformazione, che tiene
+   MapLibre: la proprieta' translate si somma a quella. */
+function posaSegno(el){
+  return (a,b,ax,ay)=>{
+    const dx=a-ax,dy=b-ay,v=Math.abs(dx)+Math.abs(dy)>.2?`${dx.toFixed(1)}px ${dy.toFixed(1)}px`:'';
+    if(el._gTr!==v){el._gTr=v;el.style.translate=v;}
+  };
 }
 /* ===== LA MAPPA DI TUTTO IL VIAGGIO (miglioria 13a) =====
    Tutte le tappe di tutti i giorni: un colore per giorno, il numero
@@ -32052,8 +32523,9 @@ function vmDisegna(rinquadra){
   const case_=(viaggio.hotels||[]).filter(h=>h.lat!=null&&h.lng!=null&&(!giornoData||(h.checkIn&&h.checkOut&&giornoData>=h.checkIn&&giornoData<h.checkOut)));
   vmCase.forEach(mk=>{try{mk.remove();}catch(e){}});vmCase=[];
   case_.forEach(h=>{
-    vmCase.push(segno(vmMappa,[h.lng,h.lat],`<span class="vm-casa">${ico(icoAlloggio(h))}</span>`,{classe:'g-albergo',nome:tv('Alloggio: {1}',nomeAlloggio(h)),offset:20,
-      scheda:`<div class="vm-pop"><div class="vm-pop-n" translate="no">${esc(nomeAlloggio(h))}</div>${h.checkIn&&h.checkOut?`<div class="vm-pop-q">${esc(fmtRange(h.checkIn,h.checkOut))}</div>`:''}</div>`}));
+    const mk=segno(vmMappa,[h.lng,h.lat],`<span class="vm-casa">${ico(icoAlloggio(h))}</span>`,{classe:'g-albergo',nome:tv('Alloggio: {1}',nomeAlloggio(h)),offset:20,
+      scheda:`<div class="vm-pop"><div class="vm-pop-n" translate="no">${esc(nomeAlloggio(h))}</div>${h.checkIn&&h.checkOut?`<div class="vm-pop-q">${esc(fmtRange(h.checkIn,h.checkOut))}</div>`:''}</div>`});
+    mk._h=h;vmCase.push(mk);
   });
   const vuota=document.getElementById('vmVuota');
   if(vuota){
@@ -32063,7 +32535,7 @@ function vmDisegna(rinquadra){
   }
   if(!rinquadra){vmDisegnaSegni();return;}
   const tutti=vmPunti.map(p=>[p.loc.lng,p.loc.lat]).concat(case_.map(h=>[h.lng,h.lat]));
-  if(tutti.length)inquadra(vmMappa,tutti,{margine:36,max:15,uno:14});
+  if(tutti.length)inquadra(vmMappa,tutti,{margine:36,max:15,uno:14,raggio:17});
   else if(viaggio.destBB)inquadra(vmMappa,[[viaggio.destBB[2],viaggio.destBB[0]],[viaggio.destBB[3],viaggio.destBB[1]]],{margine:18,max:14});
   else if(viaggio.destLoc)vmMappa.jumpTo({center:[Number(viaggio.destLoc.lng),Number(viaggio.destLoc.lat)],zoom:4});
   else vmMappa.jumpTo({center:[0,20],zoom:1});
@@ -32078,20 +32550,21 @@ function vmDisegna(rinquadra){
    ci va, e intanto stanno tutti nell'Elenco. */
 function vmDisegnaSegni(){
   if(!vivo(vmMappa))return;
-  /* Due segnaposto a meno di 30 px l'uno dall'altro vanno nello stesso
-     gruppo: a quella distanza i tondi si coprono e il dito non sa piu' quale
-     tocca. */
-  const R=30,gruppi=[],c=vmMappa.getContainer(),W=c.clientWidth,H=c.clientHeight,M=Math.max(W,H)/2;
-  vmPunti.forEach(p=>{
-    const px=vmMappa.project([Number(p.loc.lng),Number(p.loc.lat)]);
-    const g=gruppi.find(x=>Math.abs(x.px.x-px.x)<R&&Math.abs(x.px.y-px.y)<R);
-    if(g)g.punti.push(p);else gruppi.push({px,punti:[p]});
-  });
-  const nuovi=new Map();
-  gruppi.forEach(g=>{
-    if(g.px.x<-M||g.px.x>W+M||g.px.y<-M||g.px.y>H+M)return;
-    const k=g.punti.map(p=>p.di+'\u0001'+p.a.id).join('\u0002');
-    nuovi.set(k,vmSegniPer.get(k)||(g.punti.length===1?vmSegnoTappa(g.punti[0]):vmSegnoGruppo(g.punti)));
+  /* Due segni che si toccherebbero vanno nello stesso gruppo: a quella
+     distanza i tondi si coprono e il dito non sa piu' quale tocca. Gli
+     alloggi ci entrano come le tappe (I GRUPPI SULLA MAPPA); i loro segni
+     restano sulla mappa, nascosti quando stanno in un gruppo. */
+  const m=vmMappa,c=m.getContainer(),W=c.clientWidth,H=c.clientHeight,M=Math.max(W,H)/2;
+  const voci=vmPunti.map(p=>({k:p.di+'\u0001'+p.a.id,tipo:'tappa',ll:[Number(p.loc.lng),Number(p.loc.lat)],r:15,peso:2,p}))
+    .concat(vmCase.filter(mk=>mk._h).map(mk=>({k:'h\u0001'+mk._h.id,tipo:'alloggio',ll:mk.getLngLat().toArray(),r:17,peso:1,el:mk.getElement(),ico:icoAlloggio(mk._h),id:mk._h.id,nome:nomeAlloggio(mk._h)})));
+  const res=mappaGruppi(m,voci,{}),ost=mappaOstacoli(m,true),nuovi=new Map();
+  res.corpi.forEach(cp=>{
+    const g=cp.g,sotto=ost.some(o=>corpoSotto(cp,o));
+    g.voci.forEach(v=>{if(v.el){segnoNascondi(v.el,'gruppo',g.voci.length>1);segnoNascondi(v.el,'sotto',sotto);}});
+    if(g.voci.length===1&&g.voci[0].tipo==='alloggio')return;
+    if(sotto||cp.x<-M||cp.x>W+M||cp.y<-M||cp.y>H+M)return;
+    const k=gruppoChiave(g.voci);
+    nuovi.set(k,vmSegniPer.get(k)||(g.voci.length===1?vmSegnoTappa(g.voci[0].p):vmSegnoGruppo(g)));
     vmSegniPer.delete(k);
   });
   vmSegniPer.forEach(mk=>{try{mk.remove();}catch(e){}});
@@ -32112,25 +32585,21 @@ function vmScheda(p){
   d.innerHTML=`<div class="vm-pop-n">${esc(p.n+'. '+String(p.a.name||''))}</div><div class="vm-pop-q">${esc(vmGiornoNome(viaggio,p.di)+' · '+vmOra(p.a))}</div><button class="btn btn-primario" onclick="vmApri(${p.di},${jesc(String(p.a.id))})">${esc(tv('Apri la tappa'))}</button>`;
   return d;
 }
-function vmSegnoGruppo(punti){
-  const pp=punti.map(p=>[Number(p.loc.lng),Number(p.loc.lat)]);
-  const lng=pp.reduce((s,q)=>s+q[0],0)/pp.length,lat=pp.reduce((s,q)=>s+q[1],0)/pp.length;
-  const mk=segno(vmMappa,[lng,lat],`<span class="vm-grappolo">${punti.length}</span>`,{classe:'g-vm',sopra:VM_SOPRA,
-    nome:tp(punti.length,'{1} tappa qui vicino: tocca per avvicinarti','{1} tappe qui vicine: tocca per avvicinarti'),
-    tocco:()=>{
-      /* le tappe nello stesso punto (lo stesso posto in due giorni), o gia'
-         al massimo dello zoom: il loro elenco; se no ci si avvicina */
-      const b=limitiDi(pp),stesso=calcDist(b[0][1],b[0][0],b[1][1],b[1][0])<15;
-      if(stesso||vmMappa.getZoom()>=vmMappa.getMaxZoom()-.01){schedaMappa(vmMappa,mk,()=>vmSchedaGruppo(punti),{offset:20});return;}
-      const cam=camera(vmMappa,pp,{margine:48,max:17});
-      if(cam){if(menoMovimento())vmMappa.jumpTo(cam);else vmMappa.easeTo(Object.assign({duration:450},cam));}
-    }});
+/* Il gruppo: il segno col numero («9 tappe», col letto se dentro c'e' un
+   alloggio). Toccandolo ci si avvicina; le tappe nello stesso punto (lo
+   stesso posto in due giorni), o gia' al massimo dello zoom: il loro
+   elenco. */
+function vmSegnoGruppo(g){
+  const voci=g.voci;
+  const mk=segno(vmMappa,g.ll,gruppoHtml(voci),{classe:'g-vm g-gruppo-m',sopra:VM_SOPRA,nome:gruppoNome(voci),
+    tocco:()=>gruppoAvvicina(vmMappa,voci,mk,()=>vmSchedaGruppo(voci),17)});
   return mk;
 }
-function vmSchedaGruppo(punti){
-  const viaggio=T(),d=document.createElement('div');d.className='vm-pop';
-  d.innerHTML=`<div class="vm-pop-lista">${punti.map(p=>`<button class="btn btn-secondario" onclick="vmApri(${p.di},${jesc(String(p.a.id))})">${esc(p.n+'. '+String(p.a.name||''))}<br><span style="font-weight:600;font-size:var(--fs-xs)">${esc(vmGiornoNome(viaggio,p.di)+' · '+vmOra(p.a))}</span></button>`).join('')}</div>`;
-  return d;
+function vmSchedaGruppo(voci){
+  const viaggio=T();
+  const tappe=voci.filter(v=>v.tipo!=='alloggio').sort((x,y)=>x.p.di-y.p.di||x.p.n-y.p.n),case_=voci.filter(v=>v.tipo==='alloggio');
+  return gruppoLista(tappe.map(v=>({testo:v.p.n+'. '+String(v.p.a.name||''),sotto:vmGiornoNome(viaggio,v.p.di)+' · '+vmOra(v.p.a),fai:'vmApri('+v.p.di+','+JSON.stringify(String(v.p.a.id))+')'}))
+    .concat(case_.map(v=>({testo:v.nome,sotto:tv('Alloggio'),fai:'mappaApriAlloggio('+JSON.stringify(String(v.id))+')'}))));
 }
 function vmDisegnaElenco(){
   const viaggio=T(),box=document.getElementById('vmElenco');if(!box||!viaggio)return;
@@ -37478,7 +37947,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-12 15:10';
+const VERSIONE_APP='2026-12-13 13:54';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
