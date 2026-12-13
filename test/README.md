@@ -291,8 +291,9 @@ togliendole del tutto, le cose resterebbero dove si trovavano a metà strada.
 
 In fondo guarda **dove si apre la giornata**: la prima tappa intera sopra la
 barra in basso, con un po' di griglia sopra, e la pagina in cima con la
-testata del giorno a vista (o scesa solo quanto basta, se la barra taglierebbe
-la tappa). Fino alla Layout 1 la griglia partiva dalle 06:00 e la pagina
+testata del giorno a vista (fino al 13 dicembre 2026 la pagina poteva
+scendere «quanto basta», se la barra tagliava la tappa: adesso resta in cima,
+vedi «Il Programma si apre nel punto giusto»). Fino alla Layout 1 la griglia partiva dalle 06:00 e la pagina
 scorreva fin sopra la prima tappa, facendo sparire la testata; dalla Layout
 1b è la griglia a partire dall'ora piena prima della prima tappa. La mappa
 del giorno c'è, come sul telefono (MapLibre lo serve il recinto dal
@@ -1480,9 +1481,9 @@ Le domande, una per prova:
    vista; «Mostra le ore prima» rimette le 06:00; oggi alle 14:30 sulla
    prossima tappa e alle 10:30 su quella in corso, appena sotto la testata
    ferma in alto; oggi a giornata finita in cima; un altro giorno scelto (con
-   l'avviso della pioggia sopra) il più in alto possibile, con la prima
-   tappa intera; col fuso di Roma «oggi» è oggi (all'1:30 il giorno nuovo,
-   alle 10:30 la riga di adesso sul giorno giusto).
+   l'avviso della pioggia sopra) in cima, con la data e i giorni a vista;
+   col fuso di Roma «oggi» è oggi (all'1:30 il giorno nuovo, alle 10:30 la
+   riga di adesso sul giorno giusto).
 3. **Lo scelto d'oro**: il giorno scelto in Home e nel Programma è d'oro
    con la scritta d'inchiostro; nei controlli a schede (Spese, Budget,
    Saldi) la scheda scelta è bianca con la scritta oro; contrasti a norma;
@@ -2319,3 +2320,44 @@ Controprova (13 dicembre): sul codice di prima 2 su 19 (passano solo la
 riga «6 in viaggio» e «nessun errore»): i segni e i cartellini dei mezzi
 stanno uno sopra l'altro, le tappe finiscono sotto la testata, la citazione
 e il tasto della posizione, e i gruppi col numero non ci sono.
+
+## Il Programma si apre nel punto giusto (dicembre 2026)
+
+```sh
+node test/prova-dove-si-apre.js       # 13 controlli (WebKit e Chromium)
+node test/prova-dove-si-apre.js 1 4   # solo la 1 e la 4
+```
+
+Terzo giro sul Programma che si apriva a metà pagina. Un viaggio come il
+Giappone 26: quindici giorni, dieci tappe al giorno, tre senza orario nei
+primi giorni, tre alloggi coi check-in e i check-out, sei persone, le foto
+del giorno nel magazzino. In WebKit come un iPhone (390 × 844, densità 3,
+tocco; l'app in http dal server finto, senza service worker) e in
+Chromium. Dal tocco su «Programma», con la Home lasciata in fondo, una spia
+guarda lo scorrimento a ogni fotogramma per 3,5 secondi (e dove sta la
+tappa di adesso, tolta l'entrata della pagina) e dice chi l'ha spostato,
+con la pila di chi ha chiamato scrollTop, scrollTo, scrollIntoView o focus:
+
+1. viaggio concluso: in cima, con la data e i giorni a vista, e ci resta;
+2. un altro giorno dal selettore, con la pagina scorsa, e il giorno dopo
+   col dito (`ttNav`): in cima;
+3. viaggio futuro: in cima;
+4. viaggio in corso, oggi alle 10:30 sulla tappa in corso e alle 15:10
+   sulla prossima, appena sotto la testata ferma, e la tappa non si muove
+   nemmeno quando arrivano le foto del giorno; un altro giorno in cima;
+   alle 22:30 (giornata finita) in cima;
+5. un viaggio concluso a mano, anche se oggi ne è un giorno: in cima;
+6. chi scorre subito dopo l'apertura tiene il suo punto (in WebKit come un
+   iPhone la rotellina non c'è: un dito che si posa, poi lo scorrimento);
+   una tappa portata a schermo apposta, senza dito, resta lì (la prima
+   protezione la riportava in cima: su GitHub prova-carattere 5 e 6 e
+   prova-installazione 2); e dopo aver salvato una tappa la pagina resta
+   dov'era;
+7. nessun errore in pagina.
+
+Controprova (13 dicembre, in Chromium): sul codice di prima 3 su 13. Il viaggio
+concluso si apriva scorso di 107 px, un altro giorno di 213, il viaggio
+concluso a mano su un giorno di oggi andava alla tappa delle 10:30 (804 px),
+e dopo aver salvato una tappa la pagina tornava su (da 1145 a 169 px): la
+regola «scendi quanto basta a vedere la prima tappa» e niente che tenesse
+fermo il punto dopo l'apertura.

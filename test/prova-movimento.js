@@ -235,15 +235,12 @@ const SEGUI = `(async (id, quanti) => {
      che è una linea del tempo e non un elenco. */
   ok('e con un po\' di griglia sopra, per capire che è una linea del tempo',
      giornata.sopra >= 16, `${giornata.sopra}px di griglia sopra`);
-  /* In cima. Se la barra taglierebbe la prima tappa (un telefono basso, un
-     carattere con altre misure) la pagina scende, ma solo quanto basta: la
-     tappa finisce allora poco sopra la barra. Scendere di piu' e' un errore,
-     anche di pochi pixel: su GitHub la giornata scendeva di 8 px perche'
-     misurava la pagina mentre entrava salendo, e la tappa ci stava gia'. */
-  const quantoBasta = giornata.scorso > 0 && giornata.fondo <= giornata.barra &&
-    giornata.fondo >= giornata.barra - 12;
-  ok('la pagina resta in cima (o scende solo quanto basta), con la testata del giorno a vista',
-     (giornata.scorso === 0 || quantoBasta) && giornata.testata !== null && giornata.testata >= 0 &&
+  /* In cima, sempre (13 dicembre 2026). Fino ad allora, se la barra tagliava
+     la prima tappa, la pagina scendeva «quanto basta»: in una giornata vera
+     (mappa, foto, tappe senza orario sopra la griglia) si apriva a meta'.
+     La prova col viaggio grande e' prova-dove-si-apre. */
+  ok('la pagina resta in cima, con la testata del giorno a vista',
+     giornata.scorso === 0 && giornata.testata !== null && giornata.testata >= 0 &&
        giornata.testataFondo <= giornata.cima,
      `scorsa di ${giornata.scorso}px, ` + (giornata.testata === null ? 'testata mancante'
        : `testata da ${giornata.testata} a ${giornata.testataFondo}px`));
