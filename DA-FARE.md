@@ -2698,6 +2698,37 @@ scelte e le cose scoperte.
   MapLibre solo quando la mappa la muove il dito. prova-mappe 1 segna il
   lato a ogni cambio: sul codice di prima sopra, sotto, sopra, ogni volta.
 
+### Gli alloggi, due rifiniture (14 dicembre 2026): fatto
+
+Il tipo dalla mail di conferma, e l'indirizzo scritto a mano dove la mappa
+non ha la via. Come funziona sta in CLAUDE.md («Gli alloggi»).
+
+- **Il tipo dalla mail** (`tipoAlloggioDaTesto`): prima il nome della
+  struttura, poi quello che dice l'assistente, poi le parole della mail
+  contate per tipo (a pari merito l'hotel). I falsi amici trovati
+  scrivendo le prove: «B&B» è anche la tariffa con la colazione di un
+  albergo («Room: Double, B&B rate») e una catena di alberghi («B&B
+  HOTEL Lisboa»), quindi nel testo vale solo davanti a un nome; «Villa» e
+  «Casa» da sole nel nome no, tanti alberghi si chiamano così («Casa do
+  Rio» la riconosce solo l'assistente); «amici» dall'assistente non vale,
+  una mail di conferma non viene da un amico. L'anteprima della mail ha la
+  tendina «Tipo», per cambiarlo prima di salvare. prova-alloggi 10: tredici
+  casi in cinque lingue.
+- **L'indirizzo a mano**: dove gli indirizzi del quadretto mancano
+  (campagna, baite, mezzo Giappone) la via del punto resta vuota, e prima
+  il foglio diceva di scriverla nel nome. Ora compare «Indirizzo a mano»:
+  quello che si scrive è la via (`via`, con `viaMano`), davanti a quartiere
+  e città, e la posizione resta il punto scelto; un punto nuovo lo
+  svuota. prova-alloggi 11.
+- **Anche da Excel** (`impAlloggioDi`): l'importazione faceva sempre un
+  Hotel, e una riga «Check-in» col solo indirizzo diventava un hotel di
+  nome «Check-in». Ora il tipo viene dalla colonna «Tipo» (la parola della
+  colonna vale più del nome; se dice solo «Alloggio», decide il nome) e
+  quella riga fa un alloggio senza nome, «Casa · Rua da Rosa 123». Serviva
+  anche al viaggio di prova di Lisbona (`docs/viaggio-di-prova.xlsx`).
+  prova-alloggi 12: sul codice di prima 2 su 5 (la casa non era nemmeno un
+  alloggio).
+
 ### Gli alloggi: hotel, case e altro (10 dicembre 2026): fatto
 
 Ogni notte del viaggio ha il suo alloggio, di qualsiasi tipo (Hotel, Casa o
@@ -2771,10 +2802,10 @@ CLAUDE.md («Gli alloggi»); qui le scelte e le cose scoperte facendolo.
   Programma: «Nuova attività» (il giorno guardato) o «Alloggio» (la notte
   di quel giorno). La scheda «Aggiungi la prima tappa» del giorno vuoto
   resta dritta all'attività, perché lo dice (prova-alloggi 9).
-- **Cosa resta, se servirà**: la mail di conferma fa sempre un Hotel (un
-  appartamento o un B&B si riconoscerebbero dal testo); un viaggio senza
-  notti (in giornata) non ha alloggi, e il foglio lo dice; «Da amici o
-  parenti» ha il costo come gli altri, anche se di solito non serve.
+- **Cosa resta, se servirà**: un viaggio senza notti (in giornata) non ha
+  alloggi, e il foglio lo dice; «Da amici o parenti» ha il costo come gli
+  altri, anche se di solito non serve. (La mail che faceva sempre un Hotel
+  è sistemata: vedi «Gli alloggi, due rifiniture».)
 
 ### Le pagine dentro il libro nello stile della copertina, nell'app (7 dicembre 2026): fatto
 

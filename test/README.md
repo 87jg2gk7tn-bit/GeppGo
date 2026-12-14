@@ -2244,7 +2244,7 @@ Controprova (6 dicembre): sul codice di prima importare le foto arrivava a
 ## Gli alloggi (dicembre 2026)
 
 ```sh
-node test/prova-alloggi.js        # dieci gruppi; o solo alcuni: node test/prova-alloggi.js 2 6
+node test/prova-alloggi.js        # tredici gruppi; o solo alcuni: node test/prova-alloggi.js 2 6
 ```
 
 Il viaggio è a Milano, otto giorni e sette notti. Finti la ricerca degli
@@ -2278,12 +2278,25 @@ MapLibre lo serve il recinto, ed Esri risponde finto. I gruppi:
 9. dalla Home: «+ Aggiungi» chiede «Cosa aggiungi?» («Nuova attività» o
    «Alloggio», sulla notte del giorno guardato), la scheda «Aggiungi la
    prima tappa» va dritta all'attività, cinque lingue a 320 e 390 px;
-10. nessun errore in pagina.
+10. il tipo dalla mail: tredici casi in cinque lingue (il nome,
+   l'assistente, le parole della mail; la tariffa B&B di un albergo e la
+   catena «B&B Hotels» restano Hotel), l'anteprima con la tendina «Tipo»,
+   Scopri › Importa › Prenotazione col tipo già scelto;
+11. l'indirizzo a mano: dove la via non si trova compare «Indirizzo a
+   mano», quello che si scrive va nel nome, nella via e nel check-in, la
+   posizione resta il punto; riaperto c'è ancora, un punto nuovo lo
+   svuota; in inglese a 320 px, axe;
+12. il tipo da un foglio di Excel (le celle incollate): dalla colonna
+   «Tipo» o, se dice solo «Alloggio», dal nome; «Check-in» col solo
+   indirizzo fa «Casa · Via Roma 12», nell'anteprima, nel check-in e nella
+   spesa;
+13. nessun errore in pagina.
 
 Controprova (10 dicembre): sul codice di prima 2 su 11 (passano solo
 «niente riscritto», che lì non c'era niente da riscrivere, e «nessun
 errore»): il foglio non c'è, e Oggi mostra una casa senza nome come
-«L'albergo: ».
+«L'albergo: ». Il 14 dicembre, il gruppo 12 sul codice di prima: 2 su 5
+(la casa non era nemmeno un alloggio, gli altri tutti Hotel).
 
 ## Le mappe ordinate anche da lontano (dicembre 2026)
 
