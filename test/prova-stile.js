@@ -419,7 +419,16 @@ const SOLO_SEGNO = ['crocetta', 'mappa', 'barra in alto', 'tragitto in Time Tabl
     for (const tema of ['chiaro', 'scuro']) {
       const g = await giro(browser, { larghezza: 390, tema, soloQuesti: PRINCIPALI, guarda: async page => {
         const m = await misura(page, { axe: true, contrasto: true, tocchi: true });
-        return { axe: m.axe || [], contrasto: (m.testi || []).map(x => `${x.chi} «${String(x.testo || '').slice(0, 16)}» ${Number(x.r).toFixed(2)}:1`), tocchi: m.piccoli || [] };
+        /* Quando un contrasto non va si dice anche com'era la pagina: i colori
+           delle scritte sul cielo dipendono dal cielo, da quanto e' scesa la
+           pagina e dalla testata ferma (un guasto visto solo su GitHub, dove
+           le prove girano piu' lente, non si capiva dal solo rapporto). */
+        const come = (m.testi || []).length ? await page.evaluate(() => {
+          const sc = document.querySelector('main.scroll'), pg = document.querySelector('main .page.active'), tes = document.getElementById('ttTestata');
+          const tinte = ['#ttEyebrow', '#mDay .tt-title', '#dayTt', '#dayWx', '#ttScorri'].map(s => { const e = document.querySelector(s); return e ? `${s} ${e.style.color || '-'}${e.hasAttribute('data-su-cielo') ? '*' : ''}` : ''; }).filter(Boolean).join(', ');
+          return `[pagina ${pg ? pg.id : '-'} (opacità ${pg ? getComputedStyle(pg).opacity : '-'}) · cielo «${sc ? [...sc.classList].join(' ') : ''}» · scesa ${sc ? Math.round(sc.scrollTop) : '-'} · testata «${tes ? tes.className : '-'}» · finestre ${[...document.querySelectorAll('.modal.active')].map(x => x.id).join(',') || 'nessuna'} · tinte ${tinte}]`;
+        }) : '';
+        return { axe: m.axe || [], contrasto: (m.testi || []).map((x, i) => `${x.chi} «${String(x.testo || '').slice(0, 16)}» ${Number(x.r).toFixed(2)}:1 (${x.fg} su ${x.bg})${i ? '' : ' ' + come}`), tocchi: m.piccoli || [] };
       } });
       Object.entries(g.esiti).forEach(([n, x]) => { if (!x) return; ['axe', 'contrasto', 'tocchi'].forEach(k => x[k].forEach(v => male[k].push(`${tema} ${n}: ${v}`))); });
       errori.push(...g.err.map(e => `giro 8 ${tema}: ` + e));
