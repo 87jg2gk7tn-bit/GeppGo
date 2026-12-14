@@ -1,0 +1,2400 @@
+GEPPGO · TEST BOOK
+Le prove da fare a mano, sul telefono.
+
+Versione dell'app: 2026-12-16 13:12
+In Profilo, nella scheda «Versione», si
+legge «Versione del 16 dicembre 2026, 13:12».
+Se il telefono ha una versione più nuova,
+qualche prova può essere rimasta indietro:
+dimmelo, e la sistemo.
+
+Indirizzi
+- Questo file:
+  https://raw.githubusercontent.com/87jg2gk7tn-bit/GeppGo/main/docs/TEST-BOOK.txt
+- Il viaggio di prova (Excel):
+  https://raw.githubusercontent.com/87jg2gk7tn-bit/GeppGo/main/docs/viaggio-di-prova.xlsx
+- L'app:
+  https://87jg2gk7tn-bit.github.io/GeppGo/
+
+
+============================================
+COM'È FATTO
+============================================
+
+Ogni prova ha:
+- un codice, per esempio PROG-04;
+- la priorità:
+  A = deve funzionare sempre;
+  B = importante;
+  C = raro, o di contorno;
+- Prima: cosa serve prima di cominciare;
+- i passi, numerati;
+- Atteso: cosa deve succedere;
+- la riga Esito, da riempire.
+
+Fra « » ci sono i nomi esatti dei tasti,
+delle voci e dei messaggi dell'app.
+Fra " " c'è quello che scrivi tu,
+o un dato del viaggio di prova.
+Dove l'app scrive un numero o un'ora che
+cambia, qui c'è un esempio («2 h 10′»).
+
+
+============================================
+PREPARARE IL TELEFONO
+============================================
+
+1. iPhone con l'ultimo iOS.
+2. Apri l'app in Safari, all'indirizzo
+   qui sopra.
+3. Tocca Condividi (a volte sta nel menu
+   coi tre puntini), poi
+   «Aggiungi alla schermata Home».
+4. Da qui in poi apri GeppGo dall'icona
+   sulla Home, se la prova non dice altro.
+   L'app sulla Home ha una memoria sua,
+   separata da quella di Safari.
+5. Impostazioni del telefono › Privacy ›
+   Localizzazione › GeppGo: lascia
+   "Chiedi la prossima volta".
+6. Tieni a portata di mano:
+   - un secondo telefono, o un amico, per
+     le prove con due telefoni (COMP, COND);
+   - un indirizzo email del team del
+     progetto Supabase (vedi Limiti noti);
+   - nel rullino: la foto di un monumento,
+     un paesaggio con un colore forte (il
+     mare, un prato) e qualche foto di
+     gruppo;
+   - un biglietto con un QR, su carta o su
+     un altro schermo, e un PDF con due
+     biglietti dentro;
+   - il testo di una mail di conferma di un
+     albergo e di un appartamento.
+7. Lingua del telefono: italiano. Le prove
+   che ne vogliono un'altra lo dicono.
+8. "Senza rete" vuol dire: Centro di
+   Controllo, uso in aereo acceso e Wi-Fi
+   spento.
+
+
+============================================
+IL VIAGGIO DI PROVA
+============================================
+
+Cinque giorni a Lisbona, il terzo a Sintra:
+- 21 attività con l'orario, dal volo
+  d'andata a quello di ritorno;
+- posti famosi che hanno la foto (Castelo
+  de São Jorge, Torre de Belém, Palácio
+  Nacional da Pena...) e uno senza posto e
+  senza foto ("Pranzo libero", giorno 2);
+- due alloggi: "Hotel Lisboa Plaza" (le
+  notti dei giorni 1 e 2) e una casa senza
+  nome, con solo la via, "Rua da Rosa 57"
+  (le notti dei giorni 3 e 4);
+- il treno per Sintra e ritorno, il resto
+  a piedi;
+- i costi: quasi tutti in euro, due in
+  dollari (Oceanário e tuk-tuk, giorno 4);
+  diventano spese previste;
+- un link (il sito del castello) e qualche
+  nota ("Da prenotare", "Chiuso il lunedì").
+
+Come caricarlo: è la prova IMP-01.
+In breve:
+1. Apri sul telefono l'indirizzo del
+   viaggio di prova (in cima) e salvalo in
+   File.
+2. In GeppGo tocca le tre righine in alto
+   a sinistra, poi «Importa da Excel».
+3. Tocca «Scegli un file» e scegli
+   viaggio-di-prova.xlsx.
+4. In «Data del primo giorno» scegli la
+   data di oggi.
+5. In «Dove le metto?» lascia
+   «Un viaggio nuovo».
+6. In «Nome del viaggio» scrivi
+   "Lisbona di prova".
+7. Tocca «Importa 25 righe».
+8. Aspetta la fine della ricerca dei luoghi
+   e tocca «Apri il viaggio».
+Così il viaggio è in corso e oggi è il
+giorno 1.
+
+Quello che l'Excel non può contenere
+si aggiunge a mano, una volta sola:
+a) I compagni: tre righine, «Compagni».
+   In «Nome (anche occasionale)» scrivi
+   "Fra" e tocca «Aggiungi»; poi "Marti".
+b) Le foto: «Programma», giorno 1,
+   «+ Aggiungi»; sotto «Altro» tocca
+   «Foto» e scegline 4 dal rullino.
+c) Un biglietto: «Programma», giorno 1,
+   tocca la scheda "Castelo de São Jorge",
+   poi «Aggiungi biglietto». In
+   «Codice / URL» scrivi "PROVA-LIS-0001",
+   in «Tipo» scegli «Attrazione», tocca
+   «Aggiungi».
+d) Il treno: «Programma», giorno 3. Fra
+   "Treno per Sintra" e "Palácio Nacional
+   da Pena" tocca il mezzo («A piedi · 2 h»)
+   e scegli «in treno». Lo stesso fra
+   "Treno per Lisbona" e il check-in della
+   casa.
+e) Un compagno vero, per COMP e COND:
+   crea l'account (ACC-01), poi invita il
+   secondo telefono (COND-01); lì entra
+   come "Fra".
+
+
+============================================
+COME SEGNARE L'ESITO
+============================================
+
+Copia questo file in Note, o stampalo.
+Sotto ogni prova, nella riga Esito:
+- OK, se è andata come atteso;
+- KO, con due parole su cosa non va;
+- saltata, col perché (manca il secondo
+  telefono, il limite delle email...).
+
+
+============================================
+COME RIPORTARMI UN PROBLEMA
+============================================
+
+Per ogni KO mandami:
+1. il codice della prova (es. PROG-04);
+2. cosa hai visto, e cosa ti aspettavi;
+3. uno screenshot (tasto laterale + volume
+   su); se si muove, una registrazione
+   dello schermo;
+4. la versione (Profilo › «Versione»), e
+   lingua e tema se non erano italiano e
+   chiaro;
+5. se eri senza rete, o su due telefoni.
+
+
+============================================
+LIMITI NOTI: NON SONO GUASTI
+============================================
+
+- Le email di recupero, di accesso con un
+  link e di conferma arrivano solo agli
+  indirizzi del team del progetto Supabase,
+  due all'ora, finché non c'è un servizio
+  di posta collegato.
+- Le notifiche arrivano solo con GeppGo
+  aperta o appena messa in secondo piano.
+  Ad app chiusa servirà l'app nativa.
+- Su iPhone le notifiche ci sono solo con
+  GeppGo sulla Home: da Safari l'app non le
+  chiede, e spiega perché.
+- La mappa senza rete mostra solo le zone
+  già guardate, e solo per il tempo che
+  Esri permette. Scaricare in anticipo una
+  città non si può.
+- L'assistente ha un limite di richieste al
+  giorno, uguale per tutti: quando finisce,
+  dice a che ora torna.
+- Il Premium è una prova: non si paga.
+- La prima volta che apri un file Excel,
+  che crei un PDF dell'itinerario o che
+  compare una mappa serve la rete; dopo,
+  quei pezzi restano nel telefono.
+- Il calendario iscritto al link lo
+  riguarda il telefono quando vuole lui:
+  un cambio può metterci qualche ora.
+
+
+============================================
+LE AREE
+============================================
+
+ 1. AVVIO   Primo avvio e accesso
+ 2. ACC     Account e recupero password
+ 3. VIAG    Viaggi e menu dei viaggi
+ 4. OGGI    Oggi
+ 5. TAPPA   La scheda della tappa
+ 6. PROG    Programma, elenco e griglia
+ 7. MAPPA   Mappe
+ 8. SCOP    Scopri e Identifica
+ 9. AI      Assistente
+10. SPESE   Spese, budget e saldi
+11. PREN    Prenotazioni, biglietti e
+            alloggi
+12. COMP    Compagni, inviti e ruoli
+13. COND    Condivisione
+14. VAL     Valigia
+15. IMP     Importazione da Excel
+16. LIBRO   Fotolibro
+17. PDF     PDF dell'itinerario e
+            calendario
+18. BACK    Backup e ripristino
+19. IMPO    Impostazioni, tema e lingue
+20. RETE    Senza rete
+21. PREM    Premium e pubblicità
+22. LARGO   Schermi grandi
+23. ACCE    Accessibilità
+
+In fondo: il giro rapido e le funzioni
+senza prove automatiche.
+
+
+============================================
+1. AVVIO · PRIMO AVVIO E ACCESSO
+============================================
+
+AVVIO-01 · A · Le schermate di presentazione
+Prima: GeppGo appena messa sulla Home,
+mai aperta da lì.
+1. Apri GeppGo dall'icona sulla Home.
+2. Scorri col dito verso sinistra.
+3. Tocca «Avanti».
+4. Sull'ultima tocca «Inizia».
+Atteso:
+- prima il logo sul fondo scuro, poi tre
+  schermate di presentazione, una dopo
+  l'altra;
+- alla fine la schermata d'accesso con
+  «Crea un account», «Accedi» e
+  «Prova senza account».
+5. Chiudi l'app dal multitasking e
+   riaprila.
+Atteso: le presentazioni non tornano.
+Esito: OK / KO — note:
+
+AVVIO-02 · A · Senza account
+Prima: la schermata d'accesso.
+1. Tocca «Prova senza account».
+Atteso:
+- Oggi senza viaggi: il cielo dice
+  «Si parte?»;
+- sotto, «Aggiungi viaggio»,
+  «Ho un codice», «Importa da Excel o CSV»
+  e «Crea un fotolibro dalle tue foto»;
+- nessuna domanda sulla posizione.
+Esito: OK / KO — note:
+
+AVVIO-03 · A · Il primo viaggio a mano
+Prima: AVVIO-02.
+1. Tocca «Aggiungi viaggio».
+2. In «Il tuo nome» scrivi "Prova".
+3. In «Nome del viaggio» scrivi
+   "Weekend a Roma".
+4. In «Destinazione» scrivi "Roma".
+5. «Inizio»: oggi. «Fine»: fra due giorni.
+6. Tocca «Crea viaggio».
+Atteso:
+- Oggi col cielo e il nome "Roma", e la
+  riga «GIORNO 1 DI 3»;
+- la mappa della giornata;
+- poco dopo, il foglio
+  «I tuoi viaggi sono solo su questo telefono»
+  con «Crea un account» e «Più tardi».
+7. Tocca «Più tardi».
+Atteso: il foglio si chiude; non torna
+prima di una settimana.
+Esito: OK / KO — note:
+
+AVVIO-04 · B · La posizione solo quando serve
+Prima: posizione mai data a GeppGo.
+1. Apri l'app.
+Atteso: nessuna domanda sulla posizione.
+2. In Oggi tocca
+   «Cosa cerchi qui intorno?».
+Atteso: prima il foglio «La tua posizione»,
+che dice a cosa serve, con «Continua» e
+«Non ora».
+3. Tocca «Non ora».
+Atteso: nessuna domanda del telefono;
+l'app resta usabile.
+4. Ripeti e tocca «Continua».
+Atteso: solo ora il telefono chiede il
+permesso.
+Esito: OK / KO — note:
+
+AVVIO-05 · B · Aperta da Safari
+Prima: l'app aperta in Safari, non dalla
+Home, senza viaggi.
+1. Crea un viaggio (come AVVIO-03).
+Atteso: compare
+«Aggiungi GeppGo alla schermata Home»,
+che spiega come aggiungerla e perché
+(in Safari, dopo 7 giorni senza visite, i
+dati possono sparire).
+Esito: OK / KO — note:
+
+
+============================================
+2. ACC · ACCOUNT E RECUPERO PASSWORD
+============================================
+
+ACC-01 · A · Creare l'account
+Prima: un indirizzo del team del
+progetto Supabase.
+1. Nella schermata d'accesso tocca
+   «Crea un account».
+2. Scrivi l'email, la password (almeno
+   6 caratteri) e la stessa in
+   «Conferma password».
+3. Tocca «Crea account».
+Atteso: «Ti abbiamo mandato un'email: apri il
+link per confermare, poi torna qui».
+4. Apri la mail sul telefono e tocca il
+   link.
+Atteso: l'app si apre già dentro, con
+«Account confermato».
+Esito: OK / KO — note:
+
+ACC-02 · A · Accedere e uscire
+Prima: un account; nessuna modifica in
+sospeso.
+1. Nella schermata d'accesso tocca
+   «Accedi», scrivi email e password,
+   tocca «Accedi».
+Atteso: «Accesso effettuato»; in Profilo,
+sotto l'email, «Tutto salvato nel cloud».
+2. In Profilo tocca «Esci».
+Atteso: si esce subito, senza domande.
+Esito: OK / KO — note:
+
+ACC-03 · A · Restare dentro senza rete
+Prima: dentro con l'account.
+1. Senza rete, chiudi l'app dal
+   multitasking e riaprila.
+Atteso:
+- si resta dentro, coi viaggi;
+- mai la schermata d'accesso;
+- in Profilo:
+  «Il cloud aspetta la rete: intanto tutto
+  resta su questo telefono.»
+2. Riaccendi la rete e aspetta un minuto.
+Atteso: in Profilo torna
+«Tutto salvato nel cloud».
+Esito: OK / KO — note:
+
+ACC-04 · A · Password dimenticata
+Prima: un account con un indirizzo del
+team; l'app aperta in Safari.
+1. Schermata d'accesso, «Accedi»,
+   «Password dimenticata?».
+2. Scrivi l'email e manda.
+Atteso: l'app dice che la mail è partita.
+3. Apri la mail e tocca il link.
+Atteso: l'app si apre dentro, col foglio
+«Scegli la nuova password», che copre
+tutto e non si chiude.
+4. Chiudi l'app dal multitasking e
+   riaprila.
+Atteso: il foglio torna.
+5. Scrivi la «Nuova password» e tocca
+   «Salva nuova password».
+Atteso: il foglio si chiude, si resta
+dentro.
+Esito: OK / KO — note:
+
+ACC-05 · B · Il recupero dall'app sulla Home
+Prima: come ACC-04, ma con GeppGo dalla
+Home.
+1. Chiedi la mail di recupero.
+2. Nella mail tieni premuto il link e
+   copialo, senza aprirlo.
+3. Schermata d'accesso,
+   «Ho un codice o un link di recupero»:
+   incolla il link (o scrivi le 6 cifre
+   della mail).
+Atteso: il foglio
+«Scegli la nuova password», come ACC-04.
+Esito: OK / KO — note:
+
+ACC-06 · B · Il link già usato
+Prima: ACC-04 fatta.
+1. Tocca di nuovo lo stesso link.
+Atteso: l'app dice che il link non vale
+più, con «Chiedi un link nuovo».
+Esito: OK / KO — note:
+
+ACC-07 · B · Entrare con un link
+Prima: un account con un indirizzo del
+team.
+1. Schermata d'accesso, «Accedi»,
+   «Entra con un link via email (senza
+   password)».
+2. Scrivi l'email, manda, apri la mail e
+   tocca il link.
+Atteso: si entra senza password.
+Esito: OK / KO — note:
+
+ACC-08 · B · Uscire con modifiche in attesa
+Prima: dentro con l'account.
+1. Senza rete, cambia l'ora di una tappa.
+2. In Profilo tocca «Esci».
+Atteso: «Prima di uscire», con quante
+modifiche aspettano,
+«Aspetta e sincronizza» ed
+«Esci lo stesso».
+3. Riaccendi la rete e tocca
+   «Aspetta e sincronizza».
+Atteso: manda la modifica, poi esce.
+Esito: OK / KO — note:
+
+ACC-09 · C · La sessione che non vale più
+Prima: lo stesso account su due telefoni.
+1. Sul telefono 2 cambia la password
+   (ACC-04).
+2. Sul telefono 1, con la rete, apri
+   l'app (anche dopo un po': può volerci
+   fino a un'ora).
+Atteso: la schermata d'accesso con
+«La sessione non vale più: accedi di nuovo. I
+viaggi su questo telefono restano.»
+e l'email già scritta; i viaggi restano.
+Esito: OK / KO — note:
+
+ACC-10 · B · Eliminare l'account
+Prima: un account fatto apposta.
+1. Profilo, in fondo alla scheda
+   dell'account: «Elimina il mio account».
+Atteso: «Eliminare il tuo account?», che
+dice cosa succede a ogni viaggio.
+2. Scrivi "ELIMINA" e conferma.
+Atteso: si esce; la schermata d'accesso;
+i viaggi sul telefono restano.
+Esito: OK / KO — note:
+
+
+============================================
+3. VIAG · VIAGGI E MENU DEI VIAGGI
+============================================
+
+VIAG-01 · A · Il menu dei viaggi
+Prima: il viaggio di prova e un altro
+viaggio; i compagni (punto a).
+1. Tocca le tre righine in alto a sinistra.
+Atteso, dall'alto:
+- i viaggi in corso;
+- col nome del viaggio aperto:
+  «A raccolta», «Bagagli», «Compagni»,
+  «Condividi», «Viaggio», «Fotolibro»;
+- «Aggiungi viaggio», «Importa da Excel»,
+  «Ho un codice»;
+- in fondo, il Profilo.
+2. Tocca l'altro viaggio.
+Atteso: si va lì e il menu si chiude.
+3. Riapri il menu, tocca fuori.
+Atteso: si chiude.
+Esito: OK / KO — note:
+
+VIAG-02 · A · Rinominare
+Prima: il viaggio di prova aperto.
+1. Tre righine, «Viaggio».
+Atteso: la scheda del viaggio.
+2. Tocca «Rinomina», scrivi
+   "Lisbona prova 2", conferma.
+Atteso: «Nome aggiornato»; il nome nuovo
+in alto e nel menu.
+3. Rimetti "Lisbona di prova".
+Esito: OK / KO — note:
+
+VIAG-03 · B · Cambiare i giorni
+Prima: il viaggio di prova aperto.
+1. Tre righine, «Viaggio», «Giorni».
+Atteso: «Durata del viaggio», con
+«Inizio» e «Fine».
+2. Sposta «Fine» un giorno più avanti e
+   tocca «Aggiorna i giorni».
+Atteso: c'è un giorno 6, vuoto; i giorni
+di prima sono intatti.
+Il giorno 6 serve a OGGI-09, PROG-11 e
+AI-07; lo toglie PROG-18.
+Esito: OK / KO — note:
+
+VIAG-04 · A · Concludere e riaprire
+Prima: il viaggio di prova in corso.
+1. Tre righine, «Viaggio»,
+   «Concludi viaggio».
+Atteso:
+- si apre da solo
+  «Il ricordo del viaggio», coi numeri;
+- in Oggi il biglietto dice
+  «Viaggio concluso», e sotto c'è il
+  foglietto «Fotolibro».
+2. Vai in «Spese» e tocca «Riapri».
+Atteso: il viaggio torna in corso.
+Esito: OK / KO — note:
+
+VIAG-05 · B · Il limite del piano gratuito
+Prima: piano Gratis, 2 viaggi tuoi in
+corso.
+1. Tre righine, «Aggiungi viaggio».
+Atteso: «Hai raggiunto 2 viaggi tuoi attivi»,
+con la strada per il Premium.
+2. Entra in un viaggio di un altro con un
+   invito (COND-02).
+Atteso: si entra: gli inviti non contano.
+Esito: OK / KO — note:
+
+VIAG-06 · B · Eliminare un viaggio
+Prima: un viaggio fatto apposta.
+1. Tre righine, «Viaggio».
+2. In fondo, in rosso, «Elimina viaggio».
+3. Conferma.
+Atteso: il viaggio sparisce; gli altri
+restano.
+Esito: OK / KO — note:
+
+VIAG-07 · C · I punti di ripristino
+Prima: il viaggio di prova aperto.
+1. Elimina una tappa del viaggio di prova.
+2. Tre righine, «Viaggio»,
+   «Punti di ripristino».
+3. Scegli il punto di prima e ripristina.
+Atteso: la tappa torna.
+Esito: OK / KO — note:
+
+
+============================================
+4. OGGI
+============================================
+
+OGGI-01 · A · La testata e la mappa
+Prima: il viaggio di prova, giorno 1.
+1. Apri «Oggi».
+Atteso:
+- in cima il cielo del tempo che fa a
+  Lisbona, con «GIORNO 1 DI 5», "Lisbona"
+  grande, la frase del tempo in corsivo;
+- a destra la temperatura col «Meteo»;
+- la riga con l'alba e «1 in viaggio» (o
+  quanti siete) coi tondi delle persone;
+- sotto, la mappa della giornata: le
+  tappe come tondi col numero (o la foto),
+  la prossima più grande e d'oro, l'hotel
+  di stanotte col letto, il percorso
+  tratteggiato d'oro.
+Esito: OK / KO — note:
+
+OGGI-02 · A · Le schede-foto
+Prima: il viaggio di prova, giorno 1.
+1. Scorri col dito la fila delle schede
+   in fondo alla mappa.
+Atteso: le schede, un po' storte, con
+l'ora e il nome; quella più a sinistra
+accende il suo segnaposto.
+2. Tocca un segnaposto sulla mappa.
+Atteso: la fila va alla sua scheda.
+3. In fondo alla fila tocca
+   «STANOTTE».
+Atteso: si aprono gli alloggi.
+Esito: OK / KO — note:
+
+OGGI-03 · A · Il biglietto della tappa in mano
+Prima: il viaggio di prova, giorno 1.
+1. Guarda il biglietto sotto le schede.
+Atteso: dice se la tappa è in corso, fra
+poco, più tardi o passata; il nome; l'ora
+cerchiata d'oro e «la scheda ›».
+2. Tocca il biglietto.
+Atteso: si apre la scheda del posto.
+Esito: OK / KO — note:
+
+OGGI-04 · A · Aggiungere da Oggi
+Prima: il viaggio di prova, giorno 1.
+1. Accanto a «La giornata» tocca
+   «Aggiungi».
+Atteso: «Cosa aggiungi?», con
+«Nuova attività» e «Alloggio».
+2. Tocca «Nuova attività», scrivi
+   "Gelato", ora 18:30, salva.
+Atteso: la tappa nel giorno guardato,
+sulla mappa e nella fila.
+3. Di nuovo «Aggiungi», «Alloggio».
+Atteso: il foglio dell'alloggio, già
+sulla notte di quel giorno.
+Esito: OK / KO — note:
+
+OGGI-05 · B · Cambiare giorno
+Prima: il viaggio di prova, giorno 1.
+1. Nella fila dei giorni tocca il giorno 2.
+Atteso: Oggi mostra il giorno 2.
+2. Tocca ancora il giorno 2.
+Atteso: si apre il Programma sul giorno 2.
+Esito: OK / KO — note:
+
+OGGI-06 · B · Tutto il viaggio
+Prima: il viaggio di prova, giorno 1.
+1. Tocca «Tutto il viaggio».
+Atteso: la mappa si allarga a Lisbona e
+Sintra, unite in oro; quella di oggi
+evidenziata; il tasto diventa
+«Torna a oggi».
+2. Tocca «Torna a oggi».
+Atteso: torna la giornata.
+Esito: OK / KO — note:
+
+OGGI-07 · B · Cosa cerchi qui intorno
+Prima: posizione permessa (AVVIO-04).
+1. Tocca «Cosa cerchi qui intorno?».
+Atteso: l'elenco: stazione, metro, bus,
+bagno, fumatori, bancomat, supermarket,
+farmacia, ristorante, bar.
+2. Tocca «Farmacia».
+Atteso: le farmacie vicine, con la
+distanza; ogni riga porta lì.
+Esito: OK / KO — note:
+
+OGGI-08 · B · Il meteo
+Prima: il viaggio di prova; la rete.
+1. Tocca la temperatura in alto a destra.
+Atteso: scende il meteo: il giorno
+guardato ora per ora, poi gli altri
+giorni; le ore sono quelle di Lisbona.
+Esito: OK / KO — note:
+
+OGGI-09 · B · Una giornata vuota
+Prima: VIAG-03 fino al punto 2 (il
+giorno 6 vuoto).
+1. In Oggi tocca il giorno 6.
+Atteso: al posto delle schede
+«Questa giornata è ancora vuota · Aggiungi la
+prima tappa».
+2. Toccala.
+Atteso: si apre la nuova attività.
+Esito: OK / KO — note:
+
+OGGI-10 · B · Di notte, col tema scuro
+Prima: tema scuro (IMPO-01).
+1. Apri Oggi.
+Atteso: la testata sul blu notte; dopo il
+tramonto di Lisbona la mappa riempie lo
+schermo e schede e biglietto stanno sopra,
+di vetro blu; tutto si legge.
+Esito: OK / KO — note:
+
+
+============================================
+5. TAPPA · LA SCHEDA DELLA TAPPA
+============================================
+
+TAPPA-01 · A · Una scheda sola, da ovunque
+Prima: il viaggio di prova, giorno 1.
+1. In Oggi tocca la scheda-foto di
+   "Castelo de São Jorge".
+Atteso: in cima la foto grande col bordo
+strappato, il tipo e la zona, il nome
+enorme; sotto, il giorno, l'ora e la
+durata.
+2. In alto a sinistra tocca la freccia
+   con «Oggi».
+Atteso: si torna a Oggi.
+3. Apri la stessa tappa dal «Programma».
+Atteso: la stessa scheda; in alto a
+sinistra la freccia dice «Programma», e
+torna lì.
+Esito: OK / KO — note:
+
+TAPPA-02 · A · Naviga
+Prima: la scheda di "Castelo de São
+Jorge" aperta (TAPPA-01).
+1. Nella scheda tocca «Naviga».
+Atteso: si apre Apple Maps (o Google
+Maps, secondo il Profilo) col mezzo del
+tratto.
+Esito: OK / KO — note:
+
+TAPPA-03 · A · Le note sui foglietti
+Prima: la scheda di "Castelo de São
+Jorge" aperta (TAPPA-01).
+1. Tocca «Scrivi una nota».
+2. Scrivi "Ingresso dal lato nord",
+   salva.
+Atteso: la nota su un foglietto con lo
+scotch; toccandolo si cambia.
+Esito: OK / KO — note:
+
+TAPPA-04 · A · Modifica e Sposta
+Prima: la scheda di "Castelo de São
+Jorge" aperta (TAPPA-01).
+1. Tocca «Sposta», scegli il giorno 2 alle
+   18:00, conferma.
+Atteso: la tappa passa al giorno 2 alle
+18:00, con la stessa durata.
+2. Tocca «Modifica».
+Atteso: il foglio completo dell'attività.
+3. Rimetti giorno 1, 15:30.
+Esito: OK / KO — note:
+
+TAPPA-05 · B · Il biglietto della tappa
+Prima: il punto c del viaggio di prova.
+1. Apri "Castelo de São Jorge".
+Atteso: il biglietto ha la forma di un
+biglietto, col nome.
+2. Toccalo.
+Atteso: il biglietto grande, col codice
+"PROVA-LIS-0001".
+Esito: OK / KO — note:
+
+TAPPA-06 · B · Come ci arrivi
+Prima: la scheda di "Castelo de São
+Jorge" aperta (TAPPA-01); la rete.
+1. In fondo alla scheda guarda la
+   cartina.
+Atteso: il posto e da dove ci arrivi
+(la tappa prima o l'hotel), la distanza
+e i minuti.
+2. Tocca «Come ci arrivi», scegli
+   «in metro».
+Atteso: nel Programma, sopra la tappa,
+il mezzo dice «Metro».
+Esito: OK / KO — note:
+
+TAPPA-07 · B · Un posto senza foto
+Prima: il viaggio di prova.
+1. Programma, giorno 2, tocca
+   "Pranzo libero".
+Atteso: niente foto rotta: il colore e
+l'icona del tipo.
+Esito: OK / KO — note:
+
+TAPPA-08 · B · I crediti delle foto
+Prima: il viaggio di prova; la rete.
+1. Apri "Torre de Belém", scorri in fondo.
+Atteso: sotto le foto chi le ha fatte, la
+licenza, il collegamento e «modificata».
+2. In Oggi, in fondo:
+   «Crediti delle foto».
+Esito: OK / KO — note:
+
+TAPPA-09 · B · Eliminare la tappa
+Prima: la tappa "Gelato" di OGGI-04.
+1. Apri "Gelato" (OGGI-04).
+2. In fondo, in rosso,
+   «Elimina la tappa». Conferma.
+Atteso: sparisce da Oggi, dal Programma e
+dalla mappa.
+Esito: OK / KO — note:
+
+TAPPA-10 · C · Nel tema scuro
+Prima: tema scuro.
+1. Apri una scheda.
+Atteso: il blu notte, i foglietti e le
+scritte si leggono.
+Esito: OK / KO — note:
+
+
+============================================
+6. PROG · PROGRAMMA, ELENCO E GRIGLIA
+============================================
+
+PROG-01 · A · Si apre in cima
+Prima: il viaggio di prova; giorno 2 o
+qualsiasi giorno che non sia oggi.
+1. In Oggi scorri la pagina in fondo.
+2. Tocca «Programma» nella barra.
+3. Tocca il giorno 2.
+Atteso:
+- la pagina parte dalla cima, con la data
+  e i giorni a vista;
+- per almeno 3 secondi non si sposta da
+  sola, anche quando arrivano foto, mappa
+  e meteo.
+Esito: OK / KO — note:
+
+PROG-02 · A · Oggi, sulla tappa in corso
+Prima: il viaggio di prova in corso,
+giorno 1 oggi, a un'ora in cui c'è una
+tappa (o sta per cominciare).
+1. Apri «Programma».
+Atteso: la pagina si apre su quella
+tappa, appena sotto i giorni; resta
+ferma.
+2. Apri un viaggio concluso, o futuro, e
+   il suo Programma.
+Atteso: sempre in cima.
+Esito: OK / KO — note:
+
+PROG-03 · A · La testata
+Prima: il viaggio di prova.
+1. Apri «Programma», giorno 1.
+Atteso:
+- sul cielo:
+  «PROGRAMMA · GIORNO 1 DI 5», "Lisbona"
+  grande, la frase del tempo in corsivo
+  d'oro, a destra la temperatura e la
+  data;
+- i giorni, tondi, il giorno scelto d'oro;
+- la riga con «Elenco» | «Griglia» a
+  sinistra e «+ Aggiungi» a destra (l'unico
+  tasto d'oro);
+- i tasti beige «Ordina il giro»,
+  «Autopilota», «Mappa»;
+- il riepilogo, per esempio
+  «5 tappe · 1 h 20′ di spostamenti · 3 in
+  viaggio».
+Esito: OK / KO — note:
+
+PROG-04 · A · La linea del tempo
+Prima: il viaggio di prova; «Programma»,
+«Elenco».
+1. Guarda l'elenco del giorno 2.
+Atteso:
+- a sinistra le ore, allineate;
+- in mezzo la linea d'oro con un pallino
+  per tappa;
+- a destra le schede, col bordo sinistro
+  del colore del tipo (pasti terracotta,
+  monumenti oro, alloggi blu notte,
+  panorami verde salvia);
+- fra una scheda e l'altra, sulla linea
+  tratteggiata, il mezzo e il tempo
+  («A piedi · 8′»);
+- "Pranzo libero" senza posto, senza
+  tratto finto.
+2. Tocca il nome di una tappa.
+Atteso: si apre la sua scheda.
+Esito: OK / KO — note:
+
+PROG-05 · A · Le etichette sotto il nome
+Prima: il viaggio di prova col biglietto
+(punto c); la rete.
+1. Guarda le schede del giorno 1.
+Atteso:
+- dove c'è una metro entro 600 m, la «M»
+  bianca sul blu col nome della stazione;
+- «Mappa», col bordo d'oro: mostra la
+  tappa sulla mappa;
+- sul castello «1 biglietto» (punto c),
+  che apre il biglietto.
+2. Su una tappa: «Modifica», accendi
+   «Serve prenotare», salva.
+Atteso: l'etichetta terracotta
+«Da prenotare».
+Esito: OK / KO — note:
+
+PROG-06 · A · Spostare tenendo premuto
+Prima: il viaggio di prova; «Programma».
+1. Giorno 2, «Elenco». Tieni premuta la
+   scheda "Torre de Belém".
+Atteso: la scheda si solleva, un po'
+inclinata, con l'ombra.
+2. Senza staccare il dito, portala dopo
+   "LX Factory" e lascia.
+Atteso:
+- mentre la porti, al posto giusto il
+  segno tratteggiato con l'ora che avrà,
+  per esempio «Rilascia qui · 17:45»
+  (l'ora dipende dal tragitto);
+- lasciata, prende quell'ora;
+- in basso, per esempio,
+  «Torre de Belém spostata alle 17:45»
+  con «Annulla».
+3. Tocca «Annulla».
+Atteso: torna alle 12:15, dov'era.
+Esito: OK / KO — note:
+
+PROG-07 · A · «+ Aggiungi»
+Prima: il viaggio di prova; «Programma».
+1. Tocca «+ Aggiungi».
+Atteso: «Aggiungi al giorno», con sette
+voci, ognuna con l'icona e una riga:
+«Tappa o luogo», «Pasto», «Spostamento»,
+«Alloggio», «Rientro all'alloggio»,
+«Attività dentro una tappa», «Su misura»;
+sotto, in «Altro», «Da un luogo salvato»,
+«Foto», «Importa una lista».
+2. Tocca «Pasto», scegli la cena.
+Atteso: il pasto nasce con l'ora.
+Esito: OK / KO — note:
+
+PROG-08 · A · La griglia, con tutto
+Prima: il viaggio di prova; «Programma».
+1. Tocca «Griglia».
+Atteso: la giornata ora per ora coi
+riquadri.
+2. Trascina un riquadro un'ora più giù.
+Atteso: compare «Annulla»; toccandolo
+torna dov'era.
+3. Tira il bordo di sotto di un riquadro.
+Atteso: la tappa si allunga.
+4. Tocca «2» nel controllo «1 | 2 | 3».
+Atteso: due giorni affiancati.
+5. Chiudi l'app e riaprila sul Programma.
+Atteso: è ancora sulla griglia, con due
+giorni. Rimetti «Elenco» e «1».
+Esito: OK / KO — note:
+
+PROG-09 · B · Cambiare mezzo
+Prima: il viaggio di prova; «Programma»,
+«Elenco».
+1. Giorno 2, tocca il mezzo fra due tappe.
+Atteso: «Come ci vai», coi mezzi e
+«Non necessario».
+2. Scegli «in bus».
+Atteso: il tratto dice «Bus», col tempo
+stimato («≈»).
+3. Riapri e scegli «Non necessario».
+Atteso: il tratto sparisce; c'è
+«Mostra il tragitto», che lo rimette.
+Esito: OK / KO — note:
+
+PROG-10 · B · Gli alloggi nella linea
+Prima: il viaggio di prova; «Programma»,
+«Elenco».
+1. Guarda il giorno 2.
+Atteso: «Partenza dall'alloggio» al
+mattino, col letto.
+2. Guarda il giorno 3.
+Atteso: «Check-out» dell'hotel e
+«Check-in» della casa, col letto.
+Esito: OK / KO — note:
+
+PROG-11 · B · Rientro all'alloggio
+Prima: il viaggio di prova; il giorno 6
+vuoto (VIAG-03).
+1. Giorno 2, «+ Aggiungi»,
+   «Rientro all'alloggio».
+Atteso: in fondo alla giornata la tappa
+del rientro, legata all'hotel di quella
+notte.
+2. Fai lo stesso sul giorno 6 (VIAG-03),
+   che non ha alloggio.
+Atteso: propone di aggiungere l'alloggio.
+Esito: OK / KO — note:
+
+PROG-12 · B · Chi è altrove
+Prima: i compagni "Fra" e "Marti".
+1. Apri "Torre de Belém", «Modifica»,
+   lascia dentro solo te, salva.
+2. Aggiungi alla stessa ora un'altra tappa
+   solo per Fra e Marti.
+Atteso: nell'elenco l'etichetta
+terracotta «Fra e Marti altrove»; nella
+griglia le due tappe affiancate.
+Esito: OK / KO — note:
+
+PROG-13 · B · Cambiare giorno col dito
+Prima: primo Programma su questo telefono.
+1. Apri «Programma».
+Atteso: sotto i giorni
+«Scorri con un dito ← → per cambiare giorno».
+2. Scorri la giornata verso sinistra.
+Atteso: il giorno dopo; la riga non torna
+più.
+Esito: OK / KO — note:
+
+PROG-14 · B · Nel tema scuro
+Prima: tema scuro.
+1. Apri «Programma».
+Atteso: fondo blu notte, schede blu
+ardesia, linea e accenti d'oro chiaro;
+tutto si legge.
+Esito: OK / KO — note:
+
+PROG-15 · B · In francese
+Prima: Profilo, «Lingua», «Français».
+1. Apri il Programma.
+Atteso: la barra dice «Accueil»,
+«Agenda», «Découvrir», «Dépenses»,
+«Réservations»; tutto in francese; niente
+parole tagliate. Rimetti l'italiano.
+Esito: OK / KO — note:
+
+PROG-16 · B · La mappa della giornata
+Prima: il viaggio di prova; un telefono
+(sugli schermi larghi la mappa c'è
+sempre).
+1. Tocca «Mappa».
+Atteso: la mappa della giornata si apre.
+2. Esci e rientra nel Programma.
+Atteso: la scelta è ricordata.
+Esito: OK / KO — note:
+
+PROG-17 · C · Naviga la giornata
+Prima: il viaggio di prova; «Programma»,
+giorno 2.
+1. Tocca «Naviga la giornata».
+Atteso: il navigatore col giro del
+giorno, dalla prima tappa all'ultima.
+Esito: OK / KO — note:
+
+PROG-18 · C · Eliminare un giorno
+Prima: il giorno 6 vuoto (VIAG-03).
+1. In fondo, staccato,
+   «Elimina questo giorno». Conferma.
+Atteso: il giorno sparisce.
+Esito: OK / KO — note:
+
+
+============================================
+7. MAPPA · MAPPE
+============================================
+
+MAPPA-01 · A · Da lontano, i gruppi
+Prima: il viaggio di prova; la rete.
+1. Oggi, giorno 2. Con due dita allontana
+   la mappa fin quasi al globo.
+Atteso: le tappe vicine diventano un solo
+segno col numero (per esempio
+«5 tappe»), col letto se c'è dentro
+l'alloggio; niente si sovrappone.
+2. Tocca il gruppo.
+Atteso: la mappa si avvicina finché le
+tappe si separano.
+Esito: OK / KO — note:
+
+MAPPA-02 · A · Niente sotto i comandi
+Prima: il viaggio di prova; «Oggi»,
+giorno 2.
+1. Sposta la mappa così che le tappe
+   passino sotto la testata, il meteo,
+   «Tutto il viaggio» e il tasto della
+   posizione.
+Atteso: nessun segnaposto, tempo o letto
+sotto quelle cose: lì si nascondono.
+Esito: OK / KO — note:
+
+MAPPA-03 · A · Due dita
+Prima: il viaggio di prova; «Oggi».
+1. Sulla mappa di Oggi trascina con un
+   dito.
+Atteso: scorre la pagina, e la mappa dice
+«Usa due dita per spostare la mappa».
+2. Trascina con due dita.
+Atteso: la mappa si sposta.
+Esito: OK / KO — note:
+
+MAPPA-04 · B · I tempi di spostamento
+Prima: il viaggio di prova; «Oggi»,
+giorno 2.
+1. Avvicina e allontana la mappa di Oggi.
+Atteso: i cartellini dei minuti compaiono
+solo dove c'è posto, mai uno sopra
+l'altro o sopra i segnaposto.
+Esito: OK / KO — note:
+
+MAPPA-05 · B · La mappa di tutto il viaggio
+Prima: il viaggio di prova; la rete.
+1. Tre righine, «Viaggio»,
+   «Tutto il viaggio».
+Atteso: tutte le tappe, un colore per
+giorno, «Tutti i giorni» e «Giorno 1»,
+«Giorno 2»...; da lontano il globo.
+2. Tocca un numero.
+Atteso: nome, giorno e ora, e
+«Apri la tappa».
+3. Tocca «Elenco».
+Atteso: le stesse tappe in fila, anche
+quelle senza posizione.
+Esito: OK / KO — note:
+
+MAPPA-06 · B · La citazione e le fonti
+Prima: una mappa a schermo; la rete.
+1. Guarda l'angolo della mappa.
+Atteso:
+«Powered by Esri · © OpenStreetMap · Fonti»,
+in un angolo senza tasti.
+2. Tocca «Fonti».
+Atteso: chi ha fatto immagini e dati.
+Esito: OK / KO — note:
+
+MAPPA-07 · B · Dove sei
+Prima: posizione permessa.
+1. Tocca il tondo col mirino sulla mappa.
+Atteso: la mappa va dove sei, col punto
+blu.
+Esito: OK / KO — note:
+
+MAPPA-08 · B · Nello stesso posto
+Prima: il viaggio di prova; «Programma».
+1. Aggiungi due tappe nello stesso posto
+   (lo stesso museo, ore diverse).
+2. Allontana la mappa e tocca il gruppo.
+Atteso: si apre l'elenco delle tappe del
+gruppo; ogni riga apre la sua.
+Esito: OK / KO — note:
+
+
+============================================
+8. SCOP · SCOPRI E IDENTIFICA
+============================================
+
+SCOP-01 · A · Cercare e salvare
+Prima: il viaggio di prova; la rete.
+1. «Scopri», «Cerca»: scrivi
+   "Elevador de Santa Justa".
+Atteso: i risultati, con la mappina.
+2. Tocca il risultato.
+Atteso: la scheda del posto, con
+«+ Aggiungi al programma».
+3. Tocca «+ Aggiungi al programma».
+Atteso: va nel giorno guardato, al primo
+orario libero; il tasto dice dove, con
+«Cambia».
+Esito: OK / KO — note:
+
+SCOP-02 · B · Un link di Google Maps
+Prima: Google Maps sul telefono; la
+rete.
+1. In Google Maps condividi un posto e
+   copia il link (anche corto).
+2. Incollalo nella ricerca di «Cerca».
+Atteso: il posto del link.
+Esito: OK / KO — note:
+
+SCOP-03 · B · Identifica
+Prima: davanti a un monumento, o la sua
+foto.
+1. «Scopri», «Identifica».
+2. Fotografa il monumento.
+Atteso: cos'è, un po' di storia, se
+serve prenotare, e «Apri la scheda».
+3. Torna con «Scopri».
+Esito: OK / KO — note:
+
+SCOP-04 · B · Consigli nei dintorni
+Prima: il viaggio di prova; la rete.
+1. «Scopri», «Cerca»: accendi
+   «Consigli nei dintorni».
+Atteso: le proposte in linea con i posti
+salvati; lo stesso interruttore è
+«Consigli attivi» nella scheda del
+viaggio.
+Esito: OK / KO — note:
+
+SCOP-05 · C · Posti da un reel
+Prima: il testo di un reel di viaggio,
+copiato; la rete.
+1. «Scopri», «Importa»,
+   «Posti da un reel».
+2. Incolla il testo di un reel di viaggio.
+Atteso: i posti trovati, da salvare.
+Esito: OK / KO — note:
+
+
+============================================
+9. AI · ASSISTENTE
+============================================
+
+AI-01 · A · Una domanda
+Prima: il viaggio di prova; la rete.
+1. «Scopri», «Assistente».
+2. Scrivi "Cosa vedere a Belém in tre ore?".
+Atteso: la risposta in italiano; i nomi
+dei posti restano quelli veri.
+Esito: OK / KO — note:
+
+AI-02 · A · Nella lingua dell'app
+Prima: lingua English.
+1. Chiedi la stessa cosa in italiano.
+Atteso: risponde in inglese.
+Rimetti l'italiano.
+Esito: OK / KO — note:
+
+AI-03 · B · Senza rete
+Prima: l'assistente aperto (AI-01).
+1. Senza rete, fai una domanda.
+Atteso: lo dice subito, senza aspettare.
+Esito: OK / KO — note:
+
+AI-04 · B · Quando ci mette tanto
+Prima: l'assistente aperto (AI-01); la
+rete.
+1. Fai una domanda lunga.
+Atteso: il tasto resta spento mentre
+aspetta; dopo 10 secondi
+«Ci sta mettendo più del solito…» con
+«Annulla».
+Esito: OK / KO — note:
+
+AI-05 · B · Un PDF
+Prima: il PDF di un itinerario nel
+telefono; la rete.
+1. Nell'assistente tocca «PDF» e scegli il
+   PDF di un itinerario.
+Atteso: lo legge e propone le tappe.
+Esito: OK / KO — note:
+
+AI-06 · B · Ordina il giro
+Prima: il viaggio di prova; la rete.
+1. «Programma», giorno 4, «Ordina il giro».
+Atteso: propone un ordine migliore delle
+tappe; gli orari di apertura vengono da
+OpenStreetMap.
+Esito: OK / KO — note:
+
+AI-07 · B · Autopilota
+Prima: il viaggio di prova; il giorno 6
+vuoto (VIAG-03); la rete.
+1. «Programma», giorno 6 (vuoto),
+   «Autopilota».
+2. Incolla "Belém, Alfama, Chiado".
+Atteso: li mette in orario.
+Esito: OK / KO — note:
+
+AI-08 · C · Su misura
+Prima: il viaggio di prova; la rete.
+1. «Programma», «+ Aggiungi»,
+   «Su misura».
+Atteso: in Scopri, «Fammi l'itinerario».
+2. In «Cosa ti piace» scrivi
+   "azulejos e mercati", tocca
+   «Fammi l'itinerario».
+Atteso: la proposta giorno per giorno,
+coi posti veri e gli orari, con
+«Mettilo nel viaggio · 12 tappe» (o
+quante) e «Rifammelo diverso».
+3. Tocca «Rifammelo diverso».
+Atteso: un'altra proposta. Non metterla
+nel viaggio di prova.
+Esito: OK / KO — note:
+
+
+============================================
+10. SPESE · SPESE, BUDGET E SALDI
+============================================
+
+SPESE-01 · A · Una spesa divisa
+Prima: i compagni "Fra" e "Marti".
+1. «Spese», «Spesa».
+Atteso: «Nuova spesa».
+2. «Per cosa?»: "Taxi"; cifra "30";
+   «Pagato da»: tu; «Diviso tra»:
+   «Tutti».
+3. Tocca «Salva spesa».
+Atteso: nell'elenco, con
+«2 persone mancanti».
+4. Tocca «2 persone mancanti».
+Atteso: «Chi ha già dato»; tocca "Fra".
+Atteso: diventa «1 persona mancante».
+Esito: OK / KO — note:
+
+SPESE-02 · A · I saldi
+Prima: SPESE-01.
+1. «Spese», scheda «Saldi».
+Atteso: chi deve a chi, e come
+pareggiare.
+2. Su una riga tocca «Pagato».
+Atteso: il rimborso registrato; i saldi
+cambiano.
+Esito: OK / KO — note:
+
+SPESE-03 · A · Le spese del viaggio di prova
+Prima: il viaggio di prova; la rete.
+1. «Spese».
+Atteso: le spese previste
+dell'importazione, con «prevista»;
+Oceanário e tuk-tuk in dollari, con la
+cifra in euro accanto.
+2. Programma, giorno 1: apri "Volo per
+   Lisbona", «Modifica», spunta
+   «Spesa già pagata (togli la spunta se è una
+   previsione)»,
+   salva.
+Atteso: in Spese non è più prevista ed
+entra nei totali.
+Esito: OK / KO — note:
+
+SPESE-04 · A · Il budget
+Prima: il viaggio di prova; la rete.
+1. In cima, l'interruttore: «Budget».
+Atteso: il totale per categoria: «Voli»,
+«Alloggio», «Cibo», «Attrazioni»,
+«Trasporti», «Shopping».
+2. Nella tendina della valuta scegli USD.
+Atteso: tutti i numeri della pagina in
+dollari; le spese restano in euro.
+Esito: OK / KO — note:
+
+SPESE-05 · B · I tetti di spesa
+Prima: il viaggio di prova; i compagni
+(punto a).
+1. «Budget», «Tetti di spesa».
+2. Tetto del gruppo "500"; tetto "Cibo"
+   "100"; il tuo tetto "200".
+Atteso: per ognuno quanto è speso,
+quanto resta, la percentuale e quanto al
+giorno.
+3. Aggiungi spese fino a passare l'80%
+   del tetto "Cibo".
+Atteso: un avviso, una volta sola; in
+Oggi una riga che porta al Budget.
+Esito: OK / KO — note:
+
+SPESE-06 · B · Senza rete, in un'altra valuta
+Prima: l'app aperta con la rete almeno
+una volta col viaggio di prova.
+1. Senza rete, «Spesa» in sterline (GBP),
+   "20".
+Atteso: convertita col cambio che il
+telefono ha già, con la data, per
+esempio «≈ 23,40 € · cambio del 14 dic».
+Esito: OK / KO — note:
+
+SPESE-12 · C · Il cambio che non c'è
+Prima: GeppGo appena messa sulla Home e
+aperta una volta con la rete, senza
+viaggi; poi senza rete.
+1. Crea un viaggio in euro.
+2. «Spesa» in yen (JPY), "2000".
+Atteso: si salva lo stesso, nella sua
+valuta, con «cambio in attesa»; in cima
+«1 spesa non ancora inclusa (cambio in
+attesa)».
+3. Riaccendi la rete.
+Atteso: entra da sola nei totali.
+Esito: OK / KO — note:
+
+SPESE-07 · B · Il cambio a mano
+Prima: il viaggio di prova.
+1. Apri la spesa del tuk-tuk; in
+   «Cambio» scrivi "0,90". Salva.
+Atteso: usa quel cambio, e non lo
+cambia più da sola.
+Esito: OK / KO — note:
+
+SPESE-08 · B · Agganciata alle tappe
+Prima: il viaggio di prova.
+1. Nuova spesa "Biglietti tram",
+   «Agganciala alle tappe»: scegli due
+   tappe.
+Atteso: compare dentro le due tappe nel
+Programma, ma nei conti è una sola.
+Esito: OK / KO — note:
+
+SPESE-09 · B · Eliminare una spesa
+Prima: la spesa "Taxi" di SPESE-01.
+1. Apri "Taxi". In fondo, in rosso,
+   «Elimina spesa». Conferma.
+Atteso: sparisce; i saldi si rifanno.
+Esito: OK / KO — note:
+
+SPESE-10 · C · Le cifre in spagnolo
+Prima: lingua «Español».
+1. Apri «Spese».
+Atteso: "1234 €" senza punto, "12.345 €"
+col punto; la virgola per i decimali.
+Rimetti l'italiano.
+Esito: OK / KO — note:
+
+SPESE-11 · C · I tetti solo agli admin
+Prima: due telefoni; sul secondo "Fra",
+non admin.
+1. Sul secondo apri «Tetti di spesa».
+Atteso: li vede, ma non li può cambiare.
+Esito: OK / KO — note:
+
+
+============================================
+11. PREN · PRENOTAZIONI, BIGLIETTI E ALLOGGI
+============================================
+
+PREN-01 · A · Un biglietto a mano
+Prima: il viaggio di prova.
+1. «Prenotazioni», «Biglietti», «A mano».
+Atteso: «Aggiungi biglietto».
+2. «Nome»: "Museu do Azulejo";
+   «Codice / URL»: "PROVA-LIS-0002";
+   «Tipo»: «Attrazione»; «Giorno»: 4;
+   «Ora»: 15:00. Tocca «Aggiungi».
+Atteso: nell'elenco, sotto
+l'attrazione, col giorno e l'ora.
+3. Toccalo.
+Atteso: il biglietto grande col codice.
+Esito: OK / KO — note:
+
+PREN-02 · A · Scansiona
+Prima: il viaggio di prova; un biglietto
+con un QR.
+1. «Biglietti», «Scansiona», inquadra il
+   QR.
+Atteso: letto; il codice ridisegnato
+con la stessa forma.
+Esito: OK / KO — note:
+
+PREN-03 · B · Da un PDF
+Prima: il viaggio di prova; il PDF con
+due biglietti; la rete.
+1. «Biglietti», «Foto o PDF», scegli il
+   PDF con due biglietti.
+Atteso: due biglietti; se c'è il nome di
+un viaggiatore, va a lui.
+Esito: OK / KO — note:
+
+PREN-04 · A · Le notti
+Prima: il viaggio di prova.
+1. «Prenotazioni», «Alloggi».
+Atteso: in cima una casella per notte:
+le prime due col letto dell'hotel, le
+altre due con la casa; sotto, i due
+alloggi: "Hotel Lisboa Plaza" e
+"Casa · Rua da Rosa 57".
+2. Sull'hotel tocca «Modifica», spegni
+   la notte del giorno 2, salva.
+Atteso: quella casella vuota,
+tratteggiata; sotto una riga con
+«Aggiungine uno».
+3. Riaccendi la notte.
+Esito: OK / KO — note:
+
+PREN-05 · A · Un alloggio scelto sulla mappa
+Prima: il viaggio di prova; la rete.
+1. «Alloggi», «Aggiungi un alloggio».
+Atteso: «Di che tipo è?» con Hotel,
+Casa, B&B, Ostello, Campeggio, Amici,
+Altro.
+2. Scegli «Ostello»; in «Dove» tocca
+   «Scegli sulla mappa», porta il segno su
+   un palazzo e tocca «Usa questo punto».
+Atteso: «Cerco la via…», poi la via.
+3. Scegli una notte e tocca
+   «Salva alloggio».
+Atteso: nell'elenco col tipo e la via.
+Esito: OK / KO — note:
+
+PREN-06 · A · L'indirizzo a mano
+Prima: il viaggio di prova; la rete.
+1. Come PREN-05, ma scegli un punto in
+   aperta campagna, lontano dalle case.
+Atteso:
+«Qui non trovo la via: puoi scriverla qui
+sotto.»
+e il campo «Indirizzo a mano».
+2. Scrivi "Strada del faro, km 3".
+Atteso:
+«Scritto da te: la posizione resta il punto
+sulla mappa.»
+3. Salva.
+Atteso: l'alloggio si chiama col tipo e
+quello che hai scritto
+("Ostello · Strada del faro, km 3").
+Esito: OK / KO — note:
+
+PREN-07 · A · La mail di conferma
+Prima: il viaggio di prova; le mail di
+conferma (PREPARARE IL TELEFONO, punto
+6); la rete.
+1. «Alloggi»,
+   «Ho la mail di conferma: leggila tu».
+2. Incolla la mail dell'appartamento,
+   tocca «Leggi la prenotazione».
+Atteso: nome, indirizzo, date, orari e
+costo; il tipo è casa o appartamento,
+non Hotel.
+3. Ripeti con una mail di un B&B, di un
+   ostello, di un campeggio.
+Atteso: ogni volta il tipo giusto.
+Esito: OK / KO — note:
+
+PREN-08 · B · Una notte già presa
+Prima: il viaggio di prova.
+1. Aggiungi un alloggio sulla notte 1.
+Atteso: il foglio chiede «Sostituisci» o
+«Lascia».
+2. Tocca «Lascia».
+Atteso: il nuovo prende solo le notti
+libere.
+Esito: OK / KO — note:
+
+PREN-09 · B · Il link nel campo Dove
+Prima: il viaggio di prova; un link di
+Google Maps copiato; la rete.
+1. Nuovo alloggio; in «Dove» incolla un
+   link di Google Maps.
+Atteso: il posto del link.
+Esito: OK / KO — note:
+
+PREN-10 · B · Portami qui
+Prima: il viaggio di prova in corso.
+1. «Alloggi»: sull'alloggio di stanotte
+   «Portami qui, è stanotte».
+Atteso: il navigatore verso l'alloggio.
+Esito: OK / KO — note:
+
+PREN-11 · B · Prenotazione dalla mail
+Prima: il viaggio di prova; il testo
+della mail di un volo; la rete.
+1. «Biglietti», «Prenotazione dalla mail».
+2. Incolla la mail di un volo.
+Atteso: tipo, luoghi, date, orari,
+codice; gate e posto nelle note.
+Esito: OK / KO — note:
+
+PREN-12 · C · Eliminare un alloggio
+Prima: l'ostello di PREN-05.
+1. «Modifica» sull'ostello di PREN-05.
+2. In fondo, in rosso,
+   «Elimina alloggio».
+Atteso: sparisce, e con lui le sue
+tappe di check-in e check-out.
+Esito: OK / KO — note:
+
+
+============================================
+12. COMP · COMPAGNI, INVITI E RUOLI
+============================================
+
+COMP-01 · A · Aggiungere i compagni
+Prima: il viaggio di prova.
+1. Tre righine, «Compagni».
+Atteso: «Compagni di viaggio».
+2. In «Nome (anche occasionale)» scrivi
+   "Leo", tocca «Aggiungi».
+Atteso: "Leo" nell'elenco; c'è in
+«Diviso tra» delle spese.
+Esito: OK / KO — note:
+
+COMP-02 · A · L'invito accettato
+Prima: account; un secondo telefono.
+1. Manda il link (COND-01).
+2. Sul secondo telefono apri il link,
+   crea l'account, scegli "Fra".
+Atteso: il secondo telefono vede il
+viaggio; sul primo "Fra" risulta dentro.
+Esito: OK / KO — note:
+
+COMP-03 · A · I ruoli
+Prima: COMP-02.
+1. «Compagni»: accanto a "Fra"
+   «Rendi admin».
+Atteso: Fra è admin; il tasto diventa
+«Togli admin».
+2. Tocca «Togli admin».
+Esito: OK / KO — note:
+
+COMP-04 · B · Togliere un compagno
+Prima: il compagno "Leo" di COMP-01.
+1. «Compagni»: accanto a "Leo", in rosso,
+   «Togli».
+Atteso: Leo sparisce (se non ha spese).
+2. Prova a togliere un admin.
+Atteso: non si può: prima si toglie il
+ruolo.
+Esito: OK / KO — note:
+
+COMP-05 · B · A raccolta
+Prima: COMP-02; tu admin; posizione
+permessa.
+1. Tre righine, «A raccolta».
+2. Scrivi "Si parte", tocca
+   «Chiama tutti qui».
+Atteso: sul secondo telefono, con l'app
+aperta, l'avviso col punto e
+«Portami lì».
+Esito: OK / KO — note:
+
+COMP-06 · C · Un invito finto
+Prima: un link d'invito di GeppGo in cui
+hai cambiato l'indirizzo del server (si
+fa più facilmente con le prove
+automatiche).
+1. Apri un link d'invito che porta a un
+   server diverso.
+Atteso: «Questo invito non è valido».
+Esito: OK / KO — note:
+
+
+============================================
+13. COND · CONDIVISIONE
+============================================
+
+COND-01 · A · Il link e il QR
+Prima: dentro con l'account.
+1. Tre righine, «Condividi».
+Atteso: «Condividi viaggio», col link e
+il QR.
+2. Tocca «Copia il link».
+Atteso: «Link copiato».
+3. Tocca «Invia il link».
+Atteso: il foglio Condividi del telefono.
+Esito: OK / KO — note:
+
+COND-02 · A · Il codice
+Prima: COND-01; un secondo telefono con
+GeppGo.
+1. «Condividi»: apri
+   «Se il link non funziona, c'è il codice»
+   e tocca «Copia il codice».
+2. Sul secondo telefono: tre righine,
+   «Ho un codice», incolla il codice.
+Atteso: si entra nel viaggio.
+Esito: OK / KO — note:
+
+COND-03 · A · Due telefoni, nessuna perdita
+Prima: COMP-02.
+1. Metti tutti e due senza rete.
+2. Telefono 1: rinomina una tappa.
+3. Telefono 2: cambia l'ora di un'altra
+   tappa, e aggiungi una spesa.
+4. Riaccendi la rete su tutti e due;
+   aspetta un minuto e riapri il viaggio.
+Atteso: su tutti e due ci sono tutte le
+modifiche: nessuna persa.
+Esito: OK / KO — note:
+
+COND-04 · A · Le foto solo nel viaggio
+Prima: COMP-02.
+1. Telefono 1: aggiungi una foto al
+   giorno 1.
+Atteso: dopo poco il secondo telefono la
+vede nella striscia del giorno; fuori dal
+viaggio non c'è da nessuna parte.
+Esito: OK / KO — note:
+
+COND-05 · B · Lo stato del cloud
+Prima: dentro con l'account; il viaggio
+di prova nel cloud.
+1. Senza rete, cambia due cose.
+Atteso: in Profilo «2 modifiche in attesa».
+2. Riaccendi la rete.
+Atteso: «Tutto salvato nel cloud».
+Esito: OK / KO — note:
+
+COND-06 · B · Segnalare una foto
+Prima: la foto di COND-04.
+1. Tocca una foto del diario.
+Atteso: chi l'ha messa e quando, e
+«Segnala questa foto».
+2. Toccalo, scegli un motivo, manda.
+Esito: OK / KO — note:
+
+
+============================================
+14. VAL · VALIGIA
+============================================
+
+VAL-01 · A · La lista bagagli
+Prima: il viaggio di prova.
+1. Tre righine, «Bagagli».
+Atteso: «Lista bagagli», per categoria.
+2. Aggiungi "Adattatore", spunta due voci.
+Atteso: le spunte restano anche
+riaprendo l'app.
+Esito: OK / KO — note:
+
+VAL-02 · B · Importare una lista
+Prima: VAL-01.
+1. In cima alla lista, «Importa una lista».
+2. Incolla "costume, crema solare,
+   caricabatterie, passaporto".
+Atteso: le voci divise per categoria.
+Esito: OK / KO — note:
+
+VAL-03 · B · Prepara la valigia
+Prima: un viaggio che parte fra 3 giorni.
+1. Apri Oggi.
+Atteso: la scheda «Prepara la valigia»,
+per esempio «12 su 30 pronte», con
+«Apri la lista».
+2. Chiudila con la X.
+Atteso: torna il giorno dopo.
+Esito: OK / KO — note:
+
+VAL-04 · B · Privata, su due telefoni
+Prima: lo stesso account su due telefoni.
+1. Spunta una voce sul telefono 1.
+Atteso: dopo poco è spuntata anche sul
+2; i compagni non vedono la tua lista.
+Esito: OK / KO — note:
+
+
+============================================
+15. IMP · IMPORTAZIONE DA EXCEL
+============================================
+
+IMP-01 · A · Il viaggio di prova
+Prima: il file viaggio-di-prova.xlsx in
+File; la rete.
+1. Tre righine, «Importa da Excel».
+Atteso: «Importa viaggio».
+2. Tocca «Scegli un file», scegli il file.
+Atteso: «Righe lette: 25»; per ogni
+colonna il suo menu (Data o giorno, Ora
+di inizio, Ora di fine, Luogo o tappa...);
+il campo «Data del primo giorno».
+3. Scegli la data di oggi.
+Atteso: «Come diventerà il viaggio» coi
+primi giorni; nessuna riga da sistemare.
+4. «Un viaggio nuovo»; in
+   «Nome del viaggio» "Lisbona di prova".
+5. Tocca «Importa 25 righe».
+Atteso:
+- «Viaggio «Lisbona di prova» creato»;
+- «Giorni» 5, «Attività» 21, «Alloggi» 2,
+  «Spese previste» 19, «Righe saltate» 0;
+- la barra «Cerco i luoghi sulla mappa: 3 di
+  22»
+  che avanza, una al secondo.
+6. Alla fine tocca «Apri il viaggio».
+Esito: OK / KO — note:
+
+IMP-02 · A · Com'è venuto
+Prima: IMP-01.
+1. Guarda Oggi, il Programma, Spese e
+   Alloggi.
+Atteso:
+- 5 giorni; il giorno 3 ha le tappe di
+  Sintra;
+- "Hotel Lisboa Plaza" (Hotel) con
+  check-in il giorno 1 alle 14:00 e
+  check-out il giorno 3 alle 09:00;
+- "Casa · Rua da Rosa 57" (Casa) con
+  check-in il giorno 3 alle 18:00 e
+  check-out il giorno 5 alle 10:00;
+- il link del castello e le note dentro
+  le attività;
+- la valuta del viaggio è l'euro.
+Esito: OK / KO — note:
+
+IMP-03 · B · I luoghi non trovati
+Prima: IMP-01, finita la ricerca dei
+luoghi.
+1. Alla fine della ricerca leggi
+   «Luoghi trovati: 21 di 22» (o quanti).
+Atteso: quelli non trovati hanno
+«senza posizione» nel Programma;
+aprendoli si sceglie il posto.
+Esito: OK / KO — note:
+
+IMP-04 · B · Incollare le celle
+Prima: un foglio di calcolo sul telefono
+(Numbers o Excel).
+1. Copia da un foglio di calcolo tre
+   righe con data, ora e attività.
+2. «Importa viaggio», «Incolla le celle»,
+   incolla, «Leggi le celle».
+Atteso: lo stesso controllo delle
+colonne del file.
+Esito: OK / KO — note:
+
+IMP-05 · B · Una riga da sistemare
+Prima: «Importa viaggio», «Incolla le
+celle».
+1. Incolla una riga con la data "32/13".
+Atteso: «Righe da sistemare: 1», con
+«data non riconosciuta: «32/13»», il
+campo per correggerla e «Salta».
+Esito: OK / KO — note:
+
+IMP-06 · B · Nel viaggio aperto
+Prima: il viaggio di prova aperto; tre
+righe da incollare (IMP-04).
+1. Importa tre righe, scegli
+   «Aggiungi a «Lisbona di prova»».
+Atteso: sotto,
+«Prima salvo un punto di ripristino»;
+le righe nei giorni giusti.
+Esito: OK / KO — note:
+
+IMP-07 · B · Il modello
+Prima: «Importa viaggio» aperto; la
+rete.
+1. «Scarica un modello da compilare».
+Atteso: un file Excel con le colonne e
+due righe d'esempio, in italiano.
+Esito: OK / KO — note:
+
+IMP-08 · C · La prima volta senza rete
+Prima: mai importato un Excel su questo
+telefono; senza rete.
+1. Scegli un file .xlsx.
+Atteso:
+«Per aprire i file Excel la prima volta serve
+la rete: controlla la connessione e riprova,
+oppure salva il foglio come CSV.»
+Esito: OK / KO — note:
+
+IMP-09 · C · Un itinerario scritto
+Prima: «Importa viaggio», «Incolla le
+celle».
+1. Incolla un testo scritto, non una
+   tabella.
+Atteso:
+«Qui non vedo colonne: sembra un itinerario
+scritto, non una tabella.»
+con «Fallo leggere all'assistente».
+Esito: OK / KO — note:
+
+
+============================================
+16. LIBRO · FOTOLIBRO
+============================================
+
+LIBRO-01 · A · Il libro fatto da solo
+Prima: il viaggio di prova con le foto
+(punto b).
+1. Tre righine, «Fotolibro».
+Atteso: il libro già impaginato: la
+copertina («Mappa d'oro»), «Il percorso»,
+per ogni giorno due pagine (l'apertura e
+le foto), «Il viaggio in numeri».
+2. Tocca «Sfoglia il libro».
+Atteso: le pagine girano col dito e con
+«Pagina prima» e «Pagina dopo».
+Esito: OK / KO — note:
+
+LIBRO-02 · A · Cambiare una pagina
+Prima: LIBRO-01.
+1. Tocca la pagina del giorno 1.
+2. Cambia il modello in «Due foto».
+3. Apri «Le scritte», cambia il titolo in
+   "Arrivo".
+Atteso: la pagina cambia subito; il
+viaggio no.
+4. Tocca «Ripristina».
+Atteso: torna il titolo dell'app.
+Esito: OK / KO — note:
+
+LIBRO-03 · A · La tua foto, e i suoi colori
+Prima: LIBRO-01; nel rullino una foto
+col colore forte e una di altri colori.
+1. Copertina: scegli «La tua foto», poi
+   «Dal rullino» e la foto col colore
+   forte (il mare).
+Atteso: la foto a tutta pagina, da
+inquadrare col dito o con
+«Ingrandisci» e «Centra la foto».
+2. Sfoglia le pagine dentro.
+Atteso: il cielo dei giorni senza meteo,
+la striscia sopra le pagine di foto, lo
+scotch dei foglietti e gli adesivi
+prendono i colori della foto: la tinta
+fredda che c'è di più (il mare) e la
+calda più viva (una barca rossa);
+chiari quanto basta perché le scritte
+si leggano.
+3. Cambia la foto con una di altri
+   colori.
+Atteso: i colori dentro cambiano.
+Esito: OK / KO — note:
+
+LIBRO-04 · A · Stampare il PDF
+Prima: LIBRO-01; la rete.
+1. «Stampa»: formato quadrato 20 × 20.
+2. Tocca «Crea il PDF».
+Atteso: la barra, una pagina per volta.
+3. Tocca «Condividi o salva», salva in
+   File e apri il PDF.
+Atteso: le pagine come a schermo, le foto
+nitide; l'avviso se una foto viene sotto
+i 300 punti per pollice.
+Esito: OK / KO — note:
+
+LIBRO-05 · A · Mai perso niente
+Prima: LIBRO-01.
+1. Apri una pagina, scrivi una didascalia.
+2. Subito chiudi l'app dal multitasking.
+3. Riaprila.
+Atteso: torna al libro, su quella pagina,
+con la didascalia scritta.
+Esito: OK / KO — note:
+
+LIBRO-06 · B · Foto direttamente nella pagina
+Prima: LIBRO-01.
+1. In una pagina tocca «Dal rullino» e
+   scegli due foto.
+Atteso: vanno nei posti liberi; se non
+ce ne sono la pagina passa a un modello
+con più foto.
+2. «Scatta una foto».
+Atteso: la fotocamera; la foto va nella
+pagina.
+Esito: OK / KO — note:
+
+LIBRO-07 · B · Le copertine del Premium
+Prima: piano Gratis.
+1. Scegli «Passaporto».
+Atteso: il foglio dice che col piano
+gratuito si stampa come «Mappa d'oro»;
+le pagine dentro anche.
+Esito: OK / KO — note:
+
+LIBRO-08 · B · Il limite delle 20 pagine
+Prima: piano Gratis.
+1. «Aggiungi una pagina» finché si può.
+Atteso: al massimo 20 pagine (la
+copertina non conta); sull'ultima
+«Creato con GeppGo».
+Esito: OK / KO — note:
+
+LIBRO-09 · B · Condividerlo coi compagni
+Prima: COMP-02.
+1. «Condividi coi compagni».
+Atteso: sul secondo telefono, in fondo
+alla sezione, «I libri dei compagni».
+Esito: OK / KO — note:
+
+LIBRO-10 · B · Un libro dalle foto
+Prima: nel rullino le foto di un viaggio
+vero; la rete.
+1. Tre righine, «Aggiungi viaggio»; nel
+   foglio «Crea un fotolibro dalle tue foto».
+2. Scegli 20 foto di un viaggio vero.
+Atteso: i giorni dalle date, le tappe
+dove le foto lo dicono; il viaggio nasce
+concluso e non conta nel piano gratuito.
+Esito: OK / KO — note:
+
+LIBRO-11 · C · Rifare da capo
+Prima: LIBRO-02 (una pagina cambiata).
+1. In fondo, in rosso,
+   «Rifai il libro da capo».
+Atteso: il libro torna com'era
+all'inizio.
+Esito: OK / KO — note:
+
+LIBRO-12 · C · Nel tema scuro
+Prima: tema scuro; LIBRO-01.
+1. Tre righine, «Fotolibro».
+Atteso: le pagine restano di carta,
+chiare; intorno il tema scuro.
+Esito: OK / KO — note:
+
+
+============================================
+17. PDF · PDF DELL'ITINERARIO E CALENDARIO
+============================================
+
+PDF-01 · A · Il PDF dell'itinerario
+Prima: il viaggio di prova col biglietto
+(punto c); la rete.
+1. Tre righine, «Viaggio»,
+   «PDF dell'itinerario».
+Atteso: «Includi i costi» spento,
+«Includi le note»,
+«Includi l'elenco dei biglietti».
+2. Tocca «Crea il PDF», poi
+   «Condividi o salva».
+Atteso: il file
+"Itinerario - Lisbona di prova.pdf":
+copertina, giorni, tappe con ora e
+indirizzo, alloggi con il check-in;
+mai i codici dei biglietti.
+Esito: OK / KO — note:
+
+PDF-02 · B · Un altro alfabeto
+Prima: PDF-01.
+1. Aggiungi la tappa "東京タワー".
+2. Rifai il PDF.
+Atteso: il nome si legge.
+Esito: OK / KO — note:
+
+PDF-03 · A · Il calendario che si aggiorna
+Prima: account; il viaggio nel cloud.
+1. «Viaggio», «Calendario che si aggiorna»,
+   «Crea il link», «Aggiungi al calendario».
+Atteso: il calendario del telefono chiede
+di iscriversi; poi tappe e check-in nel
+calendario, all'ora giusta.
+2. Sposta una tappa.
+Atteso: col tempo si sposta anche nel
+calendario.
+Esito: OK / KO — note:
+
+PDF-04 · B · Spegnere il link
+Prima: PDF-03.
+1. «Disattiva il link».
+Atteso: il calendario non si aggiorna più.
+2. «Crea un link nuovo».
+Atteso: un link nuovo; quello vecchio non
+vale.
+Esito: OK / KO — note:
+
+PDF-05 · B · Senza account: il file .ics
+Prima: senza account.
+1. «Viaggio», «Esporta nel calendario».
+Atteso: il foglio Condividi col file;
+reimportato non raddoppia gli eventi.
+Esito: OK / KO — note:
+
+PDF-06 · C · Il diario
+Prima: il viaggio di prova con le foto
+(punto b).
+1. «Viaggio», «Diario PDF».
+Atteso: il racconto con le foto, verso
+la stampa del telefono.
+Esito: OK / KO — note:
+
+
+============================================
+18. BACK · BACKUP E RIPRISTINO
+============================================
+
+BACK-01 · A · Esportare
+Prima: il viaggio di prova con le foto
+(punto b).
+1. Profilo, «Backup», «Esporta dati».
+Atteso: la barra che avanza, poi
+«Condividi o salva».
+2. Salva in File.
+Atteso: un file .zip; nel Profilo la data
+dell'ultimo backup.
+Esito: OK / KO — note:
+
+BACK-02 · A · Ripristinare
+Prima: BACK-01.
+1. Elimina una tappa.
+2. «Backup», «Importa dati», scegli lo zip.
+Atteso: chiede conferma; i viaggi tornano
+come nel backup, foto comprese; una copia
+di prima nei punti di ripristino.
+Esito: OK / KO — note:
+
+BACK-03 · B · Un viaggio condiviso
+Prima: account; un viaggio condiviso.
+1. Ripristina un backup che lo contiene.
+Atteso: torna come copia privata, col nome
+«Lisbona di prova (copia dal backup)»;
+quello del gruppo resta com'è.
+Esito: OK / KO — note:
+
+BACK-04 · B · L'app sulla Home, vuota
+Prima: viaggi in Safari; GeppGo appena
+messa sulla Home.
+1. Aprila dalla Home.
+Atteso: «Avevi già dei viaggi in Safari?»
+con «Accedi» e «Ripristina da un backup».
+Esito: OK / KO — note:
+
+BACK-05 · C · Il vecchio file .json
+Prima: un backup .json di una versione
+di prima (se non ce l'hai, salta la
+prova).
+1. «Importa dati» con un backup .json di
+   prima.
+Atteso: i dati tornano.
+Esito: OK / KO — note:
+
+
+============================================
+19. IMPO · IMPOSTAZIONI, TEMA E LINGUE
+============================================
+
+IMPO-01 · A · Il tema
+Prima: tema chiaro.
+1. Tocca il tondo della luna in alto.
+Atteso: tema scuro; la barra del telefono
+dello stesso colore della testata.
+2. Tocca il sole.
+Atteso: torna il panna.
+3. Profilo, «Tema scuro».
+Atteso: lo stesso.
+Esito: OK / KO — note:
+
+IMPO-02 · A · La lingua
+Prima: il viaggio di prova.
+1. Profilo, «Lingua», «English».
+Atteso: tutta l'app in inglese, anche
+date e valute; la barra in basso tradotta.
+2. Prova «Español», «Français»,
+   «Português».
+Atteso: ogni volta tutto tradotto, niente
+italiano rimasto, niente tagliato. In
+portoghese quello del Portogallo.
+3. Rimetti «Italiano».
+Esito: OK / KO — note:
+
+IMPO-03 · B · Segue il telefono
+Prima: lingua mai scelta nell'app.
+1. Metti il telefono in spagnolo, riapri.
+Atteso: l'app in spagnolo.
+Esito: OK / KO — note:
+
+IMPO-04 · A · La versione
+Prima: la rete.
+1. Profilo, «Versione».
+Atteso: la versione di questo test book
+(in cima).
+2. Se è più vecchia, tocca
+   «Cerca la versione più recente».
+Atteso: l'app si riscarica; i viaggi
+restano.
+Esito: OK / KO — note:
+
+IMPO-05 · B · Le notifiche
+Prima: GeppGo dalla Home.
+1. Profilo, «Avvisi e notifiche»,
+   «Attiva le notifiche».
+Atteso: il telefono chiede il permesso.
+2. Apri una tappa che comincia fra poco e
+   chiedi il promemoria; metti l'app in
+   secondo piano.
+Atteso: la notifica; toccandola si apre
+la tappa.
+Esito: OK / KO — note:
+
+IMPO-06 · B · Il navigatore
+Prima: il viaggio di prova; Google Maps
+sul telefono.
+1. Profilo: scegli Google Maps come
+   navigatore.
+2. Da una tappa tocca «Naviga».
+Atteso: si apre Google Maps.
+Esito: OK / KO — note:
+
+IMPO-07 · C · La privacy
+Prima: la rete.
+1. Profilo, «Come tratto i tuoi dati».
+Atteso: la pagina nella lingua dell'app.
+Esito: OK / KO — note:
+
+
+============================================
+20. RETE · SENZA RETE
+============================================
+
+RETE-01 · A · Aprire senza rete
+Prima: l'app già aperta con la rete
+almeno una volta.
+1. Senza rete, chiudi e riapri l'app.
+Atteso: si apre; il viaggio c'è; Oggi,
+Programma, Spese, Prenotazioni e i
+biglietti funzionano.
+Esito: OK / KO — note:
+
+RETE-02 · A · La mappa senza rete
+Prima: il viaggio di prova; la rete per
+il punto 1.
+1. Con la rete guarda Lisbona sulla mappa.
+2. Senza rete, riapri la stessa zona.
+Atteso: la zona già vista c'è.
+3. Sposta la mappa su una zona mai vista.
+Atteso: lì niente foto dal satellite, con
+l'avviso e «Riprova»; segnaposto, percorso
+e schede restano.
+Esito: OK / KO — note:
+
+RETE-03 · B · Le modifiche aspettano
+Prima: dentro con l'account; per
+l'ultimo controllo, COMP-02.
+1. Senza rete aggiungi una tappa.
+2. Riaccendi la rete.
+Atteso: va nel cloud da sola; sull'altro
+telefono compare.
+Esito: OK / KO — note:
+
+RETE-04 · B · I pezzi già scaricati
+Prima: un PDF dell'itinerario già fatto
+una volta con la rete.
+1. Senza rete rifai il PDF.
+Atteso: si fa.
+Esito: OK / KO — note:
+
+RETE-05 · C · Lo spazio della mappa
+Prima: RETE-02 (qualche zona già vista).
+1. Profilo, «La mappa senza rete».
+Atteso: quanti pezzi, quanto pesano, per
+quanto restano.
+2. «Libera lo spazio della mappa».
+Atteso: lo spazio torna libero.
+Esito: OK / KO — note:
+
+
+============================================
+21. PREM · PREMIUM E PUBBLICITÀ
+============================================
+
+PREM-01 · A · Il piano gratuito
+Prima: piano Gratis; il viaggio di
+prova.
+1. Guarda «Programma», «Scopri», «Spese»
+   e «Prenotazioni».
+Atteso: «Spazio pubblicitario» con
+«Rimuovi con Premium»; in Profilo il
+piano «Gratis».
+Esito: OK / KO — note:
+
+PREM-02 · A · Passare al Premium
+Prima: piano Gratis.
+1. Tocca «Rimuovi con Premium».
+Atteso: «GeppGo Premium», coi vantaggi.
+2. Tocca «Attiva Premium (demo)».
+Atteso: la pubblicità sparisce; in
+Profilo «✨ Premium»; i viaggi senza
+limite.
+Esito: OK / KO — note:
+
+PREM-03 · B · Tornare al gratuito
+Prima: PREM-02 (il Premium acceso).
+1. Profilo, «Gestisci piano»,
+   «Torna al piano Gratis (demo)».
+Atteso: torna la pubblicità; il libro
+del Premium si stampa coi modelli di base.
+Esito: OK / KO — note:
+
+
+============================================
+22. LARGO · SCHERMI GRANDI
+============================================
+
+LARGO-01 · A · La barra di lato
+Prima: un iPad, o Safari su un computer
+con la finestra larga.
+1. Apri l'app.
+Atteso: le cinque voci stanno in piedi a
+sinistra, con l'icona e la parola; la
+scelta col tondo scuro.
+Esito: OK / KO — note:
+
+LARGO-02 · A · Il Programma su due colonne
+Prima: come LARGO-01; il viaggio di
+prova.
+1. Apri «Programma».
+Atteso: l'elenco a sinistra, la mappa
+grande a destra, ferma; i giorni sopra
+tutte e due.
+2. Tocca una tappa.
+Atteso: il suo segnaposto si accende.
+3. Tocca un segnaposto.
+Atteso: si accende la sua tappa e
+l'elenco ci arriva.
+Esito: OK / KO — note:
+
+LARGO-03 · B · Oggi su due colonne
+Prima: come LARGO-01; il viaggio di
+prova.
+1. Apri «Oggi».
+Atteso: a sinistra il cielo, le schede e
+il biglietto; a destra la mappa alta
+quanto lo schermo.
+Esito: OK / KO — note:
+
+LARGO-04 · B · I fogli al centro
+Prima: come LARGO-01; il viaggio di
+prova.
+1. Apri «Nuova spesa».
+Atteso: una scheda al centro, larga al
+massimo come un telefono grande, col
+tasto principale in fondo.
+Esito: OK / KO — note:
+
+LARGO-05 · B · Il libro a due pagine
+Prima: come LARGO-01; LIBRO-01.
+1. «Fotolibro», «Sfoglia il libro».
+Atteso: due pagine affiancate.
+Esito: OK / KO — note:
+
+LARGO-06 · C · iPhone in orizzontale
+Prima: un iPhone con l'isola o la tacca;
+il viaggio di prova.
+1. Gira l'iPhone.
+Atteso: niente sotto la fotocamera; gli
+sfondi arrivano al bordo.
+Esito: OK / KO — note:
+
+
+============================================
+23. ACCE · ACCESSIBILITÀ
+============================================
+
+ACCE-01 · A · VoiceOver
+Prima: VoiceOver acceso.
+1. Scorri la barra in basso.
+Atteso: ogni voce letta col suo nome.
+2. Apri un foglio, vai sulla crocetta.
+Atteso: legge «Chiudi».
+3. Chiudi il foglio.
+Atteso: il fuoco torna al tasto che
+l'aveva aperto.
+Esito: OK / KO — note:
+
+ACCE-02 · B · Riduci movimento
+Prima: Impostazioni › Accessibilità ›
+Movimento › Riduci movimento.
+1. Cambia pagina e apri un foglio.
+Atteso: niente scivola.
+Esito: OK / KO — note:
+
+ACCE-03 · B · Lo zoom
+Prima: il viaggio di prova.
+1. Allarga con due dita una pagina.
+Atteso: la pagina si ingrandisce.
+2. Tocca un campo da scrivere.
+Atteso: l'iPhone non ingrandisce da solo.
+Esito: OK / KO — note:
+
+ACCE-04 · B · I messaggi in basso
+Prima: il viaggio di prova; VoiceOver
+acceso per il punto 1.
+1. Salva una spesa.
+Atteso: il messaggio in basso; VoiceOver
+lo legge; un tocco lo chiude; non copre
+i tasti principali.
+Esito: OK / KO — note:
+
+ACCE-05 · C · Con la tastiera
+Prima: iPad con tastiera, o un computer.
+1. Tab fino a un tasto, Invio.
+Atteso: il tasto risponde.
+2. Apri un foglio, premi Esc.
+Atteso: si chiude.
+Esito: OK / KO — note:
+
+
+============================================
+IL GIRO RAPIDO
+============================================
+
+Dopo ogni aggiornamento, queste 15, in
+quest'ordine (con il viaggio di prova):
+ 1. IMPO-04  la versione nuova c'è
+ 2. ACC-03   dentro anche senza rete
+ 3. VIAG-01  il menu dei viaggi
+ 4. OGGI-01  testata e mappa
+ 5. OGGI-04  aggiungere da Oggi
+ 6. TAPPA-01 la scheda della tappa
+ 7. PROG-01  il Programma in cima
+ 8. PROG-02  oggi, sulla tappa in corso
+ 9. PROG-06  spostare tenendo premuto
+10. PROG-08  la griglia
+11. MAPPA-01 i gruppi da lontano
+12. SPESE-01 una spesa divisa
+13. PREN-01  un biglietto a mano
+14. RETE-01  aprire senza rete
+15. BACK-01  il backup
+
+
+============================================
+FUNZIONI SENZA PROVE AUTOMATICHE
+============================================
+
+Le prove automatiche (npm test) girano
+su un browser finto, con server finti.
+Queste cose solo un telefono vero le
+mostra, e qui sopra hanno la loro prova:
+- le email vere (recupero, link
+  d'accesso, conferma) e i loro link:
+  ACC-01, ACC-04, ACC-05, ACC-07;
+- le notifiche vere e i permessi di iOS:
+  IMPO-05, COMP-05;
+- la fotocamera vera: PREN-02, SCOP-03,
+  LIBRO-06;
+- il foglio Condividi di iPhone: BACK-01,
+  PDF-01, COND-01, LIBRO-04;
+- la Home di iPhone e la memoria separata
+  da Safari: AVVIO-05, BACK-04;
+- il GPS vero, camminando: OGGI-07,
+  MAPPA-07, COMP-05;
+- Apple Maps e Google Maps aperti da
+  «Naviga»: TAPPA-02, IMPO-06;
+- le mappe vere di Esri e la loro memoria
+  senza rete: RETE-02, RETE-05;
+- le risposte vere dell'assistente e la
+  ricerca sul web: AI-01 ... AI-08;
+- i cambi veri delle valute, le foto e i
+  testi di Wikimedia e Wikipedia, le
+  risposte vere di OpenStreetMap: SPESE-03,
+  TAPPA-08, OGGI-07, IMP-03;
+- il calendario del telefono iscritto al
+  link: PDF-03, PDF-04;
+- la stampa vera del fotolibro: LIBRO-04
+  (poi in tipografia);
+- due telefoni veri nello stesso momento:
+  COND-03, COND-04, VAL-04;
+- VoiceOver vero: ACCE-01;
+- la condivisione da Google Maps su
+  Android e il Comando di iPhone per le
+  mail: nessuna prova qui;
+- il pagamento del Premium: non c'è, è
+  una demo.

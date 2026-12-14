@@ -2454,3 +2454,37 @@ Sul codice di prima non parte: `#ttVistaElenco` non c'è. Le prove che
 guardano la griglia (undo, giornata, stile, carattere, schermi grandi e
 altre) adesso la scelgono (`ttVista:'griglia'`), perché il Programma si
 apre a elenco.
+
+## Il test book e il viaggio di prova (dicembre 2026)
+
+`docs/TEST-BOOK.txt` sono le prove da fare a mano, sul telefono (le regole
+in CLAUDE.md, «Il test book»), e `docs/viaggio-di-prova.xlsx` il viaggio che
+usano. Il file Excel lo scrive `test/fai-il-viaggio-di-prova.js`
+(`node test/fai-il-viaggio-di-prova.js`), mai a mano. I nomi si controllano
+anche da soli: `node test/nomi-test-book.js docs/TEST-BOOK.txt` dice riga per
+riga quelli che nell'app non ci sono.
+
+`test/prova-test-book.js`:
+1. com'è fatto il test book: la versione (e come la mostra il Profilo), non
+   più nuova di `VERSIONE_APP`; gli indirizzi diretti; i limiti noti; le 23
+   aree nell'ordine; ogni prova col codice, la priorità, «Prima:», i passi
+   numerati, «Atteso:» e l'esito; i numeri di ogni area senza buchi; le
+   righe da 46 caratteri al massimo; i codici citati che esistono; il giro
+   rapido (al massimo 15 prove, tutte A) e le funzioni senza prove
+   automatiche;
+2. ogni nome fra «» c'è nell'app, e ogni «» è chiusa;
+3. il file Excel è quello del generatore, byte per byte, e i numeri di
+   IMP-01 (righe, giorni, attività, alloggi, spese, luoghi) sono quelli
+   delle sue righe;
+4. il viaggio di prova si importa incollando le celle (come le copia Excel
+   in italiano): «Righe lette: 25», «Importa 25 righe», il riepilogo di
+   IMP-01, i 22 luoghi cercati uno alla volta (Nominatim finto), le ore
+   delle attività, gli alloggi di IMP-02 coi loro tipi, notti, ore e tappe,
+   le spese previste in euro e in dollari; poi il viaggio si apre;
+5. lo stesso dal file .xlsx, come lo sceglie chi prova. Serve SheetJS
+   (`npm install` lo prende da cdn.sheetjs.com): senza, qui si salta, e coi
+   server delle prove (`PROVE_TUTTE`) conta come fallita.
+
+Controprova: sul codice di prima del lavoro sugli alloggi la 4 fallisce
+(«Attività 23 invece di 21, Alloggi 1 invece di 2»: le righe della casa
+diventavano attività), e un nome cambiato nel test book fa fallire la 2.

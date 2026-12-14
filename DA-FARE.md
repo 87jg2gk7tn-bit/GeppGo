@@ -2418,6 +2418,56 @@ di 120. Con la prossima funzione grossa non ci sarebbe più stata.
     150 ms di ritardo su `libroContesto` la prova di prima fallisce 3 volte
     su 3, quella nuova passa 3 su 3.
 
+### Il test book e il viaggio di prova (14 dicembre 2026): fatto
+
+Le prove a mano, sul telefono, in un file solo:
+`docs/TEST-BOOK.txt` (dal telefono:
+https://raw.githubusercontent.com/87jg2gk7tn-bit/GeppGo/main/docs/TEST-BOOK.txt),
+e il viaggio che usano, `docs/viaggio-di-prova.xlsx` (cinque giorni a Lisbona,
+da caricare con «Importa da Excel»: è la prova IMP-01). Le regole stanno in
+CLAUDE.md, «Il test book». Le cose scoperte scrivendolo:
+
+- **Scritto dal codice, non dalla memoria, e lo si vede subito.** La prima
+  stesura aveva nomi che sembravano giusti e non c'erano: «Salva la
+  password» (è «Salva nuova password»), «Conferma la password» (è «Conferma
+  password»), «Leggi la mail», «Che posto è». E una prova sbagliata nel
+  merito: «Su misura» in un viaggio senza giorni risponde «Il viaggio non ha
+  giorni». Per questo `test/nomi-test-book.js` controlla ogni nome fra «»
+  sulle scritte vere dell'app (le stringhe del JavaScript lette con acorn,
+  i pezzi fissi dei modelli `…${x}…`, il testo dell'HTML anche dentro le
+  stringhe, gli attributi che si leggono).
+- **Il controllo dei nomi non deve essere di manica larga.** Con i modelli
+  («{1} tappa», «Aggiungi {1}») qualunque frase che finiva con «tappa»
+  passava. Un buco si riempie solo con un dato (numeri, ore, durate,
+  cifre), con quello che nel modello sta fra «», o con un nome proprio
+  (la maiuscola), e un nome proprio di una parola sola solo se la parte
+  fissa ne ha almeno due. Provato con 15 nomi inventati: ne passa uno solo,
+  «Treno · 40 minuti», perché è fatto di due pezzi che ci sono.
+- **Il file Excel senza SheetJS.** Il generatore scrive l'.xlsx a mano (un
+  pacchetto zip di cinque file XML, con fflate e la data fissa), così il
+  file è uguale byte per byte a ogni giro e la prova lo confronta; le ore
+  sono testo («09:30»), perché Excel non le faccia diventare numeri.
+- **La casa con la sola via** («Casa · Rua da Rosa 57») ha chiesto il
+  lavoro sugli alloggi: prima una riga «Check-in» senza nome diventava un
+  Hotel chiamato «Check-in», e una col tipo «Casa» due attività.
+- **Quello che resta da fare a mano.** I compagni e le foto l'Excel non li
+  porta: il test book li fa aggiungere in pochi passi (IL VIAGGIO DI PROVA,
+  punti a–e). Le email vere, le notifiche, la fotocamera, il foglio
+  Condividi, la Home di iPhone, il GPS, i navigatori, le mappe di Esri, le
+  risposte vere dell'assistente e due telefoni insieme le prova solo un
+  telefono vero: l'elenco sta in fondo al test book.
+- **Testi vecchi trovati per strada, non cambiati qui:** il riepilogo
+  dell'importazione dice ancora «I costi sono in Soldi come spese
+  previste…», e così «Aggiunta a Soldi: {1}», «Prevista in Soldi: {1}», la
+  mail dell'albergo e una riga di `MAPPA_APP`: la pagina si chiama «Spese»
+  dalla Layout 2. E la proposta dell'itinerario «Su misura» dice «va fra
+  gli Hotel» per gli alloggi.
+- **Un tasto che promette più di quello che fa, non cambiato qui:** in Oggi,
+  per un viaggio che non ha ancora giorni, c'è «Su misura» (e `MAPPA_APP`
+  dice che lì «l'assistente prepara l'itinerario»), ma porta a «Fammi
+  l'itinerario», che risponde «Il viaggio non ha giorni». Il test book
+  prova «Su misura» da «+ Aggiungi» del Programma, dove funziona (AI-08).
+
 ### L'avvio col campo debole, dicembre 2026: il tetto al 78%
 
 La prova 10 di `prova-avvio` (la rete finta a 400 kbps con 400 ms di
