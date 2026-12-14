@@ -2328,7 +2328,7 @@ e il tasto della posizione, e i gruppi col numero non ci sono.
 ## Il Programma si apre nel punto giusto (dicembre 2026)
 
 ```sh
-node test/prova-dove-si-apre.js       # 13 controlli (WebKit e Chromium)
+node test/prova-dove-si-apre.js       # 14 controlli (WebKit e Chromium)
 node test/prova-dove-si-apre.js 1 4   # solo la 1 e la 4
 ```
 
@@ -2348,8 +2348,10 @@ con la pila di chi ha chiamato scrollTop, scrollTo, scrollIntoView o focus:
 3. viaggio futuro: in cima;
 4. viaggio in corso, oggi alle 10:30 sulla tappa in corso e alle 15:10
    sulla prossima, appena sotto la testata ferma, e la tappa non si muove
-   nemmeno quando arrivano le foto del giorno; un altro giorno in cima;
-   alle 22:30 (giornata finita) in cima;
+   nemmeno quando arrivano le foto del giorno; e nemmeno quando sopra di
+   lei arriva qualcosa mentre la pagina sta ancora entrando (un blocco alto
+   come la striscia delle foto, 120 ms dopo); un altro giorno in cima; alle
+   22:30 (giornata finita) in cima;
 5. un viaggio concluso a mano, anche se oggi ne è un giorno: in cima;
 6. chi scorre subito dopo l'apertura tiene il suo punto (in WebKit come un
    iPhone la rotellina non c'è: un dito che si posa, poi lo scorrimento);
@@ -2365,3 +2367,13 @@ concluso a mano su un giorno di oggi andava alla tappa delle 10:30 (804 px),
 e dopo aver salvato una tappa la pagina tornava su (da 1145 a 169 px): la
 regola «scendi quanto basta a vedere la prima tappa» e niente che tenesse
 fermo il punto dopo l'apertura.
+
+Controprova (14 dicembre, in Chromium): sul codice di prima il blocco che
+arriva mentre la pagina entra sposta la tappa di 62 px (da 139 a 201). Il
+browser, quando arrivano le foto del giorno, sposta lo scorrimento da solo
+per tenere ferma la tappa (l'ancoraggio dello scorrimento); la protezione
+dell'app lo prendeva per uno spostamento voluto e lasciava, e quello che
+arrivava dopo restava senza correzione. Su GitHub, in WebKit, una volta su
+due la tappa si spostava di 10 px (lo scorrimento 804, 866, 856, senza che
+nessun codice lo toccasse). Adesso, finché l'app tiene il punto, il browser
+non ancora (`overflow-anchor: none` sullo scorrimento, tolto alla fine).

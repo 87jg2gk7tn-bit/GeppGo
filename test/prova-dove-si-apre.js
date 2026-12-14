@@ -24,7 +24,8 @@
       dopo col dito (ttNav): in cima;
    3. un viaggio futuro: in cima;
    4. un viaggio in corso, oggi alle 10:30: sulla tappa in corso, appena
-      sotto la testata ferma, e ci resta; alle 15:10 sulla prossima; alle
+      sotto la testata ferma, e ci resta, anche se sopra di lei arriva
+      qualcosa mentre la pagina entra; alle 15:10 sulla prossima; alle
       22:30 (giornata finita) in cima; un altro giorno dello stesso viaggio
       in cima;
    5. un viaggio di oggi concluso a mano: in cima;
@@ -267,6 +268,42 @@ const MISURA = () => {
           giusta && guardati(d) && d.tn === d.nt && d.tmax - d.tmin <= 1 && Math.abs(d.tmax - b.top) <= 1,
           breve(m, s) + (b ? ` · tappa ${b.top}→${b.bottom}, testata fino a ${m.testa && m.testa.bottom}; in 3,5 s la tappa fra ${d.tmin} e ${d.tmax} (${d.tn} fotogrammi)` : ' · tappa non trovata'));
         if (h === 10) {
+          /* E se sopra la tappa arriva qualcosa mentre la pagina sta ancora
+             entrando (sale di dieci pixel in 0,35 s): un blocco alto come la
+             striscia delle foto del giorno, 120 ms dopo che la pagina si e'
+             accesa. Su GitHub, una volta su due, in WebKit la tappa si
+             spostava di 10 px senza che nessun codice toccasse lo
+             scorrimento (14 dicembre 2026: 804, poi 866, poi 856): il
+             browser che tiene ferme le cose sullo schermo mentre la pagina
+             cambia (l'ancoraggio dello scorrimento) spostava la pagina per
+             conto suo, e la protezione dell'app, vedendo lo scorrimento
+             cambiato, pensava a qualcuno che l'aveva spostata e lasciava. */
+          const q = await apri(giappone(-1), alle(0, h, mi));
+          await q.evaluate(() => {
+            const pg = document.getElementById('mDay');
+            const ob = new MutationObserver(() => {
+              if (!pg.classList.contains('active')) return;
+              ob.disconnect();
+              setTimeout(() => {
+                const x = document.createElement('div');
+                x.id = 'provaArriva'; x.style.height = '62px';
+                const body = document.getElementById('ttBody');
+                if (body) body.prepend(x);
+              }, 120);
+            });
+            ob.observe(pg, { attributes: true, attributeFilter: ['class'] });
+          });
+          await alProgramma(q, id);
+          const g3 = await guarda(q);
+          const b3 = g3.m.blocchi.find(x => x.id === id), d3 = dopo(g3.s);
+          const ancora = await q.evaluate(() => ({ arrivato: !!document.getElementById('provaArriva'), sa: typeof CSS !== 'undefined' && CSS.supports('overflow-anchor', 'none') }));
+          const scorsi = [...new Set(g3.s.y.filter(x => x[3] === 1).map(x => x[1]))].slice(0, 8).join(' → ');
+          const giusta3 = g3.m.attiva && g3.m.giorno === 1 && g3.m.testa && b3 && b3.top >= g3.m.testa.bottom - 1 && b3.top - g3.m.testa.bottom <= 64 && g3.m.y > 0;
+          ok(N('4. oggi alle 10:30, e sopra la tappa arriva qualcosa mentre la pagina entra: la tappa resta sotto la testata, ferma'),
+            giusta3 && guardati(d3) && d3.tn === d3.nt && d3.tmax - d3.tmin <= 1 && Math.abs(d3.tmax - b3.top) <= 1,
+            breve(g3.m, g3.s) + (b3 ? ` · tappa ${b3.top}→${b3.bottom}, testata fino a ${g3.m.testa && g3.m.testa.bottom}; in 3,5 s la tappa fra ${d3.tmin} e ${d3.tmax}` : ' · tappa non trovata') +
+            ` · blocco arrivato ${ancora.arrivato ? 'sì' : 'no'}, overflow-anchor ${ancora.sa ? 'sì' : 'no'}, scorrimento ${scorsi}`);
+          await q.close();
           /* un altro giorno dello stesso viaggio: in cima */
           await p.evaluate(() => __azzera());
           await p.locator('#dayChips .giorno').nth(4).tap();

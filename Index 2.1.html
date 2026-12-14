@@ -31815,6 +31815,7 @@ let ttTenuta=null;
 const TT_TIENI_MS=4000,TT_TIENI_EV=['pointerdown','touchstart','wheel','keydown','focusin'];
 function ttLascia(){
   const g=ttTenuta;if(!g)return;ttTenuta=null;
+  try{g.sc.style.overflowAnchor='';}catch(e){}
   clearTimeout(g.timer);
   try{g.ro&&g.ro.disconnect();}catch(e){}
   try{g.mo&&g.mo.disconnect();}catch(e){}
@@ -31835,6 +31836,16 @@ function ttTieni(dove){
     g.messo=sc.scrollTop;
   };
   ttTenuta=g;
+  /* Mentre l'app tiene il punto, il browser non sposta la pagina per conto
+     suo. Quando sopra arriva qualcosa (la striscia delle foto del giorno)
+     Chromium e WebKit spostano lo scorrimento da soli perche' quello che si
+     guarda resti fermo (l'ancoraggio dello scorrimento): qui sopra quello
+     spostamento sembrava fatto da qualcuno, e la protezione lasciava.
+     Quello che arrivava dopo, mentre la pagina entra (il browser li' non
+     ancora: la pagina si sta muovendo), spostava la tappa di 62 px; in
+     WebKit l'ancoraggio seguiva anche la salita della pagina, 10 px. Finita
+     la tenuta l'ancoraggio torna (ttLascia). */
+  try{sc.style.overflowAnchor='none';}catch(e){}
   try{g.ro=new ResizeObserver(g.metti);g.ro.observe(pag);}catch(e){}
   try{g.mo=new MutationObserver(g.metti);g.mo.observe(pag,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style','class','hidden','src']});}catch(e){}
   TT_TIENI_EV.forEach(n=>document.addEventListener(n,ttLascia,{capture:true,passive:true}));
@@ -38054,7 +38065,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-14 19:14';
+const VERSIONE_APP='2026-12-14 23:05';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);

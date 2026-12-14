@@ -2484,6 +2484,22 @@ lo scorrimento della Home, poi la griglia che partiva dalle 06:00).
   misura deve guardare quello che vede chi usa l'app. prova-navigazione
   2: sul codice di prima le stesse cinque scritte su nero, su quello
   nuovo le tinte restano quelle di prima.
+- **Il browser che sposta la pagina per conto suo** (su GitHub, in WebKit,
+  una volta su due: la tappa delle 10:30 si spostava di 10 px, e lo
+  scorrimento passava da 804 a 866 e poi a 856 senza che nessun codice lo
+  toccasse). È l'ancoraggio dello scorrimento: quando sopra quello che si
+  guarda arriva qualcosa (la striscia delle foto del giorno, 62 px),
+  Chromium e WebKit spostano lo scorrimento da soli perché la vista resti
+  ferma. La protezione dell'app (`ttTieni`) vedeva lo scorrimento diverso
+  da quello messo da lei, pensava a qualcuno che aveva spostato la pagina
+  apposta, e lasciava. Quello che arrivava dopo, mentre la pagina entra
+  (i browser lì non ancorano, la pagina si sta muovendo), restava senza
+  correzione; WebKit invece ancorava anche la salita della pagina, 10 px.
+  Adesso, finché l'app tiene il punto, lo scorrimento ha `overflow-anchor:
+  none`, e a correggere è solo lei; finita la tenuta, l'ancoraggio torna.
+  prova-dove-si-apre 4 ha il caso a comando (un blocco alto come le foto
+  che arriva 120 ms dopo, mentre la pagina entra): sul codice di prima la
+  tappa salta di 62 px, anche in Chromium.
 
 ### Le mappe ordinate anche da lontano (13 dicembre 2026): fatto
 
