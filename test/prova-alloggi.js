@@ -200,7 +200,9 @@ function testoPdf(buf) {
   if (fare(1)) await prova('1', async () => {
     const page = await apri(browser);
     const menu = await (async () => { await dalProgramma(page, 0, 'Alloggio'); await nelFoglio(page); await chiudiTutto(page); await page.evaluate(() => addFromDay()); await page.waitForSelector('#mAddScelta.active'); return page.evaluate(() => [...document.querySelectorAll('#addSceltaBody .riga b')].map(b => b.textContent)); })();
-    ok('1. il menu «+ Aggiungi» del Programma ha «Alloggio» accanto alle voci di prima, e «Rientro all\'alloggio»', JSON.stringify(menu) === JSON.stringify(['Nuova attività', 'Attività salvata', 'Alloggio', 'Rientro all\'alloggio', 'Foto', 'Importa lista']), menu.join(' · '));
+    /* dal Programma a linea del tempo (dicembre 2026) il menu e' «Aggiungi al
+       giorno», con sette voci e sotto «Altro» le altre */
+    ok('1. il menu «+ Aggiungi» del Programma ha «Alloggio» e «Rientro all\'alloggio», fra le sette voci', JSON.stringify(menu) === JSON.stringify(['Tappa o luogo', 'Pasto', 'Spostamento', 'Alloggio', 'Rientro all\'alloggio', 'Attività dentro una tappa', 'Su misura', 'Da un luogo salvato', 'Foto', 'Importa una lista']), menu.join(' · '));
     const modi = [];
     for (let i = 0; i < TIPI.length; i++) {
       const [k, nomeTipo] = TIPI[i], conNome = i % 2 === 1, modo = ['via', 'link', 'mappa'][i % 3];

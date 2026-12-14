@@ -34,6 +34,8 @@
       portata a schermo), resta li'; e tornando dalla modifica di una tappa
       la pagina resta dov'era;
    7. nessun errore in pagina.
+   Da dicembre 2026 il Programma si apre a elenco (la linea del tempo): ogni
+   caso si prova li', e la 1 e la 4 anche nella griglia.
    `node test/prova-dove-si-apre.js 1 4` fa solo la 1 e la 4. */
 const fs = require('fs');
 const path = require('path');
@@ -45,7 +47,7 @@ const { semina } = require('./fotolibro-aiuti');
 const r = [], errori = [];
 const ok = (nome, cond, extra = '') => r.push(`${cond ? '  OK  ' : ' FALLITO '} ${nome}${extra ? ' — ' + extra : ''}`);
 const SCELTE = process.argv.slice(2).filter(a => /^\d+$/.test(a));
-const fare = n => !SCELTE.length || SCELTE.includes(String(n));
+const fareSezione = n => !SCELTE.length || SCELTE.includes(String(n));
 const prova = async (nome, f) => { try { await f(); } catch (e) { ok(nome + ' — si è fermata', false, String((e && e.message) || e).split('\n')[0].slice(0, 240)); } };
 
 /* ── il viaggio: come il Giappone 26 ───────────────────────────────────────
@@ -87,6 +89,8 @@ const alle = (g, h, m) => { const d = giornoA(g); d.setHours(h, m, 0, 0); return
 const SPIA = () => {
   const t0 = performance.now(), ora = () => Math.round(performance.now() - t0);
   window.__azzera = (id = null) => { window.__dove = { log: [], y: [], id, lunghi: [] }; };
+  /* la tappa: un riquadro della griglia o una voce dell'elenco */
+  window.__blocco = id => document.querySelector(`#ttBody .tt-block[data-id="${id}"], #ttBody .pl-linea > .pl-voce[data-id="${id}"]`);
   window.__azzera();
   /* i lavori lunghi della pagina (solo Chromium li dice) */
   try { new PerformanceObserver(l => l.getEntries().forEach(e => window.__dove.lunghi.push(Math.round(e.duration)))).observe({ type: 'longtask' }); } catch (e) {}
@@ -103,7 +107,7 @@ const SPIA = () => {
       let entra = 0;
       try { const tr = getComputedStyle(pg).transform; if (tr && tr !== 'none') entra = new DOMMatrixReadOnly(tr).m42 || 0; } catch (e) {}
       const D = window.__dove; let top = null;
-      if (D.id) { const b = document.querySelector(`#ttBody .tt-block[data-id="${D.id}"]`); if (b) top = Math.round(b.getBoundingClientRect().top - entra - s.getBoundingClientRect().top); }
+      if (D.id) { const b = window.__blocco(D.id); if (b) top = Math.round(b.getBoundingClientRect().top - entra - s.getBoundingClientRect().top); }
       D.y.push([ora(), Math.round(s.scrollTop), top, ttDay]);
     }
     requestAnimationFrame(giro);
@@ -116,7 +120,7 @@ const MISURA = () => {
   const giu = Math.min(q.bottom, barra);
   const box = sel => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top - q.top), bottom: Math.round(b.bottom - q.top), vista: b.top >= q.top - 1 && b.bottom <= giu + 1 && b.height > 0 }; };
   const testa = box('#ttTestata');
-  const blocchi = [...document.querySelectorAll('#ttBody .ttgrid > .tt-block[data-id]')].map(b => { const x = b.getBoundingClientRect(); return { id: b.dataset.id, top: Math.round(x.top - q.top), bottom: Math.round(x.bottom - q.top) }; });
+  const blocchi = [...document.querySelectorAll('#ttBody .ttgrid > .tt-block[data-id], #ttBody .pl-linea > .pl-voce[data-id]')].map(b => { const x = b.getBoundingClientRect(); return { id: b.dataset.id, top: Math.round(x.top - q.top), bottom: Math.round(x.bottom - q.top) }; });
   return { y: Math.round(sc.scrollTop), giu: sc.scrollHeight - sc.clientHeight, giorno: ttDay, attiva: document.getElementById('mDay').classList.contains('active'),
     data: box('#dayTt'), giorni: box('#dayChips'), testa, blocchi, fondo: Math.round(giu - q.top) };
 };
@@ -134,8 +138,10 @@ const MISURA = () => {
   const file = APP.startsWith('file://') ? decodeURIComponent(APP.slice(7)) : path.join(RADICE, 'Index 2.1.html');
   const srv = await serverFinti({ html: fs.readFileSync(file, 'utf8') });
 
-  for (const M of motori) {
-    const N = s => `${M.nome}: ${s}`;
+  for (const M of motori) for (const VISTA of ['elenco', 'griglia']) {
+    const N = s => `${M.nome}${VISTA === 'griglia' ? ', griglia' : ''}: ${s}`;
+    /* nella griglia solo la 1 e la 4: le altre regole non dipendono dalla vista */
+    const fare = n => fareSezione(n) && (VISTA === 'elenco' || n === 1 || n === 4);
     /* apre l'app all'ora detta, con le foto del giorno nel magazzino, la
        Home scorsa fino in fondo; poi la spia */
     const apri = async (viaggio, quando) => {
@@ -143,7 +149,7 @@ const MISURA = () => {
         indirizzo: M.http ? srv.app + '/Index%202.1.html' : APP });
       await p.clock.setFixedTime(quando);
       await semina(p, [0, 1, 2, 3].map(i => ({ giorno: i % 2, w: 480, h: 360 })));
-      await p.evaluate(() => renderAll()); await p.waitForTimeout(300);
+      await p.evaluate(v => { app.settings.ttVista = v; renderAll(); }, VISTA); await p.waitForTimeout(300);
       await p.evaluate(() => { const s = document.querySelector('.scroll'); s.scrollTop = s.scrollHeight; });
       await p.waitForTimeout(150);
       await p.evaluate(SPIA);
@@ -177,7 +183,7 @@ const MISURA = () => {
       let entra = 0;
       try { const tr = getComputedStyle(pg).transform; if (tr && tr !== 'none') entra = new DOMMatrixReadOnly(tr).m42 || 0; } catch (e) {}
       let top = null;
-      if (D.id) { const b = document.querySelector(`#ttBody .tt-block[data-id="${D.id}"]`); if (b) top = Math.round(b.getBoundingClientRect().top - entra - s.getBoundingClientRect().top); }
+      if (D.id) { const b = window.__blocco(D.id); if (b) top = Math.round(b.getBoundingClientRect().top - entra - s.getBoundingClientRect().top); }
       const f = D.y.filter(x => x[3] === ttDay);
       return { x: [-1, Math.round(s.scrollTop), top, ttDay], arco: f.length ? f[f.length - 1][0] - f[0][0] : 0 };
     };
@@ -217,9 +223,9 @@ const MISURA = () => {
       const p = await apri(giappone(-20, { status: 'closed' }), alle(0, 21, 40));
       await alProgramma(p);
       const { m, s } = await guarda(p);
-      const sopra = await p.evaluate(() => ({ senza: !!document.querySelector('#ttBody .tt-act'), foto: document.querySelectorAll('#dayPhotos img').length }));
-      ok(N('1. viaggio concluso (15 giorni, 13 tappe il primo, tre senza orario sopra la griglia, le foto del giorno), dalla Home scorsa in fondo, «Programma»: in cima con la data e i giorni a vista, e ci resta per 3,5 secondi'),
-        inCima(m, s) && m.giorno === 0 && sopra.senza && sopra.foto === 2, breve(m, s) + ` · senza orario ${sopra.senza ? 'sì' : 'no'}, foto ${sopra.foto}`);
+      const sopra = await p.evaluate(() => ({ senza: !!document.querySelector('#ttBody .tt-act, #ttBody .pl-voce-libera'), foto: document.querySelectorAll('#dayPhotos img').length, vista: !!document.querySelector(app.settings.ttVista === 'griglia' ? '#ttBody .ttgrid' : '#ttBody .pl-linea') }));
+      ok(N('1. viaggio concluso (15 giorni, 13 tappe il primo, tre senza orario sopra la giornata, le foto del giorno), dalla Home scorsa in fondo, «Programma»: in cima con la data e i giorni a vista, e ci resta per 3,5 secondi'),
+        inCima(m, s) && m.giorno === 0 && sopra.senza && sopra.foto === 2 && sopra.vista, breve(m, s) + ` · senza orario ${sopra.senza ? 'sì' : 'no'}, foto ${sopra.foto}, ${VISTA} ${sopra.vista ? 'sì' : 'no'}`);
       await p.close();
     });
 
@@ -355,7 +361,7 @@ const MISURA = () => {
       await p.waitForTimeout(300);
       await alProgramma(p);
       await p.waitForTimeout(400);
-      const y3 = await p.evaluate(() => { document.querySelector('#ttBody .tt-block[data-id="1008"]').scrollIntoView({ block: 'center' }); return document.querySelector('.scroll').scrollTop; });
+      const y3 = await p.evaluate(() => { __blocco('1008').scrollIntoView({ block: 'center' }); return document.querySelector('.scroll').scrollTop; });
       await p.waitForTimeout(1000); await timerScorri();
       await p.waitForTimeout(2000);
       const y4 = await p.evaluate(() => document.querySelector('.scroll').scrollTop);
@@ -366,7 +372,7 @@ const MISURA = () => {
          si toglie prima, perche' la misura parta dalla testata di sempre */
       await p.evaluate(() => togliScorri());
       await p.waitForTimeout(200);
-      const prima = await p.evaluate(() => { const b = document.querySelector('#ttBody .tt-block[data-id="1007"]'), s = document.querySelector('.scroll'); s.scrollTop += b.getBoundingClientRect().top - s.getBoundingClientRect().top - 300; return s.scrollTop; });
+      const prima = await p.evaluate(() => { const b = __blocco('1007'), s = document.querySelector('.scroll'); s.scrollTop += b.getBoundingClientRect().top - s.getBoundingClientRect().top - 300; return s.scrollTop; });
       await p.evaluate(() => { openActDetail(0, 1007); });
       await p.waitForTimeout(500);
       const salvata = await p.evaluate(() => { const b = document.querySelector('#mActDetail.active .sheet-piede .btn-primario'); if (!b) return false; b.click(); return true; });

@@ -208,33 +208,56 @@ const SEGUI = `(async (id, quanti) => {
   await conTappe.goto(APP, { waitUntil: 'domcontentloaded' });
   await conTappe.waitForFunction(() => typeof myPos !== 'undefined', { timeout: 20000 });
   await conTappe.waitForTimeout(500);
-  const giornata = await conTappe.evaluate(async () => {
-    openDay(0);
-    await new Promise(r2 => setTimeout(r2, 800));
-    const primo = document.querySelector('.tt-block');
-    if (!primo) return { errore: 'nessun riquadro' };
+  /* Dal Programma a linea del tempo (dicembre 2026) si apre sull'elenco: la
+     prima tappa e' la prima scheda della linea, con la sua ora a sinistra e
+     il pallino sulla linea d'oro. La griglia, dietro «Griglia», si guarda
+     subito dopo. */
+  const misura = sel => {
+    const primo = document.querySelector(sel);
+    if (!primo) return { errore: 'nessuna tappa (' + sel + ')' };
     const b = primo.getBoundingClientRect();
     const tt = document.getElementById('ttTestata');
     const testata = tt ? tt.getBoundingClientRect() : null;
+    const voce = primo.closest('.pl-voce'), griglia = primo.closest('.ttgrid');
+    const punto = voce && voce.querySelector('.pl-punto');
     return { cima: Math.round(b.top), fondo: Math.round(b.bottom),
-             sopra: Math.round(b.top - primo.closest('.ttgrid').getBoundingClientRect().top),
+             sopra: griglia ? Math.round(b.top - griglia.getBoundingClientRect().top) : null,
+             ora: voce ? (voce.querySelector('.pl-ora b') || {}).textContent || '' : null,
+             punto: !!punto && punto.getBoundingClientRect().width > 0,
              barra: Math.round(document.querySelector('.nav').getBoundingClientRect().top),
              testata: testata ? Math.round(testata.top) : null,
              testataFondo: testata ? Math.round(testata.bottom) : null,
              scorso: Math.round(document.querySelector('.scroll').scrollTop) };
-  });
+  };
+  const giornata = await conTappe.evaluate(async m => {
+    openDay(0);
+    await new Promise(r2 => setTimeout(r2, 800));
+    return (0, eval)('(' + m + ')')('#ttBody .pl-voce[data-id] .pl-scheda');
+  }, misura.toString());
+  const griglia = await conTappe.evaluate(async m => {
+    ttVista('griglia');
+    await new Promise(r2 => setTimeout(r2, 800));
+    const out = (0, eval)('(' + m + ')')('#ttBody .tt-block');
+    ttVista('elenco');
+    return out;
+  }, misura.toString());
   /* Intera e sopra la barra in basso, non «da qualche parte a schermo»: con
      la griglia dalle 06:00 e la pagina in cima il riquadro finiva mezzo
      sotto la barra, e un controllo che non distingue le due versioni non
      prova niente. */
   ok('aprendo la giornata la prima tappa si vede intera, sopra la barra in basso',
      giornata.cima > 0 && giornata.fondo <= giornata.barra,
-     `da ${giornata.cima} a ${giornata.fondo}px, la barra a ${giornata.barra}`);
-  /* E non incollata all'inizio della griglia: sopra resta almeno un quarto
+     `da ${giornata.cima} a ${giornata.fondo}px, la barra a ${giornata.barra}${giornata.errore ? ' (' + giornata.errore + ')' : ''}`);
+  ok('e si vede che è una linea del tempo: la sua ora a sinistra e il pallino sulla linea',
+     giornata.ora === '08:30' && giornata.punto, `ora «${giornata.ora}», pallino ${giornata.punto ? 'sì' : 'no'}`);
+  ok('nella griglia anche: il primo riquadro intero, sopra la barra in basso',
+     griglia.cima > 0 && griglia.fondo <= griglia.barra,
+     `da ${griglia.cima} a ${griglia.fondo}px, la barra a ${griglia.barra}${griglia.errore ? ' (' + griglia.errore + ')' : ''}`);
+  /* E non incollato all'inizio della griglia: sopra resta almeno un quarto
      d'ora con la riga della sua ora (64 px l'ora), altrimenti non si capisce
      che è una linea del tempo e non un elenco. */
   ok('e con un po\' di griglia sopra, per capire che è una linea del tempo',
-     giornata.sopra >= 16, `${giornata.sopra}px di griglia sopra`);
+     griglia.sopra >= 16, `${griglia.sopra}px di griglia sopra`);
   /* In cima, sempre (13 dicembre 2026). Fino ad allora, se la barra tagliava
      la prima tappa, la pagina scendeva «quanto basta»: in una giornata vera
      (mappa, foto, tappe senza orario sopra la griglia) si apriva a meta'.

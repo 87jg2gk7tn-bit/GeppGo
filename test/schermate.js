@@ -133,6 +133,12 @@ const PASSI = [
   ['nota della tappa', 'tapAct(0,12);psNota()'], ['modifica tappa', 'openActDetail(0,11)'], ['nuova tappa', 'openActDetail(0,null)'],
   ['aggiungi in time table', 'openDay(0);addFromDay()'], ['mezzi', 'openDay(0);apriMezzi(0,12)'], ['assistente della giornata', 'openDay(0);openAssistenteGiorno()'],
   ['autopilota', 'openDay(0);openGenForDay()'], ['giorno due', 'openDay(1)'],
+  /* Il Programma a linea del tempo (dicembre 2026) si apre sull'elenco, e
+     sul telefono senza la mappa: la griglia oraria e la mappa della
+     giornata sono a un tocco («Griglia», «Mappa»), e si guardano anche
+     loro. La scelta si ricorda: il passo la rimette com'era. */
+  ['programma, la griglia', "app.settings.ttVista='griglia';openDay(0)", "app.settings.ttVista='elenco'"],
+  ['programma con la mappa', 'app.settings.ttMappa=true;openDay(0)', 'app.settings.ttMappa=false'],
   /* La mappa nasce subito, senza aspettare il foglio: il passo misura dopo
      un quarto di secondo. */
   ['mappa del viaggio', 'apriMappaViaggio();vmCreaMappa()'], ['mappa del viaggio, un giorno', 'apriMappaViaggio();vmCreaMappa();vmScegli(0)'],
@@ -185,7 +191,7 @@ const PASSI = [
 ];
 /* Le schermate principali, rimisurate anche a 360, 375, 390 e 414 px (i
    telefoni più comuni): il giro intero si fa a 320 e a 430, i due capi. */
-const PRINCIPALI = ['presentazione', 'accesso: entra', 'accesso: nuovo account', 'home', 'cassetto', 'scheda del viaggio', 'time table', 'scheda della tappa', 'spese', 'saldi', 'pareggia', 'condividi con account',
+const PRINCIPALI = ['presentazione', 'accesso: entra', 'accesso: nuovo account', 'home', 'cassetto', 'scheda del viaggio', 'time table', 'programma, la griglia', 'programma con la mappa', 'scheda della tappa', 'spese', 'saldi', 'pareggia', 'condividi con account',
   'biglietti', 'hotel', 'scopri cerca', 'scopri su misura', 'profilo con account', 'nuovo viaggio', 'bagagli', 'meteo', 'a raccolta', 'backup', 'elimina account con account',
   'premium'];
 

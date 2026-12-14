@@ -101,8 +101,12 @@ const fileQR = (page, testo) => page.evaluateHandle(async t => {
   browser = await apriBrowser({ args: srv.args.concat(['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']) });
 
   /* ── 1. la benzina nella valuta giusta ──────────────────────────────── */
+  /* La striscia del tratto e il totale stanno nella griglia; nell'elenco
+     (dal Programma a linea del tempo la vista di tutti i giorni) la benzina
+     sta nella pillola del mezzo. */
+  const griglia = s => { s.settings = Object.assign({}, s.settings, { ttVista: 'griglia' }); return s; };
   await prova('1', async () => {
-    let p = await apri(viaggio({}, { currency: 'JPY' }), { cambi: CAMBI_JPY });
+    let p = await apri(griglia(viaggio({}, { currency: 'JPY' })), { cambi: CAMBI_JPY });
     await p.evaluate(() => openDay(0));
     await p.waitForTimeout(700);
     const conCambio = await p.evaluate(() => {
@@ -110,7 +114,9 @@ const fileQR = (page, testo) => page.evaluateHandle(async t => {
       const est = tempoTratta(d, A[0], A[1], 'car', false, false);
       const striscia = [...document.querySelectorAll('#ttBody .tt-travel-quanto')].map(x => x.textContent).find(x => /km/.test(x) && /~/.test(x)) || '';
       const totale = (document.querySelector('#ttBody .tt-totale') || {}).textContent || '';
-      return { euro: est.cost, striscia, totale };
+      ttVista('elenco');
+      const pillola = [...document.querySelectorAll('.pl-mezzo')].map(x => x.textContent).find(x => /~/.test(x)) || '';
+      return { euro: est.cost, striscia, totale, pillola };
     });
     const atteso = conCambio.euro / 0.006;
     /* Dal 16 ottobre il simbolo va dove lo mette la lingua (in italiano dopo
@@ -119,8 +125,11 @@ const fileQR = (page, testo) => page.evaluateHandle(async t => {
     ok('1. in un viaggio in yen la benzina è convertita e mostrata in yen, con «~»',
        /~[\d.]+\s¥/.test(conCambio.striscia) && Math.abs(mostrato - atteso) < 0.51 && /~[\d.]+\s¥/.test(conCambio.totale),
        `${conCambio.striscia} | totale: ${conCambio.totale} | atteso ~¥${atteso.toFixed(2)}`);
+    const nellaPillola = numero((/~([\d.,]+)\s¥/.exec(conCambio.pillola) || [])[1]);
+    ok('1. e nell\'elenco la pillola dell\'auto dice la stessa benzina in yen',
+       /Auto/.test(conCambio.pillola) && nellaPillola === mostrato, conCambio.pillola);
     await p.close();
-    p = await apri(viaggio({}, { currency: 'JPY' }));
+    p = await apri(griglia(viaggio({}, { currency: 'JPY' })));
     await p.evaluate(() => openDay(0));
     await p.waitForTimeout(700);
     const senza = await p.evaluate(() => [...document.querySelectorAll('#ttBody .tt-travel-quanto')].map(x => x.textContent).find(x => /km/.test(x) && /~/.test(x)) || '');

@@ -148,10 +148,11 @@ const scheda = p => p.evaluate(() => {
     await pausa(700);
     s = await scheda(p);
     ok('1. da Oggi (il biglietto): la scheda della tappa in mano', s.aperta && s.tappa, JSON.stringify(s).slice(0, 160));
-    /* dal Programma: il tocco su una tappa */
+    /* dal Programma: il tocco su una tappa (dal Programma a linea del tempo,
+       dicembre 2026, la sua scheda nell'elenco) */
     await p.evaluate(() => { closeSheet('mPosto'); openDay(0); });
     await pausa(900);
-    const blocco = p.locator('#mDay .tt-block', { hasText: 'Nishiki' }).first();
+    const blocco = p.locator('#mDay .pl-voce .pl-nome', { hasText: 'Nishiki' }).first();
     await blocco.click();
     await pausa(700);
     s = await scheda(p);

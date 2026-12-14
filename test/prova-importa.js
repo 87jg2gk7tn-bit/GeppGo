@@ -388,8 +388,14 @@ async function finteMappe(p, noti) {
        JSON.stringify(v.giorni.flatMap(x => x.att.map(z => z.n + ':' + (z.lat ? 'sì' : 'no')))) + ' ' + fine.testo);
     await p.evaluate(() => { closeSheet('mImport'); openDay(0); });
     await p.waitForTimeout(600);
-    const segno = await p.evaluate(() => [...document.querySelectorAll('#ttBody .tt-block')].map(b => b.textContent).find(x => /Pranzo/.test(x)) || '');
-    ok('11. e nella time-table lo si vede', /senza posizione/.test(segno), segno.slice(0, 80));
+    /* dal Programma a linea del tempo (dicembre 2026) la tappa e' una scheda
+       dell'elenco, con l'etichetta «Senza posizione»; la griglia lo dice
+       nella riga sotto il nome, come prima */
+    const segno = await p.evaluate(() => [...document.querySelectorAll('#ttBody .pl-voce')].map(b => b.textContent).find(x => /Pranzo/.test(x)) || '');
+    ok('11. e nel Programma lo si vede', /Senza posizione/.test(segno), segno.slice(0, 80));
+    const inGriglia = await p.evaluate(async () => { ttVista('griglia'); await new Promise(r => setTimeout(r, 300));
+      const x = [...document.querySelectorAll('#ttBody .tt-block, #ttBody .tt-act')].map(b => b.textContent).find(x => /Pranzo/.test(x)) || ''; ttVista('elenco'); return x; });
+    ok('11. e anche nella griglia', /senza posizione/.test(inGriglia), inGriglia.slice(0, 80));
     await p.close();
   });
 

@@ -59,7 +59,11 @@ const viaggio = (attivita, extra = {}, spese = []) => Object.assign({
    viene il numero a schermo. */
 const RISPOSTE = { 'routed-foot': { distance: 2100, duration: 1500 }, 'routed-bike': { distance: 2300, duration: 600 }, 'routed-car': { distance: 2600, duration: 420 } };
 
-async function apri(browser, stato, { servizio = {}, larghezza = 390, lingua = null, rotte = null } = {}) {
+/* vista: dal Programma a linea del tempo (dicembre 2026) si parte
+   dall'elenco, che sulla linea dice il mezzo e il tempo in breve («A piedi ·
+   25′»). Queste prove guardano le strisce della griglia, che dicono anche i
+   km; l'elenco ha la sua (5b). */
+async function apri(browser, stato, { servizio = {}, larghezza = 390, lingua = null, rotte = null, vista = 'griglia' } = {}) {
   const page = await browser.newPage({ viewport: { width: larghezza, height: 900 } });
   const serv = Object.assign({ modo: 'ok', ritardo: {}, chiamate: [], risposta: null }, servizio);
   page.__serv = serv;
@@ -81,15 +85,16 @@ async function apri(browser, stato, { servizio = {}, larghezza = 390, lingua = n
      quello che l'app ha salvato. Il segno sta anche nella memoria che si
      protegge, cosi' una ricarica che perdesse il sessionStorage non
      riseminerebbe da capo (vedi apriBrowser). */
-  await page.addInitScript(([s, l]) => {
+  await page.addInitScript(([s, l, v]) => {
     if (localStorage.getItem('prova-tempi') || sessionStorage.getItem('prova-tempi')) return;
     localStorage.clear();
     const st = JSON.parse(JSON.stringify(s)); if (l) st.settings.lingua = l;
+    st.settings.ttVista = v;
     localStorage.setItem('geppgo2', JSON.stringify(st));
     localStorage.setItem('geppgo2_intro', '1');
     localStorage.setItem('prova-tempi', '1');
     sessionStorage.setItem('prova-tempi', '1');
-  }, [stato, lingua]);
+  }, [stato, lingua, vista]);
   await page.goto(APP, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.openDay === 'function' && typeof window.renderAll === 'function', { timeout: 20000 });
   await page.waitForTimeout(1200);
@@ -302,6 +307,23 @@ const trattoDi = (lista, emoji) => lista.find(x => x.startsWith(emoji)) || '';
     ok('7. senza rete i tempi veri restano visibili', trattoDi(offline, '🚶') === '🚶 25 min · 2,1 km' && trattoDi(offline, '🚲') === '🚲 10 min · 2,3 km', ['🚶', '🚲'].map(e => trattoDi(offline, e)).join(' | '));
     ok('7. e non parte niente', serv.chiamate.length === 3, serv.chiamate.length + ' richieste');
     await p.context().setOffline(false);
+    await p.close();
+  });
+
+  /* ── 5b. l'elenco dice gli stessi tempi ─────────────────────────────── */
+  await prova('5b', async () => {
+    const p = await apri(browser, viaggio(SEI), { vista: 'elenco' });
+    await p.evaluate(() => openDay(0));
+    await p.waitForTimeout(600);
+    const mezzi = () => p.evaluate(() => [...document.querySelectorAll('#ttBody .pl-mezzo')].map(b => b.textContent.replace(/\s+/g, ' ').trim()));
+    const subito = await mezzi();
+    ok('5b. nell\'elenco, finché la risposta non c\'è, a piedi, in bici e in auto il tempo è la stima col «≈»',
+       ['A piedi', 'Bici', 'Auto'].every(m => subito.some(x => x.startsWith(m + ' · ≈ '))), subito.join(' | '));
+    await p.waitForTimeout(5500);
+    const veri = await mezzi();
+    ok('5b. poi quelli della risposta, senza «≈»; treno, metro e bus restano stime',
+       veri.includes('A piedi · 25′') && veri.includes('Bici · 10′') && veri.some(x => /^Auto · 7′/.test(x)) && ['Treno', 'Metro', 'Bus'].every(m => veri.some(x => x.startsWith(m + ' · ≈ '))),
+       veri.join(' | '));
     await p.close();
   });
 

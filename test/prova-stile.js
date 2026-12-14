@@ -92,14 +92,24 @@ const PX_STAMPE = [14, 19, 21, 27, 28, 30, 34.4, 41.6];
    testo, il cielo della Home, la barra in alto, la striscia del tragitto
    nel Programma, la casella del link da copiare). */
 const TIPI = {
+  /* «1 | 2 | 3» dei giorni affiancati nella griglia del Programma (dicembre
+     2026, il disegno chiesto): cifre, accanto alla scritta «Giorni
+     affiancati», col nome per VoiceOver («2 giorni»). Sta prima del
+     controllo a schede, di cui ha la forma. */
+  'giorni affiancati': '.pl-giorni-n .seg-btn',
   'principale': '.btn-primario', 'secondario': '.btn-secondario', 'terziario': '.btn-terziario', 'eliminazione': '.btn-elimina',
   'pillola': '.chip', 'controllo a schede': '.seg-btn', 'giorno': '.giorno', 'riga di elenco': '.riga',
   'crocetta': '.x,.x-close,.val-x,.ub-x,.pchip button,.tap-chip button,.maplibregl-popup-close-button',
   'barra in basso': '.nav-item', 'mappa': '.locate-fab,.maplibregl-ctrl-group button,.g-fonti', 'segnaposto della mappa': '.maplibregl-marker',
-  'barra in alto': '.menu-btn,.th-btn,.tb-profilo', 'cielo della Home': '.hh-cerca,.hh-grado,.hh-eyebrow,.hh-city',
+  'barra in alto': '.menu-btn,.th-btn,.tb-profilo', 'cielo della Home': '.hh-cerca,.hh-grado,.hh-eyebrow,.hh-city,.pl-gradi',
   'scheda': '.card,.hh-card,.hh-soon,.hh-empty,.hist-card,.exp-row,.person,.wcard,.cat,.tt-block,.tt-act,.res,.rcard,.ms-row,.split-item',
-  'nome nella scheda': '.come-testo,.trip-hero-name,.hist-n,.ticket-n', 'link nel testo': 'a[href]:not(.btn):not(.chip)',
-  'tragitto in Time Table': '.tt-travel-mezzo,.tt-travel-x,.tt-travel-skip,.tt-travel-toggle', 'link da copiare': '.share-link',
+  'nome nella scheda': '.come-testo,.trip-hero-name,.hist-n,.ticket-n,.pl-nome', 'link nel testo': 'a[href]:not(.btn):not(.chip)',
+  'tragitto in Time Table': '.tt-travel-mezzo,.tt-travel-x,.tt-travel-skip,.tt-travel-toggle,.pl-mezzo', 'link da copiare': '.share-link',
+  /* il Programma a linea del tempo (dicembre 2026): sotto il nome di una
+     tappa le etichette che si toccano («Mappa», «6 biglietti»), e dentro la
+     scheda le attivita' della tappa, ognuna con la sua ora e il suo nome;
+     la temperatura della testata sta coi gradi del cielo della Home */
+  'etichetta della tappa': '.pl-et', 'attività dentro la tappa': '.pl-figlio',
   'pubblicità': '.ad-x',
   /* i tasti delle stampe (Oggi e la scheda di un posto, come le anteprime) */
   'vetro sul cielo': '.og-vetro,.ps-indietro', 'scheda-foto': '.stampa .lastra', 'biglietto': '.biglietto', 'cartellino dell\'albergo': '.og-chiave .cartellino', 'foglietto': '.foglietto',
@@ -113,11 +123,11 @@ const TIPI = {
    i segnaposto delle mappe e la pubblicità. */
 /* Dalla Layout 2 anche la barra in basso: la parola sotto ogni icona. */
 const CON_PAROLE = ['principale', 'secondario', 'terziario', 'eliminazione', 'pillola', 'controllo a schede', 'giorno', 'riga di elenco', 'nome nella scheda', 'cielo della Home', 'barra in basso',
-  'vetro sul cielo', 'scheda-foto', 'biglietto', 'cartellino dell\'albergo', 'foglietto'];
+  'vetro sul cielo', 'scheda-foto', 'biglietto', 'cartellino dell\'albergo', 'foglietto', 'etichetta della tappa', 'attività dentro la tappa'];
 /* I comandi che possono essere fatti di un segno solo, col nome per
    VoiceOver: la crocetta, i controlli della mappa, l'iniziale del Profilo
    e il tondo del tema, il mezzo e la crocetta del tragitto. */
-const SOLO_SEGNO = ['crocetta', 'mappa', 'barra in alto', 'tragitto in Time Table'];
+const SOLO_SEGNO = ['crocetta', 'mappa', 'barra in alto', 'tragitto in Time Table', 'giorni affiancati'];
 
 (async () => {
   const browser = await apriBrowser();

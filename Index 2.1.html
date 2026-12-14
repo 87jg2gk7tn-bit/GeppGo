@@ -107,6 +107,18 @@ html,body{margin:0}
   --sand:#D9C9A8; --sand-tint:#F4EDDF; --beige:#E6DAC2;
   --amber:#C08A3E; --red:#A83A2B; --red-tint:#F8EAE7; --red-bordo:#F0C9C0;
   --ok:#4E7A22; --ok-tint:#F0F6E6; --ok-bordo:#9CBF6E;
+  /* I TIPI DI TAPPA NEL PROGRAMMA (l'elenco a linea del tempo): il colore
+     del bordo e del pallino (--pl-x), il quadretto chiaro dell'icona
+     (--pl-x-q) e l'icona (--pl-x-i, almeno 4,6:1 sul suo quadretto).
+     Alloggio blu notte, pasto terracotta, monumento ed esperienza oro,
+     panorama e natura verde salvia, voli e treni ardesia; la fermata della
+     metro e' blu notte con la scritta bianca (11,8:1). */
+  --pl-alloggio:#26375A; --pl-alloggio-q:#E4E9F2; --pl-alloggio-i:#26375A;
+  --pl-pasto:#B85C38; --pl-pasto-q:#F8EBE4; --pl-pasto-i:#8F4527;
+  --pl-oro:#B8863C; --pl-oro-q:#F2E6CC; --pl-oro-i:#885E25;
+  --pl-natura:#7D9A78; --pl-natura-q:#E7EFE4; --pl-natura-i:#4F6B4A;
+  --pl-viaggio:#4A6275; --pl-viaggio-q:#E3E9EE; --pl-viaggio-i:#3E5568;
+  --pl-metro:#26375A;
   /* La scritta e il bordo bianchi sopra un colore che non cambia col tema:
      i segnaposto dei giorni sulla mappa. */
   --su-colore:#FFFFFF;
@@ -836,14 +848,9 @@ body.dark .avatar.me{color:var(--oro-su)}
 .chiprow-x{display:flex;gap:var(--sp-2);overflow-x:auto;padding:var(--sp-1) 2px var(--sp-3);scrollbar-width:none}
 .chiprow-x::-webkit-scrollbar{display:none}
 
-/* ── Time Table: testata come l'occhiello di home, non più "Giorno" ──── */
-/* Le due cose che si fanno camminando. Sono uguali fra loro e larghe uguale:
-   un invito solo, in due modi. */
-.tt-azioni{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-2)}
-/* Il gruppo dei quattro tasti: 24 px sopra e sotto, 8 fra le due file. Alti
-   44 (erano 52): la prima tappa deve vedersi aprendo in cima (Layout 1b). */
-.tt-strumenti{margin:var(--sp-5) 0}
-.tt-strumenti .tt-azioni:last-child{margin-bottom:0}
+/* ── Programma: i tasti della giornata ────────────────────────────────
+   Dal dicembre 2026 stanno in una riga sola che scorre di lato (.pl-azioni,
+   vedi IL PROGRAMMA A LINEA DEL TEMPO); .tt-az resta il loro tasto. */
 #dayPhotos:empty{display:none}
 .tt-az{
   flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;
@@ -1095,6 +1102,144 @@ button.g-segno::after{content:'';position:absolute;left:50%;top:50%;width:44px;h
 .tt-block.tt-compact .tszr{height:8px}
 .tt-block.tt-compact .tszr::after{width:16px;height:3px}
 
+/* ══════════════════════════════════════════════════════════════════
+   IL PROGRAMMA A LINEA DEL TEMPO (dicembre 2026)
+   La giornata come un elenco: a sinistra le ore, in mezzo una linea d'oro
+   con un pallino per tappa (il bordo nel colore del tipo), a destra le
+   schede. Fra una scheda e l'altra, sulla linea tratteggiata, il mezzo e il
+   tempo. La griglia oraria resta, con tutte le sue funzioni, dietro
+   «Griglia»; la scelta si ricorda (app.settings.ttVista).
+   ══════════════════════════════════════════════════════════════════ */
+/* la testata, sul cielo della pagina: le scritte le colora tingiPagina */
+.pl-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.pl-testa-sx{flex:1 1 auto;min-width:0}
+.pl-testa-dx{flex:0 1 auto;max-width:44%;display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.pl-citta{margin:var(--sp-1) 0 0;font-family:'Fraunces',serif;font-weight:600;font-size:var(--fs-xxl);line-height:1.04;letter-spacing:-.015em;color:var(--ink);overflow-wrap:anywhere}
+.pl-umore{margin:var(--sp-1) 0 0;font-family:'Fraunces',serif;font-style:italic;font-weight:500;font-size:var(--fs-l);line-height:1.25;color:var(--green-deep)}
+.pl-gradi{position:relative;display:inline-flex;align-items:center;gap:var(--sp-1);min-height:44px;margin:calc(var(--sp-2) * -1) calc(var(--sp-1) * -1) 0 0;padding:0 var(--sp-1);border:0;background:none;cursor:pointer;font-family:'Fraunces',serif;font-weight:600;font-size:var(--fs-xl);line-height:1;color:var(--ink)}
+.pl-gradi:active{transform:scale(.96)}
+.pl-gradi-m{font-family:inherit;font-size:var(--fs-xs);font-weight:700;color:var(--ink-soft)}
+#mDay .pl-testa-dx .tt-sub{margin:0;font-size:var(--fs-s);font-weight:600;line-height:1.3;color:var(--ink-soft)}
+/* nella testata ferma: la vista e «+ Aggiungi», sotto i giorni */
+.pl-comandi{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-top:var(--sp-2)}
+.pl-comandi .seg{margin:0;flex:0 1 auto;min-width:0}
+.pl-comandi .seg-btn{flex:0 0 auto;padding:var(--sp-2) var(--sp-3)}
+.pl-aggiungi{flex:0 0 auto}
+/* i tasti della giornata, beige, in una riga sola: prima i tre di chi
+   costruisce la giornata (Ordina il giro, Autopilota, Mappa), poi quelli
+   di chi la cammina. Quando non ci stanno la riga scorre di lato, e il
+   bordo sfuma finche' ce n'e' ancora (.oltre, plAzioniBordo) */
+.pl-azioni{display:flex;flex-wrap:nowrap;gap:var(--sp-2);margin:0 0 var(--sp-5);padding:2px 1px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.pl-azioni::-webkit-scrollbar{display:none}
+.pl-azioni.oltre{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+.pl-azioni .tt-az{flex:0 0 auto;padding:var(--sp-1) var(--sp-3)}
+.pl-azioni .tt-az[hidden]{display:none}
+.pl-mappa-tasto[aria-pressed="true"]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+/* il riepilogo: tappe, spostamenti, persone */
+.pl-riepilogo{margin:0 0 var(--sp-1);font-size:var(--fs-s);font-weight:600;color:var(--ink-soft)}
+.pl-riepilogo:empty{display:none}
+/* la linea del tempo: tre colonne, le ore, la linea, le schede */
+.pl-linea{list-style:none;margin:0;padding:0}
+.pl-voce,.pl-tratto{display:grid;grid-template-columns:46px 20px minmax(0,1fr);column-gap:var(--sp-2);align-items:stretch}
+.pl-ora{padding-top:var(--sp-3);text-align:right;font-variant-numeric:tabular-nums;line-height:1.25}
+.pl-ora b{display:block;font-size:var(--fs-s);font-weight:700;color:var(--ink)}
+.pl-ora span{display:block;font-size:var(--fs-xs);font-weight:600;color:var(--ink-faint)}
+.pl-asse{position:relative}
+.pl-asse::before{content:'';position:absolute;left:9px;top:0;bottom:0;width:2px;background:var(--pl-oro)}
+.pl-linea > li:first-child .pl-asse::before{top:20px}
+.pl-linea > li:last-child .pl-asse::before{bottom:auto;height:20px}
+.pl-punto{position:absolute;left:3px;top:15px;width:14px;height:14px;border-radius:var(--r-pill);background:var(--surface);border:3px solid var(--pl-i,var(--pl-oro-i));box-sizing:border-box}
+.pl-tratto .pl-asse::before{background:none;border-left:2px dashed var(--pl-oro);width:0}
+.pl-tratto{min-height:40px}
+.pl-tratto-dx{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-1) var(--sp-2);padding:var(--sp-1) 0}
+/* il mezzo e il tempo sulla linea tratteggiata: un tocco cambia il mezzo */
+.pl-mezzo{position:relative;display:inline-flex;align-items:center;gap:var(--sp-1);min-height:30px;padding:var(--sp-1) var(--sp-3);border:1px solid var(--line);border-radius:var(--r-pill);background:var(--paper);font-family:inherit;font-size:var(--fs-xs);font-weight:700;color:var(--ink-soft);cursor:pointer}
+.pl-mezzo::after{content:'';position:absolute;inset:-8px -2px}
+.pl-mezzo .ico{width:16px;height:16px}
+.pl-mezzo:active{transform:scale(.96)}
+.pl-tratto .btn-terziario{min-height:30px;font-size:var(--fs-xs)}
+/* la scheda della tappa: carta chiara, il bordo sinistro nel colore del tipo */
+.pl-scheda{position:relative;display:flex;align-items:flex-start;gap:var(--sp-3);margin:var(--sp-1) 0;padding:var(--sp-3);background:var(--surface);border:1px solid var(--line-soft);border-left:3px solid var(--pl-c,var(--pl-oro));border-radius:var(--r-ctl);box-shadow:var(--sh-1);cursor:pointer;transition:box-shadow .15s var(--ease)}
+.pl-ic{flex:0 0 34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-ctl);background:var(--pl-q,var(--pl-oro-q));color:var(--pl-i,var(--pl-oro-i));--ico-d:var(--pl-i,var(--pl-oro-i))}
+.pl-ic .ico{width:20px;height:20px}
+.pl-testo{flex:1 1 auto;min-width:0}
+.pl-nome{position:relative;display:block;width:100%;margin:0;padding:0;border:0;background:none;text-align:left;cursor:pointer;font-family:'Fraunces',serif;font-weight:700;font-size:var(--fs-l);line-height:1.22;color:var(--ink);overflow-wrap:anywhere}
+.pl-nome::after{content:'';position:absolute;inset:-11px 0}
+.pl-sotto{margin:2px 0 0;font-family:'Fraunces',serif;font-style:italic;font-weight:500;font-size:var(--fs-s);line-height:1.3;color:var(--ink-soft);overflow-wrap:anywhere}
+.pl-voce.fatta .pl-nome{text-decoration:line-through;color:var(--ink-soft)}
+.pl-voce.fatta .pl-scheda{box-shadow:none}
+/* un adesivo, quando c'e' un motivo: in alto a destra, inclinato */
+.pl-scheda > .adesivo{left:auto;right:var(--sp-2);top:-12px;font-size:var(--fs-m)}
+.pl-scheda.con-adesivo .pl-testo{padding-right:var(--sp-5)}
+/* le etichette sotto il nome. Alte 28, col tocco che arriva a 44; quando
+   vanno a capo stanno a 16 l'una dall'altra, se no il tocco di quella sopra
+   finirebbe su quella sotto */
+.pl-etichette{display:flex;flex-wrap:wrap;gap:var(--sp-4) var(--sp-2);margin-top:var(--sp-2)}
+.pl-et{position:relative;display:inline-flex;align-items:center;gap:var(--sp-1);min-height:28px;padding:2px var(--sp-2);border:1px solid transparent;border-radius:var(--r-pill);font-family:inherit;font-size:var(--fs-xs);font-weight:700;line-height:1.2;color:var(--ink-soft);background:var(--sand-tint)}
+.pl-et .ico{width:14px;height:14px}
+button.pl-et{cursor:pointer}
+button.pl-et::after{content:'';position:absolute;inset:-9px -3px}
+button.pl-et:active{transform:scale(.96)}
+.pl-et.metro{background:var(--pl-metro);color:var(--su-colore)}
+.pl-et.metro .m{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1.5px solid currentColor;border-radius:var(--r-pill);box-sizing:border-box;font-size:var(--fs-xs);font-weight:800;line-height:1}
+.pl-et.mappa{background:var(--surface);border-color:var(--green);color:var(--ink)}
+.pl-et.bigl{background:var(--surface);border:1px dashed var(--bordo-campo);color:var(--ink)}
+.pl-et.avviso{background:var(--clay-tint);border-color:var(--clay-bordo);color:var(--clay-deep)}
+/* le attivita' dentro una tappa: rientrate, con la linea tratteggiata */
+.pl-dentro{list-style:none;margin:var(--sp-2) 0 0;padding:0 0 0 var(--sp-3);border-left:2px dashed var(--line)}
+/* Il tocco del nome arriva a 11 px sopra e sotto (::after), quello delle
+   etichette a 9: subito sotto il nome, senza la riga in corsivo in mezzo,
+   le etichette stanno a 20 px e le attivita' a 12, se no un dito sul bordo
+   del nome prenderebbe l'etichetta o l'attivita' (e lo stesso fra le
+   etichette e le attivita'). */
+.pl-nome + .pl-etichette{margin-top:calc(var(--sp-4) + var(--sp-1))}
+.pl-nome + .pl-dentro,.pl-etichette + .pl-dentro{margin-top:var(--sp-3)}
+.pl-figlio{position:relative;display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:44px;padding:var(--sp-1) 0;border:0;background:none;text-align:left;cursor:pointer;font-family:inherit;font-size:var(--fs-s);font-weight:600;color:var(--ink)}
+.pl-figlio b{flex:0 0 auto;font-size:var(--fs-xs);font-weight:700;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+/* senza orario, e quella che continua da ieri */
+.pl-gruppo{margin:var(--sp-2) 0 var(--sp-4)}
+.pl-gruppo .section-label{margin:0 0 var(--sp-2)}
+.pl-gruppo .pl-scheda{margin:0 0 var(--sp-2)}
+.pl-scheda.ieri{border-style:dashed;border-left-style:solid;background:var(--sand-tint)}
+/* in fondo: come si sposta una tappa, ed «Elimina questo giorno» */
+.pl-aiuto{margin:var(--sp-4) 0 var(--sp-2);font-size:var(--fs-xs);line-height:1.5;color:var(--ink-faint);text-align:center}
+.pl-elimina{text-align:center;padding:2px 0 var(--sp-2)}
+/* lo spostamento tenendo premuto: la scheda si solleva, inclinata e con
+   l'ombra, e segue il dito; al suo posto «Rilascia qui», tratteggiato */
+.pl-voce.pl-alzata{display:none}
+.pl-linea.pl-in-moto .pl-tratto{opacity:.35}
+.pl-fantasma{position:fixed;z-index:9000;margin:0;pointer-events:none;transform:rotate(-2.5deg) scale(1.02);box-shadow:var(--sh-2);opacity:.97}
+.pl-posto{display:grid;grid-template-columns:46px 20px minmax(0,1fr);column-gap:var(--sp-2)}
+.pl-posto-dx{display:flex;align-items:center;justify-content:center;min-height:56px;margin:var(--sp-1) 0;border:2px dashed var(--green);border-radius:var(--r-ctl);background:var(--green-tint);font-size:var(--fs-s);font-weight:700;color:var(--green-deep)}
+.pl-posto .pl-ora b{color:var(--green-deep)}
+body.pl-trascina,body.pl-trascina *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* la tappa accesa insieme al suo segnaposto, nel Programma largo */
+.pl-voce.scelta .pl-scheda{outline:3px solid var(--scelto);outline-offset:1px}
+/* la griglia con due o tre giorni affiancati */
+.pl-giorni-n{display:flex;align-items:center;gap:var(--sp-2);margin:0 0 var(--sp-2)}
+.pl-giorni-n .seg{margin:0}
+/* «1 | 2 | 3»: larghi 44, perche' anche di lato il dito prenda il suo
+   numero e non la cornice (alti 44 col tocco di .seg-btn::after) */
+.pl-giorni-n .seg-btn{flex:0 0 auto;min-width:44px}
+.pl-giorni-l{font-size:var(--fs-xs);font-weight:700;color:var(--ink-soft)}
+.tt-colonne{display:flex;gap:var(--sp-1);align-items:flex-start}
+.tt-col{flex:1 1 0;min-width:0}
+.tt-col:first-child{flex-basis:46px}
+.tt-col-t{margin:0 0 var(--sp-1);font-size:var(--fs-xs)}
+.tt-col-t button{position:relative;width:100%;min-height:32px;padding:var(--sp-1);border:1px solid var(--tasto-bordo);border-radius:var(--r-ctl);background:var(--tasto-fondo);font-family:inherit;font-size:var(--fs-xs);font-weight:700;color:var(--ink);cursor:pointer}
+.tt-col-t button::after{content:'';position:absolute;inset:-6px 0}
+/* sopra le ore della griglia (46 px, .tt-h) */
+.tt-col:first-child .tt-col-t{padding-left:calc(var(--sp-6) + var(--sp-3) + 2px)}
+.tt-col.scelta .tt-col-t button{background:var(--scelto);border-color:var(--scelto);color:var(--su-scelto)}
+.tt-col.senza-ore .tt-line,.tt-col.senza-ore .tt-ora{left:0}
+.tt-col.senza-ore .tt-line span,.tt-col.senza-ore .tt-ora b{display:none}
+/* nelle colonne strette il nome prima di tutto: l'ora la dicono le righe
+   della griglia, e il nome va a capo (due righe) invece di sparire dietro
+   l'orario */
+.tt-colonne .tt-block .tname{font-size:var(--fs-s);white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tt-colonne .tt-block .tsub{display:none}
+.tt-colonne .tt-block.tt-compact{flex-direction:column;align-items:stretch;justify-content:center}
+
 #authGate{position:fixed;inset:0;background:var(--paper);z-index:20000;display:none;align-items:center;justify-content:center;padding:var(--sp-4)}
 /* L'avviso del link non valido sta sopra la schermata di accesso: chi apre
    un invito senza account se la trova davanti (vedi avvisaLinkNonValido). */
@@ -1287,6 +1432,7 @@ body.dark .imp-entra b{color:var(--green)}
 .mezzo-voce.on{border-color:var(--scelto);background:var(--surface);box-shadow:inset 0 0 0 1px var(--scelto)}
 .mezzo-voce .mz-ic{font-size:var(--fs-xl);width:1.8rem;text-align:center;flex-shrink:0}
 .mezzo-voce .mz-s{display:block;font-size:var(--fs-xs);font-weight:600;color:var(--ink-faint);margin-top:2px}
+.mezzo-voce.mezzo-salta{margin-top:var(--sp-4)}
 
 /* Il tic per segnare chi ha gia' dato la sua parte: verde pieno quando non
    manca piu' nessuno, contornato finche' qualcuno deve ancora dare. */
@@ -1346,14 +1492,24 @@ body.dark{
   --tasto-fondo:#2A2217;--tasto-bordo:#43372A;
   /* La carta delle stampe di notte (oggi-b): blu notte, e l'oro piu' acceso. */
   --carta:#16223C;--nastro:#F0BC45;--oro-testo:#F0BC45;
+  /* i tipi di tappa nel Programma, sul blu notte: piu' chiari, e il
+     quadretto scuro del loro colore (l'icona almeno 6,5:1) */
+  --pl-alloggio:#8FA6D6;--pl-alloggio-q:#22325A;--pl-alloggio-i:#A9BCE6;
+  --pl-pasto:#E0896A;--pl-pasto-q:#3A2A2E;--pl-pasto-i:#F0A98C;
+  --pl-oro:#F0BC45;--pl-oro-q:#332F24;--pl-oro-i:#F0BC45;
+  --pl-natura:#9DBE8F;--pl-natura-q:#22362F;--pl-natura-i:#B5D3A8;
+  --pl-viaggio:#9DB4C6;--pl-viaggio-q:#23344A;--pl-viaggio-i:#B8CBD8;
+  --pl-metro:#3A5490;
 }
 /* OGGI E LA SCHEDA DI UN POSTO, DI NOTTE (oggi-b). Le schermate ridisegnate
    come le anteprime stanno sul blu notte, non sul nero caldo: la pagina, le
    schede e i campi prendono i loro colori da qui, e tutto quello che ci sta
    dentro (i giorni, la ricerca, la valigia, la pubblicita') li segue senza
    regole sue. Le scritte restano quelle del tema scuro, che sul blu reggono
-   (--ink-faint 7:1 sulle schede). */
-body.dark.su-oggi,body.dark .ps-foglio{
+   (--ink-faint 7:1 sulle schede). Dal dicembre 2026 anche il Programma
+   (l'elenco a linea del tempo): fondo blu notte, schede blu ardesia, l'oro
+   piu' chiaro per la linea e gli accenti. */
+body.dark.su-oggi,body.dark.su-programma,body.dark .ps-foglio{
   --paper:#0A1222;--surface:#16223C;--line:#2A3854;--line-soft:#1D2A44;--bordo-campo:#6D7FA3;
   --sand-tint:#13203A;--beige:#1B2A47;--tasto-fondo:#1B2A47;--tasto-bordo:#33476D;
   --ink-soft:#C9D0DC;--ink-faint:#A3AEC4;--vetro-barra:rgba(10,18,34,.82);--velo:rgba(2,6,14,.62);
@@ -1508,24 +1664,23 @@ body.dark{--vetro-barra:rgba(16,22,35,.82)}
    messaggioAlPosto): prima sotto la testata, se no in cima. */
 .toast.sotto-testata{bottom:auto;top:calc(env(safe-area-inset-top) + 4.6rem)}
 .toast.in-cima{bottom:auto;top:calc(env(safe-area-inset-top) + .6rem)}
-/* dentro il foglio del giorno il fab resta dov'era: lì la pillola non c'è */
 /* La time-table è una pagina, non più un foglio sovrapposto: si toglie di
-   dosso il vestito da foglio e il "+" sale sopra la barra in basso. */
+   dosso il vestito da foglio. */
 .tt-sheet{background:transparent;padding:0;border-radius:0;box-shadow:none;max-width:none;width:auto;overflow:visible;transform:none}
-#mDay .fab{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
-/* Un trascinamento o un allungamento sbagliato si annulla da qui: sta
-   dall'altra parte rispetto al "+", cosi' non si tocca per sbaglio quello
-   mentre si cerca questo.
-   Compare solo dopo una modifica, per qualche secondo (Layout 1): sempre al
-   suo posto, anche spento, era un tasto in piu' sopra la giornata che per
-   quasi tutto il tempo non faceva niente. Quando c'e' e' pieno e scuro, e si
-   vede a colpo d'occhio. */
-.tt-undo{position:fixed;left:1.1rem;bottom:calc(5.5rem + env(safe-area-inset-bottom));width:46px;height:46px;border-radius:var(--r-pill);cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);font-size:var(--fs-l);line-height:1;display:grid;place-items:center;box-shadow:var(--sh-2);z-index:50;opacity:.55;transition:var(--ease)}
-/* «↩ Annulla»: la pillola tiene la scritta, alta come il tondo di prima. */
-.tt-undo{width:auto;padding:0 var(--sp-4) 0 var(--sp-3);border-radius:var(--r-pill);display:flex;align-items:center;gap:var(--sp-1);font-family:inherit;font-size:var(--fs-s);font-weight:700}
-.tt-undo{display:none}
-.tt-undo.on{display:flex;opacity:1;background:var(--ink);color:var(--paper);border-color:var(--ink);box-shadow:var(--sh-2)}  /* --paper e non bianco: nel tema scuro --ink e' panna */
-.tt-undo:active{transform:scale(.92)}
+/* Uno spostamento sbagliato si annulla da qui: la barra dice cosa e'
+   successo («Colazione spostata alle 09:30») con «Annulla» accanto, per
+   otto secondi, sopra la barra in basso come gli altri messaggi (.undo-bar).
+   Prima era un tondo «Annulla» da solo in un angolo, che non diceva cosa
+   avrebbe disfatto. Compare solo dopo una modifica (Layout 1).
+   Larga quanto la sua frase (fino al 92% dello schermo, .undo-bar): parte
+   da meta' schermo (left:50%), e da sola si sarebbe presa solo l'altra
+   meta', con la frase a capo a ogni parola, una colonna alta e stretta
+   sopra la giornata. */
+.tt-undo-bar{z-index:60;width:max-content}
+.tt-undo-bar #ttUndoTxt{font-size:var(--fs-s);font-weight:600;min-width:0;overflow-wrap:anywhere}
+.tt-undo-bar .tt-undo{display:inline-flex;align-items:center;gap:var(--sp-1);flex-shrink:0;min-height:36px;position:relative}
+.tt-undo-bar .tt-undo::after{content:'';position:absolute;inset:-4px 0}
+.tt-undo-bar .tt-undo:active{transform:scale(.94)}
 
 /* ── 5 · RESPIRO ────────────────────────────────────────────────── */
 .page{padding:var(--sp-4) var(--sp-4)}
@@ -3249,7 +3404,6 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
 .toast{max-width:min(calc(90vw - env(safe-area-inset-left) - env(safe-area-inset-right)),26rem)}
 .undo-bar{max-width:calc(92vw - env(safe-area-inset-left) - env(safe-area-inset-right))}
 .ai-attesa{max-width:calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right))}
-.tt-undo{left:calc(1.1rem + env(safe-area-inset-left))}
 @media (max-width:600px){.fab{right:calc(1.1rem + env(safe-area-inset-right))}}
 
 /* Schermi bassi (sotto i 700 px: l'esterno del Duo, un telefono in
@@ -3324,8 +3478,7 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
   }
   .nav-track{flex:0 0 auto;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:var(--sp-2);overflow:visible;-webkit-mask-image:none;mask-image:none}
   .nav-item{flex:0 0 auto;min-height:60px;padding:var(--sp-1) 2px}
-  .fab,#mDay .fab{bottom:calc(var(--sp-5) + env(safe-area-inset-bottom))}
-  .tt-undo{left:calc(var(--lato) + env(safe-area-inset-left) + 1.1rem);bottom:calc(var(--sp-5) + env(safe-area-inset-bottom))}
+  .fab{bottom:calc(var(--sp-5) + env(safe-area-inset-bottom))}
   .toast,.undo-bar{bottom:calc(1.5rem + env(safe-area-inset-bottom))}
   .toast,.undo-bar,.ai-attesa{left:calc(50% + (var(--lato) + env(safe-area-inset-left) - env(safe-area-inset-right)) / 2)}
   .toast{max-width:min(calc(90vw - var(--lato) - env(safe-area-inset-left) - env(safe-area-inset-right)),26rem)}
@@ -3352,6 +3505,8 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
   .tt-due.con-mappa .aiuto-largo{display:inline}
   .tt-due.con-mappa .aiuto-telefono{display:none}
   .tt-due.con-mappa .tt-apri-tappa{display:inline-flex}
+  /* nel Programma largo la mappa c'e' sempre: il tasto «Mappa» no */
+  .pl-mappa-tasto{display:none}
 }
 /* La tappa scelta e il suo segnaposto si accendono insieme, d'oro come
    ogni cosa scelta. */
@@ -3361,10 +3516,6 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
    del Programma largo si vedono solo con le due colonne */
 .aiuto-largo,.tt-apri-tappa{display:none}
 .tt-apri-tappa{margin-top:var(--sp-2)}
-/* il «+» e «Annulla» restano sotto la colonna delle tappe, non sopra la
-   mappa (dove ci sono i tasti della mappa): le misure le prende ttMisure */
-#mDay.tt-largo #ttFab{right:var(--tt-fab-dx,1.1rem)}
-#mDay.tt-largo #ttUndo{left:var(--tt-undo-sx,1.1rem)}
 
 /* ── Oggi larga (ridisegno di Oggi, novembre 2026) ───────────────────
    Da 640 px il palco va da bordo a bordo, come il cielo di prima. Con 600 px
@@ -3554,7 +3705,7 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
 </style>
 <!-- Le icone a linea dei comandi (Layout 1): un blocco solo, ogni tasto le
      riprende con <use> (vedi ico). Stesso tratto della barra in basso. -->
-<svg class="icone" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="i-chiudi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-meno" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-modifica" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="m14 7 3 3" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-cestino" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/></symbol><symbol id="i-condividi" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4" style="stroke:var(--ico-d,currentColor)"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H16"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7L12 6.3"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.2-1.2" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-persone" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.3 2.8-5.3 5.5-5.3s4.9 2 5.5 5.3"/><circle cx="16.8" cy="9.3" r="2.6" style="stroke:var(--ico-d,currentColor)"/><path d="M16 14.2c2.3.2 4 1.9 4.6 5.3" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-utente" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8" style="stroke:var(--ico-d,currentColor)"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></symbol><symbol id="i-valigia" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V5.2A1.2 1.2 0 0 1 10.2 4h3.6A1.2 1.2 0 0 1 15 5.2V7M9 11v5M15 11v5" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-aereo" viewBox="0 0 24 24"><path d="M12 2.5c.9 0 1.5 1 1.5 2.5v4.2l7 4.3v2l-7-2.2v4.2l2.2 1.7v1.6L12 20l-3.7.8v-1.6l2.2-1.7v-4.2l-7 2.2v-2l7-4.3V5c0-1.5.6-2.5 1.5-2.5z"/><path d="M12 6.2v1.6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-mappa" viewBox="0 0 24 24"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Z"/><path d="M9 4v13M15 6.5v13" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bussola" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-posizione" viewBox="0 0 24 24"><path d="M12 21s6.8-6 6.8-10.8a6.8 6.8 0 1 0-13.6 0C5.2 15 12 21 12 21Z"/><circle cx="12" cy="10" r="2.6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-orologio" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.6"/><path d="M12 9.3V13l2.6 2" style="stroke:var(--ico-d,currentColor)"/><path d="M9.2 2.6h5.6"/></symbol><symbol id="i-documento" viewBox="0 0 24 24"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-libro" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.6 4 5v13.5c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5z"/><path d="M12 6.5V20" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bandiera" viewBox="0 0 24 24"><path d="M5.5 21V4"/><path d="M5.5 4.5h11l-2 4 2 4h-11" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-spunta" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-stella" viewBox="0 0 24 24"><path d="m12 3.8 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.6-5 2.6 1-5.6-4.1-3.9 5.6-.8z"/><path d="M12 10.8v2.4" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-cerca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.6 4.6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-fotocamera" viewBox="0 0 24 24"><path d="M3.4 8.9h3.3l1.4-2.1h7.8l1.4 2.1h3.3a.9.9 0 0 1 .9.9v7.9a.9.9 0 0 1-.9.9H3.4a.9.9 0 0 1-.9-.9V9.8a.9.9 0 0 1 .9-.9Z"/><circle cx="12" cy="13.7" r="3.2" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-immagine" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7" style="stroke:var(--ico-d,currentColor)"/><path d="m20.5 15.5-4.5-4.5-8.5 8.5"/></symbol><symbol id="i-penna" viewBox="0 0 24 24"><path d="M4 20.5h16" style="stroke:var(--ico-d,currentColor)"/><path d="M6.5 16.5 15 8l2.5 2.5L9 19H6.5z"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4 7 8 6 8-6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-megafono" viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l7 4.5v-15L7 9H5a1 1 0 0 0-1 1z"/><path d="M17.5 9a4 4 0 0 1 0 6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-campanella" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3.2 2.8 14.8 0 18M12 3c-2.8 3.2-2.8 14.8 0 18" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-scarica" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-copia" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5v-3A1.5 1.5 0 0 0 14 4H5.5A1.5 1.5 0 0 0 4 5.5V14a1.5 1.5 0 0 0 1.5 1.5h3" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 4v-4h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M8.5 11h7" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bacchetta" viewBox="0 0 24 24"><path d="m4.5 19.5 11-11"/><path d="M17.5 3.5v3M16 5h3M20 9v2M19 10h2M12 3.5v1.5M11.2 4.2h1.6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-scintille" viewBox="0 0 24 24"><path d="M11 3.5 12.8 9l5.7 1.8-5.7 1.7L11 18l-1.8-5.5-5.7-1.7L9.2 9z"/><path d="M18.5 15.5v5M16 18h5" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-ordina" viewBox="0 0 24 24"><path d="M7.5 4v16M4.5 7l3-3 3 3"/><path d="M16.5 20V4M13.5 17l3 3 3-3" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-letto" viewBox="0 0 24 24"><path d="M3.2 19.5v-9M3.2 14.2h17.6v5.3"/><circle cx="7.6" cy="11.4" r="1.9" style="stroke:var(--ico-d,currentColor)"/><path d="M11.4 14.2v-3.4h6.1a3.3 3.3 0 0 1 3.3 3.4"/></symbol><symbol id="i-biglietto" viewBox="0 0 24 24"><path d="M3.6 9.2V7.4a1 1 0 0 1 1-1h14.8a1 1 0 0 1 1 1v1.8a2.8 2.8 0 0 0 0 5.6v1.8a1 1 0 0 1-1 1H4.6a1 1 0 0 1-1-1v-1.8a2.8 2.8 0 0 0 0-5.6Z"/><path d="M14.2 6.4v11.2" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-soldi" viewBox="0 0 24 24"><path d="M9.1 3.3h5.8l-1.5 2.8h-2.8z"/><path d="M10.6 6.1C7.4 7.5 5.2 10.3 5.2 13.6c0 4 3.1 7.1 6.8 7.1s6.8-3.1 6.8-7.1c0-3.3-2.2-6.1-5.4-7.5"/><path d="M12 9.9v7.4" style="stroke:var(--ico-d,currentColor)"/><path d="M13.9 11.6c-.4-.5-1.1-.8-1.9-.8-1.1 0-1.9.6-1.9 1.4 0 2 3.8 1.1 3.8 3.1 0 .8-.8 1.4-1.9 1.4-.8 0-1.5-.3-1.9-.8" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-tabella" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-chiave" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4" style="stroke:var(--ico-d,currentColor)"/><path d="m11 12.5 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/></symbol><symbol id="i-annulla" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" style="stroke:var(--ico-d,currentColor)"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-avanti" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="i-indietro" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol><symbol id="i-giu" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-su" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.2" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M14 3.5H6.5A1.5 1.5 0 0 0 5 5v14a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V8.5z"/><path d="M8.5 12h7M8.5 15.5h4.5" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-ripristino" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.7-6.2"/><path d="M3.5 4.5V9H8M12 8v4.2l3 1.8" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bersaglio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-salva" viewBox="0 0 24 24"><path d="M5 4.5h11.5l3 3V19a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5a.5.5 0 0 1 .5-.5z"/><path d="M8 4.5V9h7V4.5M8 20.5v-6h8v6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-aggiorna" viewBox="0 0 24 24"><path d="M20 11.5A8 8 0 0 0 5.6 7M4 4v3.5h3.5"/><path d="M4 12.5A8 8 0 0 0 18.4 17M20 20v-3.5h-3.5" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-graffetta" viewBox="0 0 24 24"><path d="m20 11.5-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8"/><path d="M18 8.9l-8.4 8.4a1.8 1.8 0 0 1-2.6-2.6l7.6-7.6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-domanda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.7M12 16.8v.2" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-telefono" viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.2a10 10 0 0 0 6.3 6.3l1.2-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/><path d="M14.5 3.8a5.8 5.8 0 0 1 5.7 5.7" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-cellulare" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-esterno" viewBox="0 0 24 24"><path d="M18 14v5a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7.5A1.5 1.5 0 0 1 5 6h5"/><path d="M14 4h6v6M20 4l-9 9" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-esci" viewBox="0 0 24 24"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 16.5 14.5 12 10 7.5M14.5 12H4" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-corona" viewBox="0 0 24 24"><path d="M5 16 3.5 7l5 3.5L12 5l3.5 5.5 5-3.5L19 16z"/><path d="M4 19h16" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-nuvola" viewBox="0 0 24 24"><path d="M7.5 18.5h10a4 4 0 0 0 .5-8A6 6 0 0 0 6.5 9a4.8 4.8 0 0 0 1 9.5z"/><path d="M9.5 12.2a3 3 0 0 1 3-2.2" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-invia" viewBox="0 0 24 24"><path d="M20.5 3.5 14 20.5l-4-6.5-6.5-4z"/><path d="M20.5 3.5 10 14" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-scambia" viewBox="0 0 24 24"><path d="M7 7.5h12.5M16 4l3.5 3.5L16 11"/><path d="M17 16.5H4.5M8 13l-3.5 3.5L8 20" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-sposta" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5" style="stroke:var(--ico-d,currentColor)"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol><symbol id="i-piedi" viewBox="0 0 24 24"><circle cx="13.5" cy="4.5" r="1.8" style="stroke:var(--ico-d,currentColor)"/><path d="M9.5 21l2.2-6.2 2.8 2.7V21M10.2 11.5l1.8-4 3 1.2 1.8 3.3M12 7.5 9 9.4l-1.2 3"/></symbol><symbol id="i-bici" viewBox="0 0 24 24"><circle cx="6" cy="16.5" r="3.5"/><circle cx="18" cy="16.5" r="3.5"/><path d="m6 16.5 4-7h5.5l2.5 7M9 9.5h3M12.5 16.5l3-7" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><path d="M4 16.5v-4.3L6.2 7h11.6l2.2 5.2v4.3"/><path d="M4 12.5h16M4 16.5h2M18 16.5h2M9 16.5h6"/><circle cx="7.5" cy="16.5" r="1.7" style="stroke:var(--ico-d,currentColor)"/><circle cx="16.5" cy="16.5" r="1.7" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-treno" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="13" rx="3"/><path d="M6 10.5h12M9 20.5l1.5-4M15 20.5l-1.5-4M9.5 13.5v.1M14.5 13.5v.1" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-metro" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 15.5v-7l4 4.5 4-4.5v7" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bus" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="14" rx="2.5"/><path d="M5 11h14M8 20.5v-3M16 20.5v-3M8.5 14.5v.1M15.5 14.5v.1" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bagno" viewBox="0 0 24 24"><circle cx="8" cy="5" r="1.6" style="stroke:var(--ico-d,currentColor)"/><circle cx="16.5" cy="5" r="1.6" style="stroke:var(--ico-d,currentColor)"/><path d="M6.5 21v-5.5H5L6.5 9h3l1.5 6.5H9.5V21M15 21v-7h-1V9.5h5V14h-1v7"/></symbol><symbol id="i-fumo" viewBox="0 0 24 24"><path d="M3.5 14.5h12v3.5h-12z"/><path d="M18 14.5V18M20.5 14.5V18M18 11.5c0-2 2.5-2 2.5-4.5" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bancomat" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M3.5 10h17M7 14.5h3" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-carrello" viewBox="0 0 24 24"><path d="M3.5 4.5h2l2.2 10.5h10l2-7.5H6.6"/><circle cx="9" cy="19" r="1.4" style="stroke:var(--ico-d,currentColor)"/><circle cx="17" cy="19" r="1.4" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-farmacia" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8v8M8 12h8" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-posate" viewBox="0 0 24 24"><path d="M7 3.5v17M5 3.5V8a2 2 0 0 0 4 0V3.5"/><path d="M16.5 20.5v-17c-2 1-3 3.5-3 6.5 0 1.5 1 2.5 3 2.5" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bicchiere" viewBox="0 0 24 24"><path d="M5 4.5h14l-7 8V20M8.5 20h7"/><path d="M7.5 7.5h9" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-luna" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5 8 8 0 1 0 19.5 14.5z"/><path d="M17.5 3.5v3M16 5h3" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-attenzione" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.2"/></symbol><symbol id="i-cuore" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.5 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M7.5 10.2a2 2 0 0 1 1.6-1.8" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-pausa" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol><symbol id="i-mirino" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" style="stroke:var(--ico-d,currentColor)"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-tazza" viewBox="0 0 24 24"><path d="M4.5 10h11.5v3.5a5 5 0 0 1-5 5h-1.5a5 5 0 0 1-5-5z"/><path d="M16 11.5h1.5a2.3 2.3 0 0 1 0 4.6H16"/><path d="M3 21h15M8 3.5c-.7.9.7 1.8 0 2.8M12 3.5c-.7.9.7 1.8 0 2.8" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-castello" viewBox="0 0 24 24"><path d="M4.5 3.5v17M19.5 3.5v17M4.5 10.5h15M4.5 18h15"/><path d="M7 10.5V8.8a1.3 1.3 0 0 1 1.3-1.3h2.9a1.3 1.3 0 0 1 1.3 1.3v1.7M7 18v-1.7a1.3 1.3 0 0 1 1.3-1.3h2.9a1.3 1.3 0 0 1 1.3 1.3V18" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-tenda" viewBox="0 0 24 24"><path d="M2.5 19.5h19M4 19.5 12 6l8 13.5"/><path d="M9.5 19.5 12 14.5l2.5 5M12 6l-1.6-2.5M12 6l1.6-2.5" style="stroke:var(--ico-d,currentColor)"/></symbol></svg>
+<svg class="icone" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="i-chiudi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-meno" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-modifica" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="m14 7 3 3" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-cestino" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/></symbol><symbol id="i-condividi" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4" style="stroke:var(--ico-d,currentColor)"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H16"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7L12 6.3"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.2-1.2" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-persone" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.3 2.8-5.3 5.5-5.3s4.9 2 5.5 5.3"/><circle cx="16.8" cy="9.3" r="2.6" style="stroke:var(--ico-d,currentColor)"/><path d="M16 14.2c2.3.2 4 1.9 4.6 5.3" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-utente" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8" style="stroke:var(--ico-d,currentColor)"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></symbol><symbol id="i-valigia" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V5.2A1.2 1.2 0 0 1 10.2 4h3.6A1.2 1.2 0 0 1 15 5.2V7M9 11v5M15 11v5" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-aereo" viewBox="0 0 24 24"><path d="M12 2.5c.9 0 1.5 1 1.5 2.5v4.2l7 4.3v2l-7-2.2v4.2l2.2 1.7v1.6L12 20l-3.7.8v-1.6l2.2-1.7v-4.2l-7 2.2v-2l7-4.3V5c0-1.5.6-2.5 1.5-2.5z"/><path d="M12 6.2v1.6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-mappa" viewBox="0 0 24 24"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Z"/><path d="M9 4v13M15 6.5v13" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bussola" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-posizione" viewBox="0 0 24 24"><path d="M12 21s6.8-6 6.8-10.8a6.8 6.8 0 1 0-13.6 0C5.2 15 12 21 12 21Z"/><circle cx="12" cy="10" r="2.6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-orologio" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.6"/><path d="M12 9.3V13l2.6 2" style="stroke:var(--ico-d,currentColor)"/><path d="M9.2 2.6h5.6"/></symbol><symbol id="i-documento" viewBox="0 0 24 24"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-libro" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.6 4 5v13.5c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5z"/><path d="M12 6.5V20" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bandiera" viewBox="0 0 24 24"><path d="M5.5 21V4"/><path d="M5.5 4.5h11l-2 4 2 4h-11" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-spunta" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-stella" viewBox="0 0 24 24"><path d="m12 3.8 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.6-5 2.6 1-5.6-4.1-3.9 5.6-.8z"/><path d="M12 10.8v2.4" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-cerca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.6 4.6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-fotocamera" viewBox="0 0 24 24"><path d="M3.4 8.9h3.3l1.4-2.1h7.8l1.4 2.1h3.3a.9.9 0 0 1 .9.9v7.9a.9.9 0 0 1-.9.9H3.4a.9.9 0 0 1-.9-.9V9.8a.9.9 0 0 1 .9-.9Z"/><circle cx="12" cy="13.7" r="3.2" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-immagine" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7" style="stroke:var(--ico-d,currentColor)"/><path d="m20.5 15.5-4.5-4.5-8.5 8.5"/></symbol><symbol id="i-penna" viewBox="0 0 24 24"><path d="M4 20.5h16" style="stroke:var(--ico-d,currentColor)"/><path d="M6.5 16.5 15 8l2.5 2.5L9 19H6.5z"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4 7 8 6 8-6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-megafono" viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l7 4.5v-15L7 9H5a1 1 0 0 0-1 1z"/><path d="M17.5 9a4 4 0 0 1 0 6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-campanella" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3.2 2.8 14.8 0 18M12 3c-2.8 3.2-2.8 14.8 0 18" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-scarica" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-copia" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5v-3A1.5 1.5 0 0 0 14 4H5.5A1.5 1.5 0 0 0 4 5.5V14a1.5 1.5 0 0 0 1.5 1.5h3" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 4v-4h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M8.5 11h7" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bacchetta" viewBox="0 0 24 24"><path d="m4.5 19.5 11-11"/><path d="M17.5 3.5v3M16 5h3M20 9v2M19 10h2M12 3.5v1.5M11.2 4.2h1.6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-scintille" viewBox="0 0 24 24"><path d="M11 3.5 12.8 9l5.7 1.8-5.7 1.7L11 18l-1.8-5.5-5.7-1.7L9.2 9z"/><path d="M18.5 15.5v5M16 18h5" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-ordina" viewBox="0 0 24 24"><path d="M7.5 4v16M4.5 7l3-3 3 3"/><path d="M16.5 20V4M13.5 17l3 3 3-3" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-letto" viewBox="0 0 24 24"><path d="M3.2 19.5v-9M3.2 14.2h17.6v5.3"/><circle cx="7.6" cy="11.4" r="1.9" style="stroke:var(--ico-d,currentColor)"/><path d="M11.4 14.2v-3.4h6.1a3.3 3.3 0 0 1 3.3 3.4"/></symbol><symbol id="i-biglietto" viewBox="0 0 24 24"><path d="M3.6 9.2V7.4a1 1 0 0 1 1-1h14.8a1 1 0 0 1 1 1v1.8a2.8 2.8 0 0 0 0 5.6v1.8a1 1 0 0 1-1 1H4.6a1 1 0 0 1-1-1v-1.8a2.8 2.8 0 0 0 0-5.6Z"/><path d="M14.2 6.4v11.2" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-soldi" viewBox="0 0 24 24"><path d="M9.1 3.3h5.8l-1.5 2.8h-2.8z"/><path d="M10.6 6.1C7.4 7.5 5.2 10.3 5.2 13.6c0 4 3.1 7.1 6.8 7.1s6.8-3.1 6.8-7.1c0-3.3-2.2-6.1-5.4-7.5"/><path d="M12 9.9v7.4" style="stroke:var(--ico-d,currentColor)"/><path d="M13.9 11.6c-.4-.5-1.1-.8-1.9-.8-1.1 0-1.9.6-1.9 1.4 0 2 3.8 1.1 3.8 3.1 0 .8-.8 1.4-1.9 1.4-.8 0-1.5-.3-1.9-.8" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-tabella" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-chiave" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4" style="stroke:var(--ico-d,currentColor)"/><path d="m11 12.5 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/></symbol><symbol id="i-annulla" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" style="stroke:var(--ico-d,currentColor)"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-avanti" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="i-indietro" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol><symbol id="i-giu" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-su" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.2" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M14 3.5H6.5A1.5 1.5 0 0 0 5 5v14a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V8.5z"/><path d="M8.5 12h7M8.5 15.5h4.5" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-ripristino" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.7-6.2"/><path d="M3.5 4.5V9H8M12 8v4.2l3 1.8" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bersaglio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-salva" viewBox="0 0 24 24"><path d="M5 4.5h11.5l3 3V19a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5a.5.5 0 0 1 .5-.5z"/><path d="M8 4.5V9h7V4.5M8 20.5v-6h8v6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-aggiorna" viewBox="0 0 24 24"><path d="M20 11.5A8 8 0 0 0 5.6 7M4 4v3.5h3.5"/><path d="M4 12.5A8 8 0 0 0 18.4 17M20 20v-3.5h-3.5" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-graffetta" viewBox="0 0 24 24"><path d="m20 11.5-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8"/><path d="M18 8.9l-8.4 8.4a1.8 1.8 0 0 1-2.6-2.6l7.6-7.6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-domanda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.7M12 16.8v.2" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-telefono" viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.2a10 10 0 0 0 6.3 6.3l1.2-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/><path d="M14.5 3.8a5.8 5.8 0 0 1 5.7 5.7" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-cellulare" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-esterno" viewBox="0 0 24 24"><path d="M18 14v5a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7.5A1.5 1.5 0 0 1 5 6h5"/><path d="M14 4h6v6M20 4l-9 9" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-esci" viewBox="0 0 24 24"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 16.5 14.5 12 10 7.5M14.5 12H4" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-corona" viewBox="0 0 24 24"><path d="M5 16 3.5 7l5 3.5L12 5l3.5 5.5 5-3.5L19 16z"/><path d="M4 19h16" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-nuvola" viewBox="0 0 24 24"><path d="M7.5 18.5h10a4 4 0 0 0 .5-8A6 6 0 0 0 6.5 9a4.8 4.8 0 0 0 1 9.5z"/><path d="M9.5 12.2a3 3 0 0 1 3-2.2" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-invia" viewBox="0 0 24 24"><path d="M20.5 3.5 14 20.5l-4-6.5-6.5-4z"/><path d="M20.5 3.5 10 14" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-scambia" viewBox="0 0 24 24"><path d="M7 7.5h12.5M16 4l3.5 3.5L16 11"/><path d="M17 16.5H4.5M8 13l-3.5 3.5L8 20" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-sposta" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5" style="stroke:var(--ico-d,currentColor)"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol><symbol id="i-piedi" viewBox="0 0 24 24"><circle cx="13.5" cy="4.5" r="1.8" style="stroke:var(--ico-d,currentColor)"/><path d="M9.5 21l2.2-6.2 2.8 2.7V21M10.2 11.5l1.8-4 3 1.2 1.8 3.3M12 7.5 9 9.4l-1.2 3"/></symbol><symbol id="i-bici" viewBox="0 0 24 24"><circle cx="6" cy="16.5" r="3.5"/><circle cx="18" cy="16.5" r="3.5"/><path d="m6 16.5 4-7h5.5l2.5 7M9 9.5h3M12.5 16.5l3-7" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><path d="M4 16.5v-4.3L6.2 7h11.6l2.2 5.2v4.3"/><path d="M4 12.5h16M4 16.5h2M18 16.5h2M9 16.5h6"/><circle cx="7.5" cy="16.5" r="1.7" style="stroke:var(--ico-d,currentColor)"/><circle cx="16.5" cy="16.5" r="1.7" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-treno" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="13" rx="3"/><path d="M6 10.5h12M9 20.5l1.5-4M15 20.5l-1.5-4M9.5 13.5v.1M14.5 13.5v.1" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-metro" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 15.5v-7l4 4.5 4-4.5v7" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bus" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="14" rx="2.5"/><path d="M5 11h14M8 20.5v-3M16 20.5v-3M8.5 14.5v.1M15.5 14.5v.1" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bagno" viewBox="0 0 24 24"><circle cx="8" cy="5" r="1.6" style="stroke:var(--ico-d,currentColor)"/><circle cx="16.5" cy="5" r="1.6" style="stroke:var(--ico-d,currentColor)"/><path d="M6.5 21v-5.5H5L6.5 9h3l1.5 6.5H9.5V21M15 21v-7h-1V9.5h5V14h-1v7"/></symbol><symbol id="i-fumo" viewBox="0 0 24 24"><path d="M3.5 14.5h12v3.5h-12z"/><path d="M18 14.5V18M20.5 14.5V18M18 11.5c0-2 2.5-2 2.5-4.5" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bancomat" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M3.5 10h17M7 14.5h3" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-carrello" viewBox="0 0 24 24"><path d="M3.5 4.5h2l2.2 10.5h10l2-7.5H6.6"/><circle cx="9" cy="19" r="1.4" style="stroke:var(--ico-d,currentColor)"/><circle cx="17" cy="19" r="1.4" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-farmacia" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8v8M8 12h8" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-posate" viewBox="0 0 24 24"><path d="M7 3.5v17M5 3.5V8a2 2 0 0 0 4 0V3.5"/><path d="M16.5 20.5v-17c-2 1-3 3.5-3 6.5 0 1.5 1 2.5 3 2.5" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-bicchiere" viewBox="0 0 24 24"><path d="M5 4.5h14l-7 8V20M8.5 20h7"/><path d="M7.5 7.5h9" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-luna" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5 8 8 0 1 0 19.5 14.5z"/><path d="M17.5 3.5v3M16 5h3" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-attenzione" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.2"/></symbol><symbol id="i-cuore" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.5 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M7.5 10.2a2 2 0 0 1 1.6-1.8" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-pausa" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol><symbol id="i-mirino" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" style="stroke:var(--ico-d,currentColor)"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-tazza" viewBox="0 0 24 24"><path d="M4.5 10h11.5v3.5a5 5 0 0 1-5 5h-1.5a5 5 0 0 1-5-5z"/><path d="M16 11.5h1.5a2.3 2.3 0 0 1 0 4.6H16"/><path d="M3 21h15M8 3.5c-.7.9.7 1.8 0 2.8M12 3.5c-.7.9.7 1.8 0 2.8" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-castello" viewBox="0 0 24 24"><path d="M4.5 3.5v17M19.5 3.5v17M4.5 10.5h15M4.5 18h15"/><path d="M7 10.5V8.8a1.3 1.3 0 0 1 1.3-1.3h2.9a1.3 1.3 0 0 1 1.3 1.3v1.7M7 18v-1.7a1.3 1.3 0 0 1 1.3-1.3h2.9a1.3 1.3 0 0 1 1.3 1.3V18" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-nave" viewBox="0 0 24 24"><path d="M3.5 14h17l-2.4 4.6a1.6 1.6 0 0 1-1.4.9H7.3a1.6 1.6 0 0 1-1.4-.9z"/><path d="M7 14v-4h10v4M12 10V5.5M12 5.5h3" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-albero" viewBox="0 0 24 24"><path d="M12 3.5c-2.8 0-5 2.2-5 5 0 .5.1 1 .2 1.4A4 4 0 0 0 9 17.5h6a4 4 0 0 0 1.8-7.6c.1-.4.2-.9.2-1.4 0-2.8-2.2-5-5-5z"/><path d="M12 20.5v-8M12 15l-2.2-1.8M12 13.4l2-1.6" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-monte" viewBox="0 0 24 24"><path d="M2.5 19.5 9 8.5l4 6.6 2.6-3.6 5.9 8z"/><path d="M7.3 11.4 9 12.6l1.7-1.3M16.5 5.5v.1" style="stroke:var(--ico-d,currentColor)"/></symbol><symbol id="i-tenda" viewBox="0 0 24 24"><path d="M2.5 19.5h19M4 19.5 12 6l8 13.5"/><path d="M9.5 19.5 12 14.5l2.5 5M12 6l-1.6-2.5M12 6l1.6-2.5" style="stroke:var(--ico-d,currentColor)"/></symbol></svg>
 <!-- Dove VoiceOver legge i messaggi in basso (vedi annuncia) -->
 <div id="annunci" class="solo-lettore" role="status" aria-live="polite"></div>
 <div class="app">
@@ -3855,64 +4006,78 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
       <div class="ad-slot"><span>Spazio pubblicitario</span><button class="ad-x" onclick="openPremium()">Rimuovi con Premium</button></div>
     </div>
 <div class="page" id="mDay"><div class="tt-sheet">
-  <div class="tt-head">
-    <div style="min-width:0">
-      <!-- Il titolo dice in che schermata sei, e la data sta sotto. Avevo
-           provato il contrario - data grande, come la home fa col nome della
-           citta' - ma il nome della sezione serve: ci si arriva anche da un
-           link o dopo aver messo giu' il telefono, e "Lunedi' 14 settembre"
-           da solo non dice in che parte dell'app sei finito. -->
-      <div class="hh-eyebrow hh-tap" id="ttEyebrow" onclick="openTripZoom(T().id)">Viaggio · Giorno <svg class="ico hh-chev" aria-hidden="true"><use href="#i-avanti"/></svg></div>
-      <div class="tt-title">Programma</div>
+  <!-- LA TESTATA DEL PROGRAMMA (dicembre 2026, l'elenco a linea del tempo):
+       sul cielo della pagina, come le altre schermate. In alto, in maiuscolo
+       spaziato, la schermata e il giorno («PROGRAMMA · GIORNO 2 DI 15»: ci si
+       arriva anche da un link o dopo aver messo giu' il telefono, e il nome
+       della sezione deve esserci); sotto la citta' del giorno in Fraunces
+       grande e l'umore del meteo in corsivo oro; a destra la temperatura (un
+       tocco apre il meteo) e la data. Il nome del viaggio e la crocetta non
+       ci sono piu': il viaggio si apre dal menu dei viaggi, e alla Home si
+       torna dalla barra, come da ogni altra schermata della barra. -->
+  <div class="tt-head pl-testa">
+    <div class="pl-testa-sx">
+      <div class="hh-eyebrow" id="ttEyebrow"></div>
+      <h1 class="pl-citta" id="ttCitta" translate="no"></h1>
+      <p class="pl-umore" id="ttUmore" hidden></p>
     </div>
-    <button class="x x-close" onclick="go('plan')" title="Torna alla home" aria-label="Torna alla home"><svg class="ico" aria-hidden="true"><use href="#i-chiudi"/></svg></button>
+    <div class="pl-testa-dx">
+      <button type="button" class="pl-gradi" id="ttGradi" onclick="apriMeteo()" hidden></button>
+      <div class="tt-sub" id="dayTt">Giorno</div>
+    </div>
   </div>
-  <!-- La testata del giorno: la data e i giorni restano fermi in alto mentre
-       la giornata scorre (Layout 1b). Aprendo sulla prossima tappa, o
-       scorrendo fino alla sera, si sa sempre che giorno si sta guardando, e
-       si cambia senza tornare su.
+  <!-- La testata del giorno: i giorni, «Elenco | Griglia» e «+ Aggiungi»
+       restano fermi in alto mentre la giornata scorre (Layout 1b; dal
+       dicembre 2026 anche la scelta della vista e l'aggiunta, che prima era
+       un tasto galleggiante sopra le tappe). Aprendo sulla prossima tappa, o
+       scorrendo fino alla sera, si sa sempre che giorno si sta guardando, si
+       cambia senza tornare su e si aggiunge senza cercare il tasto.
        Le frecce ‹ › non ci sono piu' (Layout 1): erano tasti fatti di un
        carattere solo. Il giorno si cambia toccandolo qui o scorrendo col dito
        sulla giornata (ttNav). -->
   <div class="tt-testata" id="ttTestata">
-    <div class="tt-sub" id="dayTt">Giorno</div>
     <div class="tt-daynav">
       <div class="giorni" id="dayChips" style="flex:1"></div>
     </div>
+    <div class="pl-comandi">
+      <div class="seg pl-vista" role="group" aria-label="Come vedere la giornata">
+        <button type="button" class="seg-btn active" id="ttVistaElenco" aria-pressed="true" onclick="ttVista('elenco')">Elenco</button>
+        <button type="button" class="seg-btn" id="ttVistaGriglia" aria-pressed="false" onclick="ttVista('griglia')">Griglia</button>
+      </div>
+      <button type="button" class="btn btn-primario btn-compatto pl-aggiungi" id="ttAggiungi" onclick="addFromDay()"><svg class="ico" aria-hidden="true"><use href="#i-piu"/></svg>Aggiungi</button>
+    </div>
+  </div>
+  <!-- I tasti della giornata, beige: tutti di seguito, in una riga sola che
+       scorre di lato (quando non ci stanno, l'ultimo sfuma: c'e' dell'altro).
+       Prima quelli che servono mentre la giornata si costruisce, poi quelli
+       da strada. «Ordina il giro» e «Autopilota» stavano dietro la porta
+       «Costruisci la giornata»: tre tocchi, e dal nome della porta non si
+       capiva cosa ci fosse dietro (vedi «Nessuna funzione nascosta» in
+       CLAUDE.md). «Mappa» mostra o nasconde la mappa della giornata sul
+       telefono; nel Programma largo la mappa sta sempre a destra, e il tasto
+       non c'e'. «Tutto il viaggio» c'e' quando la mappa della giornata e'
+       nascosta: di solito sta sulla mappa, e senza restava a tre tocchi. -->
+  <div class="pl-azioni tt-strumenti">
+    <button type="button" class="btn btn-secondario btn-compatto tt-az" onclick="sistemaGiornata()"><svg class="ico" aria-hidden="true"><use href="#i-scintille"/></svg>Ordina il giro</button>
+    <button type="button" class="btn btn-secondario btn-compatto tt-az" onclick="openGenForDay()"><svg class="ico" aria-hidden="true"><use href="#i-bacchetta"/></svg>Autopilota</button>
+    <button type="button" class="btn btn-secondario btn-compatto tt-az pl-mappa-tasto" id="ttMappaTasto" aria-pressed="false" onclick="ttMappa()"><svg class="ico" aria-hidden="true"><use href="#i-mappa"/></svg>Mappa</button>
+    <button type="button" class="btn btn-secondario btn-compatto tt-az" id="ttTuttoTasto" hidden onclick="apriMappaViaggio()"><svg class="ico" aria-hidden="true"><use href="#i-globo"/></svg>Tutto il viaggio</button>
+    <button type="button" class="btn btn-secondario btn-compatto tt-az" onclick="navigaGiornata()"><svg class="ico" aria-hidden="true"><use href="#i-bussola"/></svg>Naviga la giornata</button>
+    <button type="button" class="btn btn-secondario btn-compatto tt-az" onclick="openAssistenteGiorno()"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg>Chiedi all'assistente</button>
   </div>
   <!-- Le due colonne del Programma largo (Layout 3): la mappa a destra,
        ferma, e tutto il resto della giornata a sinistra. Sul telefono le due
-       scatole non si vedono: la mappa sta sopra, come prima. -->
+       scatole non si vedono: la mappa, quando c'e', sta sopra la giornata. -->
   <div class="tt-due" id="ttDue">
   <div id="dayMapWrap" class="map-wrap" style="display:none"><div id="dayMap"></div><button class="locate-fab" id="locateFabDay" onclick="locateFabDay()" title="La mia posizione" aria-label="La mia posizione"><svg class="ico" aria-hidden="true"><use href="#i-mirino"/></svg></button><button class="chip mappa-tutto" onclick="apriMappaViaggio()">Tutto il viaggio ›</button></div>
   <div class="tt-colonna">
   <!-- La mappa di tutto il viaggio anche nei giorni senza la mappa del giorno
        (nessuna tappa con una posizione): al suo posto, una riga. -->
   <button class="btn btn-secondario tt-tutto" id="ttTutto" style="display:none" onclick="apriMappaViaggio()"><svg class="ico" aria-hidden="true"><use href="#i-mappa"/></svg>Tutto il viaggio ›</button>
+  <p class="pl-riepilogo" id="ttRiepilogo"></p>
   <div id="dayWx" style="display:none;font-size:var(--fs-s);font-weight:700;color:var(--ink-soft)"></div>
   <div id="dayRainTip"></div>
   <div id="dayRainSwaps"></div>
-  <!-- Erano quattro inviti in tre stili diversi, uno accanto all'altro, e
-       spingevano la giornata sotto la piega. Qui restano i due che si usano
-       CAMMINANDO: portami in giro, e chiedi una cosa. Gli altri due si usano
-       da fermi mentre il viaggio si costruisce, e stanno dietro una porta
-       che dice cosa c'e' dentro.
-       Tutti e quattro stanno in un gruppo, staccato dalla mappa sopra e dalla
-       giornata sotto (Layout 1b, «Respiro»). -->
-  <div class="tt-strumenti">
-  <div class="tt-azioni">
-    <button class="btn btn-secondario tt-az" onclick="navigaGiornata()"><svg class="ico" aria-hidden="true"><use href="#i-bussola"/></svg>Naviga la giornata</button>
-    <button class="btn btn-secondario tt-az" onclick="openAssistenteGiorno()"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg>Chiedi all'assistente</button>
-  </div>
-  <!-- «Ordina il giro» e «Autopilota» stavano dietro la porta «Costruisci la
-       giornata»: tre tocchi, e dal nome della porta non si capiva cosa ci
-       fosse dietro (vedi «Nessuna funzione nascosta» in CLAUDE.md). Adesso
-       sono due tasti, dove stava la porta. -->
-  <div class="tt-azioni">
-    <button class="btn btn-secondario tt-az" onclick="sistemaGiornata()"><svg class="ico" aria-hidden="true"><use href="#i-scintille"/></svg>Ordina il giro</button>
-    <button class="btn btn-secondario tt-az" onclick="openGenForDay()"><svg class="ico" aria-hidden="true"><use href="#i-bacchetta"/></svg>Autopilota</button>
-  </div>
-  </div>
   <div id="dayPhotos" style="display:flex;gap:var(--sp-2);overflow-x:auto;margin-bottom:var(--sp-2)"></div>
   <input type="file" id="phInput" accept="image/*" multiple style="display:none" onchange="addPhoto(this)">
   <div id="ttBody"></div>
@@ -3920,10 +4085,11 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
   </div>
   </div>
 </div>
-<!-- Le scritte accanto ai segni: «↩» e «＋» da soli non dicevano cosa
-     facevano (vedi «Nessuna funzione nascosta» in CLAUDE.md). -->
-<button class="btn btn-secondario tt-undo" id="ttUndo" onclick="undoDrag()" title="Niente da annullare" aria-label="Niente da annullare" aria-disabled="true"><svg class="ico" aria-hidden="true"><use href="#i-annulla"/></svg>Annulla</button>
-<button class="btn btn-primario fab fab-tx" id="ttFab"><svg class="ico" aria-hidden="true"><use href="#i-piu"/></svg>Aggiungi</button></div>
+<!-- Dopo uno spostamento col dito, nell'elenco o nella griglia: cosa e'
+     successo («Colazione spostata alle 09:30») e «Annulla», per otto
+     secondi. Una barra sua, che nessun messaggio si porta via (vedi
+     .undo-bar). -->
+<div class="undo-bar tt-undo-bar" id="ttUndoBar" role="status" aria-live="polite"><span id="ttUndoTxt"></span><button type="button" class="tt-undo" id="ttUndo" onclick="undoDrag()"><svg class="ico" aria-hidden="true"><use href="#i-annulla"/></svg>Annulla</button><button type="button" class="ub-x" onclick="clearDragUndo()" title="Chiudi" aria-label="Chiudi"><svg class="ico" aria-hidden="true"><use href="#i-chiudi"/></svg></button></div></div>
   </main>
 </div>
 <!-- La presentazione: tre schermate al primissimo avvio, prima
@@ -5823,9 +5989,10 @@ ombraInizia();
    a pari ora vince il cloud, cosi' due telefoni non si rimbalzano lo stesso
    valore all'infinito). Una voce tolta lascia una lapide, come le spese.
    Restano del telefono: la lingua (segue quella del telefono, e cambiarla
-   vuol dire riaprire l'app), la posizione del tasto «+» (dipende dallo
-   schermo), il permesso delle notifiche, Premium, e tutto quello che e'
-   memoria di lavoro (cambi, mappa, ricerche, punti di ripristino).
+   vuol dire riaprire l'app), come si guarda il Programma (elenco o
+   griglia, quanti giorni affiancati, la mappa sul telefono: dipendono
+   dallo schermo), il permesso delle notifiche, Premium, e tutto quello che
+   e' memoria di lavoro (cambi, mappa, ricerche, punti di ripristino).
    Se nel cloud la tabella non c'e' ancora (lo schema non e' stato
    rilanciato), si lascia stare fino alla prossima apertura: tutto resta sul
    telefono come prima, e a schermo non compare niente. */
@@ -16984,6 +17151,197 @@ const DIZIONARIO_ALLOGGI={
   }
 };
 Object.keys(DIZIONARIO_ALLOGGI).forEach(l=>Object.assign(DIZIONARIO[l],DIZIONARIO_ALLOGGI[l]));
+/* Il Programma a linea del tempo (vedi IL PROGRAMMA A LINEA DEL TEMPO).
+   Le parole di sempre: «stop» / «parada» / «étape» / «paragem» per la
+   tappa, l'alloggio come in DIZIONARIO_ALLOGGI, e in testa il nome della
+   schermata nella barra (Schedule, Programa, Agenda, Roteiro). */
+const DIZIONARIO_PROGRAMMA={
+  en:{
+    'Aeroporti di partenza e di arrivo':'Departure and arrival airports',
+    'Aggiungi al giorno':'Add to the day',
+    'Aperitivo':'Aperitif',
+    'Attività dentro una tappa':'Activity within a stop',
+    'Calcola il tragitto':'Work out the route',
+    'Cena':'Dinner',
+    'Colazione':'Breakfast',
+    'Colazione, pranzo, aperitivo o cena, con l\'ora già messa':'Breakfast, lunch, aperitif or dinner, with the time already set',
+    'Come vedere la giornata':'How to view the day',
+    'Da dove parti e dove arrivi':'Where you leave from and where you arrive',
+    'Da un luogo salvato':'From a saved place',
+    'Dentro quale tappa?':'Within which stop?',
+    'Giorni affiancati':'Days side by side',
+    'Griglia':'Grid',
+    'Il pranzo dentro la giornata al parco':'Lunch within the day at the park',
+    'Le tappe di questa giornata non hanno ancora una posizione':'The stops of this day don’t have a location yet',
+    'Metro più vicina: {1}, {2} m':'Nearest metro: {1}, {2} m',
+    'Mostra il tragitto':'Show the route',
+    'Nasconde questo tragitto dalla giornata':'Hides this route from the day',
+    'Nave':'Boat',
+    'Nessuna tappa ancora':'No stops yet',
+    'Non necessario':'Not needed',
+    'PROGRAMMA · GIORNO {1} DI {2}':'SCHEDULE · DAY {1} OF {2}',
+    'Partenza dall\'alloggio':'Leaving your accommodation',
+    'Pasto':'Meal',
+    'Pranzo':'Lunch',
+    'Prima serve una tappa con l\'orario':'First you need a stop with a time',
+    'Rilascia qui · {1}':'Drop here · {1}',
+    'Senza posizione':'No location',
+    'Si sovrappone a «{1}»':'Overlaps “{1}”',
+    'Spostamento':'Travel',
+    'Tappa o luogo':'Stop or place',
+    'Tieni premuta una tappa per spostarla · tocca il nome per aprirla':'Press and hold a stop to move it · tap the name to open it',
+    'Tocca una tappa per vederla sulla mappa, un altro tocco la apre · tienila premuta per spostarla':'Tap a stop to see it on the map, tap again to open it · press and hold to move it',
+    'Un itinerario fatto per te, dai tuoi gusti':'An itinerary made for you, from your tastes',
+    'Un posto da vedere o da fare: lo scrivi tu':'A place to see or something to do: you write it',
+    'Vedi sulla mappa: {1}':'See on the map: {1}',
+    'Volo, treno, bus, nave':'Flight, train, bus, boat',
+    'dall\'alloggio':'from your accommodation',
+    'dalle {1} alle {2}':'from {1} to {2}',
+    '{1} altrove':'{1} elsewhere',
+    '{1} di spostamenti':'{1} of travel',
+    '{1} spostata alle {2}':'{1} moved to {2}',
+    '{1}: ora finisce alle {2}':'{1}: now ends at {2}'
+  },
+  es:{
+    'Aeroporti di partenza e di arrivo':'Aeropuertos de salida y de llegada',
+    'Aggiungi al giorno':'Añadir al día',
+    'Aperitivo':'Aperitivo',
+    'Attività dentro una tappa':'Actividad dentro de una parada',
+    'Calcola il tragitto':'Calcular el trayecto',
+    'Cena':'Cena',
+    'Colazione':'Desayuno',
+    'Colazione, pranzo, aperitivo o cena, con l\'ora già messa':'Desayuno, almuerzo, aperitivo o cena, con la hora ya puesta',
+    'Come vedere la giornata':'Cómo ver el día',
+    'Da dove parti e dove arrivi':'De dónde sales y adónde llegas',
+    'Da un luogo salvato':'De un lugar guardado',
+    'Dentro quale tappa?':'¿Dentro de qué parada?',
+    'Giorni affiancati':'Días lado a lado',
+    'Griglia':'Cuadrícula',
+    'Il pranzo dentro la giornata al parco':'El almuerzo dentro del día en el parque',
+    'Le tappe di questa giornata non hanno ancora una posizione':'Las paradas de este día aún no tienen ubicación',
+    'Metro più vicina: {1}, {2} m':'Metro más cercano: {1}, {2} m',
+    'Mostra il tragitto':'Mostrar el trayecto',
+    'Nasconde questo tragitto dalla giornata':'Oculta este trayecto del día',
+    'Nave':'Barco',
+    'Nessuna tappa ancora':'Aún no hay paradas',
+    'Non necessario':'No necesario',
+    'PROGRAMMA · GIORNO {1} DI {2}':'PROGRAMA · DÍA {1} DE {2}',
+    'Partenza dall\'alloggio':'Salida del alojamiento',
+    'Pasto':'Comida',
+    'Pranzo':'Almuerzo',
+    'Prima serve una tappa con l\'orario':'Primero hace falta una parada con hora',
+    'Rilascia qui · {1}':'Suelta aquí · {1}',
+    'Senza posizione':'Sin ubicación',
+    'Si sovrappone a «{1}»':'Se solapa con «{1}»',
+    'Spostamento':'Desplazamiento',
+    'Tappa o luogo':'Parada o lugar',
+    'Tieni premuta una tappa per spostarla · tocca il nome per aprirla':'Mantén pulsada una parada para moverla · toca el nombre para abrirla',
+    'Tocca una tappa per vederla sulla mappa, un altro tocco la apre · tienila premuta per spostarla':'Toca una parada para verla en el mapa, otro toque la abre · mantenla pulsada para moverla',
+    'Un itinerario fatto per te, dai tuoi gusti':'Un itinerario hecho para ti, a partir de tus gustos',
+    'Un posto da vedere o da fare: lo scrivi tu':'Un lugar que ver o algo que hacer: lo escribes tú',
+    'Vedi sulla mappa: {1}':'Ver en el mapa: {1}',
+    'Volo, treno, bus, nave':'Vuelo, tren, autobús, barco',
+    'dall\'alloggio':'desde el alojamiento',
+    'dalle {1} alle {2}':'de {1} a {2}',
+    '{1} altrove':'{1} en otro sitio',
+    '{1} di spostamenti':'{1} de desplazamientos',
+    '{1} spostata alle {2}':'{1} movida a las {2}',
+    '{1}: ora finisce alle {2}':'{1}: ahora termina a las {2}'
+  },
+  fr:{
+    'Aeroporti di partenza e di arrivo':'Aéroports de départ et d’arrivée',
+    'Aggiungi al giorno':'Ajouter à la journée',
+    'Aperitivo':'Apéritif',
+    'Attività dentro una tappa':'Activité dans une étape',
+    'Calcola il tragitto':'Calculer le trajet',
+    'Cena':'Dîner',
+    'Colazione':'Petit-déjeuner',
+    'Colazione, pranzo, aperitivo o cena, con l\'ora già messa':'Petit-déjeuner, déjeuner, apéritif ou dîner, avec l’heure déjà mise',
+    'Come vedere la giornata':'Comment voir la journée',
+    'Da dove parti e dove arrivi':'D’où tu pars et où tu arrives',
+    'Da un luogo salvato':'D’un lieu enregistré',
+    'Dentro quale tappa?':'Dans quelle étape ?',
+    'Giorni affiancati':'Jours côte à côte',
+    'Griglia':'Grille',
+    'Il pranzo dentro la giornata al parco':'Le déjeuner pendant la journée au parc',
+    'Le tappe di questa giornata non hanno ancora una posizione':'Les étapes de cette journée n’ont pas encore de position',
+    'Metro più vicina: {1}, {2} m':'Métro le plus proche : {1}, {2} m',
+    'Mostra il tragitto':'Afficher le trajet',
+    'Nasconde questo tragitto dalla giornata':'Masque ce trajet de la journée',
+    'Nave':'Bateau',
+    'Nessuna tappa ancora':'Pas encore d’étapes',
+    'Non necessario':'Pas nécessaire',
+    'PROGRAMMA · GIORNO {1} DI {2}':'AGENDA · JOUR {1} SUR {2}',
+    'Partenza dall\'alloggio':'Départ de l’hébergement',
+    'Pasto':'Repas',
+    'Pranzo':'Déjeuner',
+    'Prima serve una tappa con l\'orario':'Il faut d’abord une étape avec un horaire',
+    'Rilascia qui · {1}':'Lâche ici · {1}',
+    'Senza posizione':'Sans position',
+    'Si sovrappone a «{1}»':'Chevauche « {1} »',
+    'Spostamento':'Trajet',
+    'Tappa o luogo':'Étape ou lieu',
+    'Tieni premuta una tappa per spostarla · tocca il nome per aprirla':'Maintiens une étape appuyée pour la déplacer · touche le nom pour l’ouvrir',
+    'Tocca una tappa per vederla sulla mappa, un altro tocco la apre · tienila premuta per spostarla':'Touche une étape pour la voir sur la carte, une deuxième touche l’ouvre · maintiens-la appuyée pour la déplacer',
+    'Un itinerario fatto per te, dai tuoi gusti':'Un itinéraire fait pour toi, selon tes goûts',
+    'Un posto da vedere o da fare: lo scrivi tu':'Un lieu à voir ou une chose à faire : tu l’écris',
+    'Vedi sulla mappa: {1}':'Voir sur la carte : {1}',
+    'Volo, treno, bus, nave':'Vol, train, bus, bateau',
+    'dall\'alloggio':'depuis l’hébergement',
+    'dalle {1} alle {2}':'de {1} à {2}',
+    '{1} altrove':'{1} ailleurs',
+    '{1} di spostamenti':'{1} de trajets',
+    '{1} spostata alle {2}':'{1} déplacée à {2}',
+    '{1}: ora finisce alle {2}':'{1} : finit maintenant à {2}'
+  },
+  pt:{
+    'Aeroporti di partenza e di arrivo':'Aeroportos de partida e de chegada',
+    'Aggiungi al giorno':'Acrescentar ao dia',
+    'Aperitivo':'Aperitivo',
+    'Attività dentro una tappa':'Atividade dentro de uma paragem',
+    'Calcola il tragitto':'Calcular o trajeto',
+    'Cena':'Jantar',
+    'Colazione':'Pequeno-almoço',
+    'Colazione, pranzo, aperitivo o cena, con l\'ora già messa':'Pequeno-almoço, almoço, aperitivo ou jantar, com a hora já posta',
+    'Come vedere la giornata':'Como ver o dia',
+    'Da dove parti e dove arrivi':'De onde partes e onde chegas',
+    'Da un luogo salvato':'De um local guardado',
+    'Dentro quale tappa?':'Dentro de que paragem?',
+    'Giorni affiancati':'Dias lado a lado',
+    'Griglia':'Grelha',
+    'Il pranzo dentro la giornata al parco':'O almoço dentro do dia no parque',
+    'Le tappe di questa giornata non hanno ancora una posizione':'As paragens deste dia ainda não têm localização',
+    'Metro più vicina: {1}, {2} m':'Metro mais próximo: {1}, {2} m',
+    'Mostra il tragitto':'Mostrar o trajeto',
+    'Nasconde questo tragitto dalla giornata':'Esconde este trajeto do dia',
+    'Nave':'Barco',
+    'Nessuna tappa ancora':'Ainda sem paragens',
+    'Non necessario':'Não necessário',
+    'PROGRAMMA · GIORNO {1} DI {2}':'ROTEIRO · DIA {1} DE {2}',
+    'Partenza dall\'alloggio':'Partida do alojamento',
+    'Pasto':'Refeição',
+    'Pranzo':'Almoço',
+    'Prima serve una tappa con l\'orario':'Primeiro é preciso uma paragem com hora',
+    'Rilascia qui · {1}':'Larga aqui · {1}',
+    'Senza posizione':'Sem localização',
+    'Si sovrappone a «{1}»':'Sobrepõe-se a «{1}»',
+    'Spostamento':'Deslocação',
+    'Tappa o luogo':'Paragem ou local',
+    'Tieni premuta una tappa per spostarla · tocca il nome per aprirla':'Mantém premida uma paragem para a mover · toca no nome para a abrir',
+    'Tocca una tappa per vederla sulla mappa, un altro tocco la apre · tienila premuta per spostarla':'Toca numa paragem para a ver no mapa, outro toque abre-a · mantém-na premida para a mover',
+    'Un itinerario fatto per te, dai tuoi gusti':'Um itinerário feito para ti, a partir dos teus gostos',
+    'Un posto da vedere o da fare: lo scrivi tu':'Um sítio para ver ou algo para fazer: escreves tu',
+    'Vedi sulla mappa: {1}':'Ver no mapa: {1}',
+    'Volo, treno, bus, nave':'Voo, comboio, autocarro, barco',
+    'dall\'alloggio':'do alojamento',
+    'dalle {1} alle {2}':'das {1} às {2}',
+    '{1} altrove':'{1} noutro sítio',
+    '{1} di spostamenti':'{1} de deslocações',
+    '{1} spostata alle {2}':'{1} movida para as {2}',
+    '{1}: ora finisce alle {2}':'{1}: agora acaba às {2}'
+  }
+};
+Object.keys(DIZIONARIO_PROGRAMMA).forEach(l=>Object.assign(DIZIONARIO[l],DIZIONARIO_PROGRAMMA[l]));
 
 /* Le frasi con un simbolo davanti valgono anche senza (Layout 1). I comandi
    hanno lasciato le emoji per le icone a linea (vedi ico): «🗺️ Tutto il
@@ -17924,9 +18282,18 @@ function schedaMappa(m,mk,contenuto,opz){
       const libera=(x,y)=>{const q=dove(x,y);return q.top>=b.top+pad-.5&&q.bottom<=b.bottom-pad+.5&&q.left>=b.left+pad-.5&&q.right<=b.right-pad+.5&&!sopra.some(o=>tocca(q,o));};
       const o=sopra.find(o=>tocca(dove(dx,dy),o));
       if(o){
-        const q=dove(dx,dy);
-        const strade=[[dx,dy+q.top-o.bottom],[dx,dy+q.bottom-o.top],[dx+q.left-o.right,dy],[dx+q.right-o.left,dy]]
-          .filter(([x,y])=>libera(x,y)).sort((u,v)=>Math.hypot(u[0]-dx,u[1]-dy)-Math.hypot(v[0]-dx,v[1]-dy));
+        const q=dove(dx,dy),corta=(u,v)=>Math.hypot(u[0]-dx,u[1]-dy)-Math.hypot(v[0]-dx,v[1]-dy);
+        let strade=[[dx,dy+q.top-o.bottom],[dx,dy+q.bottom-o.top],[dx+q.left-o.right,dy],[dx+q.right-o.left,dy]].filter(([x,y])=>libera(x,y));
+        /* Nessuna strada dritta: una in su o in giu' piu' una di lato, rispetto
+           a qualunque comando. Sulla mappa del Programma del telefono, alta 130
+           px, fra la citazione in basso e «Tutto il viaggio» in alto la scheda
+           passa solo di sbieco: aperta sotto il segnaposto (lo si tocca prima
+           che la mappa si sistemi) restava sopra la citazione. */
+        if(!strade.length){
+          const su=sopra.flatMap(o=>[dy+q.top-o.bottom,dy+q.bottom-o.top]),lato=sopra.flatMap(o=>[dx+q.left-o.right,dx+q.right-o.left]);
+          strade=su.flatMap(y=>lato.map(x=>[x,y])).filter(([x,y])=>libera(x,y));
+        }
+        strade.sort(corta);
         if(strade.length)[dx,dy]=strade[0];
       }
       if(dx||dy){fermaLato();m.panBy([dx,dy],{duration:menoMovimento()?0:250},{gScheda:true});}
@@ -18680,7 +19047,7 @@ function go(p){
   if(voce){voce.classList.add('active');voce.setAttribute('aria-current','page');}
   document.getElementById(p).classList.add('active');
   /* Su Oggi la barra in alto sta sul cielo, di vetro (vedi LE STAMPE) */
-  document.body.classList.toggle('su-oggi',p==='plan');ogBarra();
+  document.body.classList.toggle('su-oggi',p==='plan');document.body.classList.toggle('su-programma',p==='mDay');ogBarra();
   if(p==='plan'&&homeMapObj)setTimeout(()=>{rimisura(homeMapObj);ogRimisura();},80);
   navPortaInVista();navBordi();
   if(p==='plan'&&map)setTimeout(()=>rimisura(map),120);
@@ -23050,7 +23417,7 @@ const MAPPA_APP=`COM'E' FATTA GEPPGO, per le domande sull'app stessa:
 - La posizione: all'apertura l'app non la chiede mai. La chiede la prima volta che si usa una cosa che ne ha bisogno ("Cosa cerchi qui intorno?", "A raccolta", il GPS con gli avvisi vicino alle tappe e il "dove sono" sulla mappa): prima un foglio dice a cosa serve, con "Continua" e "Non ora", e solo dopo "Continua" il telefono chiede il permesso. Chi l'aveva gia' data non vede niente di nuovo. Senza posizione la home resta piena: citta' e meteo vengono dalla destinazione del viaggio. Se il permesso e' stato negato, si riattiva dalle impostazioni del telefono.
 - Home: si chiama "Oggi" (ridisegnata come le anteprime approvate). In cima il CIELO del posto, col tempo che fa e l'ora di la', e sopra il cielo la riga "GIORNO 2 DI 6", il nome della citta' grande, la frase del tempo ("sera limpida") e la riga "alba alle 6:24 · 3 in viaggio" coi tondi delle persone; a destra la luna o il sole e la temperatura ("22° · Meteo ›"), che apre il meteo. In alto a destra "Tutto il viaggio". Il cielo sfuma nella MAPPA DELLA GIORNATA, a tutta larghezza e un po' inclinata: le tappe del giorno sono tondi con la foto del posto (o il colore e l'icona del tipo), il bordo bianco e il numero; la prossima tappa e' piu' grande, d'oro; l'alloggio di stanotte e' il tondo con l'icona del suo tipo (il letto per un hotel, la casa, la tazza del B&B, i letti a castello dell'ostello, la tenda del campeggio, le persone per amici e parenti, la chiave per gli altri); il percorso e' tratteggiato in oro (a puntini a piedi) coi cartellini del mezzo e dei minuti. LA MAPPA SI MUOVE CON DUE DITA: con un dito si scorre la pagina (lo dice la mappa stessa, se ci si prova); sul computer si ingrandisce con Ctrl (o ⌘) e la rotellina. DA LONTANO le tappe vicine diventano un segno solo col numero ("9 tappe", col letto se dentro c'e' l'alloggio): toccandolo la mappa si avvicina finche' si separano, e se sono nello stesso posto si apre il loro elenco. I tempi di spostamento sulla mappa ("🚇 25′") compaiono solo dove c'e' posto, e niente resta sotto la testata, il meteo, "Tutto il viaggio" o il tasto della posizione. Il tondo col mirino, a destra sulla mappa sopra le schede, mostra dove sei. "Tutto il viaggio" allarga la stessa mappa alle citta' di tutto il viaggio, unite in oro, con quella di oggi evidenziata ("Kyoto · sei qui"); il tasto diventa "Torna a oggi". La mappa con tutte le tappe di tutti i giorni sta nel Programma e nella scheda del viaggio. Sul fondo della mappa c'e' la FILA DELLE SCHEDE-FOTO delle tappe, un po' storte e sovrapposte, con l'ora e il nome sulla foto; si scorre col dito. La scheda piu' a sinistra e' quella "in mano": il suo segnaposto si accende, e toccando un segnaposto la fila va alla sua scheda. In fondo alla fila c'e' il cartellino dell'alloggio di stanotte ("STANOTTE", con l'icona del tipo), che apre gli alloggi. Toccando una scheda-foto si apre la SCHEDA DEL POSTO di quella tappa. Su qualche scheda c'e' un adesivo scritto a mano: "da non perdere" sulle tappe essenziali, "prenotato" su quelle col biglietto o la prenotazione fatta, e accanto alla frase del tempo "primo giorno!" o "ultimo giorno!"; mai piu' di tre. Sotto le schede c'e' il BIGLIETTO della tappa in mano, con lo strappo tratteggiato: dice se e' in corso, fra poco, piu' tardi, domani o gia' passata (era il riquadro "Fra poco" con l'anello), il nome, le note e quanto ci vuole a piedi da dove sei; dall'altra parte dello strappo l'ora cerchiata d'oro e "la scheda ›"; toccandolo si apre la scheda del posto. A viaggio finito il biglietto dice "Viaggio concluso" e porta al ricordo; sotto c'e' il foglietto "Fotolibro", che apre il libro del viaggio. Se la giornata e' vuota, al posto delle schede c'e' una stampa bianca, "Questa giornata è ancora vuota · Aggiungi la prima tappa". Prima del viaggio la Home mostra il primo giorno ("primo giorno!"), dopo il viaggio l'ultimo. Senza nessun viaggio il cielo dice "Si parte?" coi tasti "Aggiungi viaggio", "Ho un codice", "Importa da Excel o CSV" e "Crea un fotolibro dalle tue foto". Di notte, col tema scuro, la mappa riempie tutto lo schermo e schede e biglietto ci stanno sopra, di vetro blu. Sugli schermi larghi (un iPad, un computer, l'interno dell'iPhone Duo) la Home ha due colonne, come il Programma: a sinistra il cielo con la citta', le schede e il biglietto; a destra la mappa, alta quanto lo schermo. Sotto il biglietto ci sono "La giornata" con "Aggiungi" accanto (chiede "Cosa aggiungi?": "Nuova attivita'" per una tappa di quel giorno, o "Alloggio" per dove si dorme la notte di quel giorno) e la fila dei giorni (ven 7, sab 8, dom 9...): un tocco cambia la giornata mostrata, due tocchi sullo stesso giorno aprono il Programma su quel giorno. Sotto i giorni c'e' UN TASTO SOLO, "Cosa cerchi qui intorno?": si tocca e si apre l'elenco di quello che si puo' cercare intorno a dove sei, in quest'ordine - stazione dei treni, metropolitana (l'ENTRATA piu' vicina, non il centro della stazione), fermata del bus (con le linee che ci passano, quando la mappa le sa), bagno pubblico, area fumatori, bancomat, supermarket, farmacia, ristorante (con la cucina, quando la mappa la sa) e bar - nel senso di dove bere qualcosa di alcolico: cocktail bar, pub, birrerie; il bar della colazione non c'e'. Cercano col GPS sulla mappa di OpenStreetMap, allargando il giro finche' non trovano qualcosa. Se il servizio della mappa non risponde l'app RIPROVA DA SOLA su server diversi, senza chiedere niente. E se dopo qualche secondo la mappa non ha ancora trovato niente, parte da sola una RICERCA VELOCE su altri due servizi di OpenStreetMap (Photon e Nominatim): i suoi risultati compaiono subito con la scritta "Trovati con la ricerca veloce", e se poi la mappa risponde la sua lista, piu' ricca di dettagli (orari, se si paga), prende il loro posto. Se non risponde proprio nessuno, mostra L'ULTIMA RISPOSTA CHE AVEVA, dicendo di quando e' - e intanto continua a cercare da sola quella di adesso, che prende il suo posto appena arriva. Solo se non c'e' nemmeno quella dice che non ce l'ha fatta, e scrive cosa e' andato storto. Quello che salta fuori solo dal nome viene controllato: una "Stazione Carabinieri" o una "stazione di servizio" non sono la stazione dei treni e non vengono mostrate. QUANTO SI ALLARGANO dipende da cosa si cerca: stazione dei treni e metropolitana arrivano fino a VENTI CHILOMETRI, a scalini (1, 2, 3, 5, 10, 20 km), perche' se stai in un paese fuori citta' il metro sta in citta' ed e' quello che volevi sapere; il bus si ferma a dieci; bagni, aree fumatori e bancomat restano entro cinque, perche' un bagno a venti chilometri non serve a nessuno; supermarket, farmacie, ristoranti e bar arrivano fino a otto, e ristoranti e bar partono da un giro piu' stretto (500 metri) perche' in centro ce ne sono tanti. Ci si ferma al primo giro che trova qualcosa: in centro il primo basta. Per stazione, metro e bus ogni posto compare UNA volta sola: le tre entrate della stessa fermata del metro, i due lati della strada della stessa fermata del bus, la stazione segnata due volte diventano una riga, la piu' vicina. Bagni e bancomat no: due sportelli della stessa banca in due vie diverse sono due bancomat. Supermarket, farmacie, ristoranti e bar stanno in mezzo: lo stesso negozio segnato due volte (l'entrata e l'edificio) diventa una riga, ma due supermercati con lo stesso nome in due vie diverse restano due. Prima erano sei pillole separate in home: adesso no. "Cosa cerchi qui intorno?" sta da solo, largo quanto la riga. "A raccolta", "Bagagli", "Compagni", "Condividi" e "Viaggio" NON sono piu' in Home: stanno nel menu dei viaggi (le tre righine, o il nome del viaggio in alto), sotto il nome del viaggio aperto. I bagagli stanno li', e anche nella scheda del viaggio ("Bagagli"). In cima alla lista bagagli c'e' il tasto "Importa una lista": si tocca e si apre il riquadro dove incollare un elenco o allegare un PDF, che vengono divisi per categoria. Nei 7 giorni prima della partenza e il primo giorno del viaggio, sotto i giorni e la ricerca c'e' anche la scheda "Prepara la valigia": dice quante voci sono pronte (per esempio "12 su 30 pronte") e ha il tasto "Apri la lista"; si chiude con la X e torna il giorno dopo; dal secondo giorno del viaggio non c'e' piu'. "Condividi" c'e' anche di fianco a ogni viaggio nell'elenco del Profilo e dentro la scheda del viaggio. Le cose che governano il viaggio (concludere, rinominare, i giorni, i consigli, il ripristino) stanno nella scheda del viaggio, che si apre dal menu dei viaggi col tasto "Viaggio", toccando il titolo in cima al Programma, oppure dal Profilo toccando il viaggio; in Home la riga in cima ("GIORNO 2 DI 6") e il nome della citta' aprono il Programma su quel giorno, e aprono la scheda del viaggio solo se il viaggio non ha ancora giorni. Nella scheda ci sono anche "Il ricordo" (anche a viaggio in corso), "Diario PDF", "PDF dell'itinerario" e "Calendario che si aggiorna" (per i viaggi nel cloud; senza account al suo posto c'e' "Esporta nel calendario"), e accanto a "Il ricordo" c'e' "Fotolibro". Accanto a "La giornata" c'e' "Aggiungi": chiede se aggiungi una "Nuova attivita'" a quel giorno o l'"Alloggio" di quella notte (la scheda "Aggiungi la prima tappa" di un giorno vuoto va dritta all'attivita'). In un viaggio che non ha ancora giorni, in Home c'e' anche "Su misura": l'assistente prepara l'itinerario.
 - LA SCHEDA DEL POSTO: una scheda sola, uguale da dovunque la si apra - toccando una scheda-foto o il biglietto in Home, una tappa nel Programma, un risultato di Scopri, "Apri la scheda" sotto il risultato di Identifica, un luogo salvato o "Nel programma". Ha preso il posto del menu della tappa (Info, Note, Apri il Programma, Naviga, Biglietto, Modifica attività) e del foglio "Luogo": quelle voci stanno tutte qui. In cima la foto grande del posto col bordo di carta strappata (senza foto, il colore e l'icona del tipo), il tipo e la zona, il nome enorme; il tasto "‹" in alto a sinistra torna dove si era ("Oggi", "Programma", "Scopri"...). Sotto il nome una frase scritta a mano: la descrizione breve di Wikipedia nella lingua dell'app, o se manca quella dell'assistente. Per una tappa: la riga col giorno, l'ora, la durata e con chi (un tocco apre il Programma su quel giorno), e il tasto d'oro "Naviga" (apre Apple Maps o Google Maps col mezzo del tratto); per un posto che non e' ancora nel programma il tasto d'oro e' "+ Aggiungi al programma": con un tocco lo mette nel giorno che stai guardando (o oggi), al primo orario libero dopo l'ultima tappa, e il tasto dice dov'e' finito, con "Cambia" per spostarlo. I biglietti collegati alla tappa hanno la forma di biglietto: toccandoli si apre il biglietto grande col codice. Poi i FOGLIETTI scritti a mano con lo scotch: gli orari di quel giorno (da OpenStreetMap), la prenotazione ("da prenotare", "prenotato"), l'indirizzo (breve: via e numero, quartiere, citta'; un tocco sul foglietto lo mostra completo, un altro lo riaccorcia), il sito, il telefono, e LE NOTE della tappa, ognuna su un foglietto: toccandolo si scrive o si cambia la nota ("Scrivi una nota" se non ce n'e'). La riga in corsivo d'oro "Ti piacerà perché…" la scrive l'assistente una volta sola per posto e la tiene nel viaggio (la vedono anche i compagni); se l'assistente non c'e', o i consigli del viaggio sono spenti, non compare. "Un po' di storia" viene da Wikipedia ("continua" e "Leggi su Wikipedia"). Le altre foto del posto vengono da Wikimedia Commons, con "foto di …" scritto a mano e i crediti sotto. Le foto dei posti sono solo quelle di Wikimedia con una licenza libera (CC0, pubblico dominio, CC BY, CC BY-SA): le altre non si mostrano, e al loro posto c'e' il colore del tipo di tappa. I crediti dicono chi ha fatto la foto, la licenza, il collegamento alla pagina del file e "modificata" (nell'app sono ritagliate); in Oggi e in Scopri c'e' la riga "Crediti delle foto" in fondo. In fondo la cartina ferma col posto e da dove ci si arriva (la tappa prima o l'alloggio), la distanza e i minuti, e "Come ci arrivi" col mezzo da scegliere (a piedi, in bici, in macchina, in treno, in metro, in bus, o "non necessario"). Le altre azioni hanno la loro voce: "Modifica", "Sposta" (giorno e ora in un foglio piccolo; la durata resta quella) e "Aggiungi biglietto" (il biglietto nasce gia' attaccato alla tappa); per un posto fuori programma "Naviga" e "Salva tra i luoghi" (il foglio completo, con viaggio, giorno e ora). "Elimina la tappa" e' rosso, in fondo e staccato. Le foto si scaricano alla misura dello schermo e solo quando ci si arriva; una foto piccola non si ingrandisce: la copertina si fa piu' bassa, o resta il colore del tipo. Check-in e check-out mostrano solo la foto dell'albergo (se no il colore e l'icona del tipo di alloggio), mai mappe o stemmi. Il nome in cima e' senza l'indirizzo, anche se la tappa lo ha nel nome (il nome salvato resta intero, in "Modifica").
-- Programma: la giornata ora per ora (si chiamava Time Table). In cima, grande, c'e' la data del giorno che stai guardando; sotto la striscia dei giorni, dove un tocco cambia giorno. Si apre SEMPRE IN CIMA, con la data e i giorni a vista (anche se la prima tappa resta sotto e si raggiunge scorrendo); solo oggi, in un viaggio in corso, si apre sulla tappa in corso o sulla prossima, appena sotto la data. Dopo l'apertura la pagina non si sposta da sola, e dopo aver salvato una tappa si resta dove si era. Sulla mappa della giornata c'e' "Tutto il viaggio ›", che apre la mappa di tutto il viaggio (nei giorni senza mappa, una riga al suo posto); da lontano, anche li', le tappe vicine fanno un segno solo col numero ("9 tappe"), che al tocco avvicina la mappa. Sopra la griglia ci sono QUATTRO tasti, due righe da due: le due cose che si fanno camminando, "Naviga la giornata" (apre il navigatore col giro di tutto il giorno, dalla prima tappa all'ultima e le altre come soste; sta solo qui, non in home) e "Chiedi all'assistente" (una chat su quella giornata, dove "PDF" allega un PDF), e sotto le due che si usano mentre il viaggio si costruisce, "Ordina il giro" (rimette in fila con l'IA le tappe che ci sono gia') e "Autopilota" (gli incolli un elenco di posti e li mette lui in orario). "Costruisci la giornata" non c'e' piu'. Se la giornata e' oggi, una riga color mattone attraversa la griglia all'ora che e' adesso, e si sposta da sola. Tutto quello che si AGGIUNGE a una giornata sta dietro il tasto "Aggiungi", in basso a destra, che apre un menu con sei voci: "Nuova attività" (da scrivere), "Attività salvata" (pesca dai luoghi salvati che non sono ancora in nessuna giornata, con gli essenziali in cima), "Alloggio" (il foglio dell'alloggio, gia' sulla notte del giorno che stai guardando), "Rientro all'alloggio" (si chiamava "Rientro in hotel": la tappa che chiude la giornata, legata all'alloggio di quella notte, di qualsiasi tipo; se quella notte non c'e' un alloggio propone di aggiungerlo, e salvato l'alloggio mette da sola anche la tappa del rientro), "Foto" e "Importa lista". Le tappe si spostano tenendole premute, e si allungano tirando il bordo di sotto (o con due dita, allargandole sul riquadro). Se lo spostamento o l'allungamento viene male, il tasto "Annulla" rimette gli orari com'erano: compare in basso a sinistra, dalla parte opposta a "Aggiungi", solo subito dopo una modifica e per qualche secondo, poi se ne va. Vale per l'ultima modifica fatta, e si azzera cambiando giorno. Il giorno si cambia anche scorrendo col dito sulla giornata: la prima volta che si apre il Programma, sotto i giorni, una riga lo dice ("Scorri con un dito ← → per cambiare giorno"), e poi non torna. Fra una tappa e l'altra c'e' la striscia del tratto: tempo e distanza, e l'icona del mezzo da toccare per cambiarlo (e' piccola, ma risponde anche un po' intorno). I mezzi sono sei: a piedi, in bici, in macchina, in treno, in metro e in bus. A piedi, in bici e in macchina il tempo e' quello vero sulle strade, calcolato da un servizio di percorsi e tenuto nel telefono (si vede anche senza rete); finche' non arriva, e coi mezzi pubblici sempre, il tempo e' una stima e ha davanti il segno "≈". La stima dei mezzi pubblici conta anche i minuti per arrivare alla fermata, aspettare e uscire. Il navigatore di GeppGo dentro l'app non c'e' piu': ogni tasto per farsi portare apre Apple Maps o Google Maps col mezzo del tratto (in bici Apple Maps apre il percorso a piedi). Quale dei due si sceglie nel Profilo, sotto Impostazioni; chi aveva scelto il navigatore di GeppGo, al primo percorso sceglie fra i due. Sugli schermi larghi (un iPad, un computer, l'interno dell'iPhone Duo) il Programma ha due colonne: le tappe della giornata a sinistra e la mappa grande a destra, che resta ferma mentre la giornata scorre; i giorni stanno sopra tutte e due. Li' toccando una tappa la si vede accesa sulla mappa (il segnaposto diventa scuro con l'anello d'oro, e la mappa ci va), e un altro tocco - o "Apri" nella scheda del segnaposto - apre la sua scheda del posto; toccando un segnaposto si accende la sua tappa, e la giornata scorre fin li'. I giorni affiancati in orizzontale non ci sono piu': al loro posto c'e' la mappa, e un altro giorno si apre toccandolo in cima.
+- Programma: la giornata ora per ora (si chiamava Time Table). In cima, sul cielo, la riga "PROGRAMMA · GIORNO 2 DI 15", il nome della citta' grande, la frase del tempo in corsivo e, a destra, la temperatura (toccandola si apre il meteo) e la data. Sotto la striscia dei giorni, tondi, col giorno scelto d'oro: un tocco cambia giorno. Poi una riga con "Elenco | Griglia" a sinistra e "+ Aggiungi" a destra; i giorni e questa riga restano fermi in alto mentre la giornata scorre. Sotto, una riga di tasti che scorre di lato: "Ordina il giro" (rimette in fila con l'IA le tappe che ci sono gia'), "Autopilota" (gli incolli un elenco di posti e li mette lui in orario), "Mappa" (sul telefono mostra o nasconde la mappa della giornata, e se la ricorda), "Naviga la giornata" (apre il navigatore col giro di tutto il giorno, dalla prima tappa all'ultima e le altre come soste; sta solo qui, non in home) e "Chiedi all'assistente" (una chat su quella giornata, dove "PDF" allega un PDF). "Costruisci la giornata" non c'e' piu'. Poi il riepilogo: quante tappe, quanto tempo di spostamenti e quante persone in viaggio ("9 tappe · 2 h 23′ di spostamenti · 6 in viaggio"). ELENCO (la vista di partenza): una linea del tempo, con le ore a sinistra, in mezzo una linea d'oro con un pallino per tappa e a destra le schede. Ogni scheda ha il colore del suo tipo (gli alloggi blu notte, i pasti terracotta, monumenti ed esperienze oro, parchi, natura e panorami verde salvia), l'icona, il nome (un tocco sulla scheda apre la scheda del posto), una riga in corsivo (la zona, l'aeroporto o la nota), a volte un adesivo scritto a mano ("da non perdere", "prenotato"), e rientrate, con la loro ora, le attivita' dentro la tappa. Sotto il nome delle etichette: la stazione della metro piu' vicina se e' a meno di 600 metri (la "M" bianca sul blu, dai dati di OpenStreetMap), "Mappa" (mostra la tappa sulla mappa), i biglietti collegati ("6 biglietti", li apre) e gli avvisi in terracotta ("Da prenotare", o chi del gruppo e' altrove in quel momento, come "Fra e Marti altrove"). Fra una scheda e l'altra, sulla linea tratteggiata, il mezzo e il tempo ("Metro · 25′", "A piedi · 8′"): toccandolo si cambia mezzo (il tasto e' piccolo, ma risponde anche un po' intorno), o con "Non necessario" si toglie quel tragitto ("Mostra il tragitto" lo rimette). Gli alloggi stanno nella linea col letto: "Partenza dall'alloggio" al mattino, "Check-in", "Check-out" e "Rientro all'alloggio". Le tappe senza orario stanno in cima, sotto "Senza orario". Una tappa si sposta TENENDOLA PREMUTA: la scheda si solleva, al suo posto compare "Rilascia qui" con l'ora che avra', e lasciata li' prende l'ora giusta (dopo la tappa di prima e il tragitto, al quarto d'ora); le attivita' dentro si spostano con lei. In basso compare "[nome] spostata alle 13:15" con "Annulla", per qualche secondo: rimette l'ora e il posto di prima. Vale per l'ultima modifica, e si azzera cambiando giorno. GRIGLIA: la giornata ora per ora, coi riquadri. Si trascinano tenendoli premuti, si allungano tirando il bordo di sotto (o con due dita), le tappe di chi si divide dal gruppo stanno affiancate, una riga color mattone segna l'ora di adesso se la giornata e' oggi, e "1 | 2 | 3" mette uno, due o tre giorni affiancati. Anche qui "Annulla" compare in basso subito dopo uno spostamento o un allungamento. La scelta fra Elenco e Griglia, i giorni affiancati e la mappa si ricordano, sul telefono. Tutto quello che si AGGIUNGE sta dietro "+ Aggiungi", che apre "Aggiungi al giorno" con sette voci: "Tappa o luogo" (un posto da visitare, da scrivere o cercare), "Pasto" (colazione, pranzo, aperitivo o cena, gia' con l'ora), "Spostamento" (volo, treno, bus o nave, con partenza e arrivo), "Alloggio" (il foglio dell'alloggio, gia' sulla notte del giorno che stai guardando), "Rientro all'alloggio" (si chiamava "Rientro in hotel": la tappa che chiude la giornata, legata all'alloggio di quella notte, di qualsiasi tipo; se quella notte non c'e' un alloggio propone di aggiungerlo, e salvato l'alloggio mette da sola anche la tappa del rientro), "Attività dentro una tappa" (si sceglie la tappa e l'attivita' nasce dentro di lei) e "Su misura" (farsi costruire l'itinerario); sotto, in "Altro", "Da un luogo salvato" (pesca dai luoghi salvati che non sono ancora in nessuna giornata, con gli essenziali in cima), "Foto" e "Importa una lista". Si apre SEMPRE IN CIMA, con la data e i giorni a vista (anche se la prima tappa resta sotto e si raggiunge scorrendo); solo oggi, in un viaggio in corso, si apre sulla tappa in corso o sulla prossima. Dopo l'apertura la pagina non si sposta da sola, e dopo aver salvato una tappa si resta dove si era. Sulla mappa della giornata c'e' "Tutto il viaggio ›", che apre la mappa di tutto il viaggio (nei giorni senza posizioni, una riga al suo posto); da lontano, anche li', le tappe vicine fanno un segno solo col numero ("9 tappe"), che al tocco avvicina la mappa. Il giorno si cambia anche scorrendo col dito sulla giornata: la prima volta che si apre il Programma, sotto i giorni, una riga lo dice ("Scorri con un dito ← → per cambiare giorno"), e poi non torna. I mezzi sono sei: a piedi, in bici, in macchina, in treno, in metro e in bus. A piedi, in bici e in macchina il tempo e' quello vero sulle strade, calcolato da un servizio di percorsi e tenuto nel telefono (si vede anche senza rete); finche' non arriva, e coi mezzi pubblici sempre, il tempo e' una stima e ha davanti il segno "≈". La stima dei mezzi pubblici conta anche i minuti per arrivare alla fermata, aspettare e uscire. Il navigatore di GeppGo dentro l'app non c'e' piu': ogni tasto per farsi portare apre Apple Maps o Google Maps col mezzo del tratto (in bici Apple Maps apre il percorso a piedi). Quale dei due si sceglie nel Profilo, sotto Impostazioni; chi aveva scelto il navigatore di GeppGo, al primo percorso sceglie fra i due. Sugli schermi larghi (un iPad, un computer, l'interno dell'iPhone Duo) il Programma ha due colonne: l'elenco (o la griglia) a sinistra e la mappa grande a destra, che resta ferma mentre la giornata scorre, e il tasto "Mappa" non serve; i giorni stanno sopra tutte e due. Li' toccando una tappa la si vede accesa sulla mappa (il segnaposto diventa scuro con l'anello d'oro, e la mappa ci va), e un altro tocco - o "Apri" nella scheda del segnaposto - apre la sua scheda del posto; toccando un segnaposto si accende la sua tappa, e la giornata scorre fin li'. In fondo alla giornata, staccato, "Elimina questo giorno".
 - Scopri: in cima la riga "Identifica" (si fotografa un monumento o un edificio e l'app dice cos'e', un po' di storia e se serve prenotare; da li' si torna con "Scopri"), poi tre schede. "Cerca" per trovare posti e salvarli, "Assistente" (questa: si puo' scrivere, incollare un itinerario o allegare un PDF col tasto "PDF"), "Importa" che a sua volta ha "Posti da un reel", "Su misura" (farsi costruire l'itinerario; c'e' anche in Home nei viaggi senza giorni e come spunta nel foglio "Nuovo viaggio") e "Prenotazione" (c'e' anche in Prenotazioni › Biglietti, "Prenotazione dalla mail"). In "Cerca", sotto la ricerca, c'e' l'interruttore "Consigli nei dintorni": acceso, l'app propone posti in linea con quelli salvati e avvisa quando ci si passa vicino (e' lo stesso di "Consigli attivi/off" nella scheda del viaggio).
 - "Prenotazione" e' il lettore delle mail di conferma: si incolla il testo della mail (o le arriva da solo col tasto Condividi del telefono) e ne ricava tipo, nome, luoghi, date, orari, codice di prenotazione e totale. Riconosce voli, treni, autobus, traghetti, alloggi, noleggio auto, ristoranti e attivita', e legge le mail scritte in italiano, inglese, spagnolo, francese e portoghese - la mail arriva nella lingua del sito su cui hai prenotato, non nella tua. Se nella mail ci sono andata E ritorno le trova tutte e due e si aggiungono una per volta. Gate, terminal, binario, carrozza e posto finiscono nelle note dell'attivita'. Tutto questo succede dentro il telefono: il testo della prenotazione non viene mandato a nessuno.
 - Spese: chi ha pagato cosa e i conti del gruppo. Aggiungendo una spesa la si puo' agganciare a una o piu' tappe del viaggio: comparira' dentro ognuna di quelle tappe nel Programma, restando una spesa sola nei conti. Come e' divisa la spesa non cambia mai per via di un collegamento: lo decide chi la scrive. Sotto la cifra di ogni spesa divisa si legge quante persone mancano ("2 persone mancanti", o "tutti a posto"): quella scritta e' anche il tasto che apre l'elenco di chi deve ancora dare la sua parte, dove si tocca il nome di chi ha pagato. Toccando la spesa si apre per modificarla; "Elimina spesa", in rosso, sta in fondo al suo foglio. Nella scheda "Saldi" su ogni persona e su ogni riga di "come pareggiare" c'e' il tasto verde "Pagato": si tocca e si registra il rimborso, anche fra due altri. Per aggiungere una spesa c'e' "Spesa" (col +) in cima, accanto al nome del viaggio, e "Aggiungi spesa" in fondo. Nella scheda in cima ci sono anche "Compagni", "Condividi" e "Concludi" (o "Riapri", per un viaggio concluso). Budget: quanto si sta spendendo rispetto al previsto. In tutte e due, di fianco alla cifra grossa c'e' una tendina con la valuta: si sceglie e tutti i numeri della pagina si leggono in quella, convertiti. Le spese restano registrate nella valuta del viaggio: cambia solo come si leggono. Una spesa fatta in un'altra valuta si converte col cambio del giorno, che l'app scarica quando c'e' rete e tiene in memoria: senza rete usa l'ultimo che ha e sotto la cifra scrive "cambio del" con la data. Se un cambio non l'ha proprio, la spesa si salva lo stesso ma resta "cambio in attesa": si vede nella sua valuta, non entra in totali, saldi e budget (lo dice una riga "N spese non ancora incluse") e ci entra da sola appena torna la rete. Il cambio si puo' anche scrivere a mano nel campo "Cambio" della spesa (per esempio quello della propria banca): scritto a mano non viene mai cambiato da solo. Il cambio di una spesa resta quello con cui e' stata segnata: correggerne descrizione, persone, data o cifra non lo rifa' col cambio di oggi. Si ricalcola solo cambiando la valuta della spesa, o con "Ricalcola col cambio attuale". Le spese vecchie in un'altra valuta salvate con cambio 1 sono segnate "da verificare": aprendo il viaggio un avviso le elenca e offre "Ricalcola col cambio attuale", "Inserisco io il cambio" o "Va bene così". In cima alla sezione c'e' un interruttore fra "Spese" e "Budget": Spese e' l'elenco di chi ha pagato cosa con le sue schede "Spese" e "Saldi", Budget e' il totale del viaggio diviso per categoria (Voli, Alloggio, Cibo, Attrazioni, Trasporti, Shopping) con la tendina per vedere i conti di una persona sola. Nel Budget c'e' anche la scheda dei tetti di spesa (vedi "I tetti di spesa").
@@ -23910,8 +24277,17 @@ function apriMezzi(di,quale){
   if(quale!=='hotel'&&!a)return;
   mezziRef={di,quale};
   const ora=(quale==='hotel'?d.hotelSegTravelMode:a.segTravelMode)||d.travelMode||'walk';
-  document.getElementById('mezziLista').innerHTML=MEZZI.map(m=>`<button class="mezzo-voce riga${m===ora?' on':''}" data-m="${m}" onclick="scegliMezzo('${m}')"><span class="mz-ic">${modeIco(m)}</span><span>${esc(tv(modeNome(m)))}<span class="mz-s">${esc(PERCORSI_SERVIZI[m]?tv('Tempo sulle strade vere'):tv('Stima con fermata e attesa'))}</span></span></button>`).join('');
+  /* in fondo, staccato, «Non necessario»: nell'elenco del Programma il
+     tragitto si nasconde da qui (nella griglia c'e' anche la ✕ sul tratto) */
+  document.getElementById('mezziLista').innerHTML=MEZZI.map(m=>`<button class="mezzo-voce riga${m===ora?' on':''}" data-m="${m}" onclick="scegliMezzo('${m}')"><span class="mz-ic">${modeIco(m)}</span><span>${esc(tv(modeNome(m)))}<span class="mz-s">${esc(PERCORSI_SERVIZI[m]?tv('Tempo sulle strade vere'):tv('Stima con fermata e attesa'))}</span></span></button>`).join('')
+    +`<button type="button" class="mezzo-voce riga mezzo-salta" onclick="mezzoNonServe()"><span class="mz-ic">${ico('chiudi')}</span><span>${esc(tv('Non necessario'))}<span class="mz-s">${esc(tv('Nasconde questo tragitto dalla giornata'))}</span></span></button>`;
   openSheet('mMezzo');
+}
+function mezzoNonServe(){
+  if(!mezziRef)return;
+  const {di,quale}=mezziRef;mezziRef=null;
+  closeSheet('mMezzo');
+  if(quale==='hotel')skipHotelTravel(di);else skipTravel(di,quale);
 }
 function scegliMezzo(m){
   if(!mezziRef)return;
@@ -31742,18 +32118,42 @@ function openDay(i,opz){
   ttDay=i;
   const d=t.days[i],ds=new Date(d.date).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'});
   document.getElementById('dayTt').textContent=(d.title?d.title+' · ':'')+ds;
-  document.getElementById('ttEyebrow').innerHTML=`${tv('{1} · GIORNO {2} DI {3}',esc(String(t.name||'').toUpperCase()),i+1,t.days.length)} <svg class="ico hh-chev" aria-hidden="true"><use href="#i-avanti"/></svg>`;
+  ttTestaRiempi(t,d,i);
   document.getElementById('dayChips').innerHTML=caselleGiorni(t.days.map(x=>({date:x.date,meteo:wxEmo(t.weather[x.date])})),{scelto:i,tocca:j=>`openDay(${j})`})
     +`<button class="giorno giorno-piu" onclick="fromDayFlag=true;openAddDay()" aria-label="${esc(tv('Aggiungi giorno'))}">${ico('piu')}<span>${esc(tv('Giorno'))}</span></button>`;
+  ttVistaSegna();
+  /* «Annulla» vale per l'ultima modifica della giornata che si guarda:
+     cambiando giorno si azzera, come prima */
   clearDragUndo();
   ttScelta=null;
   renderDayWx();renderRainTip();renderDayPhotos();initDaySwipe();
   /* Se le tappe si sono spostate di citta', il meteo si rifa' da solo. */
   meteoSeguiLeTappe(t,d);
-  buildTT();buildDayMap();
-  go('mDay');initTTFab();
+  buildTT();
+  go('mDay');
+  /* la mappa dopo go(): solo a pagina aperta si sa se il Programma e' largo
+     (la mappa c'e' sempre) o sul telefono (c'e' se la si e' chiesta) */
+  buildDayMap();
   ttMisure();
   if(resta)ttTieni(()=>doveEra);else ttApriDoveServe(d);
+}
+/* LA TESTATA DEL GIORNO: la schermata e il giorno in maiuscolo, la citta',
+   l'umore del meteo; a destra la temperatura (un tocco apre il meteo). */
+function ttTestaRiempi(t,d,i){
+  document.getElementById('ttEyebrow').textContent=tv('PROGRAMMA · GIORNO {1} DI {2}',i+1,t.days.length);
+  document.getElementById('ttCitta').textContent=cittaDelGiorno(t,d)||'';
+  const w=(t.weather||{})[d.date];
+  const um=document.getElementById('ttUmore'),mood=w?homeMood(w.code,w,luogoDelMeteo(t,d,w)):'';
+  um.textContent=mood;um.hidden=!mood;
+  const g=document.getElementById('ttGradi');
+  if(w&&isFinite(w.tempMax)){
+    const gr=Math.round(w.tempMax);
+    /* coi gradi la parola, come in Oggi («21° Meteo ›»): un tasto non e'
+       mai fatto di soli segni, e il nome per VoiceOver e' quello che si
+       legge */
+    g.innerHTML=`<span aria-hidden="true">${wxEmo(w)}</span>${gr}°<span class="pl-gradi-m">${esc(tv('Meteo'))} ›</span>`;
+    g.title=tv('Meteo del viaggio');g.hidden=false;
+  }else{g.hidden=true;g.textContent='';}
 }
 /* Dove si apre la giornata (13 dicembre 2026, terzo giro; prima Layout 1b):
    - oggi, in un viaggio in corso (non concluso a mano), se c'e' una tappa
@@ -31786,15 +32186,18 @@ function ttApriDoveServe(d){
   if(!mira){ttTieni(()=>0);return;}
   ttTieni(()=>{
     const sc=document.querySelector('.scroll');
-    const el=document.querySelector(`#ttBody .ttgrid > .tt-block[data-id="${mira}"]`);
+    const el=document.querySelector(`#ttBody .pl-linea > .pl-voce[data-id="${mira}"], #ttBody .ttgrid > .tt-block[data-id="${mira}"]`);
     if(!sc||!el)return 0;
+    /* nell'elenco si vede anche il tragitto che ci porta; nella griglia
+       mezz'ora prima */
+    const tr=el.previousElementSibling,sopra=el.classList.contains('pl-voce')?((tr&&tr.classList.contains('pl-tratto'))?tr.getBoundingClientRect().height:0)+8:TT_H/2;
     /* la pagina entra salendo di dieci pixel (l'animazione fade di .page):
        il conto si fa dove si fermera', non a meta' salita */
     let entra=0;
     try{const tr=getComputedStyle(document.getElementById('mDay')).transform;if(tr&&tr!=='none')entra=new DOMMatrixReadOnly(tr).m42||0;}catch(e){}
     const testa=document.getElementById('ttTestata');
     const sotto=testa?testa.getBoundingClientRect().height:0;
-    return sc.scrollTop+el.getBoundingClientRect().top-entra-sc.getBoundingClientRect().top-sotto-TT_H/2;
+    return sc.scrollTop+el.getBoundingClientRect().top-entra-sc.getBoundingClientRect().top-sotto-sopra;
   });
 }
 /* TENERE FERMO IL PUNTO SCELTO. Per quattro secondi dall'apertura la pagina
@@ -31912,9 +32315,10 @@ function childrenHtml(ks,par,d,t,H,dwx,wpre){
   });
   return h;
 }
-function buildTTDayInner(t,di){
-  const d=t.days[di],H=TT_H,dwx=t.weather[d.date];
-  const wpre=a=>(a&&a.type==='outdoor'&&dwx)?wxEmo(dwx)+' ':'';
+/* Le tappe della giornata con un orario, chi sta dentro chi (le figlie) e
+   quelle senza orario: la stessa struttura per la griglia e per l'elenco,
+   cosi' le due viste non possono dire cose diverse. */
+function ttAlbero(t,d){
   const acts=d.activities||[];
   const untimed=acts.filter(a=>!actRange(a));
   const timed=acts.filter(a=>actRange(a)).map(a=>({a,r:actRange(a),loc:actLoc(t,a)})).sort((x,y)=>x.r[0]-y.r[0]||y.r[1]-x.r[1]);
@@ -31941,6 +32345,17 @@ function buildTTDayInner(t,di){
     if(p&&p!==it){(kids[p.a.id]=kids[p.a.id]||[]).push(it);it._child=true;}
   });
   const tops=timed.filter(it=>!it._child);
+  return {acts,untimed,timed,byId,kids,tops};
+}
+/* `o.colonna`: un giorno fra due o tre affiancati (la griglia «2» o «3»):
+   senza la riga sopra e l'aiuto sotto, che stanno una volta sola; `o.ore`
+   falso: senza la colonna delle ore (la tiene il primo giorno). */
+function buildTTDayInner(t,di,o){
+  o=o||{};
+  const d=t.days[di],H=TT_H,dwx=t.weather[d.date];
+  const L=o.ore===false?6:52,L2=L+6;
+  const wpre=a=>(a&&a.type==='outdoor'&&dwx)?wxEmo(dwx)+' ':'';
+  const {untimed,timed,kids,tops}=ttAlbero(t,d);
   let clusters=[],cur=[],curEnd=-1;
   tops.forEach(it=>{if(cur.length&&it.r[0]>=curEnd){clusters.push(cur);cur=[];curEnd=-1;}cur.push(it);curEnd=Math.max(curEnd,it.r[1]);});
   if(cur.length)clusters.push(cur);
@@ -31952,13 +32367,16 @@ function buildTTDayInner(t,di){
      perche' la prima tappa si veda gia' aprendo in cima. */
   const totale=trav.totalMin?`<div class="tt-totale">${modeEmo(trav.mode)} ${trav.stima?'≈ ':''}${fmtMinutes(trav.totalMin)}${tv(' {1} stimati oggi',trav.totalCost!=null?'· '+costoBenzina(trav.totalCost,t.currency):'')}</div>`:'';
   const prima=(ttDa>360&&di===ttDay)?`<button class="btn btn-terziario btn-compatto tt-prima" onclick="ttMostraPrima()">${ico('su')}${esc(tv('Mostra le ore prima'))}</button>`:'';
-  if(totale||prima)html+=`<div class="tt-riga-ore">${totale}${prima}</div>`;
+  if(!o.colonna&&(totale||prima))html+=`<div class="tt-riga-ore">${totale}${prima}</div>`;
   /* Quando il gruppo si divide - quattro a Fujiyoshida, due a Disneysea - dall'
      hotel si parte in due direzioni, ma il tratto veniva contato solo per la
      prima: dell'altra non si sapeva ne' quanto ci volesse ne' quanto distasse.
      Ora la riga dell'hotel tocca a ogni tappa che non ha niente prima di se':
      una sola se vanno tutti nello stesso posto, una per ramo se si separano. */
-  const refHotel=hotelMorningRef(t,d);
+  /* Con due o tre giorni affiancati le ore devono stare alla stessa altezza
+     in tutte le colonne: i tragitti dall'alloggio e le tappe senza orario,
+     che stanno sopra la griglia, restano nella vista di un giorno solo. */
+  const refHotel=o.colonna?null:hotelMorningRef(t,d);
   if(refHotel&&refHotel.lat){
     const rami=tops.filter(it=>it.loc&&it.a.hotelId!==refHotel.id&&!tappaDaCuiSiArriva(tops,it));
     rami.forEach((it,n)=>{
@@ -31970,7 +32388,7 @@ function buildTTDayInner(t,di){
       html+=`<div class="tt-hotel-travel tt-travel-shown"><span class="tt-travel-quanto">\uD83C\uDFE8 \u2192 ${esc(it.a.name)}: ${trattoTesto(est,false)}${est.cost!=null?' \u00b7 '+costoBenzina(est.cost,t.currency):''}</span><span class="tt-travel-mezzo" title="${esc(tv('Come ci vai'))}" aria-label="${esc(tv('Come ci vai: {1}',tv(modeNome(est.mode))))}" onclick="event.stopPropagation();apriMezzi(${di},'hotel')">${modeIco(est.mode)}${ico('giu')}</span>${n===0?`<span class="tt-travel-x" aria-label="${esc(tv('non necessario'))}" onclick="event.stopPropagation();skipHotelTravel(${di})"><span class="lungo">non necessario </span>${ico('chiudi')}</span>`:''}</div>`;
     });
   }
-  if(untimed.length)html+='<div class="section-label" style="margin-top:var(--sp-1)">Senza orario · tocca per dare un orario</div>'+untimed.map(a=>`<div class="tt-act ${a.completed?'done':''}" onclick="tapAct(${di},${a.id})"><span class="tname">${wpre(a)}${esc(a.name)}</span><span class="tmeta">${(a.booking&&a.booking.needed)?(a.booking.done?'ok':tv('da prenotare')):((a.senzaPosizione&&a.lat==null)?tv('senza posizione'):'')}</span></div>`).join('');
+  if(untimed.length&&!o.colonna)html+='<div class="section-label" style="margin-top:var(--sp-1)">Senza orario · tocca per dare un orario</div>'+untimed.map(a=>`<div class="tt-act ${a.completed?'done':''}" onclick="tapAct(${di},${a.id})"><span class="tname">${wpre(a)}${esc(a.name)}</span><span class="tmeta">${(a.booking&&a.booking.needed)?(a.booking.done?'ok':tv('da prenotare')):((a.senzaPosizione&&a.lat==null)?tv('senza posizione'):'')}</span></div>`).join('');
   const daOra=ttDa/60;
   html+=`<div class="ttgrid" style="height:${(24-daOra)*H}px">`;
   for(let h=daOra;h<24;h++)html+=`<div class="tt-line" data-h="${h}" style="top:${(h-daOra)*H}px;height:${H}px"><span>${String(h).padStart(2,'0')}</span></div>`;
@@ -32038,7 +32456,7 @@ function buildTTDayInner(t,di){
   tops.forEach(it=>{
     const a=it.a;
     const cls='tt-block'+(it.compact?' tt-compact':'')+(a.completed?' done':'');
-    const w=`calc((100% - 58px)/${it.cols} - 4px)`,l=`calc(52px + ${it.col} * ((100% - 58px)/${it.cols}))`;
+    const w=`calc((100% - ${L2}px)/${it.cols} - 4px)`,l=`calc(${L}px + ${it.col} * ((100% - ${L2}px)/${it.cols}))`;
     const nWho=(a.who&&a.who.length&&a.who.length<t.participants.length)?tp(a.who.length,' · {1} pers.',' · {1} pers.'):'';
     let inline='';
     if(it.trattoInline){
@@ -32065,8 +32483,8 @@ function buildTTDayInner(t,di){
        coprirebbero: ciascuna sta nella colonna della tappa a cui porta. Con
        una colonna sola - il caso di tutti i giorni - e' tutta larghezza. */
     const aCol=nxt.cols>1;
-    const colL=`calc(52px + ${nxt.col} * ((100% - 58px)/${nxt.cols}))`,colW=`calc((100% - 58px)/${nxt.cols} - 4px)`;
-    const geo=`top:${gTop}px;height:${gH}px;left:${aCol?colL:'52px'};width:${aCol?colW:'calc(100% - 58px)'}`;
+    const colL=`calc(${L}px + ${nxt.col} * ((100% - ${L2}px)/${nxt.cols}))`,colW=`calc((100% - ${L2}px)/${nxt.cols} - 4px)`;
+    const geo=`top:${gTop}px;height:${gH}px;left:${aCol?colL:L+'px'};width:${aCol?colW:'calc(100% - '+L2+'px)'}`;
     const tcls='';
     const isDistant=(gapEnd-gapStart)>DISTANT_GAP_MIN;
     if(state==='skip'){
@@ -32095,30 +32513,566 @@ function buildTTDayInner(t,di){
     const en=tMin(a.timeEnd);
     let hh2=40,lbl=a.timeEnd?tv('fino alle {1}',a.timeEnd):tv('in mattinata');
     if(en!=null&&en>ttDa)hh2=Math.max(34,(en-ttDa)/60*H-4);
-    html+=`<div class="tt-block tt-cont" style="top:2px;height:${hh2}px;left:52px;width:calc(100% - 58px)" onclick="tapAct(${di-1},${a.id})"><span class="tname">↩︎ ${esc(a.name)}</span><span class="tsub">${esc(tv('continua da ieri · {1}',lbl))}${flyTag(a)}</span></div>`;
+    html+=`<div class="tt-block tt-cont" style="top:2px;height:${hh2}px;left:${L}px;width:calc(100% - ${L2}px)" onclick="tapAct(${di-1},${a.id})"><span class="tname">↩︎ ${esc(a.name)}</span><span class="tsub">${esc(tv('continua da ieri · {1}',lbl))}${flyTag(a)}</span></div>`;
   });
   html+='</div>';
   /* Nel Programma largo il primo tocco accende la tappa sulla mappa (vedi
      ttTocca): l'aiuto giusto lo sceglie il foglio di stile, che sa se le
      due colonne ci sono. */
-  if(di===ttDay)html+='<div class="tt-empty"><span class="aiuto-telefono">Tieni premuto una tappa e trascinala su/giù per spostare l\'orario · tocca per aprirla</span><span class="aiuto-largo">Tocca una tappa per vederla sulla mappa, un altro tocco la apre · tienila premuta e trascinala su o giù per spostare l\'orario</span></div><div style="text-align:center;padding:2px 0 var(--sp-2)"><button class="btn btn-elimina btn-compatto" onclick="askDelDayTT()">Elimina questo giorno</button></div>';
+  if(di===ttDay&&!o.colonna)html+='<div class="tt-empty"><span class="aiuto-telefono">Tieni premuto una tappa e trascinala su/giù per spostare l\'orario · tocca per aprirla</span><span class="aiuto-largo">Tocca una tappa per vederla sulla mappa, un altro tocco la apre · tienila premuta e trascinala su o giù per spostare l\'orario</span></div><div style="text-align:center;padding:2px 0 var(--sp-2)"><button class="btn btn-elimina btn-compatto" onclick="askDelDayTT()">Elimina questo giorno</button></div>';
   return {html,tops,d};
 }
-/* Un giorno alla volta. In orizzontale c'erano fino a tre giorni affiancati:
-   dalla Layout 3, dove lo schermo e' largo, la seconda colonna e' la mappa
-   della giornata, e gli altri giorni stanno a un tocco nella testata. */
-function buildTT(){
-  const t=T();if(!t)return;
-  ttDa=ttInizio(t,[ttDay]);
-  const r=buildTTDayInner(t,ttDay);
-  const activeTops=r.tops,activeD=r.d;
-  document.getElementById('ttBody').innerHTML=r.html;
-  oraFaPosto();
-  if(activeTops){
-    activeTops.forEach(it=>{const el=document.querySelector(`.tt-block[data-id="${it.a.id}"]`);if(el)bindBlockDrag(el,it.a,t,activeD);});
-    document.querySelectorAll('.tt-child[data-id]').forEach(el=>{const idc=parseInt(el.dataset.id);const ac=(activeD.activities||[]).find(x=>x.id===idc);if(ac)bindChildDrag(el,ac,t,activeD);});
+/* ===== IL PROGRAMMA A LINEA DEL TEMPO (dicembre 2026) =====
+   La giornata si guarda come un elenco: a sinistra le ore, in mezzo una
+   linea d'oro con un pallino per tappa, a destra le schede, e fra una
+   scheda e l'altra il mezzo e il tempo. E' la vista di sempre; la griglia
+   oraria resta dietro «Griglia», con tutte le sue funzioni (i riquadri da
+   trascinare, le tappe in parallelo quando il gruppo si divide, due o tre
+   giorni affiancati). La scelta si ricorda sul telefono
+   (app.settings.ttVista), come quanti giorni affiancare (ttGiorni) e se
+   mostrare la mappa sul telefono (ttMappa): dipendono dallo schermo, e nel
+   cloud non vanno (vedi IMP_CHIAVI). */
+function ttVistaOra(){return ((app&&app.settings)||{}).ttVista==='griglia'?'griglia':'elenco';}
+function ttVistaSegna(){
+  const v=ttVistaOra();
+  [['ttVistaElenco','elenco'],['ttVistaGriglia','griglia']].forEach(([id,k])=>{
+    const b=document.getElementById(id);if(!b)return;
+    b.classList.toggle('active',v===k);b.setAttribute('aria-pressed',String(v===k));
+  });
+  const m=document.getElementById('ttMappaTasto');
+  if(m)m.setAttribute('aria-pressed',String(!!app.settings.ttMappa));
+}
+function ttVista(v){
+  v=v==='griglia'?'griglia':'elenco';
+  if(ttVistaOra()===v)return;
+  app.settings.ttVista=v;save();
+  ttVistaSegna();buildTT();ttMisure();
+}
+/* La mappa della giornata: nel Programma largo sempre (a destra); sul
+   telefono quando la si chiede con «Mappa», o col tocco su «Mappa» di una
+   tappa. Finche' non serve non si scarica nemmeno MapLibre. */
+function ttVuoleMappa(){return ttLargo()||!!((app&&app.settings)||{}).ttMappa;}
+function ttMappa(){
+  app.settings.ttMappa=!app.settings.ttMappa;save();
+  ttVistaSegna();buildDayMap();ttMisure();
+  if(app.settings.ttMappa){
+    const w=document.getElementById('dayMapWrap');
+    if(w&&w.style.display!=='none')requestAnimationFrame(()=>{try{w.scrollIntoView({block:'nearest',behavior:comeScorrere()});}catch(e){}});
+    /* accesa, ma non c'e' niente da mettere sulla mappa: lo si dice */
+    else toast(tv('Le tappe di questa giornata non hanno ancora una posizione'));
   }
+}
+/* La riga dei tasti sfuma a destra finche' ce n'e' ancora da scorrere. */
+function plAzioniBordo(){
+  const r=document.querySelector('#mDay .pl-azioni');if(!r)return;
+  if(!r._bordo){r._bordo=1;r.addEventListener('scroll',plAzioniBordo,{passive:true});}
+  r.classList.toggle('oltre',r.scrollWidth-r.clientWidth-r.scrollLeft>2);
+}
+/* «Mappa» su una tappa: la mappa (se sul telefono non c'era, compare) e la
+   tappa accesa, col suo segnaposto aperto. */
+let ttMappaDopo=null;
+function ttSullaMappa(id){
+  togliScorri();
+  if(!ttLargo()&&!app.settings.ttMappa){app.settings.ttMappa=true;save();ttVistaSegna();buildDayMap();ttMisure();}
+  const w=document.getElementById('dayMapWrap');
+  if(w&&w.style.display!=='none'&&!ttLargo())try{w.scrollIntoView({block:'center',behavior:comeScorrere()});}catch(e){}
+  if(dayMapObj&&dayMapSegni[id]){ttMappaDopo=null;ttEvidenzia(id,true);}
+  else ttMappaDopo=id;
+}
+/* Quanti giorni affiancati nella griglia: 1, 2 o 3 (mai piu' dei giorni del
+   viaggio). */
+function ttGiorniN(t){
+  const n=Math.round(+(((app&&app.settings)||{}).ttGiorni)||1);
+  return Math.max(1,Math.min(3,n,((t&&t.days)||[]).length||1));
+}
+function ttGiorni(n){app.settings.ttGiorni=Math.max(1,Math.min(3,n|0));save();buildTT();ttMisure();}
+function ttGiorniScelta(t){
+  if(!t||t.days.length<2)return '';
+  const n=ttGiorniN(t),max=Math.min(3,t.days.length),nome=tv('Giorni affiancati');
+  let b='';
+  for(let k=1;k<=max;k++)b+=`<button type="button" class="seg-btn${k===n?' active':''}" aria-pressed="${k===n}" aria-label="${esc(tp(k,'{1} giorno','{1} giorni'))}" onclick="ttGiorni(${k})">${k}</button>`;
+  return `<div class="pl-giorni-n"><span class="pl-giorni-l" aria-hidden="true">${esc(nome)}</span><div class="seg" role="group" aria-label="${esc(nome)}">${b}</div></div>`;
+}
+/* I minuti come si leggono in una riga: «25′», «2 h 23′». */
+function durataPrimi(min){
+  const m0=Math.max(0,Math.round(+min||0)),h=Math.floor(m0/60),m=m0%60;
+  return h?(m?`${h} h ${String(m).padStart(2,'0')}′`:`${h} h`):`${m}′`;
+}
+/* La riga sotto i tasti: quante tappe, quanto ci si sposta, quanti si e'. */
+function ttRiepilogo(t){
+  const el=document.getElementById('ttRiepilogo');if(!el)return;
+  const d=t&&t.days[ttDay];if(!d){el.textContent='';return;}
+  const {tops,untimed}=ttAlbero(t,d);
+  const n=tops.length+untimed.length;
+  const trav=computeDayTravel(d,t);
+  const parti=[n?tp(n,'{1} tappa','{1} tappe'):tv('Nessuna tappa ancora')];
+  if(trav.totalMin)parti.push(tv('{1} di spostamenti',(trav.stima?'≈ ':'')+durataPrimi(trav.totalMin)));
+  const ps=(t.participants||[]).length;
+  if(ps)parti.push(tv('{1} in viaggio',ps));
+  el.textContent=parti.join(' · ');
+}
+/* Il disegno della giornata: l'elenco, o la griglia con uno, due o tre
+   giorni affiancati. */
+function buildTT(){
+  const t=T();if(!t||!t.days[ttDay])return;
+  ttRiepilogo(t);
+  const body=document.getElementById('ttBody');
+  if(ttVistaOra()==='elenco'){
+    body.innerHTML=plElenco(t,ttDay);
+    plLega(t,ttDay);
+    ttRiaccendi();
+    plMetroChiedi(t,t.days[ttDay]);
+    return;
+  }
+  const n=ttGiorniN(t);
+  if(n<=1){
+    ttDa=ttInizio(t,[ttDay]);
+    const r=buildTTDayInner(t,ttDay);
+    body.innerHTML=ttGiorniScelta(t)+r.html;
+    oraFaPosto();
+    ttLegaGriglia(t,body,r.d);
+    ttRiaccendi();
+    return;
+  }
+  const da=Math.max(0,Math.min(ttDay,t.days.length-n)),idx=[];
+  for(let k=0;k<n;k++)idx.push(da+k);
+  ttDa=ttInizio(t,idx);
+  const col=idx.map((di,k)=>{
+    const r=buildTTDayInner(t,di,{colonna:true,ore:k===0});
+    const dt=new Date(t.days[di].date),ok=!isNaN(dt.getTime());
+    const nome=ok?dt.toLocaleDateString(loc(),{weekday:'short',day:'numeric'}):tv('G{1}',di+1);
+    return {di,r,html:`<section class="tt-col${k?' senza-ore':''}${di===ttDay?' scelta':''}" data-di="${di}" aria-label="${esc(vmGiornoNome(t,di))}">`+
+      `<h2 class="tt-col-t"><button type="button" onclick="openDay(${di})" aria-pressed="${di===ttDay}">${esc(nome)}</button></h2>${r.html}</section>`};
+  });
+  body.innerHTML=ttGiorniScelta(t)+`<div class="tt-colonne">${col.map(c=>c.html).join('')}</div>`+ttGrigliaFondo();
+  oraFaPosto();
+  col.forEach(c=>{const box=body.querySelector(`.tt-col[data-di="${c.di}"]`);if(box)ttLegaGriglia(t,box,c.r.d);});
   ttRiaccendi();
+}
+/* Il dito sui riquadri della griglia: spostare, allungare, le figlie. */
+function ttLegaGriglia(t,box,d){
+  const trova=el=>(d.activities||[]).find(x=>String(x.id)===el.dataset.id);
+  box.querySelectorAll('.ttgrid > .tt-block[data-id]').forEach(el=>{const a=trova(el);if(a)bindBlockDrag(el,a,t,d);});
+  box.querySelectorAll('.tt-child[data-id]').forEach(el=>{const a=trova(el);if(a)bindChildDrag(el,a,t,d);});
+}
+/* Sotto la griglia: come si usa, ed «Elimina questo giorno». */
+function ttGrigliaFondo(){
+  return '<div class="tt-empty"><span class="aiuto-telefono">'+esc(tv('Tieni premuto una tappa e trascinala su/giù per spostare l\'orario · tocca per aprirla'))+'</span><span class="aiuto-largo">'+esc(tv('Tocca una tappa per vederla sulla mappa, un altro tocco la apre · tienila premuta e trascinala su o giù per spostare l\'orario'))+'</span></div><div style="text-align:center;padding:2px 0 var(--sp-2)"><button class="btn btn-elimina btn-compatto" onclick="askDelDayTT()">'+esc(tv('Elimina questo giorno'))+'</button></div>';
+}
+
+/* CHE TAPPA E': il colore e l'icona della scheda. Il nome ha ragione sulla
+   mappa (apGenere: «cena da Gonpachi» e' una cena); se non dice niente, il
+   tipo del luogo salvato. Alloggio blu notte, pasto terracotta, monumento ed
+   esperienza oro, panorama e natura verde salvia, voli e treni ardesia. */
+const PL_PASTO_RE=/\b(desayuno|almuerzo|comida|merienda|d[ée]jeuner|d[îi]ner|petit[- ]d[ée]jeuner|pequeno[- ]almo[çc]o|almo[çc]o|jantar|lanche|restaurant[e]?|ristorante|trattoria|osteria|pizzeria|sushi|ramen|izakaya|bistrot?|brasserie|tapas|churrasqueira|tasca)\b/i;
+const PL_NAVE_RE=/(nave|traghett|ferry|barca|battello|boat|bateau|barco|ferri|catamaran)/i;
+const PL_BUS_RE=/(\bbus\b|pullman|autobus|corriera|navetta|shuttle|coach|autocarro)/i;
+function plTipo(t,a){
+  if(a.hotelId||a.alloggio){
+    const h=a.hotelId&&(t.hotels||[]).find(x=>x.id===a.hotelId);
+    return {k:'alloggio',i:h?icoAlloggio(h):'letto'};
+  }
+  const nome=String(a.name||'');
+  if(a.type==='flight'||looksFlight(nome))return {k:'viaggio',i:'aereo'};
+  if(a.route||looksTransit(nome))return {k:'viaggio',i:PL_NAVE_RE.test(nome)?'nave':PL_BUS_RE.test(nome)?'bus':/\bmetro\b/i.test(nome)?'metro':'treno'};
+  const g=apGenere(nome,null);
+  if(/^(colazione|brunch|caffe)$/.test(g))return {k:'pasto',i:'tazza'};
+  if(g==='aperitivo')return {k:'pasto',i:'bicchiere'};
+  if(/^(pranzo|cena|pasto)$/.test(g)||PL_PASTO_RE.test(nome))return {k:'pasto',i:'posate'};
+  if(g==='parco')return {k:'natura',i:'albero'};
+  if(g==='panorama')return {k:'natura',i:'monte'};
+  if(g==='terme')return {k:'natura',i:'sole'};
+  if(g==='mercato'||g==='shopping')return {k:'oro',i:'carrello'};
+  if(g==='spettacolo')return {k:'oro',i:'stella'};
+  if(g==='quartiere')return {k:'oro',i:'posizione'};
+  if(g)return {k:'oro',i:'castello'};
+  const poi=a.poiId?(t.pois||[]).find(p=>p.id===a.poiId):null,p=poi&&poi.type&&POSTI_TIPO[poi.type];
+  if(p==='cibo')return {k:'pasto',i:'posate'};
+  if(p==='aperto')return {k:'natura',i:'albero'};
+  if(p==='chiuso')return {k:'oro',i:'castello'};
+  if(p==='albergo')return {k:'alloggio',i:'letto'};
+  if(p==='treno')return {k:'viaggio',i:'treno'};
+  if(p==='volo')return {k:'viaggio',i:'aereo'};
+  return {k:'oro',i:'posizione'};
+}
+function plColori(k){return `--pl-c:var(--pl-${k});--pl-q:var(--pl-${k}-q);--pl-i:var(--pl-${k}-i)`;}
+/* La riga in corsivo sotto il nome: l'alloggio, l'aeroporto o la tratta,
+   se no la zona del posto (o la prima riga delle note). */
+function plSotto(t,a){
+  if(a.hotelId){const h=(t.hotels||[]).find(x=>x.id===a.hotelId);if(h)return nomeAlloggio(h);}
+  if((a.type==='flight'||a.route)&&(a.flyFrom||a.flyTo))return [a.flyFrom||'?',a.flyTo||'?'].join(' → ');
+  const poi=a.poiId?(t.pois||[]).find(p=>p.id===a.poiId):null;
+  const ind=String((poi&&(poi.address||poi.addr))||a.address||'').trim();
+  if(ind){
+    const c=normaNome(cittaDelGiorno(t,t.days[ttDay])||'');
+    const parti=indirizzoBreve(ind,a.name,t).split(',').map(x=>x.trim()).filter(x=>x&&normaNome(x)!==c);
+    if(parti.length)return parti.length>1?parti[parti.length-1]:parti[0];
+  }
+  const nota=String(a.notes||'').split(/\n/)[0].trim();
+  return nota.length>70?nota.slice(0,68)+'…':nota;
+}
+/* Il nome nella linea: check-in, check-out e rientro col loro nome
+   (l'alloggio va nella riga sotto). */
+function plNome(t,a){
+  if(a.hotelId){
+    const r=alRuolo(a);
+    return r==='in'?tv('Check-in'):r==='out'?tv('Check-out'):tv('Rientro all\'alloggio');
+  }
+  return nomeDaMostrare(a.name,t)||String(a.name||'');
+}
+/* Il mezzo in breve, sulla linea tratteggiata. In auto anche la benzina,
+   nella valuta del viaggio: la griglia la mostrava sul tratto, e l'elenco
+   e' la vista di tutti i giorni. */
+function mezzoBreve(m){return tv({bike:'Bici',car:'Auto',rail:'Treno',train:'Metro',bus:'Bus'}[m]||'A piedi');}
+function plMezzo(est,azione,da,valuta){
+  const testo=[da?tv('da {1}',da):'',mezzoBreve(est.mode),(est.vero?'':'≈ ')+durataPrimi(est.minutes),est.cost!=null?costoBenzina(est.cost,valuta):''].filter(Boolean).join(' · ');
+  return `<button type="button" class="pl-mezzo" onclick="event.stopPropagation();${azione}" aria-label="${esc(tv('Come ci vai: {1}',testo))}">${modeIco(est.mode)}<span>${esc(testo)}</span></button>`;
+}
+function plTratto(dentro){
+  return `<li class="pl-tratto"><div class="pl-ora"></div><div class="pl-asse" aria-hidden="true"></div><div class="pl-tratto-dx">${dentro}</div></li>`;
+}
+/* Le etichette sotto il nome: la metro vicina, «Mappa», i biglietti
+   collegati, gli avvisi (da prenotare, chi e' altrove, le sovrapposizioni). */
+function plEtichette(t,d,di,a,loc){
+  const out=[];
+  const mt=loc?plMetroDi(loc):null;
+  if(mt)out.push(`<span class="pl-et metro" title="${esc(tv('Metro più vicina: {1}, {2} m',mt.n,mt.m))}"><b class="m" aria-hidden="true" translate="no">M</b><span translate="no">${esc(mt.n)}</span></span>`);
+  if(loc)out.push(`<button type="button" class="pl-et mappa" onclick="event.stopPropagation();ttSullaMappa(${JSON.stringify(a.id)})" aria-label="${esc(tv('Vedi sulla mappa: {1}',plNome(t,a)))}">${ico('mappa')}<span>${esc(tv('Mappa'))}</span></button>`);
+  const nb=(t.tickets||[]).filter(tk=>tk.actId===a.id).length;
+  if(nb)out.push(`<button type="button" class="pl-et bigl" onclick="event.stopPropagation();tapAct(${di},${JSON.stringify(a.id)})">${ico('biglietto')}<span>${esc(tp(nb,'{1} biglietto','{1} biglietti'))}</span></button>`);
+  if(a.booking&&a.booking.needed&&!a.booking.done)out.push(`<span class="pl-et avviso">${ico('attenzione')}<span>${esc(tv('Da prenotare'))}</span></span>`);
+  /* importata senza trovare il posto: l'importazione dice di aprirla e
+     sceglierlo, e qui si vede quale (come nella griglia) */
+  if(a.senzaPosizione&&a.lat==null)out.push(`<span class="pl-et avviso">${ico('posizione')}<span>${esc(tv('Senza posizione'))}</span></span>`);
+  const ps=t.participants||[];
+  if(a.who&&a.who.length&&a.who.length<ps.length){
+    const via=ps.filter(p=>!a.who.includes(p.id)).map(p=>String(p.name||'').trim()).filter(Boolean);
+    if(via.length)out.push(`<span class="pl-et avviso">${ico('persone')}<span>${esc(tv('{1} altrove',via.length<=3?elenco(via):String(via.length)))}</span></span>`);
+  }
+  const c=actRange(a)?findConflict(t,d,a,a.id):null;
+  if(c)out.push(`<span class="pl-et avviso">${ico('attenzione')}<span>${esc(tv('Si sovrappone a «{1}»',nomeDaMostrare(c.act.name,t)))}</span></span>`);
+  return out.length?`<div class="pl-etichette">${out.join('')}</div>`:'';
+}
+/* Una scheda della linea: l'icona del tipo nel quadretto, il nome (il tocco
+   apre la scheda del posto), la riga in corsivo, le etichette, le attivita'
+   dentro, l'adesivo quando c'e' un motivo. */
+function plScheda(t,d,di,a,o){
+  o=o||{};
+  const tipo=o.tipo||plTipo(t,a),nome=o.nome!=null?o.nome:plNome(t,a),sotto=o.sotto!=null?o.sotto:plSotto(t,a);
+  const loc=o.senzaEtichette?null:actLoc(t,a);
+  const tocco=o.tocco||`ttTocca(${di},${JSON.stringify(a.id)},event)`;
+  const ad=o.adesivo?adesivo(o.adesivo.t,o.adesivo.tipo,'left:auto;right:10px;top:-13px;--ra:4deg'):'';
+  const dentro=(o.figli&&o.figli.length)?`<ul class="pl-dentro">${o.figli.map(k=>`<li><button type="button" class="pl-figlio" onclick="event.stopPropagation();tapAct(${di},${JSON.stringify(k.a.id)})"><b>${esc(k.a.time||'')}</b><span>${esc(nomeDaMostrare(k.a.name,t))}</span></button></li>`).join('')}</ul>`:'';
+  return `<div class="pl-scheda${ad?' con-adesivo':''}${o.classe?' '+o.classe:''}" style="${plColori(tipo.k)}" onclick="${esc(tocco)}">`+
+    `<span class="pl-ic" aria-hidden="true">${ico(tipo.i)}</span>`+
+    `<div class="pl-testo"><button type="button" class="pl-nome" onclick="event.stopPropagation();${esc(tocco)}"${o.noTraduci||a.hotelId?'':' translate="no"'}>${esc(nome)}</button>`+
+    `${sotto?`<p class="pl-sotto" translate="no">${esc(sotto)}</p>`:''}`+
+    `${o.senzaEtichette?'':plEtichette(t,d,di,a,loc)}${dentro}</div>${ad}</div>`;
+}
+function plOra(a){
+  if(!a||!a.time)return '<div class="pl-ora"></div>';
+  return `<div class="pl-ora"><b>${esc(a.time)}</b>${a.timeEnd||a.nextDay?`<span>${esc(a.timeEnd||'')}${a.nextDay?' +1':''}</span>`:''}</div>`;
+}
+/* L'ELENCO DELLA GIORNATA. */
+function plElenco(t,di){
+  const d=t.days[di],dwx=(t.weather||{})[d.date],piove=!!(dwx&&dwx.precipitation>5);
+  const {untimed,kids,tops}=ttAlbero(t,d);
+  const ordinate=tops.slice().sort((x,y)=>x.r[0]-y.r[0]||x.r[1]-y.r[1]);
+  const ad=ogAdesivi(t,d,-1,ordinate.map(it=>it.a).concat(untimed));
+  let h='';
+  /* quella che continua da ieri (un volo di notte, una festa) */
+  const pd=t.days[di-1],ieri=pd?(pd.activities||[]).filter(a=>a.nextDay&&a.time):[];
+  /* senza orario: in cima, da sistemare */
+  if(untimed.length){
+    h+=`<section class="pl-gruppo"><div class="section-label">${esc(tv('Senza orario · tocca per dare un orario'))}</div>`+
+      untimed.map(a=>`<div class="pl-voce-libera" data-id="${esc(String(a.id))}">${plScheda(t,d,di,a,{adesivo:ad.tappe[a.id]})}</div>`).join('')+`</section>`;
+  }
+  if(!ordinate.length&&!ieri.length){
+    if(!untimed.length)h+=`<div class="pl-vuoto"><p class="pl-aiuto">${esc(tv('Questa giornata è ancora vuota'))}</p><div class="pl-elimina"><button type="button" class="btn btn-secondario" onclick="addFromDay()">${ico('piu')}${esc(tv('Aggiungi la prima tappa'))}</button></div></div>`;
+    return h+plFondo();
+  }
+  h+=`<ol class="pl-linea" aria-label="${esc(tv('Le tappe della giornata'))}">`;
+  ieri.forEach(a=>{
+    const fino=a.timeEnd?tv('fino alle {1}',a.timeEnd):tv('in mattinata');
+    h+=`<li class="pl-voce pl-ieri">${'<div class="pl-ora"></div>'}<div class="pl-asse" aria-hidden="true"><i class="pl-punto" style="${plColori(plTipo(t,a).k)}"></i></div>`+
+      `<div>${plScheda(t,pd,di-1,a,{sotto:tv('continua da ieri · {1}',fino),tocco:`tapAct(${di-1},${JSON.stringify(a.id)})`,senzaEtichette:true,classe:'ieri'})}</div></li>`;
+  });
+  /* la partenza dall'alloggio dove si e' dormito, e il tragitto alla prima tappa */
+  const casa=hotelMorningRef(t,d);
+  const rami=casa&&casa.lat?ordinate.filter(it=>it.loc&&it.a.hotelId!==casa.id&&!tappaDaCuiSiArriva(tops,it)):[];
+  if(casa&&casa.lat&&rami.length){
+    let quando=null;
+    const primo=rami[0];
+    if(d.hotelTravelState!=='skip'){
+      const est=tempoTratta(d,casa,primo.loc,d.hotelSegTravelMode,piove,true);
+      quando=Math.max(0,Math.floor((primo.r[0]-est.minutes)/5)*5);
+    }
+    const finta={id:'casa',name:tv('Partenza dall\'alloggio'),time:quando!=null?fmtT(quando):''};
+    h+=`<li class="pl-voce pl-casa">${plOra(finta)}<div class="pl-asse" aria-hidden="true"><i class="pl-punto" style="${plColori('alloggio')}"></i></div>`+
+      `<div>${plScheda(t,d,di,finta,{tipo:{k:'alloggio',i:icoAlloggio(casa)},nome:tv('Partenza dall\'alloggio'),sotto:nomeAlloggio(casa),tocco:`apriAlloggio({id:${JSON.stringify(casa.id)}})`,senzaEtichette:true,noTraduci:true})}</div></li>`;
+  }
+  let prima=null;
+  ordinate.forEach(it=>{
+    const a=it.a;
+    /* il tragitto per arrivarci: dall'alloggio, o dalla tappa da cui ci si arriva */
+    if(it.loc){
+      const cur=tappaDaCuiSiArriva(tops,it);
+      if(!cur){
+        if(rami.includes(it)){
+          if(d.hotelTravelState==='skip'){if(it===rami[0])h+=plTratto(`<button type="button" class="btn btn-terziario btn-compatto" onclick="unskipHotelTravel(${di})">${ico('aggiorna')}${esc(tv('Mostra il tragitto'))}</button>`);}
+          else{
+            const est=tempoTratta(d,casa,it.loc,d.hotelSegTravelMode,piove,true);
+            h+=plTratto(plMezzo(est,`apriMezzi(${di},'hotel')`,rami.length>1?tv('dall\'alloggio'):'',t.currency));
+          }
+        }
+      }else if(cur.loc){
+        const st=a.travelState,lontano=(it.r[0]-cur.r[1])>DISTANT_GAP_MIN;
+        const daChi=(prima&&prima!==cur)?nomeDaMostrare(cur.a.name,t):'';
+        if(st==='skip')h+=plTratto(`<button type="button" class="btn btn-terziario btn-compatto" onclick="unskipTravel(${di},${JSON.stringify(a.id)})">${ico('aggiorna')}${esc(tv('Mostra il tragitto'))}</button>`);
+        else if(lontano&&st!=='shown')h+=plTratto(`<button type="button" class="btn btn-terziario btn-compatto" onclick="revealTravel(${di},${JSON.stringify(a.id)})">${ico('bussola')}${esc(tv('Calcola il tragitto'))}</button>`);
+        else{
+          const est=tempoTratta(d,cur.loc,it.loc,a.segTravelMode,piove,true);
+          h+=plTratto(plMezzo(est,`apriMezzi(${di},${JSON.stringify(a.id)})`,daChi,t.currency));
+        }
+      }
+    }
+    const tipo=plTipo(t,a);
+    const figli=(kids[a.id]||[]).slice().sort((x,y)=>x.r[0]-y.r[0]);
+    h+=`<li class="pl-voce${a.completed?' fatta':''}" data-id="${esc(String(a.id))}">${plOra(a)}<div class="pl-asse" aria-hidden="true"><i class="pl-punto" style="${plColori(tipo.k)}"></i></div>`+
+      `<div>${plScheda(t,d,di,a,{tipo,adesivo:ad.tappe[a.id],figli})}</div></li>`;
+    prima=it;
+  });
+  h+='</ol>';
+  return h+plFondo();
+}
+function plFondo(){
+  return `<p class="pl-aiuto"><span class="aiuto-telefono">${esc(tv('Tieni premuta una tappa per spostarla · tocca il nome per aprirla'))}</span><span class="aiuto-largo">${esc(tv('Tocca una tappa per vederla sulla mappa, un altro tocco la apre · tienila premuta per spostarla'))}</span></p>`+
+    `<div class="pl-elimina"><button type="button" class="btn btn-elimina btn-compatto" onclick="askDelDayTT()">${esc(tv('Elimina questo giorno'))}</button></div>`;
+}
+/* Il dito sulle schede dell'elenco (le tappe con un orario). */
+function plLega(t,di){
+  const d=t.days[di];if(!d)return;
+  document.querySelectorAll('#ttBody .pl-linea > .pl-voce[data-id]').forEach(li=>{
+    const a=(d.activities||[]).find(x=>String(x.id)===li.dataset.id);
+    if(a&&actRange(a))plLegaSposta(li,a,t,d,di);
+  });
+}
+/* SPOSTARE UNA TAPPA DELL'ELENCO TENENDOLA PREMUTA. Come nella griglia:
+   dopo una pressione lunga (scorrendo non scatta mai: basta che il dito si
+   muova di dieci pixel per annullarla) la scheda si solleva, inclinata e con
+   l'ombra, e segue il dito; al suo posto compare «Rilascia qui», tratteggiato,
+   con l'ora che avra'. L'ora si fa da quella di prima: la fine della tappa
+   che le sta sopra piu' il tragitto, arrotondata al quarto d'ora (in cima,
+   l'inizio di quella sotto meno la durata e il tragitto). La durata resta, e
+   le attivita' dentro la seguono. Vicino ai bordi la pagina scorre da sola.
+   Alla fine la barra dice «… spostata alle 10:30» con «Annulla». */
+function plLegaSposta(li,a,t,d,di){
+  const sch=li.querySelector('.pl-scheda');if(!sch)return;
+  let armato=null,on=false,pid=null,sx=0,sy=0,fy=0,ghost=null,posto=null,dy=0,altre=[],dove=-1,qui=-1,ora=null,giro=0,bloccaClick=false;
+  const r0=actRange(a);if(!r0)return;
+  const dur=r0[1]-r0[0],sc=document.querySelector('.scroll');
+  const disarma=()=>{if(armato){clearTimeout(armato);armato=null;}};
+  /* le tappe in fila senza quella che si sposta, e dove cadrebbe */
+  const calcolaOra=k=>{
+    const prec=altre[k-1],segue=altre[k],piove=!!(((t.weather||{})[d.date]||{}).precipitation>5);
+    const loc=actLoc(t,a);
+    const viaggio=(x,y)=>(x&&y)?tempoTratta(d,x,y,a.segTravelMode,piove,false).minutes:0;
+    let s;
+    if(prec)s=Math.ceil((prec.r[1]+viaggio(prec.loc,loc))/15)*15;
+    else if(segue)s=Math.floor((segue.r[0]-dur-viaggio(loc,segue.loc))/15)*15;
+    else s=r0[0];
+    return Math.max(0,Math.min(1440-Math.max(15,dur),s));
+  };
+  const mettiPosto=k=>{
+    if(k===dove&&posto)return;
+    dove=k;
+    /* rimessa dov'era, l'ora resta quella di prima */
+    ora=k===qui?r0[0]:calcolaOra(k);
+    const segue=altre[k],lista=li.parentNode;
+    posto.querySelector('.pl-ora b').textContent=fmtT(ora);
+    posto.querySelector('.pl-posto-dx').textContent=tv('Rilascia qui · {1}',fmtT(ora));
+    if(segue&&segue.li)lista.insertBefore(posto,segue.li);else lista.appendChild(posto);
+  };
+  const scegli=y=>{
+    let k=altre.length;
+    for(let i=0;i<altre.length;i++){const q=altre[i].li.getBoundingClientRect();if(y<q.top+q.height/2){k=i;break;}}
+    mettiPosto(k);
+  };
+  const muovi=y=>{
+    fy=y;
+    if(ghost)ghost.style.top=(y-dy)+'px';
+    scegli(y);
+  };
+  /* vicino ai bordi la pagina scorre, a ogni fotogramma finche' il dito resta li' */
+  const scorri=()=>{
+    if(!on)return;
+    const r=sc?sc.getBoundingClientRect():{top:0,bottom:innerHeight};
+    const testa=document.getElementById('ttTestata'),alto=Math.max(r.top,testa?testa.getBoundingClientRect().bottom:r.top);
+    const basso=Math.min(r.bottom,sopraLaBarra());
+    let v=0;
+    if(fy<alto+56)v=-Math.ceil((alto+56-fy)/6);
+    else if(fy>basso-56)v=Math.ceil((fy-basso+56)/6);
+    if(v&&sc){const prima=sc.scrollTop;sc.scrollTop+=Math.max(-18,Math.min(18,v));if(sc.scrollTop!==prima)scegli(fy);}
+    giro=requestAnimationFrame(scorri);
+  };
+  const alza=()=>{
+    armato=null;on=true;ttStaSpostando=true;
+    ttLascia();
+    document.body.classList.add('pl-trascina');
+    const q=sch.getBoundingClientRect();
+    dy=sy-q.top;
+    ghost=sch.cloneNode(true);
+    ghost.classList.add('pl-fantasma');ghost.removeAttribute('onclick');ghost.setAttribute('aria-hidden','true');
+    ghost.querySelectorAll('[onclick]').forEach(x=>x.removeAttribute('onclick'));
+    ghost.style.left=q.left+'px';ghost.style.top=q.top+'px';ghost.style.width=q.width+'px';
+    document.body.appendChild(ghost);
+    altre=[...li.parentNode.querySelectorAll(':scope > .pl-voce[data-id]')].filter(x=>x!==li).map(x=>{
+      const b=(d.activities||[]).find(y=>String(y.id)===x.dataset.id),r=b&&actRange(b);
+      return r?{li:x,a:b,r,loc:actLoc(t,b)}:null;
+    }).filter(Boolean);
+    /* dov'era: quante delle altre le stavano sopra */
+    qui=altre.filter(x=>x.li.compareDocumentPosition(li)&Node.DOCUMENT_POSITION_FOLLOWING).length;
+    posto=document.createElement('li');
+    posto.className='pl-posto';posto.setAttribute('aria-hidden','true');
+    posto.innerHTML=`<div class="pl-ora"><b></b></div><div class="pl-asse"><i class="pl-punto" style="${plColori(plTipo(t,a).k)}"></i></div><div class="pl-posto-dx"></div>`;
+    li.classList.add('pl-alzata');
+    li.parentNode.classList.add('pl-in-moto');
+    dove=-1;muovi(sy);
+    if(navigator.vibrate)navigator.vibrate(18);
+    try{sch.setPointerCapture(pid);}catch(e){}
+    giro=requestAnimationFrame(scorri);
+  };
+  sch.addEventListener('pointerdown',e=>{
+    if(e.button>0||e.target.closest('.pl-et,.pl-figlio,.pl-mezzo'))return;
+    pid=e.pointerId;sx=e.clientX;sy=e.clientY;
+    /* il dito che tiene la tappa e' gia' lo spostamento: niente tempi da
+       chiedere mentre aspetta (vedi bindBlockDrag) */
+    ttStaSpostando=true;
+    disarma();armato=setTimeout(alza,PRESSIONE_LUNGA_MS);
+  });
+  sch.addEventListener('pointermove',e=>{
+    if(armato){if(Math.hypot(e.clientX-sx,e.clientY-sy)>SPOSTA_TOLLERANZA_PX)disarma();return;}
+    if(on)muovi(e.clientY);
+  });
+  /* agganciata, il dito muove la scheda e non la pagina */
+  sch.addEventListener('touchmove',e=>{if(on)e.preventDefault();},{passive:false});
+  sch.addEventListener('contextmenu',e=>{if(on||armato)e.preventDefault();});
+  /* finito uno spostamento, il tocco non deve anche aprire la tappa */
+  sch.addEventListener('click',e=>{if(bloccaClick){bloccaClick=false;e.stopPropagation();e.preventDefault();}},true);
+  const fine=annulla=>{
+    disarma();
+    if(!on){ttStaSpostando=false;return;}
+    on=false;ttStaSpostando=false;cancelAnimationFrame(giro);
+    document.body.classList.remove('pl-trascina');
+    if(ghost){ghost.remove();ghost=null;}
+    bloccaClick=true;setTimeout(()=>{bloccaClick=false;},400);
+    const ns=ora;
+    if(posto){posto.remove();posto=null;}
+    li.classList.remove('pl-alzata');
+    if(li.parentNode)li.parentNode.classList.remove('pl-in-moto');
+    if(annulla||ns==null||ns===r0[0]){buildTT();return;}
+    const delta=ns-r0[0];
+    const cand={time:fmtT(ns),timeEnd:a.nextDay?a.timeEnd:fmtT(ns+dur),who:a.who,lat:a.lat,lng:a.lng,poiId:a.poiId,parentId:a.parentId,nextDay:a.nextDay};
+    const c=findConflict(t,d,cand,a.id);
+    if(c)toast(tv('⚠️ Si sovrappone a "{1}" per {2}',c.act.name,c.names));
+    const prev={time:a.time,timeEnd:a.timeEnd,parentId:a.parentId||null};
+    /* le attivita' dentro (il pranzo dentro la giornata al parco) si spostano
+       con lei, della stessa misura */
+    const figli=(d.activities||[]).filter(x=>x.parentId===a.id&&actRange(x)).map(x=>({id:x.id,time:x.time,timeEnd:x.timeEnd}));
+    figli.forEach(f=>{
+      const x=d.activities.find(y=>y.id===f.id),r=actRange(x);if(!r)return;
+      const s2=Math.max(0,Math.min(1439,r[0]+delta));x.time=fmtT(s2);
+      if(x.timeEnd&&!x.nextDay)x.timeEnd=fmtT(Math.max(s2+1,Math.min(1440,r[1]+delta))%1440||0);
+    });
+    a.time=cand.time;if(a.timeEnd&&!a.nextDay)a.timeEnd=cand.timeEnd;
+    reparentAfterDrag(d,a);
+    markDrag(a,prev,'sposta',di,figli);
+    save();buildTT();
+  };
+  sch.addEventListener('pointerup',()=>fine(false));
+  sch.addEventListener('pointercancel',()=>fine(false));
+  sch.addEventListener('lostpointercapture',()=>{if(on)fine(false);});
+}
+/* LA METRO PIU' VICINA (dicembre 2026). Sotto il nome di una tappa, la
+   stazione della metropolitana piu' vicina, quando ce n'e' una a due passi
+   (METRO_MAX_M: piu' in la' non e' piu' «la fermata della tappa»). Le
+   stazioni le dice OpenStreetMap (Overpass, dal ponte come le ricerche qui
+   intorno), con una domanda sola per la giornata. Le posizioni partono
+   arrotondate al quadretto di circa 200 metri (il ponte rifiuta il resto) e
+   cercano un po' piu' in largo (METRO_RAGGIO), e la stazione piu' vicina al
+   punto vero la sceglie il telefono, come la via di un alloggio
+   (viaVicina). La risposta resta sul telefono un mese (geppgo2_metro),
+   anche quella che dice «qui la metro non c'e'»: la giornata non la
+   richiede a ogni disegno. Senza rete, o mentre si sposta una tappa, non si
+   chiede niente. */
+const METRO_CHIAVE='geppgo2_metro',METRO_MAX_M=600,METRO_RAGGIO=800,METRO_GIORNI=30,METRO_QUADRETTI=12;
+let metroMemo=null;
+const metroInCorso=new Set();
+function metroTutta(){
+  if(metroMemo)return metroMemo;
+  try{metroMemo=JSON.parse(localStorage.getItem(METRO_CHIAVE)||'{}')||{};}catch(e){metroMemo={};}
+  /* quelle scadute se ne vanno: la memoria non cresce per sempre */
+  const ora=Date.now();
+  Object.keys(metroMemo).forEach(k=>{const v=metroMemo[k];if(!v||!(ora-(+v.q||0)<METRO_GIORNI*864e5))delete metroMemo[k];});
+  return metroMemo;
+}
+function metroScrivi(){try{localStorage.setItem(METRO_CHIAVE,JSON.stringify(metroMemo||{}));}catch(e){}}
+function metroK(loc){return (+loc.lat).toFixed(4)+','+(+loc.lng).toFixed(4);}
+function plMetroDi(loc){
+  if(!loc||!isFinite(+loc.lat)||!isFinite(+loc.lng))return null;
+  const v=metroTutta()[metroK(loc)];
+  return v&&v.n?{n:String(v.n),m:+v.m||0}:null;
+}
+/* Il nome nella lingua dell'app, se OpenStreetMap ce l'ha; se no quello
+   inglese quando il nome del posto e' in un altro alfabeto (渋谷 a Tokyo non
+   aiuta chi non legge il giapponese), se no il nome del posto. */
+function metroNome(tg){
+  let l='it';try{l=linguaScelta()||'it';}catch(e){}
+  const base=String(tg.name||'').trim(),loro=String(tg['name:'+l]||'').trim(),en=String(tg['name:en']||'').trim();
+  if(loro)return loro;
+  if(en&&base&&!/[A-Za-zÀ-ÿ]/.test(base))return en;
+  return base||en;
+}
+async function plMetroChiedi(t,d){
+  if(!t||!d||ttStaSpostando||(navigator.onLine===false))return;
+  const memo=metroTutta(),punti=[];
+  (d.activities||[]).forEach(a=>{
+    /* i voli e i treni no: la loro stazione e' gia' il loro nome */
+    if(a.type==='flight'||a.route)return;
+    const loc=actLoc(t,a);if(!loc||!isFinite(+loc.lat)||!isFinite(+loc.lng))return;
+    const k=metroK(loc);
+    if(memo[k]||metroInCorso.has(k)||punti.some(p=>p.k===k))return;
+    punti.push({k,lat:+loc.lat,lng:+loc.lng,g:[suGrigliaVicini(+loc.lat),suGrigliaVicini(+loc.lng)]});
+  });
+  if(!punti.length)return;
+  /* le tappe nello stesso quadretto fanno una ricerca sola; i quadretti
+     oltre i dodici del ponte vanno alla volta dopo */
+  const quad=[];
+  punti.forEach(p=>{if(quad.length<METRO_QUADRETTI&&!quad.some(x=>x[0]===p.g[0]&&x[1]===p.g[1]))quad.push(p.g);});
+  const dentro=punti.filter(p=>quad.some(x=>x[0]===p.g[0]&&x[1]===p.g[1]));
+  dentro.forEach(p=>metroInCorso.add(p.k));
+  const q=`[out:json][timeout:20];(${quad.map(g=>`nwr["station"="subway"](around:${METRO_RAGGIO},${g[0]},${g[1]});`).join('')});out center 300;`;
+  let r=null;
+  try{r=await overpassChiedi(q);}catch(e){console.log('la metro vicina:',e&&e.message);}
+  dentro.forEach(p=>metroInCorso.delete(p.k));
+  /* senza risposta non si scrive niente: si richiede la prossima volta */
+  if(!r)return;
+  const st=((r&&r.elements)||[]).map(el=>{
+    const la=el.lat!=null?el.lat:(el.center||{}).lat,lo=el.lon!=null?el.lon:(el.center||{}).lon;
+    return (la==null||lo==null)?null:{la:+la,lo:+lo,n:metroNome(el.tags||{})};
+  }).filter(x=>x&&x.n);
+  const ora=Date.now();
+  let nuove=false;
+  dentro.forEach(p=>{
+    let meglio=null,m0=Infinity;
+    st.forEach(s=>{const m=calcDist(p.lat,p.lng,s.la,s.lo);if(m<m0){m0=m;meglio=s;}});
+    if(meglio&&m0<=METRO_MAX_M){memo[p.k]={n:meglio.n,m:Math.max(10,Math.round(m0/10)*10),q:ora};nuove=true;}
+    else memo[p.k]={q:ora};
+  });
+  metroScrivi();
+  /* la giornata e' ancora quella, nell'elenco: le etichette nuove */
+  const md=document.getElementById('mDay');
+  if(nuove&&T()===t&&t.days[ttDay]===d&&ttVistaOra()==='elenco'&&md&&md.classList.contains('active')&&!ttStaSpostando)buildTT();
 }
 /* ===== IL PROGRAMMA LARGO (Layout 3) =====
    Le due colonne le decide il foglio di stile, dallo spazio della pagina
@@ -32132,12 +33086,11 @@ function ttLargo(){
    giorni, che resta ferma in alto anche lei, ed e' alta quanto lo spazio
    che resta, misurato con la pagina in cima - cosi' non finisce mai sotto
    la barra in basso ne' sotto il fondo dello schermo; scendendo, sotto le
-   resta un po' d'aria invece di un pezzo tagliato. Il «+» e «Annulla»
-   stanno sotto la colonna delle tappe: sopra la mappa coprirebbero i suoi
-   tasti. */
+   resta un po' d'aria invece di un pezzo tagliato. */
 function ttMisure(){
   const pag=document.getElementById('mDay'),due=document.getElementById('ttDue');
   if(!pag||!due)return;
+  plAzioniBordo();
   const largo=pag.classList.contains('active')&&due.classList.contains('con-mappa')&&ttLargo();
   pag.classList.toggle('tt-largo',largo);
   if(!largo)return;
@@ -32148,9 +33101,6 @@ function ttMisure(){
   const fondo=Math.min(rs.bottom,sopraLaBarra())-rs.top;
   pag.style.setProperty('--tt-sopra',Math.round(hTesta+8)+'px');
   pag.style.setProperty('--tt-mappa-h',Math.max(200,Math.round(fondo-inCima-16))+'px');
-  const rc=col.getBoundingClientRect();
-  pag.style.setProperty('--tt-fab-dx',Math.max(8,Math.round(innerWidth-rc.right))+'px');
-  pag.style.setProperty('--tt-undo-sx',Math.max(8,Math.round(rc.left))+'px');
   rimisura(dayMapObj);
 }
 /* La tappa scelta, accesa nella giornata e sulla mappa insieme. Nel
@@ -32176,13 +33126,13 @@ function ttEvidenzia(id,dallaGiornata){
     }catch(e){}
   }
   if(!dallaGiornata){
-    const el=document.querySelector(`#ttBody .tt-block[data-id="${id}"]`);
+    const el=document.querySelector(`#ttBody .pl-voce[data-id="${id}"], #ttBody .tt-block[data-id="${id}"]`);
     if(el){try{el.scrollIntoView({block:'center',behavior:comeScorrere()});}catch(e){el.scrollIntoView();}}
   }
 }
 function ttRiaccendi(){
-  document.querySelectorAll('#ttBody .tt-block[data-id]').forEach(el=>{
-    const on=ttScelta!=null&&Number(el.dataset.id)===ttScelta;
+  document.querySelectorAll('#ttBody .tt-block[data-id], #ttBody .pl-voce[data-id]').forEach(el=>{
+    const on=ttScelta!=null&&String(el.dataset.id)===String(ttScelta);
     el.classList.toggle('scelta',on);
     if(on)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current');
   });
@@ -32204,7 +33154,14 @@ let _ttResizeT=null;
 window.addEventListener('resize',()=>{
   clearTimeout(_ttResizeT);
   _ttResizeT=setTimeout(()=>{
-    if(document.getElementById('mDay').classList.contains('active')){buildTT();ttMisure();}
+    if(document.getElementById('mDay').classList.contains('active')){
+      /* passando dal telefono al Programma largo (o tornando) la mappa
+         compare o se ne va: nel largo c'e' sempre, sul telefono a richiesta */
+      const w=document.getElementById('dayMapWrap'),c=!!w&&w.style.display!=='none'&&!!dayMapObj;
+      buildTT();
+      if(ttVuoleMappa()!==c)buildDayMap();
+      ttMisure();
+    }
     /* Ruotando il telefono le mappe restano convinte di avere le misure di
        prima: segnaposto fuori posto e riquadri di mappa mancanti finché non
        le si tocca. E la striscia cambia quante tappe mostra, quindi cambia
@@ -32225,25 +33182,34 @@ window.addEventListener('resize',()=>{
    Il tipo serve solo a dire la cosa giusta dopo: quello che si rimette a posto
    e' lo stesso in tutti e due i casi. */
 let lastDrag=null,lastDragT=null;
-function markDrag(a,prev,tipo){
-  lastDrag={di:ttDay,id:a.id,time:prev.time,timeEnd:prev.timeEnd,parentId:prev.parentId,tipo:tipo||'sposta'};
-  const b=document.getElementById('ttUndo');
-  if(b){
-    b.classList.add('on');b.removeAttribute('aria-disabled');
-    const q=lastDrag.tipo==='durata'?tv('Annulla l\'allungamento'):tv('Annulla lo spostamento');
-    b.title=q;b.setAttribute('aria-label',q);
-  }
+/* Dal Programma a linea del tempo «Annulla» sta nella barra in basso, con
+   la frase che dice cosa e' successo («Tempio Meiji spostata alle 10:30»):
+   il tasto rotondo galleggiante stava sopra le tappe, e dalla frase sola
+   non si capiva cosa avrebbe annullato. `di` e' il giorno della tappa (con
+   due o tre giorni affiancati non e' sempre quello scelto), `figli` le
+   attivita' dentro che si sono spostate con lei. */
+function markDrag(a,prev,tipo,di,figli){
+  const t=T();
+  lastDrag={di:di!=null&&di>=0?di:ttDay,id:a.id,time:prev.time,timeEnd:prev.timeEnd,parentId:prev.parentId,tipo:tipo||'sposta',figli:figli||[]};
+  const bar=document.getElementById('ttUndoBar'),txt=document.getElementById('ttUndoTxt'),b=document.getElementById('ttUndo');
+  const nome=nomeDaMostrare(a.name,t)||String(a.name||'');
+  if(txt)txt.textContent=lastDrag.tipo==='durata'?tv('{1}: ora finisce alle {2}',nome,a.timeEnd||''):tv('{1} spostata alle {2}',nome,a.time||'');
+  if(b){const q=lastDrag.tipo==='durata'?tv('Annulla l\'allungamento'):tv('Annulla lo spostamento');b.title=q;b.setAttribute('aria-label',q);}
+  if(bar)bar.classList.add('on');
+  /* Un messaggio di prima resta in basso, dove arriva la barra, e coprirebbe
+     «Annulla»: si sposta in uno degli altri posti, adesso e quando la barra
+     ha finito di salire */
+  const msg=document.querySelector('.toast');
+  if(msg){messaggioAlPosto(msg);setTimeout(()=>{if(msg.isConnected)messaggioAlPosto(msg);},400);}
   clearTimeout(lastDragT);lastDragT=setTimeout(clearDragUndo,8000);
 }
 function clearDragUndo(){
   lastDrag=null;clearTimeout(lastDragT);
-  const b=document.getElementById('ttUndo');
-  if(b){b.classList.remove('on');b.setAttribute('aria-disabled','true');const n=tv('Niente da annullare');b.title=n;b.setAttribute('aria-label',n);}
+  const bar=document.getElementById('ttUndoBar');if(bar)bar.classList.remove('on');
 }
 function undoDrag(){
-  /* Da spento risponde lo stesso, invece di fare finta di niente: chi lo tocca
-     ha appena cercato di disfare qualcosa e merita di sapere perche' non
-     succede nulla. */
+  /* la barra se ne va da sola: chi la tocca proprio mentre sparisce merita
+     di sapere perche' non succede nulla */
   if(!lastDrag){clearDragUndo();toast('Non c\'è niente da annullare');return;}
   const t=T(),d=t&&t.days[lastDrag.di];
   const a=d&&(d.activities||[]).find(x=>x.id===lastDrag.id);
@@ -32252,6 +33218,7 @@ function undoDrag(){
   if(!a){clearDragUndo();toast('La tappa non c\'è più');return;}
   const tipo=lastDrag.tipo;
   a.time=lastDrag.time;a.timeEnd=lastDrag.timeEnd;a.parentId=lastDrag.parentId;
+  (lastDrag.figli||[]).forEach(f=>{const x=(d.activities||[]).find(y=>y.id===f.id);if(x){x.time=f.time;x.timeEnd=f.timeEnd;}});
   clearDragUndo();
   save();buildTT();
   toast(tipo==='durata'?'↩ Durata di prima':'↩ Spostamento annullato');
@@ -32331,7 +33298,7 @@ function bindBlockDrag(el,act,t,d){
     /* Trascinandola dentro l'orario di un'altra, l'attivita' le diventa
        dipendente; portandola fuori torna indipendente. */
     reparentAfterDrag(d,act);
-    markDrag(act,prev);
+    markDrag(act,prev,'sposta',t.days.indexOf(d));
     save();buildTT();};
   el.addEventListener('pointerup',fin);el.addEventListener('pointercancel',fin);
   const rz=el.querySelector('.tszr');
@@ -32351,7 +33318,7 @@ function bindBlockDrag(el,act,t,d){
          toglierlo di nuovo. */
       const prev={time:act.time,timeEnd:act.timeEnd,parentId:act.parentId||null};
       act.timeEnd=fmtT(nend);
-      markDrag(act,prev,'durata');
+      markDrag(act,prev,'durata',t.days.indexOf(d));
       save();buildTT();
     };
     rz.addEventListener('pointerup',rfin);rz.addEventListener('pointercancel',rfin);
@@ -32377,7 +33344,7 @@ function bindBlockDrag(el,act,t,d){
     if(c3)toast(tv('⚠️ Si sovrappone a "{1}" per {2}',c3.act.name,c3.names));
     const prev={time:act.time,timeEnd:act.timeEnd,parentId:act.parentId||null};
     act.timeEnd=fmtT(ps0+pnd);
-    markDrag(act,prev,'durata');
+    markDrag(act,prev,'durata',t.days.indexOf(d));
     save();buildTT();
   });
 }
@@ -32405,7 +33372,7 @@ function bindChildDrag(el,act,t,d){
   });
   const fin=e=>{
     if(!on)return;on=false;ttStaSpostando=false;el.style.zIndex='';
-    if(!moved){tapAct(ttDay,act.id);return;}
+    if(!moved){tapAct(t.days.indexOf(d),act.id);return;}
     if(ns===r0){buildTT();return;}
     const cand={time:fmtT(ns),timeEnd:act.nextDay?act.timeEnd:(hadEnd?fmtT(ns+dur):''),who:act.who,lat:act.lat,lng:act.lng,poiId:act.poiId,parentId:act.parentId,nextDay:act.nextDay,id:act.id};
     const c=findConflict(t,d,cand,act.id);
@@ -32416,32 +33383,10 @@ function bindChildDrag(el,act,t,d){
        le contiene tornano indipendenti. Prima restavano agganciate anche una
        volta portate altrove, e non c'era modo di liberarle col dito. */
     reparentAfterDrag(d,act);
-    markDrag(act,prev);
+    markDrag(act,prev,'sposta',t.days.indexOf(d));
     save();buildTT();
   };
   el.addEventListener('pointerup',fin);el.addEventListener('pointercancel',fin);
-}
-function initTTFab(){
-  const f=document.getElementById('ttFab');if(!f||f._init)return;f._init=1;
-  let pos=app.settings.ttFab;
-  if(pos){
-    /* I limiti si prendono dal tasto vero: da quando dice «＋ Aggiungi» e' piu'
-       largo del tondo di prima, e un posto salvato vicino al bordo lo tagliava. */
-    const fw=f.offsetWidth||140,fh=f.offsetHeight||52;
-    const x=Math.max(8,Math.min(innerWidth-fw-10,pos.x)),y=Math.max(70,Math.min(innerHeight-fh-26,pos.y));
-    if(x!==pos.x||y!==pos.y){pos={x,y};app.settings.ttFab=pos;save();}
-    f.style.right='auto';f.style.bottom='auto';f.style.left=pos.x+'px';f.style.top=pos.y+'px';
-  }
-  /* giu: il dito (o il tasto del mouse) e' premuto. Col dito pointermove
-     arriva solo a dito giu', col mouse o col trackpad dell'iPad anche
-     passandoci sopra: senza questo controllo il tasto scappava dal
-     puntatore, e il clic finiva sulla griglia. */
-  let sx=0,sy=0,ox=0,oy=0,moved=false,giu=false;
-  f.style.touchAction='none';
-  f.addEventListener('pointerdown',e=>{giu=true;sx=e.clientX;sy=e.clientY;const r=f.getBoundingClientRect();ox=r.left;oy=r.top;moved=false;f.setPointerCapture(e.pointerId);});
-  f.addEventListener('pointercancel',()=>{giu=false;});
-  f.addEventListener('pointermove',e=>{if(!giu)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>8)moved=true;if(!moved)return;e.preventDefault();let x=ox+dx,y=oy+dy;x=Math.max(8,Math.min(innerWidth-f.offsetWidth-10,x));y=Math.max(70,Math.min(innerHeight-f.offsetHeight-26,y));f.style.right='auto';f.style.bottom='auto';f.style.left=x+'px';f.style.top=y+'px';});
-  f.addEventListener('pointerup',()=>{if(!giu)return;giu=false;if(moved){const r=f.getBoundingClientRect();app.settings.ttFab={x:Math.round(r.left),y:Math.round(r.top)};save();setTimeout(()=>moved=false,50);}else{addFromDay();}});
 }
 /* La mappa della giornata nasce un attimo dopo (setTimeout), quando il
    riquadro e' gia' a schermo. Due chiamate di fila - la giornata che si apre
@@ -32458,11 +33403,17 @@ function buildDayMap(){
   dayMeMarker=null;dayMapSegni={};
   /* Senza la mappa del giorno, «Tutto il viaggio» resta: una riga al suo
      posto, se nel viaggio c'e' almeno una tappa con una posizione. */
-  const tutto=document.getElementById('ttTutto');
+  const tutto=document.getElementById('ttTutto'),tasto=document.getElementById('ttTuttoTasto');
+  if(tasto)tasto.hidden=true;
   /* .con-mappa accende le due colonne del Programma largo: senza mappa la
      giornata resta in una colonna sola, al centro */
   const senza=()=>{wrap.style.display='none';if(due)due.classList.remove('con-mappa');if(tutto)tutto.style.display=vmTappe(t).some(x=>x.loc)?'':'none';ttMisure();};
   if(!pts.length&&!hh){senza();return;}
+  /* sul telefono la mappa c'e' quando la si chiede («Mappa»): finche' non
+     serve non si scarica nemmeno MapLibre (vedi ttVuoleMappa). «Tutto il
+     viaggio» sta sulla mappa del giorno; finche' la mappa non c'e', e' un
+     tasto nella riga, accanto a «Mappa» */
+  if(!ttVuoleMappa()){wrap.style.display='none';if(due)due.classList.remove('con-mappa');if(tutto)tutto.style.display='none';if(tasto)tasto.hidden=false;ttMisure();plAzioniBordo();return;}
   if(tutto)tutto.style.display='none';
   wrap.style.display='block';
   if(due)due.classList.add('con-mappa');
@@ -32516,6 +33467,8 @@ function buildDayMap(){
     dayMapOrdina();
     setTimeout(()=>{rimisura(dayMapObj);dayMapOrdina();},120);
     ttMisure();
+    /* «Mappa» su una tappa, quando la mappa non c'era ancora */
+    if(ttMappaDopo!=null){const id=ttMappaDopo;ttMappaDopo=null;if(dayMapSegni[id])ttEvidenzia(id,true);}
   },320);
 }
 /* I segnaposto della giornata a ogni movimento: scostati quanto basta, in
@@ -32754,19 +33707,91 @@ function poiLiberi(t){
   (t.days||[]).forEach(d=>(d.activities||[]).forEach(a=>{if(a.poiId!=null)usati.add(String(a.poiId));}));
   return (t.pois||[]).filter(p=>!usati.has(String(p.id)));
 }
+/* «AGGIUNGI AL GIORNO» (dicembre 2026, col Programma a linea del tempo):
+   sette voci, ognuna con l'icona e una riga che dice cosa aggiunge, e sotto
+   «Altro» le tre di prima che si usano meno (un luogo salvato, una foto,
+   una lista). Pasto, Spostamento e «Attivita' dentro una tappa» hanno un
+   secondo passo nello stesso foglio, e aprono la scheda della nuova
+   attivita' gia' riempita: l'ora del pasto, i campi Da e A del viaggio, la
+   tappa che la contiene. */
+function addSceltaVoce(ic,tit,sub,click,spenta){
+  return `<button type="button" class="riga" ${spenta?'disabled':''} onclick="${click}">${ico(ic)}<span class="riga-txt"><b>${esc(tit)}</b><i>${esc(sub)}</i></span>${spenta?'':ico('avanti').replace('class="ico"','class="ico riga-freccia"')}</button>`;
+}
+function addSceltaIndietro(){
+  return `<button type="button" class="btn btn-secondario btn-block" style="margin-bottom:var(--sp-3)" onclick="addSceltaMenu()">${ico('indietro')}${esc(tv('Indietro'))}</button>`;
+}
 function addSceltaMenu(){
   const t=T(),box=document.getElementById('addSceltaBody');if(!box||!t)return;
-  document.getElementById('addSceltaTitle').textContent='Aggiungi alla giornata';
-  const n=poiLiberi(t).length;
-  const voce=(ic,tit,sub,click,spenta)=>`<button class="riga" ${spenta?'disabled':''} onclick="${click}">${ico(ic)}<span class="riga-txt"><b>${tit}</b><i>${sub}</i></span>${spenta?'':ico('avanti').replace('class="ico"','class="ico riga-freccia"')}</button>`;
+  document.getElementById('addSceltaTitle').textContent=tv('Aggiungi al giorno');
+  const d=t.days[ttDay],n=poiLiberi(t).length;
+  const conOra=d?ttAlbero(t,d).tops.length:0;
   box.innerHTML=
-    voce('nota','Nuova attività','La scrivi tu, da zero','addSceltaNuova()')+
-    voce('posizione','Attività salvata',n?(tp(n,'{1} luogo salvato non ancora in programma','{1} luoghi salvati non ancora in programma')):'Nessun luogo salvato da mettere','addSceltaSalvate()',!n)+
-    voce('casa','Alloggio','Dove dormi: hotel, casa, ostello…','addSceltaAlloggio()')+
-    voce('letto','Rientro all\'alloggio','La tappa che chiude la giornata','addSceltaHotel()')+
-    voce('fotocamera','Foto','Dalla galleria o dalla fotocamera','addSceltaFoto()')+
-    voce('documento','Importa lista','Un elenco incollato o un PDF','addSceltaImporta()');
+    addSceltaVoce('posizione',tv('Tappa o luogo'),tv('Un posto da vedere o da fare: lo scrivi tu'),'addSceltaNuova()')+
+    addSceltaVoce('posate',tv('Pasto'),tv('Colazione, pranzo, aperitivo o cena, con l\'ora già messa'),'addScegliPasto()')+
+    addSceltaVoce('treno',tv('Spostamento'),tv('Volo, treno, bus, nave'),'addScegliMezzo()')+
+    addSceltaVoce('casa',tv('Alloggio'),tv('Dove dormi: hotel, casa, ostello…'),'addSceltaAlloggio()')+
+    addSceltaVoce('letto',tv('Rientro all\'alloggio'),tv('La tappa che chiude la giornata'),'addSceltaHotel()')+
+    addSceltaVoce('graffetta',tv('Attività dentro una tappa'),conOra?tv('Il pranzo dentro la giornata al parco'):tv('Prima serve una tappa con l\'orario'),'addScegliDentro()',!conOra)+
+    addSceltaVoce('bacchetta',tv('Su misura'),tv('Un itinerario fatto per te, dai tuoi gusti'),'addSceltaSuMisura()')+
+    `<div class="section-label" style="margin-top:var(--sp-5)">${esc(tv('Altro'))}</div>`+
+    addSceltaVoce('stella',tv('Da un luogo salvato'),n?tp(n,'{1} luogo salvato non ancora in programma','{1} luoghi salvati non ancora in programma'):tv('Nessun luogo salvato da mettere'),'addSceltaSalvate()',!n)+
+    addSceltaVoce('fotocamera',tv('Foto'),tv('Dalla galleria o dalla fotocamera'),'addSceltaFoto()')+
+    addSceltaVoce('documento',tv('Importa una lista'),tv('Un elenco incollato o un PDF'),'addSceltaImporta()');
 }
+/* La scheda della nuova attivita', gia' riempita. */
+function addConPrima(p){
+  closeSheet('mAddScelta');
+  const di=ttDay;fromDayFlag=true;
+  setTimeout(()=>{
+    openActDetail(di,null);
+    const metti=(id,v)=>{const el=document.getElementById(id);if(el&&v!=null)el.value=v;};
+    metti('adName',p.nome);metti('adTime',p.ora);metti('adTimeEnd',p.fine);metti('adType',p.tipo);
+    if(p.genitore!=null)metti('adParent',String(p.genitore));
+    if(p.mezzo==='volo'){metti('adType','flight');window._routeMode='fly';}
+    else if(p.mezzo)window._routeMode='transit';
+    if(p.mezzo){window._flyHint=true;setRouteLabels();updFlyVis();}
+  },150);
+}
+const ADD_PASTI=[['colazione','Colazione','tazza'],['pranzo','Pranzo','posate'],['aperitivo','Aperitivo','bicchiere'],['cena','Cena','posate']];
+function addScegliPasto(){
+  const box=document.getElementById('addSceltaBody');if(!box)return;
+  document.getElementById('addSceltaTitle').textContent=tv('Pasto');
+  box.innerHTML=addSceltaIndietro()+ADD_PASTI.map(([k,nome,ic])=>{
+    const s=tMin(AP_FINESTRA[k]),e=s+(AP_DURATA[k]||60);
+    return addSceltaVoce(ic,tv(nome),tv('dalle {1} alle {2}',fmtT(s),fmtT(e)),`addPasto('${k}')`);
+  }).join('');
+}
+function addPasto(k){
+  const p=ADD_PASTI.find(x=>x[0]===k);if(!p)return;
+  const s=tMin(AP_FINESTRA[k]),e=s+(AP_DURATA[k]||60);
+  addConPrima({nome:tv(p[1]),ora:fmtT(s),fine:fmtT(e),tipo:'indoor'});
+}
+const ADD_MEZZI=[['volo','Volo','aereo'],['treno','Treno','treno'],['bus','Bus','bus'],['nave','Nave','nave']];
+function addScegliMezzo(){
+  const box=document.getElementById('addSceltaBody');if(!box)return;
+  document.getElementById('addSceltaTitle').textContent=tv('Spostamento');
+  box.innerHTML=addSceltaIndietro()+ADD_MEZZI.map(([k,nome,ic])=>addSceltaVoce(ic,tv(nome),k==='volo'?tv('Aeroporti di partenza e di arrivo'):tv('Da dove parti e dove arrivi'),`addMezzo('${k}')`)).join('');
+}
+function addMezzo(k){
+  const p=ADD_MEZZI.find(x=>x[0]===k);if(!p)return;
+  addConPrima({nome:tv(p[1]),tipo:k==='volo'?'flight':'any',mezzo:k});
+}
+/* Dentro quale tappa: quelle con l'orario, nell'ordine della giornata. */
+function addScegliDentro(){
+  const t=T(),d=t&&t.days[ttDay],box=document.getElementById('addSceltaBody');if(!box||!d)return;
+  document.getElementById('addSceltaTitle').textContent=tv('Dentro quale tappa?');
+  const tops=ttAlbero(t,d).tops.slice().sort((x,y)=>x.r[0]-y.r[0]);
+  box.innerHTML=addSceltaIndietro()+tops.map(it=>{
+    const tipo=plTipo(t,it.a);
+    return addSceltaVoce(tipo.i,plNome(t,it.a),tv('dalle {1} alle {2}',fmtT(it.r[0]),fmtT(Math.min(it.r[1],1439))),`addDentro(${JSON.stringify(it.a.id)})`);
+  }).join('');
+}
+function addDentro(id){
+  const t=T(),d=t&&t.days[ttDay];if(!d)return;
+  const g=(d.activities||[]).find(x=>x.id===id),r=g&&actRange(g);if(!r)return;
+  addConPrima({nome:'',ora:fmtT(r[0]),fine:fmtT(Math.min(r[1],r[0]+60,1439)),genitore:id});
+}
+function addSceltaSuMisura(){closeSheet('mAddScelta');setTimeout(apriSuMisura,150);}
 function addSceltaNuova(){closeSheet('mAddScelta');fromDayFlag=true;setTimeout(()=>openAddAct(ttDay),150);}
 function addSceltaHotel(){closeSheet('mAddScelta');setTimeout(addHotelStopAct,150);}
 /* L'alloggio della notte del giorno che si guarda (l'ultimo giorno non ha
@@ -36329,8 +37354,11 @@ function renderDayWx(){
   if(w.multi&&Object.keys(w.multi).length>1){
     el.innerHTML=Object.entries(w.multi).map(pr=>`${esc(pr[0])} ${wxEmo(pr[1])}${Math.round(pr[1].tempMax)}°${pr[1].precipitation>0?' '+pr[1].precipitation+'mm':''}`).join(' · ');
   }else{
+    /* la massima e l'umore stanno nella testata: la riga resta per la
+       pioggia, che cambia la giornata */
+    if(!(w.precipitation>0)){el.style.display='none';return;}
     const dove=d.city||w.luogo||'';
-    el.innerHTML=`${wxEmo(w)} ${Math.round(w.tempMin)}–${Math.round(w.tempMax)}° · ${w.precipitation>0?tv('{1} mm di pioggia',w.precipitation):tv('asciutto')}${dove?` · ${esc(dove)}`:''}`;
+    el.innerHTML=`${wxEmo(w)} ${Math.round(w.tempMin)}–${Math.round(w.tempMax)}° · ${tv('{1} mm di pioggia',w.precipitation)}${dove?` · ${esc(dove)}`:''}`;
   }
 }
 let rainHide={};
@@ -38065,7 +39093,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-14 23:05';
+const VERSIONE_APP='2026-12-15 00:09';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);

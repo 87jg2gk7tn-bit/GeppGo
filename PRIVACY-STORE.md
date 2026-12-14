@@ -235,6 +235,13 @@ mappa la posizione esce arrotondata come sempre: si chiedono a Overpass (dal
 ponte) gli indirizzi del quadretto di circa 200 metri, e il più vicino lo
 sceglie il telefono. Nessun servizio nuovo.
 
+**La metro nel Programma** (dicembre 2026). Sotto le tappe della giornata
+l'elenco del Programma dice la stazione della metro più vicina, se è a meno
+di 600 metri. La chiede a Overpass, dal ponte come «cosa c'è vicino»: una
+domanda per giornata, con le posizioni delle tappe arrotondate alla solita
+griglia di circa 200 metri, e la risposta resta sul telefono un mese. Niente
+nomi di tappe, niente persone. Nessun servizio nuovo.
+
 ---
 
 ## Due cose che restano da fare, e non sono codice

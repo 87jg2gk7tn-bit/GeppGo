@@ -191,18 +191,23 @@ const FUNZIONI = [
   ['la scheda di una tappa, da Oggi', 1, [VOCE('#plan .og-tappe .stampa .lastra', /\S/)], 'mPosto'],
   ['la nota di una tappa, da Oggi', 1, [VOCE('#plan .og-tappe .stampa .lastra', /\S/), VOCE('#mPosto .foglietto', /nota/i)], 'mActNote'],
   ['la mappa di tutto il viaggio, dalla scheda del viaggio', 1, [...VIAGGIO, VOCE('#tripZoomBody button', /Tutto il viaggio/)], 'mViaggioMappa', SCHEDA],
-  ['la mappa di tutto il viaggio, dal Programma', 1, [GIORNATA, VOCE('#dayMapWrap .mappa-tutto', /Tutto il viaggio/)], 'mViaggioMappa'],
+  /* sul telefono la mappa della giornata si accende con «Mappa»: finche'
+     e' spenta, «Tutto il viaggio» sta nella riga dei tasti */
+  ['la mappa di tutto il viaggio, dal Programma', 1, [GIORNATA, VOCE('#ttTuttoTasto', /Tutto il viaggio/)], 'mViaggioMappa'],
   ['Identifica, da Scopri', 1, [BARRA('discover'), VOCE('#discover .sc-identifica', /Identifica/)], 'pagina:identify'],
   /* dagli alloggi (dicembre 2026) la scheda «Hotel» si chiama «Alloggi»; un
      alloggio si aggiunge da lì e dal Programma, col foglio «Alloggio»: una
      cosa che si prepara, dietro una scheda o il menu «Aggiungi» */
   ['gli alloggi, in Prenotazioni', 1, [BARRA('prenotazioni'), VOCE('#prenSeg .seg-btn', /Alloggi/)], 'prenotazioni:hotel'],
   ['aggiungere un alloggio, da Prenotazioni › Alloggi', 1, [BARRA('prenotazioni'), VOCE('#prenSeg .seg-btn', /Alloggi/), VOCE('#alAggiungi', /Aggiungi un alloggio/)], 'mAlloggio', 'dietro una scheda: 2 dalla pagina della barra'],
-  ['aggiungere un alloggio, dal Programma', 1, [BARRA('mDay'), VOCE('#ttFab', /Aggiungi/), VOCE('#addSceltaBody .riga', /^Alloggio/)], 'mAlloggio', 'dietro il menu «Aggiungi»: 2 dalla pagina della barra'],
+  ['aggiungere un alloggio, dal Programma', 1, [BARRA('mDay'), VOCE('#ttAggiungi', /Aggiungi/), VOCE('#addSceltaBody .riga', /^Alloggio/)], 'mAlloggio', 'dietro il menu «Aggiungi»: 2 dalla pagina della barra'],
   ['Su misura, in un viaggio senza giorni', 2, [VOCE('#homeHero .hh-sumisura', /Su misura/)], 'importa:itin'],
   ['ordinare il giro', 1, [GIORNATA, VOCE('#mDay .tt-az', /Ordina il giro/)], 'spia:sistemaGiornata'],
   ['l\'Autopilota', 1, [GIORNATA, VOCE('#mDay .tt-az', /Autopilota/)], 'spia:openGenForDay'],
-  ['aggiungere nel Programma', 1, [GIORNATA, VOCE('#ttFab', /Aggiungi/)], 'mAddScelta'],
+  ['aggiungere nel Programma', 1, [GIORNATA, VOCE('#ttAggiungi', /Aggiungi/)], 'mAddScelta'],
+  /* il Programma a linea del tempo (dicembre 2026): la griglia e' a un tocco,
+     in «Elenco | Griglia» */
+  ['la griglia del Programma', 1, [GIORNATA, VOCE('#ttVistaGriglia', /Griglia/)], 'vista:griglia'],
   ['annullare uno spostamento', 1, [GIORNATA, VOCE('#ttUndo', /Annulla/, "markDrag(T().days[ttDay].activities[0],{time:'09:00',timeEnd:'10:30'})")], 'spia:undoDrag'],
   ['i consigli, da Scopri', 1, [BARRA('discover'), VOCE('#sgRiga', /Consigli nei dintorni/)], 'spia:toggleSuggest'],
   ['Su misura, nel «Nuovo viaggio»', 1, [NOME, VOCE('#mViaggi .vg-nuovo', /Aggiungi viaggio/)], 'nuovo:suMisura'],
@@ -226,6 +231,7 @@ const ESITO = e => {
     const c = document.getElementById('ntSuMisura'), l = c && c.closest('label');
     return attivo('mNewTrip') && !!l && visibile(l) && /Su misura/.test(l.textContent);
   }
+  if (e === 'vista:griglia') return attivo('mDay') && ttVistaOra() === 'griglia' && !!document.querySelector('#ttBody .tt-block') && !document.querySelector('#ttBody .pl-linea');
   if (e === 'prenotazioni:hotel') return attivo('prenotazioni') && visibile(document.getElementById('hotels')) && !visibile(document.getElementById('tickets'));
   if (e === 'profilo:ripristino') return attivo('trips') && [...document.querySelectorAll('#profileCard .card-h')].some(h => /Punti di ripristino/.test(h.textContent));
   return attivo(e);
@@ -270,7 +276,7 @@ const SCHERMI = [
   { nome: 'Home senza giorni', prepara: 'porto', sel: ['#menuViaggi', '#homeHero .hh-sumisura', '#homeHero .hh-cerca'] },
   { nome: 'cassetto', prepara: 'cassetto', sel: ['#cassChiudi', '#mViaggi .vg-voce', '#vgAzioni .vg-az', '#mViaggi .vg-nuovo', '#mViaggi .vg-importa', '#mViaggi .vg-codice'] },
   { nome: 'scheda del viaggio', prepara: 'scheda', sel: ['#tripZoomBody .chip', '#tripZoomBody .btn'] },
-  { nome: 'Programma', prepara: 'giornata', sel: ['#mDay .tt-az', '#ttFab', '#ttUndo', '#dayMapWrap .mappa-tutto'], mezzi: true },
+  { nome: 'Programma', prepara: 'giornata', sel: ['#mDay .tt-az', '#ttAggiungi', '#mDay .pl-vista .seg-btn', '#ttUndo', '#mDay .pl-nome', '#mDay .pl-et'], mezzi: true },
   { nome: 'Scopri', prepara: 'scopri', sel: ['#discover .sc-identifica', '#segSearch', '#segAI', '#segImp', '#sgRiga'] },
   { nome: 'Scopri › Assistente', prepara: 'assistente', sel: ['#aiMode .clip'] },
   { nome: 'Spese', prepara: 'spese', sel: ['#money .mh-spesa', '#money .seg-btn'] },
@@ -288,7 +294,10 @@ const PREPARA = async (p, cosa) => {
     if (c === 'casa') go('plan');
     else if (c === 'cassetto') { go('plan'); apriViaggi(); }
     else if (c === 'scheda') openTripZoom(1);
-    else if (c === 'giornata') openDay(0);
+    /* la giornata di oggi si apre sulla tappa in corso: qui si misura in
+       cima (vedi i sovrapposti), se no la riga dei tasti passa sotto la
+       testata ferma, con «+ Aggiungi» */
+    else if (c === 'giornata') { openDay(0); document.querySelector('main.scroll').scrollTop = 0; }
     else if (c === 'scopri') { go('discover'); setDiscover('search'); }
     else if (c === 'assistente') { go('discover'); setDiscover('ai'); }
     else if (c === 'spese') { go('money'); setMoney('list'); }
@@ -360,8 +369,9 @@ const MISURA = ([sels, mezzi]) => {
     if (cs.color === cs.backgroundColor) out.invisibili.push(nome(el));
     if (tasto(el)) { const male = quadrato(el); if (male) out.piccoli.push(male); }
   });
-  /* L'icona del mezzo fra due tappe: senza scritta, ma da 44×44. */
-  if (mezzi) document.querySelectorAll('#ttBody .tt-travel-mezzo').forEach(el => {
+  /* Il mezzo fra due tappe: nella griglia un'icona senza scritta, nell'elenco
+     «A piedi · 8′»; da 44×44 tutti e due. */
+  if (mezzi) document.querySelectorAll('#ttBody .tt-travel-mezzo, #ttBody .pl-mezzo').forEach(el => {
     if (!visibile(el)) return;
     out.mezzi++;
     el.scrollIntoView({ block: 'center', inline: 'nearest' });
@@ -567,8 +577,8 @@ const MISURA = ([sels, mezzi]) => {
         /"22° · Meteo ›"/.test(m.home) && /"Viaggio" \(la scheda del viaggio/.test(m.righine) && /"Aggiungi"/.test(m.home) && /"Su misura"/.test(m.home)],
       ['nella scheda del viaggio «📖 Il ricordo» anche in corso, «📄 Diario PDF», «📋 PDF dell\'itinerario» e il calendario (che si aggiorna, o «🗓️ Esporta nel calendario» senza account)',
         /"Il ricordo" \(anche a viaggio in corso\), "Diario PDF", "PDF dell'itinerario" e "Calendario che si aggiorna" \(per i viaggi nel cloud; senza account al suo posto c'e' "Esporta nel calendario"\)/.test(m.home) && /anche a viaggio in corso/.test(m.ricordo)],
-      ['nel Programma «✦ Ordina il giro» e «🪄 Autopilota» come tasti, «＋ Aggiungi», «↩ Annulla», il mezzo che risponde intorno',
-        /"Ordina il giro"/.test(m.tt) && /"Autopilota"/.test(m.tt) && /"Costruisci la giornata" non c'e' piu'/.test(m.tt) && /"Aggiungi"/.test(m.tt) && /"Annulla"/.test(m.tt) && /risponde anche un po' intorno/.test(m.tt)],
+      ['nel Programma «Ordina il giro» e «Autopilota» come tasti, «+ Aggiungi», «Elenco | Griglia», «Annulla», il mezzo che risponde intorno',
+        /"Ordina il giro"/.test(m.tt) && /"Autopilota"/.test(m.tt) && /"Costruisci la giornata" non c'e' piu'/.test(m.tt) && /"\+ Aggiungi"/.test(m.tt) && /"Elenco \| Griglia"/.test(m.tt) && /"Annulla"/.test(m.tt) && /risponde anche un po' intorno/.test(m.tt)],
       ['in Scopri «📎 PDF» e l\'interruttore «Consigli nei dintorni»; Su misura anche in Home e in «Nuovo viaggio»; la prenotazione anche in Prenotazioni › Biglietti',
         /"PDF"/.test(m.scopri) && /"Consigli nei dintorni"/.test(m.scopri) && /foglio "Nuovo viaggio"/.test(m.scopri) && /"Prenotazione dalla mail"/.test(m.scopri)],
       ['in Spese «+ Spesa» e «✓ Pagato»; il Meteo da «22° · Meteo ›»; nel Profilo «Punti di ripristino»',
@@ -599,7 +609,7 @@ const MISURA = ([sels, mezzi]) => {
        nuovi. Si guarda il testo che si vede, schermata per schermata. */
     const ITALIANO = /Viaggio\b|Il ricordo|Diario PDF|Esporta nel calendario|Ordina il giro|Autopilota|Pagato|Punti di ripristino|Consigli nei dintorni|Prenotazione dalla mail|Su misura|ADESSO|PIÙ TARDI|FRA POCO|IN PROGRAMMA|\bAnnulla\b|\bAggiungi\b|\bSpesa\b|\bMeteo\b|I tuoi viaggi|Ho un codice/;
     const DOVE = [['casa', '.topbar, #homeHero, .hh-soon'], ['porto', '#homeHero'], ['cassetto', '#mViaggi'], ['scheda', '#tripZoomBody'],
-      ['giornata', '#mDay .tt-azioni, #ttFab, #ttUndo'], ['scopri', '#sgRiga'], ['assistente', '#aiMode .chat-in-row'], ['spese', '#money .mh-top'],
+      ['giornata', '#mDay .pl-azioni, #mDay .pl-comandi, #ttUndo'], ['scopri', '#sgRiga'], ['assistente', '#aiMode .chat-in-row'], ['spese', '#money .mh-top'],
       ['saldi', '#money .tic-tx'], ['biglietti', '#tickets .tk-mail'], ['nuovo', '#mNewTrip'], ['profilo', '#profileCard']];
     const rimasti = [];
     for (const lingua of ['en', 'es', 'fr', 'pt']) {

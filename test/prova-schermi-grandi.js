@@ -34,7 +34,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { spawnSync } = require('child_process');
 const { apriBrowser, APP, RADICE } = require('./browser');
-const { apriPagina, MISURA, NOMI } = require('./schermate');
+const { apriPagina, MISURA, NOMI, VIAGGIO, att } = require('./schermate');
 const { misura } = require('./prova-accessibilita');
 const sito = require('./fai-il-sito');
 
@@ -110,14 +110,15 @@ const CONFRONTA = async ([a, b]) => {
       });
       const scorre = pista.scrollWidth > pista.clientWidth + 1;
       openDay(0); await new Promise(r => setTimeout(r, 400));
-      return { voci, scorre, vero: document.fonts.check('600 12px "Plus Jakarta Sans"'), titolo: document.querySelector('#mDay .tt-title').textContent.trim() };
+      /* il nome della schermata apre l'occhiello in maiuscolo («AGENDA · JOUR 1 SUR 4») */
+      return { voci, scorre, vero: document.fonts.check('600 12px "Plus Jakarta Sans"'), titolo: document.getElementById('ttEyebrow').textContent.split(' · ')[0].trim() };
     });
     await p.close();
     const acc = b.voci.find(v => v.testo === 'Accueil'), age = b.voci.find(v => v.testo === 'Agenda');
     ok('1. in francese a 320 px la barra dice «Accueil» e «Agenda», intere e a schermo, e la barra non scorre',
       !!acc && !!age && acc.intera && age.intera && acc.dentro && age.dentro && !b.scorre,
       b.voci.map(v => v.testo + (v.intera ? '' : ' (tagliata)')).join(' · ') + (b.vero ? ', caratteri veri' : ', caratteri di riserva'));
-    ok('1. e la schermata si chiama «Agenda» anche nel titolo', b.titolo === 'Agenda', b.titolo);
+    ok('1. e la schermata si chiama «Agenda» anche nel titolo', b.titolo === 'AGENDA', b.titolo);
     const q = await apri(browser);
     const d = await q.evaluate(() => {
       const voce = k => ['en', 'es', 'fr', 'pt'].map(l => DIZIONARIO[l][k]);
@@ -191,7 +192,7 @@ const CONFRONTA = async ([a, b]) => {
         const fatto = [];
         for (const p of ['discover', 'money', 'prenotazioni', 'trips', 'plan']) { go(p); fatto.push(document.getElementById(p).classList.contains('active')); }
         openDay(0); await new Promise(r => setTimeout(r, 500));
-        fatto.push(document.querySelectorAll('#ttBody .tt-block[data-id]').length === 3);
+        fatto.push(document.querySelectorAll('#ttBody .pl-voce[data-id], #ttBody .tt-block[data-id]').length === 3);
         openExpense(); await new Promise(r => setTimeout(r, 400));
         fatto.push(document.getElementById('mExpense').classList.contains('active'));
         return fatto;
@@ -262,7 +263,7 @@ const CONFRONTA = async ([a, b]) => {
         const controlla = (nome, el) => { const q = box(el); if (!q || !q.width) return; if (lato === 'left' ? q.left < cam - 0.5 : q.right > W - cam + 0.5) sotto.push(`${nome} ${Math.round(lato === 'left' ? q.left : W - q.right)} px dal bordo`); };
         testi('.topbar button, .topbar .mv-nome').forEach(el => controlla('barra in alto', el));
         testi('.nav .nav-item').forEach(el => controlla('barra delle sezioni', el));
-        testi('.page.active .hh-eyebrow, .page.active .hh-city, .page.active .card, .page.active .tt-title, .page.active .tt-block').forEach(el => controlla(el.className.split(' ')[0], el));
+        testi('.page.active .hh-eyebrow, .page.active .hh-city, .page.active .card, .page.active .pl-citta, .page.active .pl-scheda, .page.active .tt-block').forEach(el => controlla(el.className.split(' ')[0], el));
         /* le schede della pagina: dalla parte della fotocamera la distanza
            comprende i suoi 48 px, dall'altra no */
         const sc = document.querySelector('main.scroll').getBoundingClientRect();
@@ -407,19 +408,26 @@ const CONFRONTA = async ([a, b]) => {
   /* ── 7. il Programma largo ────────────────────────────────────────────── */
   if (fare(7)) await prova('7', async () => {
     const male = [];
+    /* una giornata vera, con nove posti: coi tre di sempre l'elenco a 1280 ×
+       800 sta quasi tutto in uno schermo, e la mappa non avrebbe niente da
+       cui restare ferma */
+    const lungo = JSON.parse(JSON.stringify(VIAGGIO));
+    lungo.days[0].activities.push(...[['Gion', '17:30', 35.0037, 135.7751], ['Pontocho', '18:30', 35.005, 135.7708], ['Yasaka', '19:30', 35.0036, 135.7785],
+      ['Heian', '20:15', 35.016, 135.7823], ['Ginkakuji', '21:00', 35.027, 135.7982], ['Kamogawa', '22:00', 35.0116, 135.772]].map(([n, o, la, lo], k) => att(14 + k, n, o, '', la, lo)));
     for (const [w, h] of [[670, 870], [950, 585], [1280, 800]]) {
-      const p = await apri(browser, { larghezza: w, altezza: h });
+      const p = await apri(browser, { larghezza: w, altezza: h, viaggi: [lungo] });
       await p.evaluate(() => openDay(0)); await ferma(p, 1100);
       const dove = `${w}×${h}`;
       const g = await p.evaluate(() => {
         const box = sel => { const q = document.querySelector(sel).getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom, w: q.width, h: q.height }; };
-        return { largo: ttLargo(), mappa: box('#dayMapWrap'), col: box('.tt-colonna'), testa: box('#ttTestata'), fab: box('#ttFab') };
+        return { largo: ttLargo(), mappa: box('#dayMapWrap'), col: box('.tt-colonna'), testa: box('#ttTestata'), fab: box('#ttAggiungi') };
       });
       if (!g.largo) male.push(`${dove}: le due colonne non ci sono`);
       if (g.mappa.l < g.col.r + 8 || g.col.w < 300 || g.mappa.w < 250) male.push(`${dove}: tappe ${Math.round(g.col.w)} px e mappa ${Math.round(g.mappa.w)} px non stanno affiancate`);
       if (g.mappa.t < g.testa.b - 1) male.push(`${dove}: la mappa sale sopra i giorni`);
       if (g.mappa.h < 200) male.push(`${dove}: la mappa è alta ${Math.round(g.mappa.h)} px`);
-      if (g.fab.r > g.col.r + 1) male.push(`${dove}: «Aggiungi» sta sopra la mappa`);
+      /* «+ Aggiungi» sta nella testata, sopra le due colonne: mai sulla mappa */
+      if (g.fab.l < g.mappa.r && g.mappa.l < g.fab.r && g.fab.t < g.mappa.b && g.mappa.t < g.fab.b) male.push(`${dove}: «Aggiungi» sta sopra la mappa`);
       /* la mappa resta ferma mentre la giornata scorre */
       const scorre = await p.evaluate(async () => {
         const sc = document.querySelector('main.scroll'); sc.scrollTop = 0; await new Promise(r => setTimeout(r, 200));
@@ -431,11 +439,12 @@ const CONFRONTA = async ([a, b]) => {
         return { mosso: sc.scrollHeight > sc.clientHeight + 300, mappa: t1, colonna: c0 - c1, sotto: t1 >= testa - 1, t0 };
       });
       if (!scorre.mosso || scorre.colonna < 200 || !scorre.sotto) male.push(`${dove}: scorrendo la mappa non resta ferma sotto i giorni (${JSON.stringify(scorre)})`);
-      /* un tocco vero su una tappa: la tappa e il suo segnaposto si accendono */
-      const blocco = p.locator('#ttBody .tt-block[data-id="13"]');
+      /* un tocco vero su una tappa (il suo nome, nell'elenco): la tappa e il
+         suo segnaposto si accendono */
+      const blocco = p.locator('#ttBody .pl-voce[data-id="13"] .pl-nome');
       await blocco.scrollIntoViewIfNeeded(); await blocco.click(); await p.waitForTimeout(700);
       const t = await p.evaluate(() => {
-        const el = document.querySelector('#ttBody .tt-block[data-id="13"]'), mk = dayMapSegni[13] && dayMapSegni[13].getElement();
+        const el = document.querySelector('#ttBody .pl-voce[data-id="13"]'), mk = dayMapSegni[13] && dayMapSegni[13].getElement();
         return { tappa: el.classList.contains('scelta') && el.getAttribute('aria-current') === 'true', segno: !!mk && mk.matches('.pin.scelto'),
           altri: document.querySelectorAll('#dayMap .pin.scelto').length, scheda: !!document.querySelector('#dayMap .maplibregl-popup'),
           apri: (() => { const x = document.querySelector('#dayMap .maplibregl-popup .tt-apri-tappa'); return !!x && getComputedStyle(x).display !== 'none'; })(),
@@ -465,13 +474,13 @@ const CONFRONTA = async ([a, b]) => {
         setTimeout(() => fatto(Math.abs(sc.scrollTop - a) < 1), 150);
       }), null, { timeout: 4000, polling: 200 }).catch(() => {});
       const s = await p.evaluate(() => {
-        const el = document.querySelector('#ttBody .tt-block[data-id="11"]'), q = el.getBoundingClientRect(), sc = document.querySelector('main.scroll').getBoundingClientRect();
+        const el = document.querySelector('#ttBody .pl-voce[data-id="11"]'), q = el.getBoundingClientRect(), sc = document.querySelector('main.scroll').getBoundingClientRect();
         const testa = document.getElementById('ttTestata').getBoundingClientRect().bottom;
         return { tappa: el.classList.contains('scelta'), segno: dayMapSegni[11].getElement().matches('.pin.scelto'), aVista: q.top >= testa - 1 && q.bottom <= sc.bottom + 1, scelta: ttScelta };
       });
       if (!s.tappa || !s.segno || !s.aVista) male.push(`${dove}: toccando il segnaposto ${JSON.stringify(s)}`);
       /* con la tastiera (o VoiceOver) la scheda si apre subito */
-      await p.locator('#ttBody .tt-block[data-id="12"]').focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(500);
+      await p.locator('#ttBody .pl-voce[data-id="12"] .pl-nome').focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(500);
       if (!await p.evaluate(() => document.getElementById('mPosto').classList.contains('active') && psRif && psRif.id === 12)) male.push(`${dove}: con la tastiera la scheda della tappa non si apre subito`);
       await chiudiFogli(p); await p.waitForTimeout(300);
       /* un giorno senza posizioni: una colonna sola, al centro */
@@ -484,15 +493,16 @@ const CONFRONTA = async ([a, b]) => {
     ok('7. toccando una tappa si accende anche il suo segnaposto (e un altro tocco, o «Apri», apre la sua scheda); toccando un segnaposto si accende la sua tappa e la giornata ci va; con la tastiera la scheda si apre subito',
       !male.filter(x => /toccando|tocco|Apri|tastiera/.test(x)).length, primi(male.filter(x => /toccando|tocco|Apri|tastiera/.test(x)), 3));
     ok('7. un giorno senza posizioni resta una colonna sola, al centro', !male.filter(x => /senza mappa/.test(x)).length, primi(male.filter(x => /senza mappa/.test(x)), 2));
-    /* sul telefono il Programma resta com'era */
+    /* sul telefono una colonna sola: la mappa, quando la si chiede con
+       «Mappa», sta sopra la giornata */
     const p = await apri(browser);
-    await p.evaluate(() => openDay(0)); await ferma(p, 900);
+    await p.evaluate(() => { app.settings.ttMappa = true; openDay(0); }); await ferma(p, 900);
     const tel = await p.evaluate(async () => {
       const m = document.getElementById('dayMapWrap').getBoundingClientRect(), b = document.getElementById('ttBody').getBoundingClientRect();
-      const el = document.querySelector('#ttBody .tt-block[data-id="13"]');
+      const el = document.querySelector('#ttBody .pl-voce[data-id="13"]');
       return { largo: ttLargo(), sopra: m.bottom <= b.top + 1, alta: Math.round(document.getElementById('dayMap').getBoundingClientRect().height), id: !!el };
     });
-    await p.locator('#ttBody .tt-block[data-id="13"]').scrollIntoViewIfNeeded(); await p.locator('#ttBody .tt-block[data-id="13"]').click(); await p.waitForTimeout(500);
+    await p.locator('#ttBody .pl-voce[data-id="13"] .pl-nome').scrollIntoViewIfNeeded(); await p.locator('#ttBody .pl-voce[data-id="13"] .pl-nome').click(); await p.waitForTimeout(500);
     const menu = await p.evaluate(() => document.getElementById('mPosto').classList.contains('active'));
     await p.close();
     ok('7. sul telefono (390 px) una colonna sola, la mappa alta 130 px sopra la giornata, e il tocco apre la tappa come prima', !tel.largo && tel.sopra && tel.alta === 130 && menu, JSON.stringify(tel) + ' menu ' + menu);
@@ -565,7 +575,9 @@ const CONFRONTA = async ([a, b]) => {
        altre. E i caratteri di Google si fermano in tutte e due le versioni:
        dalle anteprime Fraunces arriva nella sua forma morbida (SOFT 100), e
        qui si confronta la disposizione, non il disegno delle lettere. */
-    const SCHERMATE = [['Programma', 'openDay(0)'], ['Scopri', "go('discover');setDiscover('search')"], ['Spese', "go('money')"],
+    /* Il Programma, ridisegnato a linea del tempo (dicembre 2026), lo
+       guardano prova-elenco, prova-stile e prova-carattere. */
+    const SCHERMATE = [['Scopri', "go('discover');setDiscover('search')"], ['Spese', "go('money')"],
       ['Prenotazioni', "apriPrenotazioni('biglietti')"], ['menu dei viaggi', 'apriViaggi()'], ['Nuova spesa', 'openExpense()']];
     const foto = async (indirizzo, tema) => {
       const p = await apriPagina(browser, { errori, chiave: 'iph-' + Math.random(), attesa: 700, tema, indirizzo, senzaCaratteri: true });
@@ -587,11 +599,6 @@ const CONFRONTA = async ([a, b]) => {
            «Alloggio», apposta (la guarda prova-alloggi): la pillola ha la
            stessa scritta nelle due versioni, e il resto si confronta. */
         await p.evaluate(() => { document.querySelectorAll('#expCatChips .chip[onclick*="\'Hotel\'"]').forEach(c => { c.textContent = '🏨 Hotel'; }); });
-        /* Dove si apre il Programma e' cambiato apposta (dicembre 2026): la
-           versione di riferimento scendeva «quanto basta» a vedere la prima
-           tappa, ora si apre in cima (lo guarda prova-dove-si-apre). Qui si
-           confronta la disposizione, quindi tutte e due stanno in cima. */
-        if (nome === 'Programma') { await p.evaluate(() => { const s = document.querySelector('.scroll'); if (s) s.scrollTop = 0; }); await p.waitForTimeout(150); }
         out.push([nome, (await p.screenshot({ type: 'png' })).toString('base64')]);
       }
       await p.close();

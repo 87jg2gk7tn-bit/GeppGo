@@ -127,8 +127,10 @@ const giudica = letti => {
     });
     ok('1. toccando un segnaposto: la fila va alla sua tappa e il segnaposto si accende', /Nishiki/.test(scheda.inMano) && scheda.acceso && !scheda.fumetto, JSON.stringify(scheda));
 
-    // PROGRAMMA (stretto)
-    await page.evaluate(() => openDay(0));
+    // PROGRAMMA (stretto): dal Programma a linea del tempo (dicembre 2026)
+    // sul telefono la mappa della giornata c'e' quando la si chiede con
+    // «Mappa», e la scelta si ricorda
+    await page.evaluate(() => { app.settings.ttMappa = true; openDay(0); });
     await pronta(page, 'dayMapObj');
     const giorno = await page.evaluate(() => ({ segni: Object.keys(dayMapSegni).length, albergo: document.querySelectorAll('#dayMap .g-albergo').length, percorso: !!dayMapObj.getLayer('g-percorso'),
       alta: Math.round(document.getElementById('dayMap').getBoundingClientRect().height) }));
@@ -206,7 +208,7 @@ const giudica = letti => {
     await page.evaluate(() => openDay(0));
     await pronta(page, 'dayMapObj');
     await page.waitForTimeout(400);
-    await page.locator('#ttBody .tt-block[data-id="13"]').click();
+    await page.locator('#ttBody .pl-voce[data-id="13"] .pl-nome').click();
     await page.waitForTimeout(700);
     const t = await page.evaluate(() => ({ largo: ttLargo(), segno: dayMapSegni[13].getElement().classList.contains('scelto'), scheda: (document.querySelector('#dayMap .maplibregl-popup .g-scheda-dentro') || {}).innerText || '',
       apri: !!document.querySelector('#dayMap .maplibregl-popup .tt-apri-tappa') }));
@@ -295,7 +297,7 @@ const giudica = letti => {
     for (const tema of ['chiaro', 'scuro']) {
       const page = await apriPagina(browser, { errori, tema, chiave: 'mappe-3-' + Math.random() });
       await page.addScriptTag({ path: AXE });
-      const CASI = [['Oggi', "go('plan')", '#homeMap', 'homeMapObj'], ['Programma', 'openDay(0)', '#dayMap', 'dayMapObj'], ['Tutto il viaggio', 'apriMappaViaggio()', '#vmMappa', 'vmMappa'], ['scheda del viaggio', 'openTripZoom(1)', '#map', 'map']];
+      const CASI = [['Oggi', "go('plan')", '#homeMap', 'homeMapObj'], ['Programma', 'app.settings.ttMappa=true;openDay(0)', '#dayMap', 'dayMapObj'], ['Tutto il viaggio', 'apriMappaViaggio()', '#vmMappa', 'vmMappa'], ['scheda del viaggio', 'openTripZoom(1)', '#map', 'map']];
       for (const [nome, js, sel, obj] of CASI) {
         await fermi(page); await page.evaluate(() => go('plan'));
         await page.waitForTimeout(200);
@@ -363,7 +365,7 @@ const giudica = letti => {
       await page.evaluate(() => homeMapMarks[0].getElement().click());
       await page.waitForTimeout(400);
       const scheda = await page.evaluate(() => homeMapMarks[0].getElement().classList.contains('accesa'));
-      await page.evaluate(() => openDay(0));
+      await page.evaluate(() => { app.settings.ttMappa = true; openDay(0); });
       await aspetta(page, () => !!dayMapObj && Object.keys(dayMapSegni).length === 3, null, 6000);
       await page.evaluate(() => go('money'));
       await page.waitForTimeout(300);
@@ -429,7 +431,7 @@ const giudica = letti => {
   /* ── 7. quanti pezzi di mappa costa un'apertura ─────────────────────── */
   if (fai(7)) await prova('7', async () => {
     const misure = {};
-    for (const [nome, js, obj] of [['Oggi', null, 'homeMapObj'], ['Programma', 'openDay(0)', 'dayMapObj']]) {
+    for (const [nome, js, obj] of [['Oggi', null, 'homeMapObj'], ['Programma', 'app.settings.ttMappa=true;openDay(0)', 'dayMapObj']]) {
       const page = await apriPagina(browser, { errori, chiave: 'mappe-7-' + Math.random() });
       if (!js) { await pronta(page, obj); await page.waitForTimeout(1500); misure[nome] = Object.assign({}, page.__esri.conta); }
       else {

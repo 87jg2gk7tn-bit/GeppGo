@@ -668,7 +668,11 @@ const SPIA_AVVISI = permesso => {
          con tutte le tappe sta nel Programma e nella scheda del viaggio */
       ['dalla Home, sulla mappa di oggi', p => p.evaluate(async () => { go('plan'); for (let i = 0; i < 80 && !(homeMapObj && homeMapObj._g && homeMapObj._g.og); i++) await new Promise(r => setTimeout(r, 100)); }), [['#ogTutto', /Tutto il viaggio/]], null],
       ['dal menu dei viaggi, dalla scheda del viaggio', p => p.evaluate(() => go('plan')), [...SCHEDA, ['#tripZoomBody button', /Tutto il viaggio/]], 'mViaggioMappa', 3],
-      ['dal Programma, sulla mappa della giornata', p => p.evaluate(() => openDay(0)), [['#dayMapWrap .mappa-tutto', /Tutto il viaggio/]], 'mViaggioMappa'],
+      /* dal Programma a linea del tempo (dicembre 2026) sul telefono la mappa
+         della giornata c'e' quando la si chiede con «Mappa», e la scelta si
+         ricorda: con la mappa accesa e' un tocco, la prima volta due */
+      ['dal Programma, sulla mappa della giornata', p => p.evaluate(() => { app.settings.ttMappa = true; openDay(0); }), [['#dayMapWrap .mappa-tutto', /Tutto il viaggio/]], 'mViaggioMappa'],
+      ['dal Programma, la prima volta: «Mappa», poi la mappa della giornata', p => p.evaluate(() => openDay(0)), [['#ttMappaTasto', /Mappa/], ['#dayMapWrap .mappa-tutto', /Tutto il viaggio/]], 'mViaggioMappa'],
       ['dal Programma, in un giorno senza mappa', p => p.evaluate(() => openDay(3)), [['#ttTutto', /Tutto il viaggio/]], 'mViaggioMappa'],
       ['i tetti di spesa, dalla scheda del viaggio', p => p.evaluate(() => go('plan')), [...SCHEDA, ['#tripZoomBody button', /Tetti di spesa/]], 'mTetti', 3]
     ];

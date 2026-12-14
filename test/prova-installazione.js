@@ -255,7 +255,9 @@ const testaPng = buf => ({ png: buf.slice(1, 4).toString('ascii') === 'PNG', w: 
       const MAPPE = [
         ['Home', '#homeMap', null],
         ['viaggio', '#map', 'openTripZoom(1)'],
-        ['giornata', '#dayMap', 'openDay(0)'],
+        /* sul telefono la mappa della giornata c'e' quando la si chiede con
+           «Mappa» (il Programma a linea del tempo, dicembre 2026) */
+        ['giornata', '#dayMap', 'app.settings.ttMappa=true;openDay(0)'],
         /* la cartina della scheda di un posto (era l'anteprima del foglio «Luogo») */
         ['scheda di un posto', '#psMappa', "openPlaceInfo({name:'Kinkaku-ji',lat:35.0394,lng:135.7292,address:'Kyoto',type:'attraction'})"],
         ['mappina dei risultati', '#searchResults-mini-0', "go('discover');setDiscover('search');renderResults([{display_name:'Kinkaku-ji, Kyoto, Giappone',lat:'35.0394',lon:'135.7292',type:'attraction',class:'tourism'}],'searchResults')"]

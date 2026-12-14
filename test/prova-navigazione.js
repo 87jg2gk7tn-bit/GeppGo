@@ -119,7 +119,9 @@ const scena = (codice, notte) => `(() => { const t = T(), w = t.weather[t.days[0
     const visto = {};
     for (const lingua of LINGUE) {
       const p = await apri(browser, { lingua, viaggi: [v, PORTO] });
-      visto[lingua] = await p.evaluate(() => { openDay(0); return [...document.querySelectorAll('#mDay .tt-block .tsub')].map(e => e.textContent.replace(/\s+/g, ' ')).join(' | '); });
+      /* il numero delle persone lo scrive la griglia (nell'elenco la tappa dice
+         chi e' altrove, coi nomi) */
+      visto[lingua] = await p.evaluate(() => { app.settings.ttVista = 'griglia'; openDay(0); return [...document.querySelectorAll('#mDay .tt-block .tsub')].map(e => e.textContent.replace(/\s+/g, ' ')).join(' | '); });
       await p.close();
     }
     ok('1. in inglese, nel Programma, una tappa per una persona dice «1 person»', /· 1 person\b/.test(visto.en) && !/1 people/.test(visto.en), (visto.en.match(/· \d+ (person|people)/g) || []).join(', ') || visto.en.slice(0, 120));
@@ -213,7 +215,10 @@ const scena = (codice, notte) => `(() => { const t = T(), w = t.weather[t.days[0
     ok('2. le scritte che stanno sul cielo senza un fondo loro sono a norma (conto sulla sfumatura)', scritteSul > 0 && !conto.length, primi(conto, 4) || `${scritteSul} scritte misurate`);
     ok('2. e lo sono anche a guardare i pixel della foto (sera serena e pioggia, due temi)', fotografate > 0 && !pixel.length, primi(pixel, 4) || `${fotografate} foto`);
     /* La testata del Programma: trasparente al suo posto, panna quando resta
-       ferma in alto, e le scritte tornano del loro colore. */
+       ferma in alto, e le scritte tornano del loro colore. Dal Programma a
+       linea del tempo (dicembre 2026) la data e la citta' stanno sopra, sul
+       cielo, e scorrono via; ferma in alto restano i giorni, «Elenco |
+       Griglia» e «+ Aggiungi», che non devono portare tinte del cielo. */
     const p = await apri(browser, { altezza: 640 });
     await p.evaluate(scena(0, true));
     const t = await p.evaluate(async () => {
@@ -222,12 +227,12 @@ const scena = (codice, notte) => `(() => { const t = T(), w = t.weather[t.days[0
       sc.scrollTop = 0; tingiPagina();
       const fermo = { bg: getComputedStyle(tes).backgroundColor, col: sub.style.color };
       sc.scrollTop = 600; await new Promise(r => setTimeout(r, 150));
-      const scesa = { bg: getComputedStyle(tes).backgroundColor, col: sub.style.color, ferma: tes.classList.contains('ferma') };
+      const scesa = { bg: getComputedStyle(tes).backgroundColor, tinte: [...tes.querySelectorAll('[data-su-cielo]')].map(e => e.id || e.className), ferma: tes.classList.contains('ferma') };
       return { fermo, scesa };
     });
     await p.close();
     ok('2. la testata del Programma lascia vedere il cielo al suo posto, e quando resta ferma in alto è panna con le scritte del loro colore',
-      /rgba\(0, 0, 0, 0\)|transparent/.test(t.fermo.bg) && t.fermo.col && t.scesa.ferma && !/rgba\(0, 0, 0, 0\)/.test(t.scesa.bg) && !t.scesa.col, JSON.stringify(t));
+      /rgba\(0, 0, 0, 0\)|transparent/.test(t.fermo.bg) && t.fermo.col && t.scesa.ferma && !/rgba\(0, 0, 0, 0\)/.test(t.scesa.bg) && !t.scesa.tinte.length, JSON.stringify(t));
     /* Il conto delle tinte non si fa quando i colori non si leggono: la
        prova dei contrasti nasconde le scritte (colori trasparenti) per
        fotografare il fondo, e se in quel momento il conto ripartiva ogni
@@ -403,7 +408,9 @@ const scena = (codice, notte) => `(() => { const t = T(), w = t.weather[t.days[0
         const testi = [];
         const raccogli = () => { testi.push(document.body.innerText); document.querySelectorAll('[title],[aria-label],[placeholder]').forEach(e => testi.push([e.title, e.getAttribute('aria-label'), e.placeholder].filter(Boolean).join(' '))); };
         openDay(0); await new Promise(r => setTimeout(r, 300));
-        const titolo = document.querySelector('#mDay .tt-title').textContent.trim(), voce = (document.querySelector('.nav-item[data-p="mDay"] .ni-tx') || { textContent: '(nessuna parola)' }).textContent.trim();
+        /* il nome della schermata apre l'occhiello in maiuscolo («PROGRAMMA ·
+           GIORNO 1 DI 4»), come nelle altre schermate della barra */
+        const titolo = document.getElementById('ttEyebrow').textContent.split(' · ')[0].trim(), voce = (document.querySelector('.nav-item[data-p="mDay"] .ni-tx') || { textContent: '(nessuna parola)' }).textContent.trim();
         raccogli();
         tapAct(0, 12); await new Promise(r => setTimeout(r, 300)); raccogli(); closeSheet('mPosto');
         go('plan'); raccogli();
@@ -415,7 +422,7 @@ const scena = (codice, notte) => `(() => { const t = T(), w = t.weather[t.days[0
         return { titolo, voce, vecchio: testi.join('\n').split('\n').filter(l => /time.?table/i.test(l)).slice(0, 4) };
       });
       await p.close();
-      if (x.titolo !== TITOLI[lingua] || x.voce !== TITOLI[lingua]) titoli.push(`${lingua}: titolo «${x.titolo}», barra «${x.voce}»`);
+      if (x.titolo !== TITOLI[lingua].toLocaleUpperCase(lingua) || x.voce !== TITOLI[lingua]) titoli.push(`${lingua}: titolo «${x.titolo}», barra «${x.voce}»`);
       x.vecchio.forEach(l => vecchi.push(`${lingua}: «${l.slice(0, 70)}»`));
     }
     ok('5. il titolo della schermata e la voce della barra sono la stessa parola, in cinque lingue (Programma, Schedule, Programa, Agenda, Roteiro)', !titoli.length, titoli.join(' | '));

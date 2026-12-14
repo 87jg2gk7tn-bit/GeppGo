@@ -2418,6 +2418,56 @@ di 120. Con la prossima funzione grossa non ci sarebbe più stata.
     150 ms di ritardo su `libroContesto` la prova di prima fallisce 3 volte
     su 3, quella nuova passa 3 su 3.
 
+### Il Programma come elenco a linea del tempo (14 dicembre 2026): fatto
+
+Il design era approvato senza anteprima. La giornata si guarda come un
+elenco: le ore a sinistra, la linea d'oro coi pallini, le schede col colore
+del tipo, e fra una scheda e l'altra il mezzo e il tempo. La griglia oraria
+resta dietro «Griglia», con tutte le sue funzioni. Le scelte, e le cose
+scoperte:
+
+- **La griglia non perde niente.** Riquadri da trascinare e da allungare, le
+  persone in parallelo, «Annulla», e in più «1 | 2 | 3» giorni affiancati
+  (le ore alla stessa altezza in tutte le colonne). La scelta fra Elenco e
+  Griglia, i giorni affiancati e la mappa del telefono stanno in
+  `app.settings` (`ttVista`, `ttGiorni`, `ttMappa`), ma fuori da
+  `IMP_CHIAVI`: sono del telefono, come la lingua. Le prove che guardano la
+  griglia (undo, giornata, stile, carattere, schermi grandi…) adesso la
+  scelgono (`ttVista:'griglia'`); prova-elenco prova l'elenco.
+- **«Annulla» è diventato una barra** (`#ttUndoBar`) che dice cosa è
+  cambiato («Colosseo spostata alle 11:00 · Annulla»): la stessa per la
+  griglia e per l'elenco, e vale per l'ultima modifica della giornata che
+  si guarda.
+- **Spostare tenendo premuto** nell'elenco usa la stessa pressione lunga
+  della griglia (`plLegaSposta`, `markDrag`): la scheda si solleva
+  inclinata, «Rilascia qui» segna dove andrà, e l'ora si ricalcola come
+  nella griglia (la durata resta, le attività dentro vanno con lei).
+- **Sul telefono la mappa c'è solo col tasto «Mappa».** L'elenco è già
+  lungo, e una mappa in cima lo spingeva sotto la barra; nel Programma
+  largo (600 px di spazio) la mappa sta sempre a destra, e il tasto non
+  c'è.
+- **La metro più vicina** è una domanda a Overpass per giornata, dal ponte
+  (come «cosa c'è vicino»: il ponte la ammette solo se è fatta come deve,
+  `domanda.mjs`), coi quadretti di circa 200 metri delle tappe. Solo
+  stazioni entro 600 m, tenute un mese sul telefono (`geppgo2_metro`). Il
+  nome nella lingua dell'app, se no in inglese quando l'originale è in un
+  altro alfabeto («Asakusa», non «浅草»). Privacy aggiornata nelle cinque
+  lingue: nessun servizio nuovo.
+- **I colori dei tipi** (`--pl-*`): il colore pieno fa il bordo sinistro, il
+  quadretto è lo stesso colore chiarissimo, e icona e pallino prendono la
+  tinta più scura (`--pl-*-i`), che sul panna e sull'ardesia regge 3:1. Nel
+  tema scuro schede ardesia sul blu notte, l'oro più chiaro.
+- **Le etichette sotto il nome sono alte 28**, e il tocco arriva a 44 con
+  l'area invisibile: quando vanno a capo stanno a 16 l'una dall'altra,
+  perché le aree di due righe non si pestino.
+- **«+ Aggiungi» del Programma** apre «Aggiungi al giorno» con le sette voci
+  chieste; le voci di prima stanno sotto «Altro». La Home chiede ancora
+  «Cosa aggiungi?».
+- Le prove: `test/prova-elenco.js` (dieci gruppi), col Giappone di
+  `test/viaggio-programma.js` (15 giorni, sei persone, tre alloggi, nove
+  tappe al giorno). Sul codice di prima non parte: `#ttVistaElenco` non
+  c'è.
+
 ### Il Programma si apre nel punto giusto (13 dicembre 2026, terzo giro): fatto
 
 Nel Giappone 26 (concluso, quindici giorni, tante tappe) il Programma si

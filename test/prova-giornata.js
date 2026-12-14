@@ -15,6 +15,13 @@
    e il bordo di un pixel, mentre tutto il resto è passato a schede bianche
    con l'ombra morbida. E non diceva a che punto della giornata sei.
 
+   Dicembre 2026: il Programma si apre a elenco (la linea del tempo,
+   prova-elenco.js). I tasti stanno in una riga sola che scorre di lato,
+   cominciando da quelli chiesti (Ordina il giro, Autopilota, Mappa) e poi
+   quelli da strada; la testata sta sul cielo, con «PROGRAMMA · GIORNO 1 DI
+   2» e la città. La griglia resta dietro «Griglia», ed è lei che si prova
+   qui sotto.
+
    Sul codice di prima non parte: .tt-az non esiste. */
 const { apriBrowser, APP } = require('./browser');
 const fs = require('fs');
@@ -49,7 +56,8 @@ const stato = (titoloGiorno) => ({
   const err = [];
   const ok = (nome, cond, extra = '') => r.push(`${cond ? '  OK  ' : ' FALLITO '} ${nome}${extra ? ' — ' + extra : ''}`);
 
-  async function apri(st) {
+  async function apri(st, imp = {}) {
+    st = JSON.parse(JSON.stringify(st)); Object.assign(st.settings, imp);
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     page.on('pageerror', e => err.push('PAGEERROR: ' + e.message.split('\n')[0]));
     await page.route(/tile\.openstreetmap\.org/, ro => ro.abort());
@@ -62,41 +70,31 @@ const stato = (titoloGiorno) => ({
     return page;
   }
 
-  // ══ i tasti sopra la griglia ═════════════════════════════════════════
+  // ══ i tasti sopra la giornata ════════════════════════════════════════
   let page = await apri(stato());
   const tasti = await page.evaluate(() => {
-    const az = [...document.querySelectorAll('.tt-az')];
+    const az = [...document.querySelectorAll('#mDay .tt-az')].filter(x => getComputedStyle(x).display !== 'none');
     const b = az.map(x => x.getBoundingClientRect());
-    const file = [...document.querySelectorAll('#mDay .tt-azioni')].map(f =>
-      [...f.querySelectorAll('.tt-az')].map(x => x.textContent.replace(/\s+/g, ' ').trim()));
-    const ugualiInFila = (i, j) => !!b[i] && !!b[j] &&
-      Math.abs(b[i].width - b[j].width) < 1.5 && Math.abs(b[i].top - b[j].top) < 1.5;
+    const file = [...document.querySelectorAll('#mDay .pl-azioni')].map(f =>
+      [...f.querySelectorAll('.tt-az')].filter(x => getComputedStyle(x).display !== 'none').map(x => x.textContent.replace(/\s+/g, ' ').trim()));
     return {
       quanti: az.length,
       file,
-      /* Stessa classe e stessa larghezza, a due a due: è lo stesso tipo di
-         invito. Prima erano tre stili diversi in fila. */
-      largheUguali: ugualiInFila(0, 1) && ugualiInFila(2, 3),
-      stradaSopra: b.length === 4 && b[0].bottom <= b[2].top,
-      alti: b.length === 4 && b.every(x => x.height >= 44),
+      /* lo stesso stile per tutti: e' lo stesso tipo di invito */
+      stessoStile: az.every(x => x.classList.contains('btn-secondario')),
+      inRiga: b.length > 1 && b.every(x => Math.abs(x.top - b[0].top) < 1.5),
+      alti: b.length > 0 && b.every(x => x.height >= 44),
       porta: !!document.querySelector('.tt-costruisci'),
       foglio: !!document.getElementById('mCostruisci')
     };
   });
   const fila = n => (tasti.file[n] || []).join(' | ');
-  ok('sopra la griglia ci sono quattro tasti, in due file da due',
-     tasti.quanti === 4 && tasti.file.length === 2 && tasti.file.every(f => f.length === 2),
-     tasti.file.map(f => f.join(' | ')).join(' / '));
-  ok('nella prima le due cose che si fanno camminando',
+  ok('sopra la giornata una riga sola di tasti, che comincia con Ordina il giro, Autopilota, Mappa',
+     tasti.file.length === 1 && /^Ordina il giro \| Autopilota \| Mappa/.test(fila(0)), tasti.file.map(f => f.join(' | ')).join(' / '));
+  ok('e ci sono ancora le due cose che si fanno camminando',
      /Naviga la giornata/.test(fila(0)) && /Chiedi all'assistente/.test(fila(0)), fila(0));
-  /* Stavano dietro la porta «Costruisci la giornata»: tre tocchi, e dal nome
-     della porta non si capiva cosa ci fosse dietro (vedi «Nessuna funzione
-     nascosta» in CLAUDE.md). */
-  ok('nella seconda le due da fermi, ognuna con la sua scritta',
-     /Ordina il giro/.test(fila(1)) && /Autopilota/.test(fila(1)), fila(1));
-  ok('a due a due sono uguali e larghi uguale, invece di tre stili in fila', tasti.largheUguali === true);
-  ok('quelli da strada stanno sopra, e i tasti sono alti un dito',
-     tasti.stradaSopra === true && tasti.alti === true);
+  ok('tutti dello stesso stile, beige, in fila e alti un dito',
+     tasti.stessoStile === true && tasti.inRiga === true && tasti.alti === true, `${tasti.quanti} tasti`);
   ok('la porta «Costruisci la giornata» e il suo foglio non ci sono più',
      tasti.porta === false && tasti.foglio === false);
 
@@ -123,25 +121,22 @@ const stato = (titoloGiorno) => ({
 
   // ══ la testata ══════════════════════════════════════════════════════
   const testata = await page.evaluate(() => {
-    const tt = document.querySelector('.tt-title'), so = document.getElementById('dayTt');
+    const ci = document.getElementById('ttCitta'), so = document.getElementById('dayTt');
     return {
-      titolo: tt ? tt.textContent.trim() : '',
-      serif: !!tt && /Fraunces/.test(getComputedStyle(tt).fontFamily),
       occhiello: (document.getElementById('ttEyebrow') || {}).textContent.replace(/\s+/g, ' ').trim(),
+      citta: ci ? ci.textContent.trim() : '', serif: !!ci && /Fraunces/.test(getComputedStyle(ci).fontFamily), h1: !!ci && ci.tagName === 'H1',
       sotto: so ? so.textContent.trim() : ''
     };
   });
   /* Il titolo dice in che schermata sei. Avevo provato a metterci la data
      in grande, come la home fa col nome della città, ed era stato bocciato:
      alla time-table ci si arriva anche da un link o dopo aver messo giù il
-     telefono, e una data da sola non dice in che parte dell'app sei. */
-  /* Dalla Layout 2 la schermata si chiama «Programma», come la sua voce
-     nella barra in basso. */
-  ok('il titolo dice in che schermata sei', testata.titolo === 'Programma', testata.titolo);
-  ok('ed è scritto col serif dell\'app', testata.serif === true);
-  ok('l\'occhiello dice di che viaggio e di che giorno si tratta',
-     /PRAGA/.test(testata.occhiello) && /1/.test(testata.occhiello), testata.occhiello);
-  ok('e sotto c\'è la data del giorno che stai guardando',
+     telefono, e una data da sola non dice in che parte dell'app sei.
+     Dal dicembre 2026 lo dice la riga in maiuscolo sopra la città
+     («PROGRAMMA · GIORNO 1 DI 2»), come «GIORNO 2 DI 6» in Oggi. */
+  ok('la riga in cima dice in che schermata sei e che giorno è', testata.occhiello === 'PROGRAMMA · GIORNO 1 DI 2', testata.occhiello);
+  ok('sotto, grande e nel serif dell\'app, la città del giorno', testata.citta === 'Praga' && testata.serif && testata.h1, testata.citta);
+  ok('e a destra la data del giorno che stai guardando',
      /\d/.test(testata.sotto) && /settembre|ottobre|novembre|dicembre|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto/.test(testata.sotto),
      testata.sotto);
   await page.close();
@@ -156,7 +151,7 @@ const stato = (titoloGiorno) => ({
   await page.close();
 
   // ══ la griglia: schede come tutte le altre dell'app ══════════════════
-  page = await apri(stato());
+  page = await apri(stato(), { ttVista: 'griglia' });
   const griglia = await page.evaluate(() => {
     const b = document.querySelector('.tt-block');
     if (!b) return { fondo: 'nessuna tappa', ombra: '', raggio: '0px',
@@ -273,8 +268,9 @@ const stato = (titoloGiorno) => ({
      ridisegna) lasciavano in attesa due nascite sullo stesso riquadro: la
      seconda si fermava con «Map container is already initialized». In
      locale non capitava mai; sul server delle prove si', perche' li' i tempi
-     sono altri. Qui le due richieste si fanno apposta. */
-  page = await apri(stato());
+     sono altri. Qui le due richieste si fanno apposta. Sul telefono la mappa
+     della giornata c'e' col tasto «Mappa» (ttMappa). */
+  page = await apri(stato(), { ttMappa: true });
   const prima = err.length;
   const dueVolte = await page.evaluate(async () => {
     for (let i = 0; i < 50 && typeof maplibregl === 'undefined'; i++) await new Promise(r2 => setTimeout(r2, 100));

@@ -227,7 +227,9 @@ const breve = g => `zoom ${g.zoom}, ${g.segni.length} segni` + (g.coppie.length 
   // ── 5. il Programma ──────────────────────────────────────────────────────
   if (fai(5)) await prova('5. Programma', async () => {
     const p = await apri();
-    await p.evaluate(() => openDay(1));
+    /* sul telefono la mappa della giornata c'e' quando la si chiede con
+       «Mappa» (il Programma a linea del tempo, dicembre 2026) */
+    await p.evaluate(() => { app.settings.ttMappa = true; openDay(1); });
     await pronta(p, 'dayMapObj');
     await p.waitForTimeout(700);
     const g0 = await guarda(p, 'programma');

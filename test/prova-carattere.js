@@ -146,7 +146,9 @@ const RADICI = `(() => { const a = [...document.querySelectorAll('.modal.active'
       const testa = document.getElementById('ttTestata'), rn = document.querySelector('.nav').getBoundingClientRect();
       const rt = testa ? testa.getBoundingClientRect() : null;
       const sotto = Math.min(r.bottom, rn.top);
-      const blocchi = [...document.querySelectorAll('#ttBody .ttgrid > .tt-block[data-id]')].map(b => { const q = b.getBoundingClientRect(); return { id: b.dataset.id, top: Math.round(q.top), bottom: Math.round(q.bottom) }; });
+      /* le tappe dell'elenco (la vista di partenza, dicembre 2026) o i
+         riquadri della griglia */
+      const blocchi = [...document.querySelectorAll('#ttBody .pl-linea > .pl-voce[data-id], #ttBody .ttgrid > .tt-block[data-id]')].map(b => { const q = b.getBoundingClientRect(); return { id: b.dataset.id, top: Math.round(q.top), bottom: Math.round(q.bottom) }; });
       const sopra = rt ? Math.max(r.top, rt.bottom) : r.top;
       blocchi.forEach(b => { b.vista = b.top >= sopra - 1 && b.bottom <= sotto + 1; });
       return { st: Math.round(sc.scrollTop), giu: sc.scrollHeight - sc.clientHeight, giorno: ttDay, data: (document.getElementById('dayTt') || {}).textContent,
@@ -174,8 +176,8 @@ const RADICI = `(() => { const a = [...document.querySelectorAll('.modal.active'
     let page = await apri({ viaggio: spostaViaggio(VIAGGIO, -30), quando: alle(21, 40) });
     let m = await page.evaluate(MISURA_TT);
     ok('2. viaggio passato, alle 21:40, dopo una Home scorsa fino in fondo: il Programma si apre in cima, con la testata e la prima tappa a vista', inCima(m), breve(m));
-    /* le ore vuote prima della prima tappa si possono riaprire */
-    const prima = await page.evaluate(() => { const b = document.querySelector('.tt-prima'); if (b) b.click(); return !!b; });
+    /* nella griglia le ore vuote prima della prima tappa si possono riaprire */
+    const prima = await page.evaluate(() => { ttVista('griglia'); const b = document.querySelector('.tt-prima'); if (b) b.click(); return !!b; });
     await page.waitForTimeout(300);
     const ore = await page.evaluate(() => ({ prima: (document.querySelector('.tt-line') || {}).dataset?.h, blocchi: document.querySelectorAll('#ttBody .ttgrid > .tt-block[data-id]').length }));
     ok('2. la griglia parte poco prima della prima tappa, e «Mostra le ore prima» rimette le 06:00', prima && ore.prima === '6' && ore.blocchi === 3, JSON.stringify(ore));
@@ -190,7 +192,12 @@ const RADICI = `(() => { const a = [...document.querySelectorAll('.modal.active'
       page = await apri({ quando: alle(ore2, min) });
       m = await page.evaluate(MISURA_TT);
       const b = m.blocchi.find(x => x.id === id);
-      const giusta = m.giorno === 0 && m.testa && m.testa.ferma && b && b.vista && b.top - m.testa.bottom <= 64 && m.st > 0 && m.st < m.giu - 1;
+      /* appena sotto la testata; nell'elenco l'ultima tappa del giorno non
+         puo' salire fin li' (sotto non c'e' abbastanza giornata): la pagina
+         si ferma in fondo, con lei a vista e le tappe di prima sopra */
+      const ultima = m.blocchi.length && m.blocchi[m.blocchi.length - 1].id === id;
+      const giusta = m.giorno === 0 && m.testa && m.testa.ferma && b && b.vista && m.st > 0 &&
+        ((b.top - m.testa.bottom <= 64 && m.st < m.giu - 1) || (ultima && m.st >= m.giu - 1));
       ok(`2. oggi, giorno di viaggio, alle ${ore2}:${min}: si apre su ${cosa}, appena sotto la testata del giorno, ferma in alto`, giusta, breve(m));
       await page.close();
     }
@@ -217,6 +224,8 @@ const RADICI = `(() => { const a = [...document.querySelectorAll('.modal.active'
     const giornoNotte = m.giorno;
     await page.close();
     page = await apri({ quando: istanteA(oggi, 10, 30, 'Europe/Rome'), fuso: 'Europe/Rome', scorriHome: false });
+    /* la riga di adesso la disegna la griglia */
+    await page.evaluate(() => ttVista('griglia')); await page.waitForTimeout(300);
     m = await page.evaluate(MISURA_TT);
     ok('2. nel fuso di Roma «oggi» è oggi: all\'1:30 si apre il giorno nuovo, e alle 10:30 la riga di adesso sta sul giorno giusto',
       giornoNotte === 1 && m.giorno === 0 && m.adesso, `all'1:30 giorno ${giornoNotte + 1}; alle 10:30 giorno ${m.giorno + 1}, riga di adesso ${m.adesso ? 'sì' : 'no'}`);
@@ -419,12 +428,12 @@ const RADICI = `(() => { const a = [...document.querySelectorAll('.modal.active'
       ['la pubblicità → «Da prenotare»', '#plan>.ad-slot', '#bookings>*', 'sezioni']]]));
     await vai(page, 'openDay(0)'); await page.evaluate(() => { document.querySelector('.scroll').scrollTop = 0; });
     controlla('Programma', await page.evaluate(SPAZI, [[
-      ['il titolo → la testata del giorno', '.tt-head', '#ttTestata', 'gruppo'],
-      ['la testata del giorno → la mappa', '#ttTestata', '#dayMapWrap', 'sezioni'],
-      ['la mappa → il tempo', '#dayMapWrap', '#dayWx', 'gruppo'],
-      ['il tempo → i quattro tasti', '#dayWx', '.tt-strumenti', 'sezioni'],
-      ['fra le due file di tasti', '.tt-strumenti .tt-azioni', '.tt-strumenti .tt-azioni+.tt-azioni', 'gruppo'],
-      ['i tasti → la giornata', '.tt-strumenti', '#ttBody', 'sezioni']]]));
+      /* dal dicembre 2026, l'elenco: la testata sul cielo, i giorni coi
+         comandi, la riga dei tasti, il riepilogo e la giornata */
+      ['la testata → i giorni e i comandi', '.pl-testa', '#ttTestata', 'gruppo'],
+      ['i giorni e i comandi → i tasti', '#ttTestata', '.pl-azioni', 'sezioni'],
+      ['i tasti → il riepilogo', '.pl-azioni', '#ttRiepilogo', 'sezioni'],
+      ['il riepilogo → la giornata', '#ttRiepilogo', '#ttBody', 'gruppo']]]));
     await vai(page, "go('money');moneyVista('spese');setMoney('list')"); await page.evaluate(() => { document.querySelector('.scroll').scrollTop = 0; });
     controlla('Spese', await page.evaluate(SPAZI, [[
       ['Spese|Budget → il viaggio', '#moneySeg', '#tricountBody>:first-child', 'sezioni'],
