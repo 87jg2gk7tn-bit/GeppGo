@@ -2471,6 +2471,19 @@ lo scorrimento della Home, poi la griglia che partiva dalle 06:00).
 - In WebKit come un iPhone la rotellina di Playwright non c'è («not
   supported in mobile WebKit»): chi scorre, nella prova, è un dito che si
   posa (pointerdown, touchstart) e poi la pagina che scorre.
+- **Le scritte d'inchiostro su nero** (prova-stile 8, solo su GitHub, a
+  «a raccolta»: «GIAPPONE · GIORNO 1 DI 4» a 1,21:1). Non era lo
+  scorrimento: la prova dei contrasti, per fotografare il fondo, rende
+  trasparenti tutte le scritte per un attimo, e se in quell'attimo
+  `tingiPagina` rifaceva il conto (un fotogramma dopo un cambio della
+  pagina, più probabile dove le prove girano lente) la sonda dei colori
+  leggeva tutto trasparente, cioè nero: fondo nero e scritta
+  d'inchiostro, rimasti lì fino alla schermata dopo. `tingiCielo` aveva
+  già la guardia (se il bianco non si legge bianco, si lascia stare);
+  adesso ce l'ha anche `tingiPagina`. Nell'uso vero non succede, ma la
+  misura deve guardare quello che vede chi usa l'app. prova-navigazione
+  2: sul codice di prima le stesse cinque scritte su nero, su quello
+  nuovo le tinte restano quelle di prima.
 
 ### Le mappe ordinate anche da lontano (13 dicembre 2026): fatto
 

@@ -1544,6 +1544,10 @@ e fallisce. Le domande, una per prova:
    sopra senza un fondo suo arriva a 4,5:1 (3:1 se grande), misurata due
    volte: col conto della sfumatura e coi pixel della foto. La testata del
    Programma è trasparente al suo posto e panna quando resta ferma in alto.
+   E con le scritte nascoste per un attimo (come fa la prova dei contrasti
+   per fotografare il fondo) il conto delle tinte non riparte: sul codice
+   di prima del 14 dicembre 2026 le cinque scritte della testata restavano
+   d'inchiostro su un fondo nero (prova-stile 8, «a raccolta», su GitHub).
 3. **Il menu dei viaggi**: il gruppo del viaggio aperto, col suo nome come
    titolo, fra l'elenco e «Aggiungi viaggio»; le cinque azioni (A raccolta,
    Bagagli, Compagni, Condividi, Viaggio) con icona a due toni e parola,

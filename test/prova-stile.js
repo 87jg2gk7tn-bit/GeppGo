@@ -417,22 +417,7 @@ const SOLO_SEGNO = ['crocetta', 'mappa', 'barra in alto', 'tragitto in Time Tabl
   if (fare(8)) await prova('8', async () => {
     const male = { axe: [], contrasto: [], tocchi: [] };
     for (const tema of ['chiaro', 'scuro']) {
-      const g = await giro(browser, { larghezza: 390, tema, soloQuesti: PRINCIPALI, guarda: async (page, nome) => {
-        /* Chi sposta lo scorrimento delle pagine, e da dove: su GitHub il
-           Programma si trovava sceso di 1016 px a «a raccolta», e qui no. */
-        await page.evaluate(n => {
-          if (!window.__scorsi) {
-            window.__scorsi = [];
-            const sc = document.querySelector('main.scroll'), pila = () => new Error().stack.split('\n').slice(3, 6).map(s => s.trim().replace(/^at /, '').replace(/\s*\(.*[/:](\d+):\d+\)$/, ':$1')).join(' < ');
-            const metti = x => { window.__scorsi.push(x); if (window.__scorsi.length > 40) window.__scorsi.shift(); };
-            const d = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop');
-            Object.defineProperty(Element.prototype, 'scrollTop', { get() { return d.get.call(this); }, set(v) { if (this === sc) metti(`=${Math.round(v)} ${pila()}`); d.set.call(this, v); }, configurable: true });
-            const si = Element.prototype.scrollIntoView;
-            Element.prototype.scrollIntoView = function (o) { if (sc && sc.contains(this)) metti(`vista ${this.id || this.className || this.tagName} ${pila()}`); return si.call(this, o); };
-            if (sc) sc.addEventListener('scroll', () => metti(`scesa ${Math.round(sc.scrollTop)}`), { passive: true });
-          }
-          window.__scorsi.push('— ' + n);
-        }, nome);
+      const g = await giro(browser, { larghezza: 390, tema, soloQuesti: PRINCIPALI, guarda: async page => {
         const m = await misura(page, { axe: true, contrasto: true, tocchi: true });
         /* Quando un contrasto non va si dice anche com'era la pagina: i colori
            delle scritte sul cielo dipendono dal cielo, da quanto e' scesa la
@@ -441,7 +426,7 @@ const SOLO_SEGNO = ['crocetta', 'mappa', 'barra in alto', 'tragitto in Time Tabl
         const come = (m.testi || []).length ? await page.evaluate(() => {
           const sc = document.querySelector('main.scroll'), pg = document.querySelector('main .page.active'), tes = document.getElementById('ttTestata');
           const tinte = ['#ttEyebrow', '#mDay .tt-title', '#dayTt', '#dayWx', '#ttScorri'].map(s => { const e = document.querySelector(s); return e ? `${s} ${e.style.color || '-'}${e.hasAttribute('data-su-cielo') ? '*' : ''}` : ''; }).filter(Boolean).join(', ');
-          return `[pagina ${pg ? pg.id : '-'} (opacità ${pg ? getComputedStyle(pg).opacity : '-'}) · cielo «${sc ? [...sc.classList].join(' ') : ''}» · scesa ${sc ? Math.round(sc.scrollTop) : '-'} · testata «${tes ? tes.className : '-'}» · finestre ${[...document.querySelectorAll('.modal.active')].map(x => x.id).join(',') || 'nessuna'} · tinte ${tinte} · scorrimenti: ${(window.__scorsi || []).join(' | ')}]`;
+          return `[pagina ${pg ? pg.id : '-'} (opacità ${pg ? getComputedStyle(pg).opacity : '-'}) · cielo «${sc ? [...sc.classList].join(' ') : ''}» · scesa ${sc ? Math.round(sc.scrollTop) : '-'} · testata «${tes ? tes.className : '-'}» · finestre ${[...document.querySelectorAll('.modal.active')].map(x => x.id).join(',') || 'nessuna'} · tinte ${tinte}]`;
         }) : '';
         return { axe: m.axe || [], contrasto: (m.testi || []).map((x, i) => `${x.chi} «${String(x.testo || '').slice(0, 16)}» ${Number(x.r).toFixed(2)}:1 (${x.fg} su ${x.bg})${x.via && !i ? ' {fondo: ' + x.via + '}' : ''}${i ? '' : ' ' + come}`), tocchi: m.piccoli || [] };
       } });

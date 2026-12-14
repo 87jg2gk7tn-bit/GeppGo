@@ -21114,6 +21114,12 @@ function tingiPagina(){
   const pg=document.querySelector('main .page.active');
   if(!pg||pg.id==='plan')return;
   if(pg.id==='mDay'){const tes=document.getElementById('ttTestata');if(tes)tes.classList.toggle('ferma',ttFerma());}
+  /* Come in tingiCielo: se in questo momento i colori non si leggono (tutto
+     trasparente, come quando una prova nasconde le scritte per fotografare
+     il fondo), ogni colore sembrerebbe nero, e le scritte del Programma
+     restavano d'inchiostro su un fondo nero finche' qualcosa non rifaceva il
+     conto. Si lasciano come sono. */
+  if(coloreCss('#ffffff').join()!=='255,255,255')return;
   /* prima ogni scritta torna com'era, poi si rifa' il conto */
   const PROPRIE=['color','backgroundColor','boxShadow','borderRadius'];
   pg.querySelectorAll('[data-su-cielo]').forEach(el=>{
@@ -38048,7 +38054,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-14 11:44';
+const VERSIONE_APP='2026-12-14 19:14';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
