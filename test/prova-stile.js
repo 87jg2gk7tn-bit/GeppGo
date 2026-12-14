@@ -443,7 +443,7 @@ const SOLO_SEGNO = ['crocetta', 'mappa', 'barra in alto', 'tragitto in Time Tabl
           const tinte = ['#ttEyebrow', '#mDay .tt-title', '#dayTt', '#dayWx', '#ttScorri'].map(s => { const e = document.querySelector(s); return e ? `${s} ${e.style.color || '-'}${e.hasAttribute('data-su-cielo') ? '*' : ''}` : ''; }).filter(Boolean).join(', ');
           return `[pagina ${pg ? pg.id : '-'} (opacità ${pg ? getComputedStyle(pg).opacity : '-'}) · cielo «${sc ? [...sc.classList].join(' ') : ''}» · scesa ${sc ? Math.round(sc.scrollTop) : '-'} · testata «${tes ? tes.className : '-'}» · finestre ${[...document.querySelectorAll('.modal.active')].map(x => x.id).join(',') || 'nessuna'} · tinte ${tinte} · scorrimenti: ${(window.__scorsi || []).join(' | ')}]`;
         }) : '';
-        return { axe: m.axe || [], contrasto: (m.testi || []).map((x, i) => `${x.chi} «${String(x.testo || '').slice(0, 16)}» ${Number(x.r).toFixed(2)}:1 (${x.fg} su ${x.bg})${i ? '' : ' ' + come}`), tocchi: m.piccoli || [] };
+        return { axe: m.axe || [], contrasto: (m.testi || []).map((x, i) => `${x.chi} «${String(x.testo || '').slice(0, 16)}» ${Number(x.r).toFixed(2)}:1 (${x.fg} su ${x.bg})${x.via && !i ? ' {fondo: ' + x.via + '}' : ''}${i ? '' : ' ' + come}`), tocchi: m.piccoli || [] };
       } });
       Object.entries(g.esiti).forEach(([n, x]) => { if (!x) return; ['axe', 'contrasto', 'tocchi'].forEach(k => x[k].forEach(v => male[k].push(`${tema} ${n}: ${v}`))); });
       errori.push(...g.err.map(e => `giro 8 ${tema}: ` + e));
