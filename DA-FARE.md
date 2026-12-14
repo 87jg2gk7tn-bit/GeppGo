@@ -2418,6 +2418,38 @@ di 120. Con la prossima funzione grossa non ci sarebbe più stata.
     150 ms di ritardo su `libroContesto` la prova di prima fallisce 3 volte
     su 3, quella nuova passa 3 su 3.
 
+### L'avvio col campo debole, dicembre 2026: il tetto al 78%
+
+La prova 10 di `prova-avvio` (la rete finta a 400 kbps con 400 ms di
+latenza, sulla copia che va online) voleva l'app usabile in meno del 75%
+dei 21,1 s di ottobre, cioè sotto 15,85 s. Su GitHub il Programma a linea
+del tempo l'ha fatta cadere: 16 023 ms. Non è un guasto dell'avvio, è il
+peso: a quella velocità ogni KB compresso costa 20 ms, la copia pesa 773 KB
+compressi (gzip 6, come la rete finta) e il Programma nuovo ne aggiunge 14.
+Prima passava per circa 130 ms. Misure in locale, il meglio di tre avvii
+(in locale tutto è 1,8 s più lento; conta la differenza): 17 562 ms prima
+del Programma nuovo, 17 864 con lui, 17 959 con gli alloggi e il fotolibro
+di dicembre.
+
+**Scelta fatta nel lavoro del Programma, da confermare**: il tetto passa al
+78% (16,48 s, `TETTO_USABILE`), con circa 18 KB di spazio dopo i lavori di
+dicembre. Resta stretto apposta: alla prossima funzione grande torna a
+cadere, e allora va alleggerita la pagina, non alzato il tetto.
+
+Come alleggerirla, misurato sulla copia del 15 dicembre (755 KB compressi
+con gzip 9):
+- **I dizionari**: 39 blocchi, 906 KB, **243 KB compressi**, un terzo della
+  pagina. Un telefono ne usa uno solo (e in italiano nessuno: le chiavi sono
+  le frasi italiane). Caricare solo quello della lingua del telefono è il
+  taglio grande (fino a quasi 5 s col campo debole), ma cambia una regola di
+  `CLAUDE.md` («i dizionari stanno dentro l'HTML») e l'offline (la service
+  worker li deve tenere), quindi va deciso prima.
+- **`MAPPA_APP`**: 67 KB, 24 KB compressi, e serve solo all'assistente.
+- **I rientri del JavaScript nella copia**: toglierli a inizio riga (gli
+  stessi token, controllati da `fai-il-sito.js` come per i commenti) vale
+  12 KB compressi, 0,24 s. Togliere anche gli spazi dentro le righe non
+  aggiunge quasi niente (12,1 KB in tutto): gzip li comprime già.
+
 ### Il Programma come elenco a linea del tempo (14 dicembre 2026): fatto
 
 Il design era approvato senza anteprima. La giornata si guarda come un

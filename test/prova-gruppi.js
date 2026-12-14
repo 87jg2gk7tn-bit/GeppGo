@@ -322,7 +322,9 @@ const breve = g => `zoom ${g.zoom}, ${g.segni.length} segni` + (g.coppie.length 
        debole: la mappa nasce con la citazione corta */
     await p.route(/basemapstyles-api\.arcgis\.com/, async ro => { await new Promise(r => setTimeout(r, 2500)); await ro.fallback(); });
     await p.evaluate(() => { Object.keys(ESRI_PRONTI).forEach(k => delete ESRI_PRONTI[k]); Object.keys(ESRI_STILI).forEach(k => delete ESRI_STILI[k]); });
-    await p.evaluate(() => openDay(3));
+    /* sul telefono la mappa della giornata c'e' quando la si chiede con
+       «Mappa» (il Programma a linea del tempo, come nella prova 5) */
+    await p.evaluate(() => { app.settings.ttMappa = true; openDay(3); });
     await p.waitForFunction(() => !!dayMapObj && document.querySelectorAll('#dayMap .maplibregl-marker').length >= 3, null, { timeout: 10000 });
     await p.waitForTimeout(400);
     const corta = await p.evaluate(() => document.querySelector('#dayMap .g-diritti').innerText.trim());
