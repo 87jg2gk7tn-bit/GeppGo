@@ -228,7 +228,22 @@ quel file è la memoria.
   computer Ctrl o ⌘ con la rotellina. «Tutto il viaggio» in Oggi allarga la
   stessa mappa alle citta' del viaggio, con «Torna a oggi»; la mappa con
   tutte le tappe resta nel Programma e nella scheda del viaggio. La
-  cartina della scheda di un posto e' ferma (`ferma`). MapLibre si chiede a schermata
+  cartina della scheda di un posto e' ferma (`ferma`). **Da lontano le
+  tappe vicine fanno un gruppo** (dicembre 2026, blocco «I GRUPPI SULLA
+  MAPPA»): in Oggi, nel Programma e in Tutto il viaggio i segni che si
+  coprirebbero diventano uno solo col numero («9 tappe», `gruppoHtml`, col
+  letto se dentro c'è un alloggio, che ci entra come le tappe); il tocco
+  avvicina la mappa finché si separano, e nello stesso posto o allo zoom
+  massimo apre il loro elenco (`gruppoAvvicina`, `ogApriGruppo`). Niente
+  sta sotto quello che sta sopra la mappa (la testata di Oggi, il meteo,
+  «Tutto il viaggio», i tasti, la citazione: `mappaOstacoli`, `copertoDa`
+  di `nuovaMappa`): un segno lì sotto si nasconde, e l'inquadratura lascia
+  libero il lato del comando (`cameraLibera`, opzione `raggio` di
+  `camera`); finché nessuno muove la mappa, l'inquadratura si rifà quando
+  quello che sta sopra cambia (la citazione che si allunga all'arrivo
+  dello stile di Esri, l'avviso, la misura: `reinquadra`). I cartellini
+  dei mezzi stanno solo dove c'è posto
+  (`ogCartellini`). `test/prova-gruppi.js`. MapLibre si chiede a schermata
   d'apertura sparita (`dopoLApertura`), mai durante l'avvio, perché non
   contenda la banda alla prima schermata. Ogni mappa porta la citazione
   «Powered by Esri · ©

@@ -334,9 +334,11 @@ const RADICI = `(() => { const a = [...document.querySelectorAll('.modal.active'
             rad.querySelectorAll('svg.ico').forEach(s => {
               const cmd = s.closest(COMANDI); if (!cmd || !vis(s)) return;
               /* l'icona del tipo di un posto (sulle schede-foto, nei segnaposto,
-                 sulla copertina della scheda) e' contenuto, come le emoji dei
-                 tipi di tappa: non e' il comando del tasto che la contiene */
-              if (s.closest('.s-tipo,.sp-foto,.cp-tipo')) return;
+                 sulla copertina della scheda, il letto nel gruppo di tappe
+                 sulla mappa che ha dentro l'alloggio) e' contenuto, come le
+                 emoji dei tipi di tappa: non e' il comando del tasto che la
+                 contiene, e ha i colori dei segnaposto */
+              if (s.closest('.s-tipo,.sp-foto,.cp-tipo,.pin-gruppo')) return;
               const u = s.querySelector('use'), href = u && u.getAttribute('href');
               if (!href || GLIFI.includes(href.slice(1))) return;
               n++;

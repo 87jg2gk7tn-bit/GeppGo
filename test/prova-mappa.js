@@ -90,7 +90,10 @@ const memoria = page => page.evaluate(async () => {
   const c = await caches.open('geppgo-mappe');
   const voci = [];
   for (const k of await c.keys()) {
+    /* la service worker puo' togliere una voce fra l'elenco e la lettura
+       (sta tenendo i pezzi sotto i 1.500): quella non c'e' piu' */
     const x = await c.match(k);
+    if (!x) continue;
     voci.push({ url: k.url, salvato: Number(x.headers.get('x-geppgo-salvato')), scade: Number(x.headers.get('x-geppgo-scade')), byte: Number(x.headers.get('x-geppgo-byte')) });
   }
   return { c: true, voci };
@@ -256,8 +259,14 @@ const pezziIn = m => m.voci.filter(v => /ibasemaps-api\.arcgis\.com\/.*\/tile\//
   await page.evaluate(async () => {
     for (let i = 0; i < 60; i++) await fetch('https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/18/' + (1000 + i) + '/77?f=json&token=x').catch(() => {});
   });
-  await page.waitForTimeout(1500);
-  const dopo = await memoria(page);
+  /* la service worker sfoltisce dopo aver risposto: si aspetta che abbia
+     messo da parte l'ultimo pezzo e finito di togliere i vecchi (con la
+     macchina carica un secondo e mezzo non bastava) */
+  let dopo = await memoria(page);
+  for (let i = 0; i < 30 && !(dopo.voci.length <= 1500 && dopo.voci.some(v => /\/tile\/18\/1059\//.test(v.url))); i++) {
+    await page.waitForTimeout(500);
+    dopo = await memoria(page);
+  }
   ok('6. al massimo 1.500 pezzi: oltre, se ne vanno i più vecchi', prima >= 1590 && dopo.voci.length <= 1500 && !dopo.voci.some(v => /\/tile\/3\/0\/0\?/.test(v.url)) && dopo.voci.some(v => /\/tile\/18\/1059\//.test(v.url)),
     `${prima} prima, ${dopo.voci.length} dopo`);
 
