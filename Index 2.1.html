@@ -1050,6 +1050,9 @@ button.g-segno::after{content:'';position:absolute;left:50%;top:50%;width:44px;h
 .tt-line.fa-posto span{visibility:hidden}
 /* Il suggerimento per scorrere: una riga sotto i giorni, la prima volta. */
 .tt-scorri{font-size:var(--fs-xs);color:var(--ink-soft);text-align:center;margin:calc(var(--sp-1) * -1) 0 var(--sp-2)}
+/* passati otto secondi la scritta sfuma, ma il suo posto resta (vedi
+   sfumaScorri) */
+.tt-scorri.sfuma{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
 /* Le tappe: schede bianche con l'ombra morbida come tutte le altre schede
    dell'app, e il nome nel serif con cui l'app scrive i nomi. Erano
    rettangoli color sabbia con un bordo di un pixel: l'unico posto
@@ -18664,6 +18667,9 @@ function go(p){
      (Layout 1b). Chi deve aprirsi in un punto preciso ci va da se', dopo. */
   const prima=document.querySelector('.page.active');
   if(!prima||prima.id!==p){const sc=document.querySelector('.scroll');if(sc)sc.scrollTop=0;}
+  /* uscendo dal Programma il suggerimento «Scorri con un dito» se ne va del
+     tutto (vedi sfumaScorri) */
+  if(prima&&prima.id==='mDay'&&p!=='mDay')togliScorri();
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
   /* Non tutte le pagine hanno una voce nella barra: il Profilo si apre dal
      cassetto e nella barra non c'e' piu'. Prima questa riga dava per
@@ -38042,7 +38048,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-14 11:07';
+const VERSIONE_APP='2026-12-14 11:44';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
@@ -44755,8 +44761,9 @@ function initDaySwipe(){
   /* Il suggerimento si vede una volta sola, la prima volta che si apre la
      Time Table, e sta dentro la Time Table sotto i giorni (Layout 1). Era un
      messaggio in basso a ogni apertura dell'app: copriva il titolo e restava
-     acceso anche tornando alla Home o in Spese. Va via da solo, al primo
-     giorno cambiato o chiudendo la Time Table. */
+     acceso anche tornando alla Home o in Spese. Dopo otto secondi sfuma;
+     il suo posto se ne va al primo giorno cambiato col dito o uscendo dal
+     Programma. */
   let visto=false;try{visto=!!localStorage.getItem('geppgo2_scorri_visto');}catch(e){}
   const nav=sh.querySelector('.tt-daynav');
   if(!visto&&nav&&!document.getElementById('ttScorri')){
@@ -44765,10 +44772,17 @@ function initDaySwipe(){
     el.id='ttScorri';el.className='tt-scorri';el.setAttribute('role','note');
     el.textContent=t('Scorri con un dito ← → per cambiare giorno');
     nav.after(el);
-    setTimeout(togliScorri,8000);
+    setTimeout(sfumaScorri,8000);
   }
 }
 function togliScorri(){const el=document.getElementById('ttScorri');if(el)el.remove();}
+/* Sta nella testata ferma: se si accorciasse da sola, mentre si guarda la
+   giornata, tutto quello che c'e' sotto salirebbe di una riga (Safari non
+   tiene ferma la pagina quando qualcosa sopra cambia misura; dicembre 2026,
+   prova-dove-si-apre 6 in WebKit). La scritta sfuma e il posto resta: se ne
+   va quando si cambia giorno col dito o si esce dal Programma, cioe' quando
+   la pagina si muove comunque per mano di chi la usa. */
+function sfumaScorri(){const el=document.getElementById('ttScorri');if(el)el.classList.add('sfuma');}
 function looksFlight(str){return /aeroport|airport|flughafen|a[ée]roport|\bvolo\b|\bflight\b/i.test(str||'');}
 function flyDetect(extra){
   const ty=document.getElementById('adType');if(!ty)return;

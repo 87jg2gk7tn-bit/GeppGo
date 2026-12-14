@@ -300,7 +300,14 @@ const MISURA = () => {
       await scorriCol(p, 600);
       await p.waitForTimeout(300);
       const y1 = await p.evaluate(() => document.querySelector('.scroll').scrollTop);
-      await p.waitForTimeout(3000);
+      /* Nel mezzo scatta il timer del suggerimento «Scorri con un dito», che
+         sta nella testata ferma: otto secondi dopo la prima apertura, e qui
+         lo si fa scattare apposta, se no capita o no secondo la velocita'
+         della macchina. Se la testata si accorcia, in WebKit tutto quello
+         che c'e' sotto sale di una riga (su GitHub: 1115 → 1096). */
+      const timerScorri = () => p.evaluate(() => (window.sfumaScorri || window.togliScorri)());
+      await p.waitForTimeout(1000); await timerScorri();
+      await p.waitForTimeout(2000);
       const y2 = await p.evaluate(() => document.querySelector('.scroll').scrollTop);
       ok(N('6. chi scorre subito dopo l\'apertura: la pagina resta dove l\'ha messa lui'), y1 > 100 && Math.abs(y2 - y1) <= 1, `dopo il dito ${Math.round(y1)}, 3 s dopo ${Math.round(y2)}`);
       /* e se qualcosa porta la pagina altrove apposta, senza dito (un tasto
@@ -312,13 +319,14 @@ const MISURA = () => {
       await alProgramma(p);
       await p.waitForTimeout(400);
       const y3 = await p.evaluate(() => { document.querySelector('#ttBody .tt-block[data-id="1008"]').scrollIntoView({ block: 'center' }); return document.querySelector('.scroll').scrollTop; });
-      await p.waitForTimeout(3000);
+      await p.waitForTimeout(1000); await timerScorri();
+      await p.waitForTimeout(2000);
       const y4 = await p.evaluate(() => document.querySelector('.scroll').scrollTop);
       ok(N('6. e chi la porta altrove apposta, senza dito (una tappa portata a schermo): resta li\''), y3 > 100 && Math.abs(y4 - y3) <= 1, `portata a ${Math.round(y3)}, 3 s dopo ${Math.round(y4)}`);
       /* la tappa delle 17 si apre, si modifica e si salva: si torna li'.
-         Il suggerimento «Scorri con un dito», nella testata, se ne va da
-         solo dopo 8 secondi (togliScorri): qui lo si toglie prima, se no
-         la testata si accorcia nel mezzo della misura */
+         Il suggerimento «Scorri con un dito», nella testata, sfuma da solo
+         e il suo posto se ne va uscendo dal Programma (togliScorri): qui lo
+         si toglie prima, perche' la misura parta dalla testata di sempre */
       await p.evaluate(() => togliScorri());
       await p.waitForTimeout(200);
       const prima = await p.evaluate(() => { const b = document.querySelector('#ttBody .tt-block[data-id="1007"]'), s = document.querySelector('.scroll'); s.scrollTop += b.getBoundingClientRect().top - s.getBoundingClientRect().top - 300; return s.scrollTop; });
