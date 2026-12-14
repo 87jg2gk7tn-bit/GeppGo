@@ -26,7 +26,15 @@
       intera sul telefono, va nel giorno in cui e' stata scattata, e quella
       che non ci sta resta nel viaggio e lo si dice;
    6. cinque lingue, 320 e 430 px e largo: le pagine e i fogli tradotti,
-      niente di lato, tasti da 44, axe senza violazioni gravi.
+      niente di lato, tasti da 44, axe senza violazioni gravi;
+   7. i colori dalla foto di copertina (La tua foto): con tre foto dai
+      colori noti (il mare con la barca rossa, il bosco con le foglie
+      arancio, una grigia) il cielo e gli adesivi prendono le loro tinte, o
+      quelle dell'anteprima se la foto non ne ha; l'occhiello sul cielo si
+      legge a 4,5:1, misurato sui pixel della pagina; le saturazioni restano
+      da stampa; il PDF fatto subito ha gia' i colori; un libro automatico
+      li prende all'apertura e resta automatico; scegliendo un'altra foto i
+      colori cambiano.
 
    `node test/prova-interni-libro.js 1 5` fa solo le prove 1 e 5. */
 const fs = require('fs');
@@ -555,6 +563,123 @@ const libroAuto = (page, premium) => page.evaluate(async premium => {
     ok('6. i fogli dell\'apertura, della pagina e della scelta delle foto in cinque lingue, a 320 e 430 px e largo: niente di lato o tagliato, tasti da 44, axe e contrasti a posto', !problemi.length, problemi.slice(0, 5).join(' | '));
     ok('6. niente rimasto in italiano nei fogli', !italiano.length, italiano.slice(0, 6).join(' | '));
     ok('6. e nelle pagine dei cinque stili (le note delle tappe restano di chi le ha scritte)', !pagine.length, pagine.slice(0, 6).join(' | '));
+  });
+
+  /* ── 7. i colori dalla foto di copertina ─────────────────────────────── */
+  if (fare(7)) await prova('7. i colori dalla foto di copertina', async () => {
+    const { page, cop, chiavi } = await apriI(browser);
+    await libroInterni(page, { stile: 'foto', chiavi, cop, premium: false });
+    /* le foto dai colori noti, a rettangoli [colore, x, y, w, h] */
+    const FOTO = {
+      mare: [['#5B9BD5', 0, 0, 1, .5], ['#2E6DA4', 0, .5, 1, .2], ['#C0392B', .4, .55, .14, .1], ['#DCC9A0', 0, .7, 1, .3]],
+      bosco: [['#3E7B3A', 0, 0, 1, .7], ['#D9782D', .1, .1, .25, .2], ['#6B4F2E', 0, .7, 1, .3]],
+      grigia: [['#7F7F7F', 0, 0, 1, .5], ['#9A9A9A', 0, .5, 1, .5]]
+    };
+    const k = await page.evaluate(async FOTO => {
+      const db = await idbP(), out = {};
+      for (const [nome, rett] of Object.entries(FOTO)) {
+        const c = document.createElement('canvas'); c.width = 1600; c.height = 1200; const g = c.getContext('2d');
+        rett.forEach(([col, x, y, w, h]) => { g.fillStyle = col; g.fillRect(x * c.width, y * c.height, w * c.width, h * c.height); });
+        const rec = { id: 'colori_' + nome, tripId: 1, date: '2026-08-20', data: c.toDataURL('image/jpeg', 0.9), ts: Date.now(), chi: null };
+        await new Promise(ok => { const q = db.transaction('ph', 'readwrite').objectStore('ph').put(rec); q.onsuccess = ok; q.onerror = ok; });
+        out[nome] = 'l:' + rec.id;
+      }
+      return out;
+    }, FOTO);
+    /* i conti dei colori, fatti qui (non quelli dell'app) */
+    const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const Y = c => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+    const contrasto = (a, b) => { const x = Y(a), y = Y(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const lch = c => {
+      const [r, g, b] = c.map(lin), l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+      const A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+      return { L: 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, C: Math.hypot(A, B), h: (Math.atan2(B, A) * 180 / Math.PI + 360) % 360 };
+    };
+    const vicine = (a, b, gradi) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d) <= gradi; };
+    /* il colore di un pezzo della pagina disegnata (la mediana, in mm) */
+    const campiona = (png, [x0, y0, x1, y1]) => page.evaluate(async ([b64, q, PX]) => {
+      const bm = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
+      const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; const g = c.getContext('2d'); g.drawImage(bm, 0, 0);
+      const s = bm.width / (200 * PX), d = g.getImageData(Math.round(q[0] * PX * s), Math.round(q[1] * PX * s), Math.max(1, Math.round((q[2] - q[0]) * PX * s)), Math.max(1, Math.round((q[3] - q[1]) * PX * s))).data, px = [];
+      for (let i = 0; i < d.length; i += 4) px.push([d[i], d[i + 1], d[i + 2]]);
+      const med = j => px.map(p => p[j]).sort((a, b) => a - b)[px.length >> 1];
+      return [med(0), med(1), med(2)];
+    }, [png.toString('base64'), [x0, y0, x1, y1], PX]);
+    const ORO = '#7A541E', INK = '#1E1A12';
+    const attese = { mare: { freddo: lch(rgb('#5B9BD5')).h, caldo: lch(rgb('#C0392B')).h }, bosco: { freddo: lch(rgb('#3E7B3A')).h, caldo: lch(rgb('#D9782D')).h } };
+    const colori = {}, problemi = [];
+    for (const nome of Object.keys(FOTO)) {
+      const a = await page.evaluate(async key => {
+        const t = app.trips.find(x => x.id === 1), l = libroDi(t), p = l.pagine.find(x => x.tipo === 'copertina');
+        p.stile = 'foto'; p.mia = key; p.foto = [key]; p.taglio = { fx: .5, fy: .5, z: 1 }; delete p.accenti;
+        const fatto = await libroAccentiSeMancano(t, l, await libroContesto(t, l));
+        return Object.assign({ fatto }, p.accenti);
+      }, k[nome]);
+      colori[nome] = a;
+      if (!a.fatto || !a.freddo) { problemi.push(`${nome}: colori non calcolati ${JSON.stringify(a)}`); continue; }
+      /* l'apertura del giorno (il cielo in cima) e la pagina di foto (la
+         striscia): il fondo a sinistra dell'occhiello, all'altezza della
+         cima delle sue lettere, e la cima del cielo */
+      const ap = await fotoPagina(page, 'ap'), f1 = await fotoPagina(page, 'f1');
+      const svgAp = await svgPagina(page, 'ap'), svgF1 = await svgPagina(page, 'f1');
+      if (!new RegExp(ORO, 'i').test(svgAp) || !new RegExp(ORO, 'i').test(svgF1)) problemi.push(`${nome}: l'occhiello non e' piu' ${ORO}`);
+      const sottoAp = await campiona(ap, [7, 17, 14, 18]), sottoF1 = await campiona(f1, [7, 13.4, 14, 14.4]), cima = await campiona(ap, [7, 0.4, 14, 1.4]);
+      a.misure = { apertura: +contrasto(rgb(ORO), sottoAp).toFixed(2), foto: +contrasto(rgb(ORO), sottoF1).toFixed(2), cima: '#' + cima.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase() };
+      if (a.misure.apertura < 4.5) problemi.push(`${nome}: occhiello sul cielo dell'apertura ${a.misure.apertura}:1`);
+      if (a.misure.foto < 4.5) problemi.push(`${nome}: occhiello sulla striscia delle foto ${a.misure.foto}:1`);
+      /* il cielo in cima e' il colore preso dalla foto */
+      const d = lch(cima), f = lch(rgb(a.freddo));
+      if (Math.hypot(d.L - f.L, d.C * Math.cos(d.h * Math.PI / 180) - f.C * Math.cos(f.h * Math.PI / 180), d.C * Math.sin(d.h * Math.PI / 180) - f.C * Math.sin(f.h * Math.PI / 180)) > 0.03) problemi.push(`${nome}: in cima al cielo ${a.misure.cima}, non ${a.freddo}`);
+      /* gli adesivi: inchiostro sul colore, a 4,5:1, e disegnati con lui */
+      [['freddoChiaro', svgAp + svgF1], ['caldoChiaro', svgAp + svgF1]].forEach(([q]) => { const x = contrasto(rgb(INK), rgb(a[q])); if (x < 4.5) problemi.push(`${nome}: inchiostro su ${q} ${x.toFixed(2)}:1`); });
+      if (!new RegExp(a.caldoChiaro, 'i').test(svgAp + svgF1)) problemi.push(`${nome}: nessun adesivo col ${a.caldoChiaro}`);
+      /* la stampa: saturazioni da quadricromia (quelle dell'anteprima, con
+         un margine) */
+      const tetti = { freddo: .08, freddoChiaro: .05, caldo: .155, caldoChiaro: .095 };
+      Object.entries(tetti).forEach(([q, max]) => { const c = lch(rgb(a[q])).C; if (c > max) problemi.push(`${nome}: ${q} ${a[q]} troppo saturo per la stampa (${c.toFixed(3)})`); });
+    }
+    ok('7. l\'occhiello sul cielo e sulla striscia si legge a 4,5:1 (misurato sui pixel della pagina), il cielo e gli adesivi sono i colori calcolati, l\'inchiostro sugli adesivi a 4,5:1 e le saturazioni da stampa',
+      !problemi.length, problemi.slice(0, 4).join(' | ') + ' · ' + JSON.stringify(Object.fromEntries(Object.entries(colori).map(([n, a]) => [n, a.misure]))));
+    const tinte = n => colori[n] && colori[n].freddo ? { freddo: lch(rgb(colori[n].freddo)).h, caldo: lch(rgb(colori[n].caldo)).h, dalla: colori[n].dallaFoto } : {};
+    const mare = tinte('mare'), bosco = tinte('bosco'), grigia = tinte('grigia');
+    ok('7. dal mare il cielo azzurro e il rosso della barca, dal bosco il verde e l\'arancio delle foglie',
+      vicine(mare.freddo, attese.mare.freddo, 15) && vicine(mare.caldo, attese.mare.caldo, 15) && vicine(bosco.freddo, attese.bosco.freddo, 15) && vicine(bosco.caldo, attese.bosco.caldo, 15) && mare.dalla.freddo && mare.dalla.caldo && bosco.dalla.freddo && bosco.dalla.caldo,
+      JSON.stringify({ mare, bosco, attese }));
+    ok('7. una foto senza colori tiene le tinte dell\'anteprima (il cielo e il rosso), adattate', grigia.dalla && !grigia.dalla.freddo && !grigia.dalla.caldo && vicine(grigia.freddo, lch(rgb('#7FA6CE')).h, 4) && vicine(grigia.caldo, lch(rgb('#C9553B')).h, 4), JSON.stringify(grigia));
+    /* il PDF fatto subito, prima di ogni ridisegno: i colori ci sono gia' */
+    const pdfCol = await page.evaluate(async key => {
+      const t = app.trips.find(x => x.id === 1), l = libroDi(t), p = l.pagine.find(x => x.tipo === 'copertina');
+      p.mia = key; p.foto = [key]; delete p.accenti;
+      const b = await libroCreaPdf(t, l, { parita: '' });
+      const buf = new Uint8Array(await b.arrayBuffer()); let s = '';
+      for (let i = 0; i < buf.length; i += 8192) s += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));
+      const c = p.accenti && p.accenti.caldoChiaro, n = c ? parseInt(c.slice(1), 16) : 0;
+      return { b64: btoa(s), caldoChiaro: c || null, op: c ? [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => pdfNum(v / 255)).join(' ') + ' rg' : null };
+    }, k.mare);
+    const L = leggiPdf(Buffer.from(pdfCol.b64, 'base64'));
+    ok('7. il PDF fatto subito ha gia\' i colori della foto (l\'adesivo col suo colore)', !!pdfCol.op && L.pagine.some(pg => pg.ops.includes(pdfCol.op)), JSON.stringify({ caldoChiaro: pdfCol.caldoChiaro, op: pdfCol.op }));
+    /* un libro automatico: i colori all'apertura, e resta automatico */
+    const auto = await page.evaluate(async key => {
+      const t = app.trips.find(x => x.id === 1);
+      const l = await libroPrepara(t, { rifai: true }), p = l.pagine.find(x => x.tipo === 'copertina');
+      p.stile = 'foto'; p.mia = key; p.foto = [key]; delete p.accenti; save();
+      await apriLibro(t.id);
+      const cop = () => (libroDi(t).pagine || []).find(x => x.tipo === 'copertina') || {};
+      for (let i = 0; i < 50 && !cop().accenti; i++) await new Promise(r => setTimeout(r, 100));
+      const salvato = JSON.parse(localStorage.getItem('geppgo2') || '{}'), sc = ((((salvato.libri || {})[t.id] || {}).pagine) || []).find(x => x.tipo === 'copertina') || {};
+      return { auto: libroDi(t).auto, accenti: !!cop().accenti, mia: cop().mia === key, salvati: !!sc.accenti };
+    }, k.bosco);
+    ok('7. un libro automatico con La tua foto prende i colori all\'apertura, li tiene nel telefono e resta automatico', auto.auto === true && auto.accenti && auto.mia && auto.salvati, JSON.stringify(auto));
+    /* scegliendo un'altra foto di copertina, dal libro: i colori cambiano */
+    await page.evaluate(async () => { await apriLibroPagina(libroDi(T()).pagine[0].id); await new Promise(r => setTimeout(r, 400)); });
+    await page.evaluate(() => apriLibroScegli('cop')); await page.waitForTimeout(500);
+    const n = await page.evaluate(key => libroScelte.indexOf(key), k.mare);
+    await tocca(page.locator('#lbcBody .lbc-foto').nth(n));
+    let dopo = null;
+    for (let i = 0; i < 30; i++) { await page.waitForTimeout(150); dopo = await page.evaluate(() => { const p = libroDi(T()).pagine[0]; return { mia: p.mia, freddo: p.accenti && p.accenti.freddo }; }); if (dopo.mia === k.mare && dopo.freddo) break; }
+    ok('7. scegliendo un\'altra foto di copertina i colori cambiano con lei', dopo.mia === k.mare && !!dopo.freddo && vicine(lch(rgb(dopo.freddo)).h, attese.mare.freddo, 15), JSON.stringify(dopo));
+    await page.close();
   });
 
   console.log('\n' + r.join('\n'));

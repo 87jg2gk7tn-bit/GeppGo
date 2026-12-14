@@ -2807,6 +2807,62 @@ CLAUDE.md («Gli alloggi»); qui le scelte e le cose scoperte facendolo.
   altri, anche se di solito non serve. (La mail che faceva sempre un Hotel
   è sistemata: vedi «Gli alloggi, due rifiniture».)
 
+### I colori dalla foto di copertina (14 dicembre 2026): fatto
+
+«La tua foto» prende i colori d'accento delle pagine dentro dalla sua foto
+di copertina, come l'anteprima (il cielo sopra il Fuji e il rosso della
+pagoda): il cielo in cima ai giorni senza meteo, la striscia sopra le pagine
+di foto, lo scotch dei foglietti e gli adesivi. Blocco «I COLORI DALLA FOTO
+DI COPERTINA».
+
+- **Due tinte, scelte in due modi.** La fredda (dai verdi ai viola) è
+  quella che c'è di più, ogni punto pesato per quanto è colorato: il cielo,
+  il mare, il bosco. La calda (dai rosa ai gialli) è la più viva, ogni punto
+  pesato per la quarta potenza del suo colore: con lo stesso peso della
+  fredda, su una spiaggia vinceva la sabbia (tanti punti, poco colore) e
+  non la barca rossa, e un adesivo beige sulla carta panna non si vede. È la
+  logica del colore «vivace» degli estrattori di tavolozze. Grigi, neri e
+  bianchi non contano; una tinta che copre meno del 3% (la fredda) o
+  dell'1% (la calda) non vale, e resta quella dell'anteprima. Provato sulle
+  foto delle anteprime: dal Fuji il cielo a 242° e la pagoda a 27°; a
+  Kiyomizu e Fushimi Inari, senza cielo, il cielo dell'anteprima.
+- **Adattati in OKLab**, dove la luce si cambia senza cambiare la tinta. La
+  saturazione resta da quadricromia (il cielo e i chiari non oltre quelli
+  dell'anteprima, il caldo fino a 0,15): i blu e i verdi accesi dello
+  schermo in stampa vengono spenti e diversi. La luce del cielo è la più
+  scura con cui l'occhiello d'oro scuro (`COP.oroTesto`) si legge a 4,5:1
+  dove la striscia è più scura sotto le lettere, sull'apertura e sulla
+  striscia delle foto. **Il cielo dell'anteprima ci arriva a 3,6:1**: i
+  colori presi dalla foto sono più chiari di lui (luce OKLab circa 0,82
+  invece di 0,71). Un libro coi colori di prima o con il meteo resta com'è:
+  i cieli del meteo sono quelli dell'anteprima approvata, con lo stesso
+  3,6:1 per l'occhiello, e non sono stati toccati.
+- **Dove stanno.** In `pag.accenti` della copertina (con `v`, la versione
+  del conto: cambiando il conto si alza, e i libri li ricalcolano), così
+  schermo e PDF usano gli stessi. Si calcolano nello stesso giro del velo
+  (`libroCopPunti` legge la parte che si vede una volta sola), che parte
+  solo da un tocco di chi fa il libro. Un libro automatico invece non
+  passa mai di lì (la copertina «La tua foto» la sceglie l'app, per i
+  viaggi senza posti sulla mappa, cioè il caso tipico del rullino):
+  `libroAccentiSeMancano` li calcola all'apertura del libro, prima del PDF
+  e per il libro di un compagno, e li salva solo nel telefono, senza
+  `libroCambiato`, che avrebbe fermato l'impaginazione automatica. Se il
+  libro automatico si rifà (il viaggio cambia) i colori si perdono con le
+  sue pagine, e tornano alla prossima apertura.
+- **La prova di confronto con l'anteprima** (`prova-interni-libro` 1 e 2)
+  non deve vedere i colori calcolati dalla foto del Fuji, che non sono
+  quelli scelti a mano: `viaggio-interni.js` mette nella copertina quelli
+  dell'anteprima, con la versione del conto, e l'app non li ricalcola.
+- **Le prove** (`prova-interni-libro` 7): tre foto dai colori noti (il mare
+  con la barca rossa, il bosco con le foglie arancio, una grigia); le tinte
+  entro 15°; l'occhiello misurato sui pixel della pagina disegnata (4,62–
+  4,67:1 sull'apertura, 5,15–5,18 sulla striscia delle foto); il cielo in
+  cima è il colore calcolato; l'inchiostro sugli adesivi; le saturazioni;
+  il PDF fatto subito dopo aver tolto i colori li ha già (l'adesivo col suo
+  «rg»); un libro automatico li prende all'apertura, li salva e resta
+  automatico; scegliendo un'altra foto dal libro cambiano. Sul codice di
+  prima la prova si ferma: i colori non si calcolano.
+
 ### Le pagine dentro il libro nello stile della copertina, nell'app (7 dicembre 2026): fatto
 
 Tutto il libro prende lo stile della copertina, uguale all'anteprima
@@ -2903,12 +2959,10 @@ le cose scoperte facendolo.
 - **Le tappe senza ora né posto**, un giorno senza tappe: le pagine si
   disegnano in tutti gli stili senza «undefined» o «NaN» (la prova gira
   tutte le pagine in tutti gli stili).
-- **Da fare**: i colori d'accento di «La tua foto» l'anteprima li prendeva
-  dalla foto di copertina (il rosso della pagoda e il cielo sopra il Fuji);
-  l'app per ora usa quelli dell'anteprima (`libroIntAccenti`, che legge
-  `accenti` della copertina se ci sono): ricavarli dalla foto, con lo
-  stesso giro di `libroVeloCalcola`. La sagoma della città nell'apertura
-  del Manifesto c'è solo per le 19 città e paesi delle sagome.
+- I colori d'accento di «La tua foto» dalla foto di copertina: fatto il
+  14 dicembre, vedi «I colori dalla foto di copertina». La sagoma della
+  città nell'apertura del Manifesto c'è solo per le 19 città e paesi delle
+  sagome.
 - **Le foto messe direttamente** (blocco «LE FOTO MESSE DIRETTAMENTE NEL
   LIBRO»): due `<input type="file">` nascosti, uno col rullino (`multiple`)
   e uno con la fotocamera (`capture="environment"`: su iPhone apre la

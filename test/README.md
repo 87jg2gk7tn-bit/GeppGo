@@ -2090,7 +2090,7 @@ senza titolo, e con le licenze la copertina restava senza foto.
 ### Le pagine dentro il libro nell'app, e le foto messe direttamente (dicembre 2026)
 
 ```sh
-node test/prova-interni-libro.js         # sei gruppi; o solo alcuni: node test/prova-interni-libro.js 1 5
+node test/prova-interni-libro.js         # sette gruppi; o solo alcuni: node test/prova-interni-libro.js 1 5
 ```
 
 `prova-interni-libro` usa il viaggio dell'anteprima delle pagine dentro il
@@ -2098,7 +2098,7 @@ libro (`viaggio-interni.js`: il Giappone delle copertine col giorno 14 com'è
 nell'anteprima, da Kyoto a Nara col treno delle 9:12 e cinque tappe, e le
 foto delle doppie pagine con l'ora dello scatto). `libroInterni` fa il
 libro con la copertina nello stile chiesto e le pagine dell'anteprima ai
-loro numeri (26 e 27, 30 e 31). I sei gruppi:
+loro numeri (26 e 27, 30 e 31). I sette gruppi:
 
 1. le quattro pagine di ogni stile (l'apertura del giorno 14, la sua
    pagina, le due pagine di foto) accanto alle metà delle doppie pagine
@@ -2141,7 +2141,20 @@ loro numeri (26 e 27, 30 e 31). I sei gruppi:
    lingue, a 320, 430 e 1024 px: niente di lato o tagliato, tasti da 44,
    axe e contrasti, niente rimasto in italiano; e le pagine dei cinque
    stili in quattro lingue senza le parole che l'app scrive in italiano
-   (le note delle tappe restano di chi le ha scritte).
+   (le note delle tappe restano di chi le ha scritte);
+7. i colori dalla foto di copertina di «La tua foto» (14 dicembre): tre
+   foto dai colori noti (il mare con la barca rossa, il bosco con le foglie
+   arancio, una grigia); le tinte del cielo e degli adesivi entro 15°, o
+   quelle dell'anteprima se la foto non ne ha; l'occhiello d'oro scuro
+   misurato sui pixel della pagina disegnata, a sinistra delle lettere
+   all'altezza della loro cima, a 4,5:1 sul cielo dell'apertura e sulla
+   striscia delle foto; il cielo in cima è il colore calcolato; inchiostro
+   sugli adesivi a 4,5:1; saturazioni da stampa; il PDF fatto subito ha già
+   i colori; un libro automatico li prende all'apertura, li salva e resta
+   automatico; scegliendo un'altra foto dal libro cambiano. Il viaggio
+   dell'anteprima porta nella copertina i colori scelti a mano
+   dell'anteprima, perché 1 e 2 la confrontino con lei. Controprova: sul
+   codice di prima la prova si ferma (i colori non si calcolano).
 
 Controprova (7 dicembre), col codice di prima (`APP_URL` sul file di
 `main`): 15 controlli su 17 falliscono. Le pagine di prima accanto

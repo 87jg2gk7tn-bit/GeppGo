@@ -606,6 +606,16 @@ quel file è la memoria.
   inquadrata col dito o coi cursori (`pag.taglio`), le scritte in alto o in
   basso con la sfumatura calcolata sulla foto perché si leggano
   (`libroVeloCalcola`), e l'avviso dei 300 dpi sui pixel veri del file.
+  I colori d'accento delle sue pagine dentro (il cielo dei giorni senza
+  meteo, la striscia sopra le foto, lo scotch, gli adesivi) vengono dalla
+  parte di foto che si vede in copertina (blocco «I COLORI DALLA FOTO DI
+  COPERTINA», `libroAccentiDa`): la tinta fredda che c'è di più e la calda
+  più viva, saturazioni da quadricromia, e la luce che fa leggere le
+  scritte sopra a 4,5:1 (`pag.accenti`, con la versione del conto); senza
+  una tinta, quella dell'anteprima, adattata. Si calcolano col velo, e per
+  i libri che non li hanno (automatici, di prima, dei compagni) all'apertura
+  e prima del PDF, senza fermare l'impaginazione automatica
+  (`libroAccentiSeMancano`).
   Il Manifesto ha una sagoma della città o del paese (19, in
   `dati/sagome-manifesto-N.json`, vedi «Le anteprime di stile»), scelta
   dall'app (`libroSagomaAuto`: la città nel nome del libro; in un paese

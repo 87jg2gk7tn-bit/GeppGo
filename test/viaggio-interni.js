@@ -76,6 +76,10 @@ async function libroInterni(page, { stile = 'mappa', formato = 'quadrato', chiav
     const c = l.pagine.find(x => x.tipo === 'copertina');
     c.stile = stile; c.tondi = Object.entries(cop); c.foto = stile === 'mappa' ? Object.values(cop) : stile === 'foto' ? [cop.Fujiyoshida || Object.values(cop)[0]] : [];
     if (stile === 'foto') { c.mia = c.foto[0]; c.taglio = { fx: .5, fy: .5, z: 1 }; }
+    /* i colori d'accento dell'anteprima, scelti a mano dalla stessa foto: le
+       pagine dell'app si confrontano con lei, e l'app non li ricalcola (i
+       colori presi dalla foto li prova prova-interni-libro, sezione 7) */
+    if (stile === 'foto') c.accenti = { v: typeof LIBRO_ACCENTI_V === 'number' ? LIBRO_ACCENTI_V : 1, freddo: '#7FA6CE', freddoChiaro: '#BCD5EC', caldo: '#C9553B', caldoChiaro: '#F2AE97' };
     const k = x => chiavi[x];
     const did = ff => P.senzaNomi ? {} : Object.fromEntries(ff.map(x => [k(x), DIDA[x]]));
     const giorni16_21 = ['2026-08-16', '2026-08-17', '2026-08-18', '2026-08-19', '2026-08-20', '2026-08-21'];
