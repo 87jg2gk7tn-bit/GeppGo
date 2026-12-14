@@ -587,6 +587,11 @@ const CONFRONTA = async ([a, b]) => {
            «Alloggio», apposta (la guarda prova-alloggi): la pillola ha la
            stessa scritta nelle due versioni, e il resto si confronta. */
         await p.evaluate(() => { document.querySelectorAll('#expCatChips .chip[onclick*="\'Hotel\'"]').forEach(c => { c.textContent = '🏨 Hotel'; }); });
+        /* Dove si apre il Programma e' cambiato apposta (dicembre 2026): la
+           versione di riferimento scendeva «quanto basta» a vedere la prima
+           tappa, ora si apre in cima (lo guarda prova-dove-si-apre). Qui si
+           confronta la disposizione, quindi tutte e due stanno in cima. */
+        if (nome === 'Programma') { await p.evaluate(() => { const s = document.querySelector('.scroll'); if (s) s.scrollTop = 0; }); await p.waitForTimeout(150); }
         out.push([nome, (await p.screenshot({ type: 'png' })).toString('base64')]);
       }
       await p.close();
