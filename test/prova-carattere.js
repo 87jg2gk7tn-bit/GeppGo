@@ -7,8 +7,10 @@
    2. il Programma non si apre mai in fondo: oggi, giorno di viaggio, sulla
       prossima tappa (o su quella in corso) con la testata del giorno a
       vista; in ogni altro caso (viaggio passato o futuro, un altro giorno,
-      oggi a giornata finita) in cima, con la prima tappa a vista. E «oggi»
-      è oggi anche in Italia, non a Greenwich;
+      oggi a giornata finita) in cima, con la data e i giorni a vista (dal
+      13 dicembre 2026 anche quando la prima tappa sta sotto la barra: la
+      prova vera, con un viaggio grande e in WebKit, e' prova-dove-si-apre).
+      E «oggi» è oggi anche in Italia, non a Greenwich;
    3. lo stato «scelto» è d'oro nei giorni e nei controlli a schede; la
       barra in basso resta col tondo d'inchiostro;
    4. i tasti secondari sono beige col bordo leggero; le schede del totale
@@ -168,11 +170,6 @@ const RADICI = `(() => { const a = [...document.querySelectorAll('.modal.active'
     }
     const breve = m => `scorso ${m.st} di ${m.giu}; testata ${m.testa ? (m.testa.vista ? 'a vista' : 'NON a vista') : 'MANCA'}; ` + m.blocchi.map(b => `${b.id} ${b.top}→${b.bottom}${b.vista ? '' : ' (no)'}`).join(', ');
     const inCima = m => m.st === 0 && m.testa && m.testa.vista && m.blocchi.length && m.blocchi[0].vista && m.st < m.giu - 1;
-    /* Su una giornata piena sopra (l'avviso della pioggia, le tappe senza
-       orario) la prima tappa in cima non ci sta: si scende di quanto basta a
-       vederla intera, e non di piu' (sta in fondo a quello che si vede). */
-    const quantoBasta = m => m.testa && m.testa.vista && m.blocchi.length && m.blocchi[0].vista && m.st < m.giu - 1 &&
-      (m.st === 0 || m.blocchi[0].bottom >= m.sotto - 12);
 
     let page = await apri({ viaggio: spostaViaggio(VIAGGIO, -30), quando: alle(21, 40) });
     let m = await page.evaluate(MISURA_TT);
@@ -205,7 +202,10 @@ const RADICI = `(() => { const a = [...document.querySelectorAll('.modal.active'
     await page.evaluate(() => { const g = document.querySelectorAll('#dayChips .giorno')[1]; if (g) g.click(); });
     await page.waitForTimeout(600);
     m = await page.evaluate(MISURA_TT);
-    ok('2. scelto un altro giorno (Nara, con l\'avviso della pioggia sopra la giornata): il più in alto possibile, con la sua prima tappa intera a vista e la testata', quantoBasta(m) && m.giorno === 1, breve(m));
+    /* Fino al 13 dicembre 2026 qui si scendeva «quanto basta» a vedere la
+       prima tappa intera: con la mappa, le foto e le tappe senza orario la
+       pagina si apriva a meta'. Adesso un altro giorno si apre in cima. */
+    ok('2. scelto un altro giorno (Nara, con l\'avviso della pioggia sopra la giornata): in cima, con la data e i giorni a vista', m.st === 0 && m.testa && m.testa.vista && m.giorno === 1, breve(m));
     await page.close();
 
     /* «oggi» in Italia: all'1:30 di notte di domani è già domani, e alle

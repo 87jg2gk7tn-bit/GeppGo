@@ -228,6 +228,28 @@ const scena = (codice, notte) => `(() => { const t = T(), w = t.weather[t.days[0
     await p.close();
     ok('2. la testata del Programma lascia vedere il cielo al suo posto, e quando resta ferma in alto è panna con le scritte del loro colore',
       /rgba\(0, 0, 0, 0\)|transparent/.test(t.fermo.bg) && t.fermo.col && t.scesa.ferma && !/rgba\(0, 0, 0, 0\)/.test(t.scesa.bg) && !t.scesa.col, JSON.stringify(t));
+    /* Il conto delle tinte non si fa quando i colori non si leggono: la
+       prova dei contrasti nasconde le scritte (colori trasparenti) per
+       fotografare il fondo, e se in quel momento il conto ripartiva ogni
+       colore sembrava nero. Su GitHub il Programma restava cosi' fino alla
+       schermata dopo: «GIAPPONE · GIORNO 1 DI 4» d'inchiostro su nero,
+       1,21:1 (dicembre 2026). Di sera, perche' le scritte sul cielo scuro
+       sono quelle che il conto cambia. */
+    const pn = await apri(browser, { altezza: 640 });
+    await pn.evaluate(scena(0, true));
+    const n = await pn.evaluate(async () => {
+      openDay(0); await new Promise(r => setTimeout(r, 500));
+      const sc = document.querySelector('main.scroll'); sc.scrollTop = 0; tingiPagina();
+      const prima = document.getElementById('ttEyebrow').style.color;
+      const st = document.createElement('style');
+      st.textContent = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important}';
+      document.head.appendChild(st); tingiPagina(); st.remove();
+      const neri = [...document.querySelectorAll('#mDay [data-su-cielo]')].filter(x => /^rgb\(0, 0, 0\)$/.test(x.style.backgroundColor)).map(x => x.id || x.className);
+      return { prima, dopo: document.getElementById('ttEyebrow').style.color, neri };
+    });
+    await pn.close();
+    ok('2. e con le scritte nascoste da una prova il conto non riparte: niente fondi neri, le tinte restano quelle di prima',
+      !!n.prima && n.dopo === n.prima && !n.neri.length, JSON.stringify(n));
   });
 
   /* ── 3. le azioni del viaggio nel menu dei viaggi ─────────────────────── */

@@ -819,13 +819,21 @@ Come si fa (le variabili stanno in cima al foglio di stile dell'app, `:root` e
 - il Programma (fino alla Layout 2 si chiamava Time Table): «Annulla»
   compare solo dopo una modifica, per otto secondi; «Scorri con un dito» una
   volta sola (`geppgo2_scorri_visto`), dentro il Programma. La testata del
-  giorno (la data e i giorni) resta ferma in alto mentre la giornata scorre. Si apre sulla prossima tappa, o su quella in
-  corso, se oggi è un giorno del viaggio; in ogni altro caso in cima, con la
-  prima tappa già a schermo: la griglia parte dall'ora piena prima della
-  prima tappa (`ttInizio`, i conti passano tutti da `ttDa`), e «Mostra le ore
-  prima» rimette le 06:00. Si scende solo se la barra in basso taglia la
-  prima tappa, e solo quanto basta. Mai in fondo alla pagina; cambiando
-  pagina si riparte dalla cima. Ogni pagina entra salendo di 10 px
+  giorno (la data e i giorni) resta ferma in alto mentre la giornata scorre.
+  Si apre sulla tappa in corso, o sulla prossima, solo oggi in un viaggio in
+  corso (non concluso a mano); in ogni altro caso (viaggio concluso o
+  futuro, un altro giorno, oggi a giornata finita) in cima, con la data e i
+  giorni a vista, anche se la prima tappa resta sotto la barra (dicembre
+  2026: scendere «quanto basta» a vederla apriva a metà pagina le giornate
+  piene, `ttApriDoveServe`). La griglia parte dall'ora piena prima della
+  prima tappa (`ttInizio`, i conti passano tutti da `ttDa`), e «Mostra le
+  ore prima» rimette le 06:00. Dopo l'apertura niente sposta la pagina: per
+  quattro secondi il punto scelto si tiene mentre arrivano foto, mappa e
+  meteo (`ttTieni`, finché non si tocca, si scorre o qualcosa la porta
+  altrove apposta), e lo stesso giorno
+  riaperto dopo una modifica resta dov'era (`openDay` senza `apri`).
+  `test/prova-dove-si-apre.js` (WebKit come un iPhone). Mai in fondo alla
+  pagina; cambiando pagina si riparte dalla cima. Ogni pagina entra salendo di 10 px
   (`.page`, animazione `fade`): un conto fatto all'apertura toglie quello
   spostamento, o aspetta che finisca;
 - in testa all'HTML c'è solo lo stile della schermata d'apertura: il resto

@@ -125,10 +125,12 @@ const MISURA_A11Y = unioni => {
   /* Il fondo salendo dai genitori, colori pieni e trasparenti composti uno
      sull'altro. Una sfumatura, un'immagine o un ::before/::after che dipinge
      lo rendono incerto: lì si guardano i pixel veri. */
-  const fondoDi = (el, y) => {
+  const fondoDi = (el, y, traccia) => {
     const strati = [];
     for (let a = el; a; a = a.parentElement) {
       const c = getComputedStyle(a);
+      /* la traccia (solo per i bocciati): da dove viene il fondo */
+      if (traccia && c.backgroundImage && c.backgroundImage !== 'none') traccia.push(`${nome(a).split(' «')[0]} sfumatura ${dipinge(a, c, y) ? 'sì' : 'no'} (y ${Math.round(y)}, cima ${Math.round(a.getBoundingClientRect().top)}, ${c.backgroundSize} ${c.backgroundRepeat})`);
       if (c.backgroundImage && c.backgroundImage !== 'none' && dipinge(a, c, y)) return { incerto: 'sfumatura o immagine su ' + nome(a) };
       for (const ps of ['::before', '::after']) {
         const p = getComputedStyle(a, ps);
@@ -136,6 +138,7 @@ const MISURA_A11Y = unioni => {
           return { incerto: ps + ' di ' + nome(a) };
       }
       const bg = parse(c.backgroundColor);
+      if (traccia && bg && bg[3] > 0) traccia.push(`${nome(a).split(' «')[0]} ${c.backgroundColor}`);
       if (bg && bg[3] > 0) { strati.push(bg); if (bg[3] >= 0.995) break; }
       if (!a.parentElement) strati.push([255, 255, 255, 1]);
     }
@@ -181,7 +184,7 @@ const MISURA_A11Y = unioni => {
       const voce = { chi: nome(p), testo: t.data.replace(/\s+/g, ' ').trim().slice(0, 40), fg: hex(fg) + (fg[3] < 0.99 ? '/' + fg[3].toFixed(2) : ''), soglia };
       if (f.incerto) { window.__inc.push(t); out.incerti.push(Object.assign(voce, { fgRgba: fg })); continue; }
       const r = rapporto(mescola(fg, f.colore), f.colore);
-      if (r + 0.005 < soglia) out.testi.push(Object.assign(voce, { bg: hex(f.colore), r: Math.round(r * 100) / 100 }));
+      if (r + 0.005 < soglia) { const traccia = []; fondoDi(p, (rr[0].top + rr[0].bottom) / 2, traccia); out.testi.push(Object.assign(voce, { bg: hex(f.colore), r: Math.round(r * 100) / 100, via: traccia.join(' > ') })); }
     }
   });
   /* i segnaposto dei campi vuoti */

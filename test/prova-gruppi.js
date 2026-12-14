@@ -127,8 +127,12 @@ const zoom = async (p, nome, z) => { await p.evaluate(([n, z]) => window.eval(n)
    nascosti, e restano nella pagina): al centro del suo segno */
 const toccaGruppo = async (p, box) => {
   /* la mappa a schermo, come la porterebbe il dito (il Programma di un
-     giorno in corso si apre sulla tappa in corso, sotto la mappa) */
-  await p.evaluate(box => document.querySelector(box).scrollIntoView({ block: 'center' }), box);
+     giorno in corso si apre sulla tappa in corso, sotto la mappa): il dito
+     si posa, e la pagina e' sua (vedi ttTieni), poi scorre */
+  await p.evaluate(box => {
+    document.querySelector(box).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', isPrimary: true }));
+    document.querySelector(box).scrollIntoView({ block: 'center' });
+  }, box);
   await p.waitForTimeout(300);
   const q = await p.evaluate(box => {
     const b = document.querySelector(box).getBoundingClientRect();

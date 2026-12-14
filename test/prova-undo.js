@@ -76,12 +76,13 @@ const err = [];
   };
 
   // ── il blocco esiste e la maniglia c'e' ──────────────────────────────
-  const box = await page.evaluate(() => {
+  const maniglia = () => page.evaluate(() => {
     const el = document.querySelector('.tt-block[data-id="1"] .tszr');
     if (!el) return null;
     const r = el.getBoundingClientRect();
     return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
   });
+  let box = await maniglia();
   if (!box) { console.log('NON TROVO la maniglia .tszr — test interrotto'); await browser.close(); process.exit(1); }
 
   check('stato di partenza 10:00–11:00', JSON.stringify(await leggi(1)) === '{"time":"10:00","timeEnd":"11:00"}');
@@ -119,6 +120,10 @@ const err = [];
   await page.evaluate(() => openDay(0));
   await page.waitForTimeout(400);
   check('e tornando in time-table, senza aver spostato niente, non c\'è ancora', !(await undoVisibile()).siVede);
+  /* la maniglia si rimisura qui, dove il dito la prende: uscendo dal
+     Programma il suggerimento «Scorri con un dito» se ne va, e tornando la
+     giornata sta una riga piu' su */
+  box = await maniglia();
 
   // ── 1. allungo tirando la maniglia ───────────────────────────────────
   const TT_H = await page.evaluate(() => TT_H);   // px per ora

@@ -2418,6 +2418,89 @@ di 120. Con la prossima funzione grossa non ci sarebbe più stata.
     150 ms di ritardo su `libroContesto` la prova di prima fallisce 3 volte
     su 3, quella nuova passa 3 su 3.
 
+### Il Programma si apre nel punto giusto (13 dicembre 2026, terzo giro): fatto
+
+Nel Giappone 26 (concluso, quindici giorni, tante tappe) il Programma si
+apriva ancora a metà pagina, dopo due correzioni (la pagina che ereditava
+lo scorrimento della Home, poi la griglia che partiva dalle 06:00).
+
+- **La causa vera**: la regola «in cima, ma se la barra in basso taglia la
+  prima tappa si scende quanto basta a vederla intera». In una giornata vera
+  sopra la griglia ci sono la mappa, i quattro tasti, le foto del giorno, il
+  meteo, le tappe senza orario e i tragitti dall'alloggio: la prima tappa
+  stava sempre sotto la barra, e la pagina si apriva scorsa di cento-
+  trecento pixel, la mappa e i tasti via, la giornata a metà. Con un viaggio
+  piccolo (quello delle prove) la prima tappa ci stava, e le prove non lo
+  vedevano. Due guasti vicini: un viaggio concluso a mano andava lo stesso
+  sulla tappa di adesso, se oggi era un suo giorno; e dopo aver salvato una
+  tappa la pagina si riapriva da capo (tornava su). Niente teneva fermo il
+  punto scelto mentre arrivavano foto, mappa e meteo.
+- **Le prove**: `test/prova-dove-si-apre.js`, un viaggio come il Giappone 26
+  in WebKit come un iPhone, con una spia che guarda lo scorrimento a ogni
+  fotogramma per 3,5 secondi e dice chi lo sposta (la pila). Sul codice di
+  prima 3 su 13 (in Chromium: WebKit qui non c'è, gira su GitHub):
+  concluso scorso di 107 px (`ttApriDoveServe`, la riga del
+  «quanto basta»), un altro giorno 213, il viaggio concluso a mano 804 (la
+  tappa delle 10:30), dopo il salvataggio da 1145 a 169. Ripristino dello
+  scorrimento del browser, scroll-snap, overflow-anchor, scrollIntoView del
+  selettore dei giorni e pagina salvata non c'entrano: ogni spostamento che
+  la spia vede ha come autore `ttApriDoveServe` (o `openDay` dopo il
+  salvataggio).
+- **La regola**: viaggio concluso o futuro, un altro giorno, oggi a giornata
+  finita: in cima, sempre. Solo oggi, in un viaggio in corso, sulla tappa in
+  corso o sulla prossima. Lo stesso giorno riaperto col Programma davanti
+  (dopo una modifica) resta dov'era; si riapplica la regola solo entrando
+  (`openDay(i,{apri:true})` da `openTimetable`) o cambiando giorno.
+- **Tenere fermo il punto** (`ttTieni`): per quattro secondi, finché non si
+  tocca, si scorre o si usa la tastiera, la pagina resta dove l'apertura
+  l'ha messa. Il conto si rifà a ogni cambio della pagina (un
+  MutationObserver, che risponde prima del fotogramma dopo: con il solo
+  ResizeObserver la tappa di oggi saltava di 62 px per un fotogramma quando
+  arrivavano le foto del giorno) e a ogni cambio di misura (ResizeObserver).
+  Il tempo è un setTimeout, non l'ora del telefono: le prove la fermano.
+- **Si corregge solo quello che sposta la pagina da solo.** La prima
+  versione ascoltava anche lo scorrimento e rimetteva la pagina al suo
+  punto ogni volta: chi la portava altrove apposta (un tasto che va a una
+  tappa, `scrollIntoView`, le prove che scorrono per guardare una sezione)
+  veniva riportato indietro. Su GitHub lo dicevano prova-carattere 5 e 6
+  (il tratto d'oro e il respiro del Programma misurati con la pagina tornata
+  in cima) e prova-installazione 2 (la citazione della mappa della giornata,
+  portata a schermo e subito tolta). Adesso la protezione ricorda lo
+  scorrimento che ha messo lei: se ne trova un altro, qualcuno ha spostato
+  la pagina, e lascia. Le prove non hanno avuto bisogno di ritocchi.
+- In WebKit come un iPhone la rotellina di Playwright non c'è («not
+  supported in mobile WebKit»): chi scorre, nella prova, è un dito che si
+  posa (pointerdown, touchstart) e poi la pagina che scorre.
+- **Le scritte d'inchiostro su nero** (prova-stile 8, solo su GitHub, a
+  «a raccolta»: «GIAPPONE · GIORNO 1 DI 4» a 1,21:1). Non era lo
+  scorrimento: la prova dei contrasti, per fotografare il fondo, rende
+  trasparenti tutte le scritte per un attimo, e se in quell'attimo
+  `tingiPagina` rifaceva il conto (un fotogramma dopo un cambio della
+  pagina, più probabile dove le prove girano lente) la sonda dei colori
+  leggeva tutto trasparente, cioè nero: fondo nero e scritta
+  d'inchiostro, rimasti lì fino alla schermata dopo. `tingiCielo` aveva
+  già la guardia (se il bianco non si legge bianco, si lascia stare);
+  adesso ce l'ha anche `tingiPagina`. Nell'uso vero non succede, ma la
+  misura deve guardare quello che vede chi usa l'app. prova-navigazione
+  2: sul codice di prima le stesse cinque scritte su nero, su quello
+  nuovo le tinte restano quelle di prima.
+- **Il browser che sposta la pagina per conto suo** (su GitHub, in WebKit,
+  una volta su due: la tappa delle 10:30 si spostava di 10 px, e lo
+  scorrimento passava da 804 a 866 e poi a 856 senza che nessun codice lo
+  toccasse). È l'ancoraggio dello scorrimento: quando sopra quello che si
+  guarda arriva qualcosa (la striscia delle foto del giorno, 62 px),
+  Chromium e WebKit spostano lo scorrimento da soli perché la vista resti
+  ferma. La protezione dell'app (`ttTieni`) vedeva lo scorrimento diverso
+  da quello messo da lei, pensava a qualcuno che aveva spostato la pagina
+  apposta, e lasciava. Quello che arrivava dopo, mentre la pagina entra
+  (i browser lì non ancorano, la pagina si sta muovendo), restava senza
+  correzione; WebKit invece ancorava anche la salita della pagina, 10 px.
+  Adesso, finché l'app tiene il punto, lo scorrimento ha `overflow-anchor:
+  none`, e a correggere è solo lei; finita la tenuta, l'ancoraggio torna.
+  prova-dove-si-apre 4 ha il caso a comando (un blocco alto come le foto
+  che arriva 120 ms dopo, mentre la pagina entra): sul codice di prima la
+  tappa salta di 62 px, anche in Chromium.
+
 ### Le mappe ordinate anche da lontano (13 dicembre 2026): fatto
 
 Nel Giappone 26, giorno 2, allontanando la mappa fino al globo i
