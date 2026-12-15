@@ -381,6 +381,20 @@ async function apriPagina(browser, { lingua = 'it', larghezza = 390, altezza = 8
      all'app: si aspetta di esserci arrivati. */
   const console_ = [];
   page.on('console', m => { if (/error|warning/.test(m.type())) console_.push(m.text().slice(0, 120)); if (console_.length > 4) console_.shift(); });
+  /* I tempi veri dell'avvio (non quelli dell'orologio finto, che corre
+     dietro a quello vero): quando parte DOMContentLoaded, quando la
+     schermata d'apertura prende «hide», e i lavori lunghi della pagina.
+     Servono solo se l'avvio non finisce (vedi sotto). */
+  await page.addInitScript(() => {
+    const vero = () => { try { return Math.round(__pwClock.builtins.performance.now()); } catch (e) { return -1; } };
+    const A = window.__avvioProva = { lunghi: [] };
+    try { new PerformanceObserver(l => l.getEntries().forEach(e => { if (A.lunghi.length < 30) A.lunghi.push([Math.round(e.startTime), Math.round(e.duration)]); })).observe({ type: 'longtask', buffered: true }); } catch (e) {}
+    document.addEventListener('DOMContentLoaded', () => {
+      A.dcl = vero();
+      const sp = document.getElementById('bootSplash');
+      if (sp) new MutationObserver((m, o) => { if (sp.classList.contains('hide')) { A.hide = vero(); o.disconnect(); } }).observe(sp, { attributes: true, attributeFilter: ['class'] });
+    }, { once: true });
+  });
   await page.goto(indirizzo, { waitUntil: 'domcontentloaded' });
   if (indirizzo !== APP) await page.waitForURL(/Index%202\.1\.html/, { timeout: 30000 });
   try {
@@ -399,12 +413,32 @@ async function apriPagina(browser, { lingua = 'it', larghezza = 390, altezza = 8
         /* i fotogrammi in un secondo: zero vuol dire niente disegni, e niente
            controlli di waitForFunction, che li aspetta */
         const t0 = Date.now(), giro = () => { c.fotogrammi++; if (Date.now() - t0 < 1000) requestAnimationFrame(giro); };
+        /* i tempi veri (vedi sopra) e l'orologio finto di Playwright: quanto
+           e' indietro rispetto a quello vero, quanti timer aspettano, quanti
+           sono gia' scaduti e chi sono i primi, con chi li ha messi */
+        const vero = () => { try { return Math.round(__pwClock.builtins.performance.now()); } catch (x) { return -1; } };
+        const A = window.__avvioProva || {};
+        c.tempi = { dcl: A.dcl, hide: A.hide, ora: vero() };
+        c.lunghi = (A.lunghi || []).filter(x => x[1] >= 200).slice(0, 12).map(x => x[1] + '@' + x[0]).join(' ');
+        try {
+          const ctl = __pwClock.controller, ora = ctl._now.ticks;
+          const tutti = [...ctl._timers.values()].sort((a, b) => a.callAt - b.callAt);
+          const chi = t => ((t.error && t.error.stack) || '').split('\n').slice(1).filter(s => !/\(<anonymous>:\d|at <anonymous>:\d/.test(s)).slice(0, 2).map(s => s.trim().replace(/^at /, '').replace(/\(?(?:file|https?):\/\/[^)]*?\/([^/)]*):(\d+):\d+\)?/, '$1:$2')).join(' < ').slice(0, 110);
+          c.orologio = { finto: Math.round(ora), timer: tutti.length, scaduti: tutti.filter(t => t.callAt <= ora).length,
+            giro: !!(ctl._currentRealTimeTimer && ctl._currentRealTimeTimer.promise),
+            primi: tutti.slice(0, 6).map(t => `${t.type} ${t.delay} ms, fra ${Math.round(t.callAt - ora)}, da ${Math.round(ora - t.createdAt)}: ${chi(t)}`) };
+        } catch (x) { c.orologio = { errore: String(x).slice(0, 80) }; }
         requestAnimationFrame(giro);
         setTimeout(() => fatto(c), 1200);
       })).catch(x => ({ errore: String(x && x.message || x).split('\n')[0] })),
       new Promise(r => setTimeout(() => r({ ferma: 'la pagina non risponde da 5 s' }), 5000))
     ]);
-    throw new Error(String(e.message).split('\n')[0] + ' — avvio: ' + JSON.stringify(com) + (console_.length ? ' — console: ' + console_.join(' | ') : ''));
+    /* Tutto il dettaglio su una riga sua, che il giro delle prove mostra
+       (prende le righe con FALLITO): il messaggio dell'errore, alcune prove
+       lo tagliano a 240 caratteri. */
+    console.log(` FALLITO  (l'avvio che non finisce, in dettaglio) ${JSON.stringify(com)}${console_.length ? ' — console: ' + console_.join(' | ') : ''}`);
+    const t = com.tempi || {};
+    throw new Error(String(e.message).split('\n')[0] + ` — avvio: dcl ${t.dcl}, hide ${t.hide}, ora ${t.ora} ms; ` + JSON.stringify({ stato: com.stato, apertura: com.apertura, fotogrammi: com.fotogrammi, lunghi: com.lunghi, ferma: com.ferma, errore: com.errore }));
   }
   await page.waitForTimeout(attesa);
   return page;
