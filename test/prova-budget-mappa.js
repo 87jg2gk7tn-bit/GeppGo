@@ -688,7 +688,13 @@ const SPIA_AVVISI = permesso => {
            a volte non bastavano (si apriva dopo) */
         esito = meta ? await aspetta(page, id => document.getElementById(id).classList.contains('active'), meta)
           : await aspetta(page, () => document.querySelector('#plan .og-palco.mondo') && document.getElementById('ogTutto').getAttribute('aria-pressed') === 'true', null, 3000);
-      } catch (e) { visti.push('si ferma: ' + e.message.split('\n')[0]); }
+      } catch (e) {
+        /* con le ultime righe del registro di Playwright, che dicono cosa
+           aspettava (non visibile, non fermo, coperto): su GitHub, a volte,
+           «Mappa» nel Programma non arrivava a schermo in 3 secondi */
+        const righe = e.message.split('\n'), registro = righe.slice(1).map(r => r.trim()).filter(r => /^-/.test(r)).slice(-4).join(' / ');
+        visti.push('si ferma: ' + righe[0] + (registro ? ' [' + registro + ']' : ''));
+      }
       ok(`9. ${nome}: ${passi.length} ${passi.length === 1 ? 'tocco' : 'tocchi'}${limite > 2 ? ' (azione rara, dietro la scheda del viaggio: fino a 3)' : ''}, ogni voce con la scritta`, esito && passi.length <= limite && visti.length === passi.length && visti.every(v => /[a-zA-Zà-ú]/.test(v)), visti.join(' › '));
       await page.close();
     }
