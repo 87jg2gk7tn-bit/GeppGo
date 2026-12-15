@@ -2499,6 +2499,42 @@ scoperte:
   `test/viaggio-programma.js` (15 giorni, sei persone, tre alloggi, nove
   tappe al giorno). Sul codice di prima non parte: `#ttVistaElenco` non
   c'è.
+- **Trovato strada facendo: i dati cambiavano da soli dopo l'avvio.** Il
+  controllo dei tetti di spesa (`controllaTetti`, 400 ms dopo ogni disegno)
+  scriveva in `app.tettiAvvisi` un `{}` vuoto per ogni viaggio aperto anche
+  senza niente da dire. Su GitHub, quando un disegno in più lo spostava
+  dopo, il punto di ripristino dell'importazione non era più il viaggio di
+  prima (importa 10, «2 punti» e nessuno uguale). Adesso scrive solo un
+  avviso partito. Regola: un controllo che non ha niente da dire non tocca
+  i dati.
+- **Trovato strada facendo: la mappa di Oggi si disegnava anche nascosta.**
+  Su GitHub, dopo il lavoro 3, una pagina ogni tanto restava ferma da 30 a
+  96 secondi all'avvio (navigazione 2, dove-si-apre, budget-mappa 9). Non
+  era la pagina: era il processo grafico del browser, coi quattro fili di
+  SwiftShader (il disegnatore senza scheda grafica di Chromium) al 100%, e
+  la pagina nuova aspettava lui per avere la sua mappa. In locale non
+  succedeva perché qui Chromium usa un SwiftShader rifatto e più veloce
+  (`CHROMIUM_WEBGL_RENDERER=swiftshader` rimette quello di GitHub, e con
+  due fili che consumano il processore si riproduce tre volte su tre). La
+  causa, con gdb e strace sul processo grafico fermo e coi conti dei
+  disegni: la mappa di Oggi resta viva mentre si guardano le altre
+  schermate, e a ogni disegno della Home `homeMapSelect` la faceva
+  scivolare verso la tappa in mano (sul riquadro nascosto la striscia
+  misura zero e ogni tappa sembra fuori). Col globo ogni spostamento si
+  porta dietro la misura dell'errore di MapLibre: un disegno sul processo
+  grafico e la risposta letta qualche fotogramma dopo, e finché non torna
+  la mappa si ridisegna a ogni fotogramma. Risultato: 70-80 disegni al
+  secondo di una mappa nascosta (navigazione 2 cambia 99 schermate), il
+  lavoro si ammucchiava, e chiusa la pagina il processo grafico doveva
+  finirlo prima di dare la mappa alla pagina dopo. C'era già dal ridisegno
+  di Oggi (#281): il lavoro 3 ha solo cambiato i tempi delle parti su
+  GitHub. Adesso una mappa nascosta non si muove (`homeMapSelect` guarda
+  che il riquadro si veda) e non disegna (`nuovaMappa`: col riquadro 0×0
+  `triggerRepaint` si ricorda del fotogramma, che arriva quando la mappa
+  torna a vista). Sul telefono è batteria risparmiata. Prova:
+  `prova-mappe.js` 8 (sul codice di prima 124 disegni da nascosta, e la
+  mappa si spostava); navigazione 1 e 2 col disegnatore di GitHub e la
+  macchina carica: prima ferma 40 secondi, adesso al verde in 50 secondi.
 
 ### Il Programma si apre nel punto giusto (13 dicembre 2026, terzo giro): fatto
 

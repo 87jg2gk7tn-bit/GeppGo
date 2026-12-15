@@ -19,7 +19,9 @@
    5. MapLibre arriva solo quando a schermo c'e' una mappa;
    6. nel codice non resta niente di Leaflet, e la chiave sta solo nella sua
       costante;
-   7. quanti pezzi di mappa costa aprire Oggi e il Programma (si stampa). */
+   7. quanti pezzi di mappa costa aprire Oggi e il Programma (si stampa);
+   8. una mappa nascosta (Oggi, mentre si guarda un'altra schermata) non
+      disegna e non si muove, e tornata a vista si ridisegna. */
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -451,6 +453,42 @@ const giudica = letti => {
        Programma resta sotto la dozzina. */
     ok('7. aprire Oggi chiede i pezzi delle anteprime (al massimo 24), il Programma una dozzina, e lo stile una volta sola', misure.Oggi.pezzi > 0 && misure.Oggi.pezzi <= 24 && misure.Programma.pezzi <= 12 && misure.Oggi.stile === 1 && misure.Programma.stile === 0,
       JSON.stringify(misure));
+  });
+
+  /* ── 8. una mappa nascosta non disegna e non si muove ────────────────── */
+  /* La mappa di Oggi resta viva mentre si guardano le altre schermate. Fino a
+     dicembre 2026 a ogni disegno della Home scivolava verso la tappa in mano
+     (sul riquadro nascosto ogni tappa sembrava fuori dalla striscia) e col
+     globo si ridisegnava a ogni fotogramma: 70-80 disegni al secondo per una
+     mappa che nessuno vedeva. Su GitHub il lavoro si ammucchiava nel
+     processo grafico, e la pagina dopo restava ferma da 30 a 90 secondi. */
+  if (fai(8)) await prova('8', async () => {
+    const page = await apriPagina(browser, { errori, chiave: 'mappe-8-' + Math.random() });
+    await pronta(page, 'homeMapObj');
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => { window.__disegni8 = 0; homeMapObj.on('render', () => { window.__disegni8++; }); go('money'); });
+    /* il riquadro nascosto lo vede l'osservatore della misura, al fotogramma dopo */
+    await page.waitForTimeout(400);
+    const prima = await page.evaluate(() => { window.__disegni8 = 0; const c = homeMapObj.getCenter(); return { c: [c.lng, c.lat], z: homeMapObj.getZoom() }; });
+    for (let i = 0; i < 5; i++) { await page.evaluate(() => renderAll()); await page.waitForTimeout(300); }
+    await page.waitForTimeout(800);
+    const nascosta = await page.evaluate(() => { const c = homeMapObj.getCenter(); return { disegni: window.__disegni8, c: [c.lng, c.lat], z: homeMapObj.getZoom(), muove: homeMapObj.isMoving() }; });
+    const ferma = Math.abs(nascosta.c[0] - prima.c[0]) < 1e-9 && Math.abs(nascosta.c[1] - prima.c[1]) < 1e-9 && Math.abs(nascosta.z - prima.z) < 1e-9 && !nascosta.muove;
+    ok('8. con Oggi nascosta, cinque disegni della Home non ridisegnano la sua mappa', nascosta.disegni === 0, `${nascosta.disegni} disegni`);
+    ok('8. e la mappa nascosta non si sposta', ferma, JSON.stringify({ prima, dopo: nascosta }));
+    /* Il tema cambia mentre la mappa e' nascosta (dal Profilo): i colori
+       nuovi aspettano, e tornati in Oggi la mappa si ridisegna da sola, alla
+       misura giusta. Se nascosta non cambia niente, tornando non serve: la
+       tela ha ancora il disegno di prima. */
+    await page.evaluate(() => cambiaTema());
+    await page.waitForTimeout(500);
+    const colTema = await page.evaluate(() => window.__disegni8);
+    await page.evaluate(() => { window.__disegni8 = 0; go('plan'); });
+    const torna = await aspetta(page, () => window.__disegni8 > 0, null, 5000);
+    const tela = await page.evaluate(() => { const c = homeMapObj.getContainer(), t = homeMapObj.getCanvas(); return { riquadro: c.clientWidth + 'x' + c.clientHeight, tela: Math.round(parseFloat(t.style.width)) + 'x' + Math.round(parseFloat(t.style.height)) }; });
+    ok('8. il tema cambiato con la mappa nascosta non la ridisegna finché non torna a vista', colTema === 0, `${colTema} disegni`);
+    ok('8. tornati in Oggi la mappa si ridisegna (coi colori nuovi), alla misura del suo riquadro', torna && tela.riquadro === tela.tela, JSON.stringify(Object.assign({ ridisegnata: torna }, tela)));
+    await page.close();
   });
 
   ok('nessun errore in pagina', !errori.length, errori.slice(0, 3).join(' | '));

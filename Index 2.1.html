@@ -17982,9 +17982,19 @@ function nuovaMappa(el,opz){
   if(typeof ResizeObserver!=='undefined'){
     let misura=el.clientWidth+'x'+el.clientHeight;
     const osserva=new ResizeObserver(()=>{
-      const w=el.clientWidth,h=el.clientHeight;
-      if(!w||!h)return;
-      const k=w+'x'+h;if(k===misura)return;misura=k;
+      const w=el.clientWidth,h=el.clientHeight,g=m._g;
+      if(!w||!h){if(g)g.nascosta=true;return;}
+      /* di nuovo a vista: il disegno che aspettava (UNA MAPPA NASCOSTA NON
+         DISEGNA, sotto) */
+      const tornata=!!(g&&g.nascosta);
+      if(g)g.nascosta=false;
+      const k=w+'x'+h;
+      if(k===misura){
+        if(tornata&&g.daDisegnare&&vivo(m)){g.daDisegnare=false;try{m.triggerRepaint();}catch(e){}}
+        return;
+      }
+      misura=k;
+      if(g)g.daDisegnare=false;
       /* e subito il disegno, come faceva MapLibre: la tela rifatta e' vuota,
          e fino al fotogramma dopo si vedrebbe un lampo */
       if(vivo(m))try{m.resize();m.redraw();}catch(e){}
@@ -17997,7 +18007,25 @@ function nuovaMappa(el,opz){
   try{m.touchZoomRotate.disableRotation();if(m.keyboard&&m.keyboard.disableRotation)m.keyboard.disableRotation();}catch(e){}
   /* Con «Riduci movimento» la mappa non continua a correre dopo il dito. */
   if(menoMovimento())try{m.dragPan.enable({linearity:0,maxSpeed:0});}catch(e){}
-  m._g={opz:opz,dati:{},fonte:pronto?'esri':'vuota',pronta:false,scheda:null,io:null,lingua:linguaEsri()};
+  m._g={opz:opz,dati:{},fonte:pronto?'esri':'vuota',pronta:false,scheda:null,io:null,lingua:linguaEsri(),nascosta:!(el.clientWidth&&el.clientHeight)};
+  /* UNA MAPPA NASCOSTA NON DISEGNA. La mappa di Oggi resta viva mentre si
+     guardano le altre schermate (homeMapTenibile), e MapLibre la ridisegnava
+     lo stesso, a ogni fotogramma: il globo, per stare allineato, ogni tanto
+     misura sul processo grafico e ridisegna finche' la risposta non torna,
+     e ogni spostamento ne chiede un'altra. Disegni che nessuno vedeva, cioe'
+     batteria; e nelle prove, col disegnatore senza scheda grafica di
+     GitHub, il lavoro si ammucchiava: chiusa la pagina, il processo grafico
+     doveva finirlo, e la pagina dopo restava ferma da 30 a 90 secondi
+     (dicembre 2026). Allora una mappa col riquadro nascosto (0×0, la
+     misura la segue nuovaMappa) non chiede fotogrammi: se ne ricorda, e il
+     disegno arriva quando torna a vista. Tutti i fotogrammi passano da
+     triggerRepaint (anche quelli degli spostamenti e del globo). */
+  const fotogramma=m.triggerRepaint;
+  m.triggerRepaint=function(){
+    const g=m._g;
+    if(g&&g.nascosta){g.daDisegnare=true;return;}
+    return fotogramma.call(m);
+  };
   mappeVive.add(m);
   /* uno spostamento che non e' l'inquadratura dell'app (un dito, una tappa
      accesa, un gruppo che si avvicina) la fa finire: vedi reinquadra */
@@ -20612,10 +20640,15 @@ function homeMapSelect(cardIdx){
      dalla striscia la fa spostare, aspettando che il dito si fermi. */
   const ds=homeMapObj._g.dalSegno;homeMapObj._g.dalSegno=null;
   if(ds&&ds.i===cardIdx&&Date.now()-ds.t<1000)return;
+  /* Con Oggi nascosta (un'altra schermata) la striscia misura zero e ogni
+     tappa sembrava fuori: a ogni disegno della Home la mappa nascosta
+     scivolava, e quello spostamento che non era l'inquadratura dell'app la
+     faceva finire (reinquadra). Si muove solo una mappa che si vede. */
+  if(!homeMapObj.getContainer().clientWidth)return;
   const meta=homeMapPts[sel].loc,s=ogStriscia(homeMapObj),p=homeMapObj.project([Number(meta.lng),Number(meta.lat)]);
   if(p.x>=s.sx&&p.x<=s.dx&&p.y>=s.alto&&p.y<=s.basso)return;
   clearTimeout(homeMoveT);
-  homeMoveT=setTimeout(()=>{if(vivo(homeMapObj))try{vaiA(homeMapObj,[Number(meta.lng),Number(meta.lat)],homeMapObj.getZoom());}catch(e){}},180);
+  homeMoveT=setTimeout(()=>{if(vivo(homeMapObj)&&homeMapObj.getContainer().clientWidth)try{vaiA(homeMapObj,[Number(meta.lng),Number(meta.lat)],homeMapObj.getZoom());}catch(e){}},180);
 }
 /* La scheda-foto in mano: quella col bordo sinistro piu' vicino all'inizio
    della fila (con la fila in fondo, l'ultima). In mano si alza dritta e
@@ -39096,7 +39129,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-15 17:53';
+const VERSIONE_APP='2026-12-15 18:57';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);

@@ -217,12 +217,18 @@ quel file è la memoria.
   misura e dati sono quelli di prima, e sopra una mappa niente si muove per
   sempre (l'eco della prossima tappa batte tre volte): ogni fotogramma
   sopra WebGL è un disegno, e con la pagina ferma il telefono deve poter
-  dormire. Un conto che prova tante camere (l'inquadratura di Oggi) le prova
-  su una copia (`m.transform.clone()`), mai spostando la mappa vera in un
-  giro: ogni spostamento risveglia mappa e segnaposto, e con l'orologio
-  finto delle prove l'avvio durava secondi. La mappa di Oggi (novembre 2026) e'
-  inclinata e a tutta larghezza, col cielo dentro (sopra la foto e sotto i
-  segnaposto, `ogCieloNellaMappa`), e **si muove con due dita**
+  dormire. Una mappa nascosta (quella di Oggi mentre si guarda un'altra
+  schermata: il riquadro misura 0×0) non si muove e non disegna: i
+  fotogrammi che chiede (`triggerRepaint`, rifatto in `nuovaMappa`)
+  aspettano che torni a vista; col globo MapLibre si ridisegnava a ogni
+  fotogramma, e su GitHub il lavoro ammucchiato fermava la pagina dopo
+  (`prova-mappe` 8, `DA-FARE.md`). Un conto che prova tante camere
+  (l'inquadratura di Oggi) le prova su una copia (`m.transform.clone()`),
+  mai spostando la mappa vera in un giro: ogni spostamento risveglia mappa
+  e segnaposto, e con l'orologio finto delle prove l'avvio durava secondi.
+  La mappa di Oggi (novembre 2026) e' inclinata e a tutta larghezza, col
+  cielo dentro (sopra la foto e sotto i segnaposto, `ogCieloNellaMappa`),
+  e **si muove con due dita**
   (`cooperativeGestures`, opzione `dueDita` di `nuovaMappa`): con un dito si
   scorre la pagina, e se ci si prova la mappa lo dice, tradotto; sul
   computer Ctrl o ⌘ con la rotellina. «Tutto il viaggio» in Oggi allarga la
