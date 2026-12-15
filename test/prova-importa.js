@@ -361,7 +361,18 @@ async function finteMappe(p, noti) {
     await importa(p);
     const dopo = await p.evaluate(() => ({ snap: getSnaps().map(s => s.data), n: app.trips.length, t: T() }));
     const nomi = dopo.t.days.map(d => d.date + ': ' + d.activities.map(a => a.name).join(','));
-    ok('10. prima di aggiungere si crea il punto di ripristino con il viaggio com\'era', dopo.snap.includes(primaDi), dopo.snap.length + ' punti');
+    /* Se il punto non e' quello di prima, cosa c'e' di diverso fra il viaggio
+       di prima e l'ultimo punto: il 15 dicembre 2026, su GitHub, una volta su
+       due giri «2 punti» e nessuno uguale, e qui mai. */
+    const diversi = (a, b, via = '', out = []) => {
+      if (JSON.stringify(a) === JSON.stringify(b) || out.length >= 6) return out;
+      if (a && b && typeof a === 'object' && typeof b === 'object') { for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) diversi(a[k], b[k], via + '.' + k, out); }
+      else out.push(via + ': ' + String(JSON.stringify(a)).slice(0, 60) + ' → ' + String(JSON.stringify(b)).slice(0, 60));
+      return out;
+    };
+    let cosa = '';
+    if (!dopo.snap.includes(primaDi) && dopo.snap.length) { try { cosa = '; diverso: ' + diversi(JSON.parse(primaDi), JSON.parse(dopo.snap[dopo.snap.length - 1])).join(' | '); } catch (e) { cosa = '; ' + e.message; } }
+    ok('10. prima di aggiungere si crea il punto di ripristino con il viaggio com\'era', dopo.snap.includes(primaDi), dopo.snap.length + ' punti' + cosa);
     ok('10. le righe vanno nel viaggio aperto, che si allunga fino alla data nuova', dopo.n === 1 && nomi.join(' | ') === '2026-11-02: Pantheon | 2026-11-03: Trastevere,Colosseo | 2026-11-04: Villa Borghese' && dopo.t.end === '2026-11-04',
        scelta + ' → ' + nomi.join(' | '));
     await p.close();

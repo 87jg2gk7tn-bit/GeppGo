@@ -356,10 +356,30 @@ const MISURA = nomi => {
    un browser rimasto acceso da una prova di prima. */
 function statoMacchina() {
   try {
-    const os = require('os');
-    const ps = require('child_process').execSync('ps -eo pcpu,rss,etimes,comm --sort=-pcpu', { encoding: 'utf8', timeout: 3000 })
-      .trim().split('\n').slice(1, 8).map(l => l.trim().replace(/\s+/g, ' ')).join(' | ');
-    return `carico ${os.loadavg().map(x => x.toFixed(1)).join(' ')} su ${os.cpus().length}; ${ps}`;
+    const os = require('os'), fs = require('fs'), path = require('path');
+    const righe = require('child_process').execSync('ps -eo pid,pcpu,rss,etimes,args --sort=-pcpu', { encoding: 'utf8', timeout: 3000 })
+      .trim().split('\n').slice(1, 8).map(l => l.trim().split(/\s+/));
+    /* di Chromium si dice anche che processo e' (--type=gpu-process e'
+       quello che disegna, anche le mappe) */
+    const ps = righe.map(([pid, cpu, rss, et, exe, ...resto]) => {
+      const tipo = (/--type=([\w-]+)/.exec(resto.join(' ')) || [])[1];
+      return `${cpu}% ${Math.round(rss / 1024)}MB ${et}s ${path.basename(exe || '').slice(0, 22)}${tipo ? ' ' + tipo : ''}`;
+    }).join(' | ');
+    /* e del processo di Chromium che lavora di piu', i fili che lavorano di
+       piu', coi secondi di processore: il compositore (VizCompositor),
+       SwiftShader (swsf-*, le mappe in WebGL) o un altro disegnatore */
+    let fili = '';
+    const primo = righe.find(r => /chrom|headless/i.test(r[4] || ''));
+    if (primo) {
+      const dir = `/proc/${primo[0]}/task`;
+      fili = fs.readdirSync(dir).map(t => {
+        try {
+          const st = fs.readFileSync(`${dir}/${t}/stat`, 'utf8'), dopo = st.slice(st.lastIndexOf(')') + 2).split(' ');
+          return [fs.readFileSync(`${dir}/${t}/comm`, 'utf8').trim(), (+dopo[11] + +dopo[12]) / 100];
+        } catch (e) { return null; }
+      }).filter(Boolean).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([n, s]) => `${n} ${s.toFixed(1)}s`).join(', ');
+    }
+    return `carico ${os.loadavg().map(x => x.toFixed(1)).join(' ')} su ${os.cpus().length}; ${ps}${fili ? '; fili del primo: ' + fili : ''}`;
   } catch (e) { return 'non si legge: ' + String(e.message || e).split('\n')[0].slice(0, 60); }
 }
 
@@ -401,8 +421,13 @@ async function apriPagina(browser, { lingua = 'it', larghezza = 390, altezza = 8
      Servono solo se l'avvio non finisce (vedi sotto). */
   await page.addInitScript(() => {
     const vero = () => { try { return Math.round(__pwClock.builtins.performance.now()); } catch (e) { return -1; } };
-    const A = window.__avvioProva = { lunghi: [] };
+    const A = window.__avvioProva = { lunghi: [], persi: [] };
     try { new PerformanceObserver(l => l.getEntries().forEach(e => { if (A.lunghi.length < 30) A.lunghi.push([Math.round(e.startTime), Math.round(e.duration)]); })).observe({ type: 'longtask', buffered: true }); } catch (e) {}
+    /* WebGL perso (e ridato): succede quando Chromium abbatte il processo
+       che disegna perche' non risponde. In fase di cattura, perche'
+       l'evento nasce sulla tela della mappa e non sale. */
+    addEventListener('webglcontextlost', () => A.persi.push('perso@' + vero()), true);
+    addEventListener('webglcontextrestored', () => A.persi.push('ridato@' + vero()), true);
     document.addEventListener('DOMContentLoaded', () => {
       A.dcl = vero();
       const sp = document.getElementById('bootSplash');
@@ -434,6 +459,13 @@ async function apriPagina(browser, { lingua = 'it', larghezza = 390, altezza = 8
         const A = window.__avvioProva || {};
         c.tempi = { dcl: A.dcl, hide: A.hide, ora: vero() };
         c.lunghi = (A.lunghi || []).filter(x => x[1] >= 200).slice(0, 12).map(x => x[1] + '@' + x[0]).join(' ');
+        c.webgl = (A.persi || []).join(' ') || 'mai perso';
+        /* chi disegna WebGL su questa macchina: SwiftShader, o un altro */
+        try {
+          const gl = document.createElement('canvas').getContext('webgl'), ri = gl && gl.getExtension('WEBGL_debug_renderer_info');
+          c.disegnatore = gl ? String(ri ? gl.getParameter(ri.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).slice(0, 110) : 'niente WebGL';
+          const perdi = gl && gl.getExtension('WEBGL_lose_context'); if (perdi) perdi.loseContext();
+        } catch (x) { c.disegnatore = 'errore: ' + String(x).slice(0, 60); }
         try {
           const ctl = __pwClock.controller, ora = ctl._now.ticks;
           const tutti = [...ctl._timers.values()].sort((a, b) => a.callAt - b.callAt);
@@ -452,7 +484,7 @@ async function apriPagina(browser, { lingua = 'it', larghezza = 390, altezza = 8
        lo tagliano a 240 caratteri. */
     console.log(` FALLITO  (l'avvio che non finisce, in dettaglio) ${JSON.stringify(com)}${console_.length ? ' — console: ' + console_.join(' | ') : ''} — macchina: ${statoMacchina()}`);
     const t = com.tempi || {};
-    throw new Error(String(e.message).split('\n')[0] + ` — avvio: dcl ${t.dcl}, hide ${t.hide}, ora ${t.ora} ms; ` + JSON.stringify({ stato: com.stato, apertura: com.apertura, fotogrammi: com.fotogrammi, lunghi: com.lunghi, ferma: com.ferma, errore: com.errore }));
+    throw new Error(String(e.message).split('\n')[0] + ` — avvio: dcl ${t.dcl}, hide ${t.hide}, ora ${t.ora} ms; ` + JSON.stringify({ stato: com.stato, apertura: com.apertura, fotogrammi: com.fotogrammi, lunghi: com.lunghi, webgl: com.webgl, ferma: com.ferma, errore: com.errore }));
   }
   await page.waitForTimeout(attesa);
   return page;
