@@ -379,9 +379,33 @@ async function apriPagina(browser, { lingua = 'it', larghezza = 390, altezza = 8
   /* indirizzo: un altro ingresso, per esempio index.html con quello che
      arriva dal tasto Condividi (vedi prova-installazione). index.html rimanda
      all'app: si aspetta di esserci arrivati. */
+  const console_ = [];
+  page.on('console', m => { if (/error|warning/.test(m.type())) console_.push(m.text().slice(0, 120)); if (console_.length > 4) console_.shift(); });
   await page.goto(indirizzo, { waitUntil: 'domcontentloaded' });
   if (indirizzo !== APP) await page.waitForURL(/Index%202\.1\.html/, { timeout: 30000 });
-  await page.waitForFunction(() => typeof renderAll === 'function' && !document.getElementById('bootSplash'), null, { timeout: 30000 });
+  try {
+    await page.waitForFunction(() => typeof renderAll === 'function' && !document.getElementById('bootSplash'), null, { timeout: 30000 });
+  } catch (e) {
+    /* L'avvio non è finito: si dice com'era la pagina, perché la volta dopo
+       si sappia dove guardare (15 dicembre 2026: su GitHub, ogni tanto e solo
+       sulla copia che va online, la schermata d'apertura restava 30 s e in
+       locale non succedeva mai). La pagina che non risponde, l'avvio fermato
+       prima della fine o la schermata rimasta con l'app pronta sono tre
+       guasti diversi. */
+    const com = await Promise.race([
+      page.evaluate(() => new Promise(fatto => {
+        const sp = document.getElementById('bootSplash');
+        const c = { stato: document.readyState, renderAll: typeof renderAll, apertura: sp ? (sp.className || 'c\'è') : 'via', visibile: document.visibilityState, fotogrammi: 0 };
+        /* i fotogrammi in un secondo: zero vuol dire niente disegni, e niente
+           controlli di waitForFunction, che li aspetta */
+        const t0 = Date.now(), giro = () => { c.fotogrammi++; if (Date.now() - t0 < 1000) requestAnimationFrame(giro); };
+        requestAnimationFrame(giro);
+        setTimeout(() => fatto(c), 1200);
+      })).catch(x => ({ errore: String(x && x.message || x).split('\n')[0] })),
+      new Promise(r => setTimeout(() => r({ ferma: 'la pagina non risponde da 5 s' }), 5000))
+    ]);
+    throw new Error(String(e.message).split('\n')[0] + ' — avvio: ' + JSON.stringify(com) + (console_.length ? ' — console: ' + console_.join(' | ') : ''));
+  }
   await page.waitForTimeout(attesa);
   return page;
 }
