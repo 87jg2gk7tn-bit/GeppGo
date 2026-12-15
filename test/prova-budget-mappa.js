@@ -35,7 +35,7 @@
 const fs = require('fs');
 const path = require('path');
 const { apriBrowser, APP, RADICE } = require('./browser');
-const { apriPagina, giornoA, iso } = require('./schermate');
+const { apriPagina, giornoA, iso, statoMacchina } = require('./schermate');
 
 const r = [];
 const ok = (nome, cond, extra = '') => r.push(`${cond ? '  OK  ' : ' FALLITO '} ${nome}${extra ? ' — ' + extra : ''}`);
@@ -693,7 +693,7 @@ const SPIA_AVVISI = permesso => {
            aspettava (non visibile, non fermo, coperto): su GitHub, a volte,
            «Mappa» nel Programma non arrivava a schermo in 3 secondi */
         const righe = e.message.split('\n'), registro = righe.slice(1).map(r => r.trim()).filter(r => /^-/.test(r)).slice(-4).join(' / ');
-        visti.push('si ferma: ' + righe[0] + (registro ? ' [' + registro + ']' : ''));
+        visti.push('si ferma: ' + righe[0] + (registro ? ' [' + registro + ']' : '') + ' — macchina: ' + statoMacchina());
       }
       ok(`9. ${nome}: ${passi.length} ${passi.length === 1 ? 'tocco' : 'tocchi'}${limite > 2 ? ' (azione rara, dietro la scheda del viaggio: fino a 3)' : ''}, ogni voce con la scritta`, esito && passi.length <= limite && visti.length === passi.length && visti.every(v => /[a-zA-Zà-ú]/.test(v)), visti.join(' › '));
       await page.close();

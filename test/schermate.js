@@ -349,6 +349,20 @@ const MISURA = nomi => {
    - opzioni: quelle di Playwright per la pagina (reducedMotion, ...);
    - esri: come risponde Esri (test/esri-finto.js: { giu }, { rifiuta }...);
      false se la prova lo fa da se'. */
+/* Com'e' la macchina in quel momento: il carico e i processi che usano piu'
+   processore. Su GitHub, a volte, le pagine di una prova diventano lentissime
+   (l'avvio oltre i 30 secondi, 4 fotogrammi al secondo) e in locale mai:
+   questo dice se c'e' qualcos'altro che si prende la macchina, per esempio
+   un browser rimasto acceso da una prova di prima. */
+function statoMacchina() {
+  try {
+    const os = require('os');
+    const ps = require('child_process').execSync('ps -eo pcpu,rss,etimes,comm --sort=-pcpu', { encoding: 'utf8', timeout: 3000 })
+      .trim().split('\n').slice(1, 8).map(l => l.trim().replace(/\s+/g, ' ')).join(' | ');
+    return `carico ${os.loadavg().map(x => x.toFixed(1)).join(' ')} su ${os.cpus().length}; ${ps}`;
+  } catch (e) { return 'non si legge: ' + String(e.message || e).split('\n')[0].slice(0, 60); }
+}
+
 async function apriPagina(browser, { lingua = 'it', larghezza = 390, altezza = 844, viaggi, tema = 'chiaro', valigia = false, chiave = 'breve', attesa = 300, errori, opzioni = {}, indirizzo = APP, esri = {}, senzaCaratteri = false, prima = null } = {}) {
   const page = await browser.newPage(Object.assign({ viewport: { width: larghezza, height: altezza } }, opzioni));
   if (errori) page.on('pageerror', e => errori.push(`PAGEERROR(${lingua}${tema === 'scuro' ? ', scuro' : ''}): ` + e.message.split('\n')[0]));
@@ -436,7 +450,7 @@ async function apriPagina(browser, { lingua = 'it', larghezza = 390, altezza = 8
     /* Tutto il dettaglio su una riga sua, che il giro delle prove mostra
        (prende le righe con FALLITO): il messaggio dell'errore, alcune prove
        lo tagliano a 240 caratteri. */
-    console.log(` FALLITO  (l'avvio che non finisce, in dettaglio) ${JSON.stringify(com)}${console_.length ? ' — console: ' + console_.join(' | ') : ''}`);
+    console.log(` FALLITO  (l'avvio che non finisce, in dettaglio) ${JSON.stringify(com)}${console_.length ? ' — console: ' + console_.join(' | ') : ''} — macchina: ${statoMacchina()}`);
     const t = com.tempi || {};
     throw new Error(String(e.message).split('\n')[0] + ` — avvio: dcl ${t.dcl}, hide ${t.hide}, ora ${t.ora} ms; ` + JSON.stringify({ stato: com.stato, apertura: com.apertura, fotogrammi: com.fotogrammi, lunghi: com.lunghi, ferma: com.ferma, errore: com.errore }));
   }
@@ -509,4 +523,4 @@ async function giro(browser, { lingua = 'it', larghezza = 390, tema = 'chiaro', 
   return { esiti, err, aperte: [...aperte], fine };
 }
 
-module.exports = { giornoA, iso, D, att, VIAGGIO, PORTO, VALIGIA, SCRITTI, NOMI, PASSI, PRINCIPALI, MISURA, apriPagina, giro };
+module.exports = { statoMacchina, giornoA, iso, D, att, VIAGGIO, PORTO, VALIGIA, SCRITTI, NOMI, PASSI, PRINCIPALI, MISURA, apriPagina, giro };
