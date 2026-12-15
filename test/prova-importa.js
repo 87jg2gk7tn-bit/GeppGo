@@ -354,6 +354,12 @@ async function finteMappe(p, noti) {
     const p = await apri(vuoto({ trips: [unViaggio(1, 'Roma')], currentTripId: 1 }));
     // si cambia qualcosa, cosi' lo stato di prima non e' quello dell'avvio
     await p.evaluate(() => { T().days[1].activities.push({ id: 502, name: 'Trastevere', time: '19:00', timeEnd: '', type: 'any', who: [1], completed: false, booking: { needed: false, done: false } }); save(); });
+    /* Il controllo dei tetti di spesa arriva 400 ms dopo l'ultimo disegno:
+       su GitHub, a volte, dopo che la prova ha letto il viaggio. Qui lo si fa
+       arrivare apposta dopo, come allora: un controllo che non ha niente da
+       dire non deve cambiare i dati (prima ci scriveva un {} vuoto, e il
+       punto di ripristino non era piu' il viaggio di prima). */
+    await p.evaluate(() => { delete app.tettiAvvisi; save(); controllaTettiPresto(); });
     const primaDi = await p.evaluate(() => localStorage.getItem('geppgo2'));
     await daIncolla(p, 'Data\tOra\tAttività\n03/11/2026\t09:00\tColosseo\n04/11/2026\t10:00\tVilla Borghese\n');
     const scelta = await p.evaluate(() => imp.dest);

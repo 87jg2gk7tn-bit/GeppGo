@@ -25785,10 +25785,14 @@ let tettiControlloT=null;
 function controllaTettiPresto(){clearTimeout(tettiControlloT);tettiControlloT=setTimeout(controllaTetti,400);}
 function controllaTetti(){
   let detto=false;
-  app.tettiAvvisi=app.tettiAvvisi||{};
+  /* Nei dati si scrive solo un avviso partito. Prima ogni controllo
+     metteva un {} vuoto per viaggio anche senza niente da dire, cioe' i dati
+     cambiavano da soli 400 ms dopo ogni disegno: un punto di ripristino preso
+     dopo non era piu' uguale al viaggio di prima (su GitHub, dicembre 2026). */
+  const tutti=app.tettiAvvisi||{};
   (app.trips||[]).forEach(viaggio=>{
     if(!viaggio||viaggio.status==='closed')return;
-    const gia=app.tettiAvvisi[viaggio.id]||{},nuove=[];
+    const gia=tutti[viaggio.id]||{},nuove=[];
     statoTetti(viaggio).forEach(v=>{
       const soglia=v.pct>=100?100:(v.pct>=80?80:0);
       if(!soglia)return;
@@ -25798,10 +25802,9 @@ function controllaTetti(){
       gia[v.chiave]=g;detto=true;
       nuove.push({v,soglia});
     });
-    app.tettiAvvisi[viaggio.id]=gia;
-    if(nuove.length)avvisaTetti(viaggio,nuove);
+    if(nuove.length){tutti[viaggio.id]=gia;avvisaTetti(viaggio,nuove);}
   });
-  if(detto)save();
+  if(detto){app.tettiAvvisi=tutti;save();}
 }
 /* Le soglie passate insieme (una spesa sola che porta oltre il gruppo, la
    propria parte e una categoria) fanno un avviso solo: prima ne arrivavano
@@ -39093,7 +39096,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-15 00:09';
+const VERSIONE_APP='2026-12-15 17:53';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
