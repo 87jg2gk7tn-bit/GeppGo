@@ -442,6 +442,11 @@ async function finteMappe(p, noti) {
     });
     await p.evaluate(() => openImport());
     await p.waitForTimeout(300);
+    /* il modello ha le date da oggi più 30, e «oggi» è quello della pagina
+       quando lo si chiede: OGGI è di quando la prova è partita, e su GitHub
+       una prova cominciata prima di mezzanotte arrivava qui dopo (le date
+       di un giorno avanti, 15 dicembre 2026) */
+    const oggi = await p.evaluate(() => todayISO());
     await p.click('#impScegli .imp-modello');
     await p.waitForFunction(() => window.__condiviso, null, { timeout: 30000 });
     const dato = await p.evaluate(() => window.__condiviso);
@@ -451,11 +456,11 @@ async function finteMappe(p, noti) {
     await daFile(p, f);
     await importa(p);
     const v = await viaggioOra(p);
-    const d1 = piu(OGGI, 30), d2 = piu(d1, 1);
+    const d1 = piu(oggi, 30), d2 = piu(d1, 1);
     ok('14. reimportato, fa un viaggio giusto: due giorni, l\'albergo, la visita, le spese previste',
        v.start === d1 && v.end === d2 && v.hotel.length === 1 && v.hotel[0].n === 'Hotel Artemide' && v.hotel[0].ci === d1 && v.hotel[0].co === d2 && v.hotel[0].ora === '15:00'
        && v.giorni[1].att.map(a => a.o + '-' + a.f + ' ' + a.n).join() === '11:00-13:00 Visita al Colosseo' && v.dest === 'Roma' && v.spese.length === 2,
-       JSON.stringify({ start: v.start, end: v.end, hotel: v.hotel, g2: v.giorni[1] && v.giorni[1].att, spese: v.spese.length }));
+       JSON.stringify({ atteso: d1, start: v.start, end: v.end, dest: v.dest, hotel: v.hotel, g2: v.giorni[1] && v.giorni[1].att, spese: v.spese.length }));
     /* Le intestazioni del modello si riconoscono in ogni lingua. */
     const lingue = await p.evaluate(() => Object.entries(IMP_MODELLO).map(([l, m]) => l + ':' + m.col.map(impCampoDaIntestazione).join(',')));
     const atteso = 'data,ora,fine,attivita,luogo,indirizzo,citta,tipo,costo,valuta,note,link';
