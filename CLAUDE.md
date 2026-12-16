@@ -217,12 +217,18 @@ quel file è la memoria.
   misura e dati sono quelli di prima, e sopra una mappa niente si muove per
   sempre (l'eco della prossima tappa batte tre volte): ogni fotogramma
   sopra WebGL è un disegno, e con la pagina ferma il telefono deve poter
-  dormire. Un conto che prova tante camere (l'inquadratura di Oggi) le prova
-  su una copia (`m.transform.clone()`), mai spostando la mappa vera in un
-  giro: ogni spostamento risveglia mappa e segnaposto, e con l'orologio
-  finto delle prove l'avvio durava secondi. La mappa di Oggi (novembre 2026) e'
-  inclinata e a tutta larghezza, col cielo dentro (sopra la foto e sotto i
-  segnaposto, `ogCieloNellaMappa`), e **si muove con due dita**
+  dormire. Una mappa nascosta (quella di Oggi mentre si guarda un'altra
+  schermata: il riquadro misura 0×0) non si muove e non disegna: i
+  fotogrammi che chiede (`triggerRepaint`, rifatto in `nuovaMappa`)
+  aspettano che torni a vista; col globo MapLibre si ridisegnava a ogni
+  fotogramma, e su GitHub il lavoro ammucchiato fermava la pagina dopo
+  (`prova-mappe` 8, `DA-FARE.md`). Un conto che prova tante camere
+  (l'inquadratura di Oggi) le prova su una copia (`m.transform.clone()`),
+  mai spostando la mappa vera in un giro: ogni spostamento risveglia mappa
+  e segnaposto, e con l'orologio finto delle prove l'avvio durava secondi.
+  La mappa di Oggi (novembre 2026) e' inclinata e a tutta larghezza, col
+  cielo dentro (sopra la foto e sotto i segnaposto, `ogCieloNellaMappa`),
+  e **si muove con due dita**
   (`cooperativeGestures`, opzione `dueDita` di `nuovaMappa`): con un dito si
   scorre la pagina, e se ci si prova la mappa lo dice, tradotto; sul
   computer Ctrl o ⌘ con la rotellina. «Tutto il viaggio» in Oggi allarga la
@@ -445,6 +451,41 @@ quel file è la memoria.
   `calendario/regole.mjs`, con le parole dell'app: una prova le
   confronta). Niente da cambiare nel database: gli alloggi stanno nel
   viaggio. `test/prova-alloggi.js`.
+- **Il Programma a linea del tempo** (dicembre 2026, blocchi «IL
+  PROGRAMMA A LINEA DEL TEMPO» nel foglio di stile e nel codice): la
+  giornata si guarda come un elenco (`plElenco`): le ore a sinistra, una
+  linea d'oro con un pallino per tappa, le schede a destra (`plScheda`) col
+  colore del loro tipo (`plTipo`, i token `--pl-*`: alloggi blu notte, pasti
+  terracotta, monumenti ed esperienze oro, parchi, natura e panorami verde
+  salvia; il pallino e l'icona prendono la tinta più scura del tipo,
+  `--pl-*-i`, che sul panna regge 3:1), e fra una scheda e l'altra il mezzo
+  e il tempo (`plTratto`, `plMezzo`). La testata sta sul cielo come nelle
+  altre schermate («PROGRAMMA · GIORNO 2 DI 15», la città, l'umore, i gradi
+  e la data: `ttTestaRiempi`); i giorni e la riga «Elenco | Griglia» · «+
+  Aggiungi» restano fermi in alto (`#ttTestata`). La griglia oraria di prima
+  resta, con tutte le sue funzioni, dietro «Griglia»: la scelta
+  (`app.settings.ttVista`), i giorni affiancati (`ttGiorni`) e la mappa
+  (`ttMappa`) restano sul telefono, fuori da `IMP_CHIAVI`. Sul telefono la
+  mappa della giornata c'è solo col tasto «Mappa» (`ttVuoleMappa`); con 600
+  px di spazio sta sempre a destra. Una tappa dell'elenco si sposta
+  tenendola premuta (`plLegaSposta`, la pressione lunga della griglia), con
+  «Rilascia qui» e la barra «… spostata alle … · Annulla» (`markDrag`,
+  `#ttUndoBar`, la stessa della griglia); le attività dentro si spostano con
+  lei. Tutta la scheda apre la tappa (il nome è il suo tasto per VoiceOver e
+  la tastiera); le etichette sotto il nome (la metro, «Mappa», i biglietti,
+  gli avvisi: `plEtichette`) sono alte 28 e si toccano su 44, e quando vanno
+  a capo stanno a 16 l'una dall'altra. **La metro più vicina**
+  (`plMetroChiedi`): una domanda a Overpass per giornata, dal ponte, coi
+  quadretti di circa 200 metri delle tappe, solo stazioni entro 600 m,
+  tenute sul telefono un mese (`geppgo2_metro`); il nome nella lingua
+  dell'app, se no in inglese quando il nome è in un altro alfabeto. «+
+  Aggiungi» apre «Aggiungi al giorno» (`addSceltaMenu`) con sette voci
+  (Tappa o luogo, Pasto, Spostamento, Alloggio, Rientro all'alloggio,
+  Attività dentro una tappa, Su misura) e, sotto «Altro», quelle di prima;
+  la Home chiede ancora «Cosa aggiungi?». Un tragitto si toglie con «Non
+  necessario» nella scelta del mezzo (`mezzoNonServe`).
+  `test/prova-elenco.js`, col viaggio `test/viaggio-programma.js` (il
+  Giappone: 15 giorni, sei persone, tre alloggi).
 - **Link di Google Maps**: si leggono tutti con `leggiLinkMappa` (Scopri,
   il campo «Dove» del foglio dell'alloggio, mail dell'hotel, indirizzo di una
   tappa, tasto Condividi). Un posto trovato col solo nome scritto nel link
@@ -750,8 +791,10 @@ inchiostro, ammassato e di un colore solo.
   contenuto (le categorie delle spese, il meteo, i tipi di tappa).
 - **Niente tasti fatti di sola icona**: icona più parola. Fa eccezione la
   crocetta di chiusura, con l'etichetta per VoiceOver. Eccezioni dichiarate,
-  per ora: i controlli della mappa (+/− e posizione) e il tondo del tema
-  nella barra in alto (luna/sole, col nome per VoiceOver). La barra in basso,
+  per ora: i controlli della mappa (+/− e posizione), il tondo del tema
+  nella barra in alto (luna/sole, col nome per VoiceOver) e «1 | 2 | 3» dei
+  giorni affiancati nella griglia del Programma (cifre accanto alla scritta
+  «Giorni affiancati», col nome per VoiceOver «2 giorni»). La barra in basso,
   dalla Layout 2, ha la parola sotto ogni icona.
 - **Eliminare**: sempre testo rosso, in fondo e staccato dal resto.
 - **Le spiegazioni lunghe** diventano una riga più il link «Come funziona».
@@ -816,10 +859,13 @@ Come si fa (le variabili stanno in cima al foglio di stile dell'app, `:root` e
   il suo tratto di dettaglio porta `style="stroke:var(--ico-d,currentColor)"`
   (il tratto d'oro: `--ico-d` è l'unica cosa che passa dentro un `<use>`).
   Sui fondi d'oro e sui tasti rossi l'icona torna di un colore solo;
-- il Programma (fino alla Layout 2 si chiamava Time Table): «Annulla»
-  compare solo dopo una modifica, per otto secondi; «Scorri con un dito» una
-  volta sola (`geppgo2_scorri_visto`), dentro il Programma. La testata del
-  giorno (la data e i giorni) resta ferma in alto mentre la giornata scorre.
+- il Programma (fino alla Layout 2 si chiamava Time Table; da dicembre
+  2026 è un elenco a linea del tempo, con la griglia dietro «Griglia», vedi
+  sopra): «Annulla» compare solo dopo una modifica, per otto secondi, nella
+  barra in basso che dice cosa è cambiato; «Scorri con un dito» una volta
+  sola (`geppgo2_scorri_visto`), dentro il Programma. I giorni e la riga
+  «Elenco | Griglia» · «+ Aggiungi» restano fermi in alto mentre la
+  giornata scorre.
   Si apre sulla tappa in corso, o sulla prossima, solo oggi in un viaggio in
   corso (non concluso a mano); in ogni altro caso (viaggio concluso o
   futuro, un altro giorno, oggi a giornata finita) in cima, con la data e i
@@ -833,7 +879,9 @@ Come si fa (le variabili stanno in cima al foglio di stile dell'app, `:root` e
   altrove apposta), e lo stesso giorno
   riaperto dopo una modifica resta dov'era (`openDay` senza `apri`).
   `test/prova-dove-si-apre.js` (WebKit come un iPhone). Mai in fondo alla
-  pagina; cambiando pagina si riparte dalla cima. Ogni pagina entra salendo di 10 px
+  pagina (nell'elenco solo quando la tappa di adesso è fra le ultime del
+  giorno: non può salire sotto la testata, e la pagina si ferma in fondo con
+  lei a vista); cambiando pagina si riparte dalla cima. Ogni pagina entra salendo di 10 px
   (`.page`, animazione `fade`): un conto fatto all'apertura toglie quello
   spostamento, o aspetta che finisca;
 - in testa all'HTML c'è solo lo stile della schermata d'apertura: il resto

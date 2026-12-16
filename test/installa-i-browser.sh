@@ -19,6 +19,17 @@ mkdir -p "$CARTELLA"
 echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99-geppgo-tieni > /dev/null
 sudo rm -f /etc/apt/apt.conf.d/docker-clean
 
+# Il repository di Microsoft (sulle macchine di GitHub c'è per dotnet,
+# PowerShell e simili) il 15 dicembre 2026 rispondeva 403 a una macchina:
+# l'apt-get update di Playwright falliva, e con lui la parte intera, prima
+# di qualunque prova. Qui non serve (i pacchetti delle prove vengono tutti
+# da Ubuntu), quindi lo si mette da parte.
+sudo mkdir -p /etc/apt/spenti
+for f in $(grep -lsr 'packages.microsoft.com' /etc/apt/sources.list.d/ || true); do
+  sudo mv "$f" /etc/apt/spenti/
+  echo "repository messo da parte: $f"
+done
+
 prima=$(find "$CARTELLA" -maxdepth 1 -name '*.deb' | wc -l)
 if [ "$prima" -gt 0 ]; then sudo cp "$CARTELLA"/*.deb /var/cache/apt/archives/; fi
 echo "pacchetti dalla cache: $prima"

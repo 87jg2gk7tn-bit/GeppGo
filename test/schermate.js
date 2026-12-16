@@ -133,6 +133,12 @@ const PASSI = [
   ['nota della tappa', 'tapAct(0,12);psNota()'], ['modifica tappa', 'openActDetail(0,11)'], ['nuova tappa', 'openActDetail(0,null)'],
   ['aggiungi in time table', 'openDay(0);addFromDay()'], ['mezzi', 'openDay(0);apriMezzi(0,12)'], ['assistente della giornata', 'openDay(0);openAssistenteGiorno()'],
   ['autopilota', 'openDay(0);openGenForDay()'], ['giorno due', 'openDay(1)'],
+  /* Il Programma a linea del tempo (dicembre 2026) si apre sull'elenco, e
+     sul telefono senza la mappa: la griglia oraria e la mappa della
+     giornata sono a un tocco («Griglia», «Mappa»), e si guardano anche
+     loro. La scelta si ricorda: il passo la rimette com'era. */
+  ['programma, la griglia', "app.settings.ttVista='griglia';openDay(0)", "app.settings.ttVista='elenco'"],
+  ['programma con la mappa', 'app.settings.ttMappa=true;openDay(0)', 'app.settings.ttMappa=false'],
   /* La mappa nasce subito, senza aspettare il foglio: il passo misura dopo
      un quarto di secondo. */
   ['mappa del viaggio', 'apriMappaViaggio();vmCreaMappa()'], ['mappa del viaggio, un giorno', 'apriMappaViaggio();vmCreaMappa();vmScegli(0)'],
@@ -185,7 +191,7 @@ const PASSI = [
 ];
 /* Le schermate principali, rimisurate anche a 360, 375, 390 e 414 px (i
    telefoni più comuni): il giro intero si fa a 320 e a 430, i due capi. */
-const PRINCIPALI = ['presentazione', 'accesso: entra', 'accesso: nuovo account', 'home', 'cassetto', 'scheda del viaggio', 'time table', 'scheda della tappa', 'spese', 'saldi', 'pareggia', 'condividi con account',
+const PRINCIPALI = ['presentazione', 'accesso: entra', 'accesso: nuovo account', 'home', 'cassetto', 'scheda del viaggio', 'time table', 'programma, la griglia', 'programma con la mappa', 'scheda della tappa', 'spese', 'saldi', 'pareggia', 'condividi con account',
   'biglietti', 'hotel', 'scopri cerca', 'scopri su misura', 'profilo con account', 'nuovo viaggio', 'bagagli', 'meteo', 'a raccolta', 'backup', 'elimina account con account',
   'premium'];
 
@@ -343,6 +349,40 @@ const MISURA = nomi => {
    - opzioni: quelle di Playwright per la pagina (reducedMotion, ...);
    - esri: come risponde Esri (test/esri-finto.js: { giu }, { rifiuta }...);
      false se la prova lo fa da se'. */
+/* Com'e' la macchina in quel momento: il carico e i processi che usano piu'
+   processore. Su GitHub, a volte, le pagine di una prova diventano lentissime
+   (l'avvio oltre i 30 secondi, 4 fotogrammi al secondo) e in locale mai:
+   questo dice se c'e' qualcos'altro che si prende la macchina, per esempio
+   un browser rimasto acceso da una prova di prima. */
+function statoMacchina() {
+  try {
+    const os = require('os'), fs = require('fs'), path = require('path');
+    const righe = require('child_process').execSync('ps -eo pid,pcpu,rss,etimes,args --sort=-pcpu', { encoding: 'utf8', timeout: 3000 })
+      .trim().split('\n').slice(1, 8).map(l => l.trim().split(/\s+/));
+    /* di Chromium si dice anche che processo e' (--type=gpu-process e'
+       quello che disegna, anche le mappe) */
+    const ps = righe.map(([pid, cpu, rss, et, exe, ...resto]) => {
+      const tipo = (/--type=([\w-]+)/.exec(resto.join(' ')) || [])[1];
+      return `${cpu}% ${Math.round(rss / 1024)}MB ${et}s ${path.basename(exe || '').slice(0, 22)}${tipo ? ' ' + tipo : ''}`;
+    }).join(' | ');
+    /* e del processo di Chromium che lavora di piu', i fili che lavorano di
+       piu', coi secondi di processore: il compositore (VizCompositor),
+       SwiftShader (swsf-*, le mappe in WebGL) o un altro disegnatore */
+    let fili = '';
+    const primo = righe.find(r => /chrom|headless/i.test(r[4] || ''));
+    if (primo) {
+      const dir = `/proc/${primo[0]}/task`;
+      fili = fs.readdirSync(dir).map(t => {
+        try {
+          const st = fs.readFileSync(`${dir}/${t}/stat`, 'utf8'), dopo = st.slice(st.lastIndexOf(')') + 2).split(' ');
+          return [fs.readFileSync(`${dir}/${t}/comm`, 'utf8').trim(), (+dopo[11] + +dopo[12]) / 100];
+        } catch (e) { return null; }
+      }).filter(Boolean).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([n, s]) => `${n} ${s.toFixed(1)}s`).join(', ');
+    }
+    return `carico ${os.loadavg().map(x => x.toFixed(1)).join(' ')} su ${os.cpus().length}; ${ps}${fili ? '; fili del primo: ' + fili : ''}`;
+  } catch (e) { return 'non si legge: ' + String(e.message || e).split('\n')[0].slice(0, 60); }
+}
+
 async function apriPagina(browser, { lingua = 'it', larghezza = 390, altezza = 844, viaggi, tema = 'chiaro', valigia = false, chiave = 'breve', attesa = 300, errori, opzioni = {}, indirizzo = APP, esri = {}, senzaCaratteri = false, prima = null } = {}) {
   const page = await browser.newPage(Object.assign({ viewport: { width: larghezza, height: altezza } }, opzioni));
   if (errori) page.on('pageerror', e => errori.push(`PAGEERROR(${lingua}${tema === 'scuro' ? ', scuro' : ''}): ` + e.message.split('\n')[0]));
@@ -373,9 +413,79 @@ async function apriPagina(browser, { lingua = 'it', larghezza = 390, altezza = 8
   /* indirizzo: un altro ingresso, per esempio index.html con quello che
      arriva dal tasto Condividi (vedi prova-installazione). index.html rimanda
      all'app: si aspetta di esserci arrivati. */
+  const console_ = [];
+  page.on('console', m => { if (/error|warning/.test(m.type())) console_.push(m.text().slice(0, 120)); if (console_.length > 4) console_.shift(); });
+  /* I tempi veri dell'avvio (non quelli dell'orologio finto, che corre
+     dietro a quello vero): quando parte DOMContentLoaded, quando la
+     schermata d'apertura prende «hide», e i lavori lunghi della pagina.
+     Servono solo se l'avvio non finisce (vedi sotto). */
+  await page.addInitScript(() => {
+    const vero = () => { try { return Math.round(__pwClock.builtins.performance.now()); } catch (e) { return -1; } };
+    const A = window.__avvioProva = { lunghi: [], persi: [] };
+    try { new PerformanceObserver(l => l.getEntries().forEach(e => { if (A.lunghi.length < 30) A.lunghi.push([Math.round(e.startTime), Math.round(e.duration)]); })).observe({ type: 'longtask', buffered: true }); } catch (e) {}
+    /* WebGL perso (e ridato): succede quando Chromium abbatte il processo
+       che disegna perche' non risponde. In fase di cattura, perche'
+       l'evento nasce sulla tela della mappa e non sale. */
+    addEventListener('webglcontextlost', () => A.persi.push('perso@' + vero()), true);
+    addEventListener('webglcontextrestored', () => A.persi.push('ridato@' + vero()), true);
+    document.addEventListener('DOMContentLoaded', () => {
+      A.dcl = vero();
+      const sp = document.getElementById('bootSplash');
+      if (sp) new MutationObserver((m, o) => { if (sp.classList.contains('hide')) { A.hide = vero(); o.disconnect(); } }).observe(sp, { attributes: true, attributeFilter: ['class'] });
+    }, { once: true });
+  });
   await page.goto(indirizzo, { waitUntil: 'domcontentloaded' });
   if (indirizzo !== APP) await page.waitForURL(/Index%202\.1\.html/, { timeout: 30000 });
-  await page.waitForFunction(() => typeof renderAll === 'function' && !document.getElementById('bootSplash'), null, { timeout: 30000 });
+  try {
+    await page.waitForFunction(() => typeof renderAll === 'function' && !document.getElementById('bootSplash'), null, { timeout: 30000 });
+  } catch (e) {
+    /* L'avvio non è finito: si dice com'era la pagina, perché la volta dopo
+       si sappia dove guardare (15 dicembre 2026: su GitHub, ogni tanto e solo
+       sulla copia che va online, la schermata d'apertura restava 30 s e in
+       locale non succedeva mai). La pagina che non risponde, l'avvio fermato
+       prima della fine o la schermata rimasta con l'app pronta sono tre
+       guasti diversi. */
+    const com = await Promise.race([
+      page.evaluate(() => new Promise(fatto => {
+        const sp = document.getElementById('bootSplash');
+        const c = { stato: document.readyState, renderAll: typeof renderAll, apertura: sp ? (sp.className || 'c\'è') : 'via', visibile: document.visibilityState, fotogrammi: 0 };
+        /* i fotogrammi in un secondo: zero vuol dire niente disegni, e niente
+           controlli di waitForFunction, che li aspetta */
+        const t0 = Date.now(), giro = () => { c.fotogrammi++; if (Date.now() - t0 < 1000) requestAnimationFrame(giro); };
+        /* i tempi veri (vedi sopra) e l'orologio finto di Playwright: quanto
+           e' indietro rispetto a quello vero, quanti timer aspettano, quanti
+           sono gia' scaduti e chi sono i primi, con chi li ha messi */
+        const vero = () => { try { return Math.round(__pwClock.builtins.performance.now()); } catch (x) { return -1; } };
+        const A = window.__avvioProva || {};
+        c.tempi = { dcl: A.dcl, hide: A.hide, ora: vero() };
+        c.lunghi = (A.lunghi || []).filter(x => x[1] >= 200).slice(0, 12).map(x => x[1] + '@' + x[0]).join(' ');
+        c.webgl = (A.persi || []).join(' ') || 'mai perso';
+        /* chi disegna WebGL su questa macchina: SwiftShader, o un altro */
+        try {
+          const gl = document.createElement('canvas').getContext('webgl'), ri = gl && gl.getExtension('WEBGL_debug_renderer_info');
+          c.disegnatore = gl ? String(ri ? gl.getParameter(ri.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).slice(0, 110) : 'niente WebGL';
+          const perdi = gl && gl.getExtension('WEBGL_lose_context'); if (perdi) perdi.loseContext();
+        } catch (x) { c.disegnatore = 'errore: ' + String(x).slice(0, 60); }
+        try {
+          const ctl = __pwClock.controller, ora = ctl._now.ticks;
+          const tutti = [...ctl._timers.values()].sort((a, b) => a.callAt - b.callAt);
+          const chi = t => ((t.error && t.error.stack) || '').split('\n').slice(1).filter(s => !/\(<anonymous>:\d|at <anonymous>:\d/.test(s)).slice(0, 2).map(s => s.trim().replace(/^at /, '').replace(/\(?(?:file|https?):\/\/[^)]*?\/([^/)]*):(\d+):\d+\)?/, '$1:$2')).join(' < ').slice(0, 110);
+          c.orologio = { finto: Math.round(ora), timer: tutti.length, scaduti: tutti.filter(t => t.callAt <= ora).length,
+            giro: !!(ctl._currentRealTimeTimer && ctl._currentRealTimeTimer.promise),
+            primi: tutti.slice(0, 6).map(t => `${t.type} ${t.delay} ms, fra ${Math.round(t.callAt - ora)}, da ${Math.round(ora - t.createdAt)}: ${chi(t)}`) };
+        } catch (x) { c.orologio = { errore: String(x).slice(0, 80) }; }
+        requestAnimationFrame(giro);
+        setTimeout(() => fatto(c), 1200);
+      })).catch(x => ({ errore: String(x && x.message || x).split('\n')[0] })),
+      new Promise(r => setTimeout(() => r({ ferma: 'la pagina non risponde da 5 s' }), 5000))
+    ]);
+    /* Tutto il dettaglio su una riga sua, che il giro delle prove mostra
+       (prende le righe con FALLITO): il messaggio dell'errore, alcune prove
+       lo tagliano a 240 caratteri. */
+    console.log(` FALLITO  (l'avvio che non finisce, in dettaglio) ${JSON.stringify(com)}${console_.length ? ' — console: ' + console_.join(' | ') : ''} — macchina: ${statoMacchina()}`);
+    const t = com.tempi || {};
+    throw new Error(String(e.message).split('\n')[0] + ` — avvio: dcl ${t.dcl}, hide ${t.hide}, ora ${t.ora} ms; ` + JSON.stringify({ stato: com.stato, apertura: com.apertura, fotogrammi: com.fotogrammi, lunghi: com.lunghi, webgl: com.webgl, ferma: com.ferma, errore: com.errore }));
+  }
   await page.waitForTimeout(attesa);
   return page;
 }
@@ -445,4 +555,4 @@ async function giro(browser, { lingua = 'it', larghezza = 390, tema = 'chiaro', 
   return { esiti, err, aperte: [...aperte], fine };
 }
 
-module.exports = { giornoA, iso, D, att, VIAGGIO, PORTO, VALIGIA, SCRITTI, NOMI, PASSI, PRINCIPALI, MISURA, apriPagina, giro };
+module.exports = { statoMacchina, giornoA, iso, D, att, VIAGGIO, PORTO, VALIGIA, SCRITTI, NOMI, PASSI, PRINCIPALI, MISURA, apriPagina, giro };

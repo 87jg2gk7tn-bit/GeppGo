@@ -298,6 +298,29 @@ const disegno = (page, i, id = 1, extra = {}) => page.evaluate(async ([i, id, ex
     await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(1150);
     const n5 = await p.evaluate(() => document.getElementById('lbsN').textContent);
     ok('4. e con le frecce della tastiera', /^Pagina 2/.test(n4) && /^Pagina 1/.test(n5), `${n4} · ${n5}`);
+    /* Le prove che misurano le foto (prova-nitide) aspettano che
+       libroMeglioInCorso si vuoti: ci deve stare anche il giro la cui
+       miniatura sta ancora arrivando. Prima in quel momento l'insieme era
+       vuoto, e su GitHub una volta si è misurata la miniatura da 480 px. */
+    const attesa = await p.evaluate(async () => {
+      const vuota = async () => { for (let n = 0; n < 50 && libroMeglioInCorso.size; n++) await Promise.allSettled([...libroMeglioInCorso]); return libroMeglioInCorso.size; };
+      const i = libroVista.pagine.findIndex(x => (x.foto || []).length);
+      libroVista.i = libroVista.viste.findIndex(v => v.includes(i)); libroVistaDisegna();
+      await new Promise(r => setTimeout(r, 400));
+      const prima = await vuota();
+      const copia = document.getElementById('lbsPalco').cloneNode(true);
+      copia.querySelectorAll('[data-pronta]').forEach(x => x.removeAttribute('data-pronta'));
+      const vera = window.libroMiniUrl;
+      let sblocca; const ferma = new Promise(r => { sblocca = r; });
+      window.libroMiniUrl = async f => { await ferma; return vera(f); };
+      const giro = libroRiempi(copia, libroVista.ctx, true);
+      await Promise.resolve();
+      const durante = libroMeglioInCorso.size;
+      sblocca(); window.libroMiniUrl = vera;
+      await giro;
+      return { pagina: i, foto: copia.querySelectorAll('image[data-ref]').length, prima, durante, dopo: await vuota() };
+    });
+    ok('4. chi aspetta le foto del libro le aspetta tutte, anche quella la cui miniatura sta ancora arrivando', attesa.foto >= 1 && attesa.prima === 0 && attesa.durante >= 1 && attesa.dopo === 0, JSON.stringify(attesa));
     await p.close();
     /* «Riduci movimento»: niente pagina che gira, si cambia e basta */
     const q = await apri(browser, { opzioni: { reducedMotion: 'reduce' } });

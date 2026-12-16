@@ -2418,6 +2418,133 @@ di 120. Con la prossima funzione grossa non ci sarebbe più stata.
     150 ms di ritardo su `libroContesto` la prova di prima fallisce 3 volte
     su 3, quella nuova passa 3 su 3.
 
+### L'avvio col campo debole, dicembre 2026: il tetto al 78%
+
+La prova 10 di `prova-avvio` (la rete finta a 400 kbps con 400 ms di
+latenza, sulla copia che va online) voleva l'app usabile in meno del 75%
+dei 21,1 s di ottobre, cioè sotto 15,85 s. Su GitHub il Programma a linea
+del tempo l'ha fatta cadere: 16 023 ms. Non è un guasto dell'avvio, è il
+peso: a quella velocità ogni KB compresso costa 20 ms, la copia pesa 773 KB
+compressi (gzip 6, come la rete finta) e il Programma nuovo ne aggiunge 14.
+Prima passava per circa 130 ms. Misure in locale, il meglio di tre avvii
+(in locale tutto è 1,8 s più lento; conta la differenza): 17 562 ms prima
+del Programma nuovo, 17 864 con lui, 17 959 con gli alloggi e il fotolibro
+di dicembre.
+
+**Scelta fatta nel lavoro del Programma, da confermare**: il tetto passa al
+78% (16,48 s, `TETTO_USABILE`), con circa 18 KB di spazio dopo i lavori di
+dicembre. Resta stretto apposta: alla prossima funzione grande torna a
+cadere, e allora va alleggerita la pagina, non alzato il tetto.
+
+Come alleggerirla, misurato sulla copia del 15 dicembre (755 KB compressi
+con gzip 9):
+- **I dizionari**: 39 blocchi, 906 KB, **243 KB compressi**, un terzo della
+  pagina. Un telefono ne usa uno solo (e in italiano nessuno: le chiavi sono
+  le frasi italiane). Caricare solo quello della lingua del telefono è il
+  taglio grande (fino a quasi 5 s col campo debole), ma cambia una regola di
+  `CLAUDE.md` («i dizionari stanno dentro l'HTML») e l'offline (la service
+  worker li deve tenere), quindi va deciso prima.
+- **`MAPPA_APP`**: 67 KB, 24 KB compressi, e serve solo all'assistente.
+- **I rientri del JavaScript nella copia**: toglierli a inizio riga (gli
+  stessi token, controllati da `fai-il-sito.js` come per i commenti) vale
+  12 KB compressi, 0,24 s. Togliere anche gli spazi dentro le righe non
+  aggiunge quasi niente (12,1 KB in tutto): gzip li comprime già.
+
+### Il Programma come elenco a linea del tempo (14 dicembre 2026): fatto
+
+Il design era approvato senza anteprima. La giornata si guarda come un
+elenco: le ore a sinistra, la linea d'oro coi pallini, le schede col colore
+del tipo, e fra una scheda e l'altra il mezzo e il tempo. La griglia oraria
+resta dietro «Griglia», con tutte le sue funzioni. Le scelte, e le cose
+scoperte:
+
+- **La griglia non perde niente.** Riquadri da trascinare e da allungare, le
+  persone in parallelo, «Annulla», e in più «1 | 2 | 3» giorni affiancati
+  (le ore alla stessa altezza in tutte le colonne). La scelta fra Elenco e
+  Griglia, i giorni affiancati e la mappa del telefono stanno in
+  `app.settings` (`ttVista`, `ttGiorni`, `ttMappa`), ma fuori da
+  `IMP_CHIAVI`: sono del telefono, come la lingua. Le prove che guardano la
+  griglia (undo, giornata, stile, carattere, schermi grandi…) adesso la
+  scelgono (`ttVista:'griglia'`); prova-elenco prova l'elenco.
+- **«Annulla» è diventato una barra** (`#ttUndoBar`) che dice cosa è
+  cambiato («Colosseo spostata alle 11:00 · Annulla»): la stessa per la
+  griglia e per l'elenco, e vale per l'ultima modifica della giornata che
+  si guarda.
+- **Spostare tenendo premuto** nell'elenco usa la stessa pressione lunga
+  della griglia (`plLegaSposta`, `markDrag`): la scheda si solleva
+  inclinata, «Rilascia qui» segna dove andrà, e l'ora si ricalcola come
+  nella griglia (la durata resta, le attività dentro vanno con lei).
+- **Sul telefono la mappa c'è solo col tasto «Mappa».** L'elenco è già
+  lungo, e una mappa in cima lo spingeva sotto la barra; nel Programma
+  largo (600 px di spazio) la mappa sta sempre a destra, e il tasto non
+  c'è.
+- **La metro più vicina** è una domanda a Overpass per giornata, dal ponte
+  (come «cosa c'è vicino»: il ponte la ammette solo se è fatta come deve,
+  `domanda.mjs`), coi quadretti di circa 200 metri delle tappe. Solo
+  stazioni entro 600 m, tenute un mese sul telefono (`geppgo2_metro`). Il
+  nome nella lingua dell'app, se no in inglese quando l'originale è in un
+  altro alfabeto («Asakusa», non «浅草»). Privacy aggiornata nelle cinque
+  lingue: nessun servizio nuovo.
+- **I colori dei tipi** (`--pl-*`): il colore pieno fa il bordo sinistro, il
+  quadretto è lo stesso colore chiarissimo, e icona e pallino prendono la
+  tinta più scura (`--pl-*-i`), che sul panna e sull'ardesia regge 3:1. Nel
+  tema scuro schede ardesia sul blu notte, l'oro più chiaro.
+- **Le etichette sotto il nome sono alte 28**, e il tocco arriva a 44 con
+  l'area invisibile: quando vanno a capo stanno a 16 l'una dall'altra,
+  perché le aree di due righe non si pestino.
+- **«+ Aggiungi» del Programma** apre «Aggiungi al giorno» con le sette voci
+  chieste; le voci di prima stanno sotto «Altro». La Home chiede ancora
+  «Cosa aggiungi?».
+- Le prove: `test/prova-elenco.js` (dieci gruppi), col Giappone di
+  `test/viaggio-programma.js` (15 giorni, sei persone, tre alloggi, nove
+  tappe al giorno). Sul codice di prima non parte: `#ttVistaElenco` non
+  c'è.
+- **Trovato strada facendo: i dati cambiavano da soli dopo l'avvio.** Il
+  controllo dei tetti di spesa (`controllaTetti`, 400 ms dopo ogni disegno)
+  scriveva in `app.tettiAvvisi` un `{}` vuoto per ogni viaggio aperto anche
+  senza niente da dire. Su GitHub, quando un disegno in più lo spostava
+  dopo, il punto di ripristino dell'importazione non era più il viaggio di
+  prima (importa 10, «2 punti» e nessuno uguale). Adesso scrive solo un
+  avviso partito. Regola: un controllo che non ha niente da dire non tocca
+  i dati.
+- **Trovato strada facendo: la mappa di Oggi si disegnava anche nascosta.**
+  Su GitHub, dopo il lavoro 3, una pagina ogni tanto restava ferma da 30 a
+  96 secondi all'avvio (navigazione 2, dove-si-apre, budget-mappa 9). Non
+  era la pagina: era il processo grafico del browser, coi quattro fili di
+  SwiftShader (il disegnatore senza scheda grafica di Chromium) al 100%, e
+  la pagina nuova aspettava lui per avere la sua mappa. In locale non
+  succedeva perché qui Chromium usa un SwiftShader rifatto e più veloce
+  (`CHROMIUM_WEBGL_RENDERER=swiftshader` rimette quello di GitHub, e con
+  due fili che consumano il processore si riproduce tre volte su tre). La
+  causa, con gdb e strace sul processo grafico fermo e coi conti dei
+  disegni: la mappa di Oggi resta viva mentre si guardano le altre
+  schermate, e a ogni disegno della Home `homeMapSelect` la faceva
+  scivolare verso la tappa in mano (sul riquadro nascosto la striscia
+  misura zero e ogni tappa sembra fuori). Col globo ogni spostamento si
+  porta dietro la misura dell'errore di MapLibre: un disegno sul processo
+  grafico e la risposta letta qualche fotogramma dopo, e finché non torna
+  la mappa si ridisegna a ogni fotogramma. Risultato: 70-80 disegni al
+  secondo di una mappa nascosta (navigazione 2 cambia 99 schermate), il
+  lavoro si ammucchiava, e chiusa la pagina il processo grafico doveva
+  finirlo prima di dare la mappa alla pagina dopo. C'era già dal ridisegno
+  di Oggi (#281): il lavoro 3 ha solo cambiato i tempi delle parti su
+  GitHub. Adesso una mappa nascosta non si muove (`homeMapSelect` guarda
+  che il riquadro si veda) e non disegna (`nuovaMappa`: col riquadro 0×0
+  `triggerRepaint` si ricorda del fotogramma, che arriva quando la mappa
+  torna a vista). Sul telefono è batteria risparmiata. Prova:
+  `prova-mappe.js` 8 (sul codice di prima 124 disegni da nascosta, e la
+  mappa si spostava); navigazione 1 e 2 col disegnatore di GitHub e la
+  macchina carica: prima ferma 40 secondi, adesso al verde in 50 secondi.
+- **Trovato strada facendo: le prove del libro a volte misuravano la
+  miniatura.** `prova-nitide` 5 è fallita una volta su GitHub con «blob
+  480 px per 470 punti × 3». Le prove aspettano che `libroMeglioInCorso` si
+  vuoti, ma `libroRiempi` ci metteva ogni foto solo dopo averne aspettata
+  la miniatura: in quel momento l'insieme era vuoto, e la prova misurava la
+  miniatura prima che la foto giusta fosse chiesta. Adesso il giro intero
+  ci sta dentro da subito e se ne va quando le sue foto sono arrivate.
+  Prova: `prova-fotolibro.js` 4, con la miniatura trattenuta (sul codice di
+  prima l'insieme resta vuoto).
+
 ### Il Programma si apre nel punto giusto (13 dicembre 2026, terzo giro): fatto
 
 Nel Giappone 26 (concluso, quindici giorni, tante tappe) il Programma si

@@ -354,6 +354,12 @@ async function finteMappe(p, noti) {
     const p = await apri(vuoto({ trips: [unViaggio(1, 'Roma')], currentTripId: 1 }));
     // si cambia qualcosa, cosi' lo stato di prima non e' quello dell'avvio
     await p.evaluate(() => { T().days[1].activities.push({ id: 502, name: 'Trastevere', time: '19:00', timeEnd: '', type: 'any', who: [1], completed: false, booking: { needed: false, done: false } }); save(); });
+    /* Il controllo dei tetti di spesa arriva 400 ms dopo l'ultimo disegno:
+       su GitHub, a volte, dopo che la prova ha letto il viaggio. Qui lo si fa
+       arrivare apposta dopo, come allora: un controllo che non ha niente da
+       dire non deve cambiare i dati (prima ci scriveva un {} vuoto, e il
+       punto di ripristino non era piu' il viaggio di prima). */
+    await p.evaluate(() => { delete app.tettiAvvisi; save(); controllaTettiPresto(); });
     const primaDi = await p.evaluate(() => localStorage.getItem('geppgo2'));
     await daIncolla(p, 'Data\tOra\tAttività\n03/11/2026\t09:00\tColosseo\n04/11/2026\t10:00\tVilla Borghese\n');
     const scelta = await p.evaluate(() => imp.dest);
@@ -361,7 +367,18 @@ async function finteMappe(p, noti) {
     await importa(p);
     const dopo = await p.evaluate(() => ({ snap: getSnaps().map(s => s.data), n: app.trips.length, t: T() }));
     const nomi = dopo.t.days.map(d => d.date + ': ' + d.activities.map(a => a.name).join(','));
-    ok('10. prima di aggiungere si crea il punto di ripristino con il viaggio com\'era', dopo.snap.includes(primaDi), dopo.snap.length + ' punti');
+    /* Se il punto non e' quello di prima, cosa c'e' di diverso fra il viaggio
+       di prima e l'ultimo punto: il 15 dicembre 2026, su GitHub, una volta su
+       due giri «2 punti» e nessuno uguale, e qui mai. */
+    const diversi = (a, b, via = '', out = []) => {
+      if (JSON.stringify(a) === JSON.stringify(b) || out.length >= 6) return out;
+      if (a && b && typeof a === 'object' && typeof b === 'object') { for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) diversi(a[k], b[k], via + '.' + k, out); }
+      else out.push(via + ': ' + String(JSON.stringify(a)).slice(0, 60) + ' → ' + String(JSON.stringify(b)).slice(0, 60));
+      return out;
+    };
+    let cosa = '';
+    if (!dopo.snap.includes(primaDi) && dopo.snap.length) { try { cosa = '; diverso: ' + diversi(JSON.parse(primaDi), JSON.parse(dopo.snap[dopo.snap.length - 1])).join(' | '); } catch (e) { cosa = '; ' + e.message; } }
+    ok('10. prima di aggiungere si crea il punto di ripristino con il viaggio com\'era', dopo.snap.includes(primaDi), dopo.snap.length + ' punti' + cosa);
     ok('10. le righe vanno nel viaggio aperto, che si allunga fino alla data nuova', dopo.n === 1 && nomi.join(' | ') === '2026-11-02: Pantheon | 2026-11-03: Trastevere,Colosseo | 2026-11-04: Villa Borghese' && dopo.t.end === '2026-11-04',
        scelta + ' → ' + nomi.join(' | '));
     await p.close();
@@ -388,8 +405,14 @@ async function finteMappe(p, noti) {
        JSON.stringify(v.giorni.flatMap(x => x.att.map(z => z.n + ':' + (z.lat ? 'sì' : 'no')))) + ' ' + fine.testo);
     await p.evaluate(() => { closeSheet('mImport'); openDay(0); });
     await p.waitForTimeout(600);
-    const segno = await p.evaluate(() => [...document.querySelectorAll('#ttBody .tt-block')].map(b => b.textContent).find(x => /Pranzo/.test(x)) || '');
-    ok('11. e nella time-table lo si vede', /senza posizione/.test(segno), segno.slice(0, 80));
+    /* dal Programma a linea del tempo (dicembre 2026) la tappa e' una scheda
+       dell'elenco, con l'etichetta «Senza posizione»; la griglia lo dice
+       nella riga sotto il nome, come prima */
+    const segno = await p.evaluate(() => [...document.querySelectorAll('#ttBody .pl-voce')].map(b => b.textContent).find(x => /Pranzo/.test(x)) || '');
+    ok('11. e nel Programma lo si vede', /Senza posizione/.test(segno), segno.slice(0, 80));
+    const inGriglia = await p.evaluate(async () => { ttVista('griglia'); await new Promise(r => setTimeout(r, 300));
+      const x = [...document.querySelectorAll('#ttBody .tt-block, #ttBody .tt-act')].map(b => b.textContent).find(x => /Pranzo/.test(x)) || ''; ttVista('elenco'); return x; });
+    ok('11. e anche nella griglia', /senza posizione/.test(inGriglia), inGriglia.slice(0, 80));
     await p.close();
   });
 
@@ -436,6 +459,11 @@ async function finteMappe(p, noti) {
     });
     await p.evaluate(() => openImport());
     await p.waitForTimeout(300);
+    /* il modello ha le date da oggi più 30, e «oggi» è quello della pagina
+       quando lo si chiede: OGGI è di quando la prova è partita, e su GitHub
+       una prova cominciata prima di mezzanotte arrivava qui dopo (le date
+       di un giorno avanti, 15 dicembre 2026) */
+    const oggi = await p.evaluate(() => todayISO());
     await p.click('#impScegli .imp-modello');
     await p.waitForFunction(() => window.__condiviso, null, { timeout: 30000 });
     const dato = await p.evaluate(() => window.__condiviso);
@@ -445,11 +473,11 @@ async function finteMappe(p, noti) {
     await daFile(p, f);
     await importa(p);
     const v = await viaggioOra(p);
-    const d1 = piu(OGGI, 30), d2 = piu(d1, 1);
+    const d1 = piu(oggi, 30), d2 = piu(d1, 1);
     ok('14. reimportato, fa un viaggio giusto: due giorni, l\'albergo, la visita, le spese previste',
        v.start === d1 && v.end === d2 && v.hotel.length === 1 && v.hotel[0].n === 'Hotel Artemide' && v.hotel[0].ci === d1 && v.hotel[0].co === d2 && v.hotel[0].ora === '15:00'
        && v.giorni[1].att.map(a => a.o + '-' + a.f + ' ' + a.n).join() === '11:00-13:00 Visita al Colosseo' && v.dest === 'Roma' && v.spese.length === 2,
-       JSON.stringify({ start: v.start, end: v.end, hotel: v.hotel, g2: v.giorni[1] && v.giorni[1].att, spese: v.spese.length }));
+       JSON.stringify({ atteso: d1, start: v.start, end: v.end, dest: v.dest, hotel: v.hotel, g2: v.giorni[1] && v.giorni[1].att, spese: v.spese.length }));
     /* Le intestazioni del modello si riconoscono in ogni lingua. */
     const lingue = await p.evaluate(() => Object.entries(IMP_MODELLO).map(([l, m]) => l + ':' + m.col.map(impCampoDaIntestazione).join(',')));
     const atteso = 'data,ora,fine,attivita,luogo,indirizzo,citta,tipo,costo,valuta,note,link';

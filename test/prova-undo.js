@@ -25,8 +25,11 @@ const stato = {
      non si apriva proprio; sul server delle prove, dove la rete c'e', si
      apriva e la prova andava in scadenza dopo trenta secondi. Una prova che
      dipende da cosa riesce a scaricare non e' una prova. */
-  currentTripId: 't1', settings: { proxRadius: 200 }, myName: 'Gepp', skipAuth: true
+  currentTripId: 't1', settings: { proxRadius: 200, ttVista: 'griglia' }, myName: 'Gepp', skipAuth: true
 };
+/* ttVista: la griglia, coi riquadri e la maniglia per allungarli. Dal
+   dicembre 2026 il Programma si apre a elenco (prova-elenco prova li'
+   lo spostamento e «Annulla»); la griglia sta dietro «Griglia». */
 
 const err = [];
 
@@ -46,18 +49,22 @@ const err = [];
     const a = app.trips[0].days[0].activities.find(x => x.id === i);
     return { time: a.time, timeEnd: a.timeEnd };
   }, id);
+  /* Dal dicembre 2026 «Annulla» sta in una barra in basso che dice cosa e'
+     cambiato («Colosseo spostata alle 11:00»), la stessa dell'elenco. */
   const undoVisibile = () => page.evaluate(() => {
-    const b = document.getElementById('ttUndo');
-    if (!b) return null;
+    const b = document.getElementById('ttUndo'), bar = document.getElementById('ttUndoBar');
+    if (!b || !bar) return null;
     const r = b.getBoundingClientRect();
     return {
-      on: b.classList.contains('on'),
-      title: b.title,
+      on: bar.classList.contains('on'),
+      title: b.getAttribute('aria-label') || b.title,
+      scritta: (document.getElementById('ttUndoTxt') || {}).textContent || '',
       // "si vede" davvero: ha dimensioni, sta nello schermo, ed e' lui in cima
       siVede: r.width > 0 && r.y > 0 && r.y + r.height < innerHeight
               && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b,
       opacita: getComputedStyle(b).opacity,
-      spenta: b.getAttribute('aria-disabled') === 'true'
+      /* nascosta del tutto: VoiceOver non la trova */
+      spenta: getComputedStyle(bar).display === 'none'
     };
   });
 
@@ -94,8 +101,7 @@ const err = [];
      secondi (lo guarda anche prova-stile, alla prova 7). */
   const v0 = await undoVisibile();
   check('appena aperta la time-table «Annulla» non c\'è', !v0.siVede && !v0.on, `si vede: ${v0.siVede}`);
-  check('e dice che non c\'è niente da annullare', /niente da annullare/i.test(v0.title), v0.title);
-  check('e per VoiceOver è un tasto spento (aria-disabled)', v0.spenta);
+  check('e nemmeno per VoiceOver: la barra è nascosta', v0.spenta);
   /* chiamato lo stesso, da un'altra strada, non deve rompere niente: la
      risposta è un messaggio */
   await page.evaluate(() => undoDrag());
@@ -136,8 +142,12 @@ const err = [];
   const dopo = await leggi(1);
   check('allungato di un\'ora → 12:00', dopo.timeEnd === '12:00', JSON.stringify(dopo));
   const u1 = await undoVisibile();
-  check('il tasto ↩ si ACCENDE dopo l\'allungamento', u1.on && u1.siVede, `opacita ${u1.opacita}`);
+  /* chi c'e' al centro del tasto, se non e' lui: il messaggio «Non c'è
+     niente da annullare» di poco prima restava in basso e copriva la barra */
+  const alCentro = await page.evaluate(() => { const b = document.getElementById('ttUndo'), r = b.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return h && h !== b && !b.contains(h) ? `al centro ${h.id || h.className || h.tagName} «${h.textContent.slice(0, 40)}»` : ''; });
+  check('il tasto ↩ si ACCENDE dopo l\'allungamento, e nessun messaggio lo copre', u1.on && u1.siVede, `opacita ${u1.opacita}${alCentro ? '; ' + alCentro : ''}`);
   check('la scritta del tasto parla di allungamento', /allungamento/i.test(u1.title), u1.title);
+  check('e la barra dice cosa è cambiato', u1.scritta === 'Colosseo: ora finisce alle 12:00', u1.scritta);
 
   // ── 2. annullo ───────────────────────────────────────────────────────
   await page.click('#ttUndo');
@@ -215,6 +225,7 @@ const err = [];
   const u2 = await undoVisibile();
   check('il tasto ↩ compare anche per lo spostamento', u2.on);
   check('e la scritta torna a parlare di spostamento', /spostamento/i.test(u2.title), u2.title);
+  check('e la barra dice dove è andata', u2.scritta === 'Colosseo spostata alle 11:00', u2.scritta);
   await page.click('#ttUndo');
   await page.waitForTimeout(300);
   const sp2 = await leggi(1);

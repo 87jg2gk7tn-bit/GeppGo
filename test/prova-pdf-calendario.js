@@ -530,9 +530,15 @@ function leggiIcs(testo) {
          senza scheda grafica, carica, qui e su GitHub ci mette anche piu'
          di mezzo secondo. Il tempo e' quello della pagina, che a volte si
          ferma. Che la scheda non salti di lato intanto lo prova
-         prova-mappe 1. */
-      await q.waitForFunction(() => performance.now() - window.__aperta > 900 && !dayMapObj.isMoving(), null, { timeout: 10000 }).catch(() => {});
-      await q.waitForTimeout(200);
+         prova-mappe 1. Poi la scheda ferma per davvero: due sguardi a
+         350 ms di distanza nello stesso punto (anche la citazione che si
+         allunga quando arriva lo stile di Esri la fa risistemare). */
+      await q.waitForFunction(() => performance.now() - window.__aperta > 900 && !(typeof dayMapObj !== 'undefined' && dayMapObj && dayMapObj.isMoving()), null, { timeout: 10000 }).catch(() => {});
+      await q.waitForFunction(s => new Promise(fatto => {
+        const x = document.querySelector(s + ' .maplibregl-popup'); if (!x) return fatto(true);
+        const a = x.getBoundingClientRect();
+        setTimeout(() => { const b = x.getBoundingClientRect(); fatto(Math.abs(a.top - b.top) < 0.5 && Math.abs(a.left - b.left) < 0.5); }, 350);
+      }), sel, { timeout: 5000, polling: 100 }).catch(() => {});
       return q.evaluate(s => {
         const b = document.querySelector(s + ' .maplibregl-popup-close-button');
         b.scrollIntoView({ block: 'center' });
@@ -541,14 +547,40 @@ function leggiIcs(testo) {
         const prende = (dx, dy) => { const el = chi(dx, dy); return !!el && (el === b || b.contains(el)); };
         /* chi copre i punti che non la prendono: per sapere dove guardare */
         const coperta = [[-21, 0], [21, 0], [0, -21], [0, 21]].filter(([x, y]) => !prende(x, y)).map(([x, y]) => { const el = chi(x, y); return `${x},${y}: ${el ? el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + '.' + String(el.className && el.className.baseVal != null ? el.className.baseVal : el.className).trim().replace(/\s+/g, '.') : 'niente'}`; });
-        return { nome: b.getAttribute('aria-label'), titolo: b.title, tocco: !coperta.length, ...(coperta.length ? { coperta } : {}),
+        /* coperta, anche dove stavano la scheda, la mappa e «Fonti»: con le
+           prove che girano insieme e' successo una volta, da sola no */
+        const dove = e => { if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(','); };
+        const quadro = coperta.length ? { quadro: { croce: dove(b), scheda: dove(b.closest('.maplibregl-popup')), mappa: dove(document.querySelector(s)), fonti: dove(document.querySelector(s + ' .g-fonti')) } } : {};
+        /* la scheda non sta sotto quello che sta sopra la mappa: la
+           citazione e i tasti accanto (la posizione, «Tutto il viaggio») */
+        const sc = b.closest('.maplibregl-popup').getBoundingClientRect(), c = document.querySelector(s);
+        const sotto = [...c.querySelectorAll('.g-diritti'), ...c.parentElement.querySelectorAll(':scope>button')].filter(o => {
+          const r = o.getBoundingClientRect(); return r.width && r.right > sc.left && r.left < sc.right && r.bottom > sc.top && r.top < sc.bottom;
+        }).map(o => o.id || String(o.className).split(' ')[0]);
+        return { nome: b.getAttribute('aria-label'), titolo: b.title, tocco: !coperta.length, ...(coperta.length ? { coperta } : {}), ...quadro,
+          ...(sotto.length ? { sotto, scheda_a: dove(b.closest('.maplibregl-popup')), mappa_a: dove(c) } : {}),
           scheda: b.closest('.maplibregl-popup').querySelector('.g-scheda-dentro').innerText.trim() };
       }, sel);
     };
-    await q.evaluate(() => openDay(0));
+    /* sul telefono la mappa della giornata c'e' quando la si chiede con
+       «Mappa» (il Programma a linea del tempo, dicembre 2026) */
+    await q.evaluate(() => { app.settings.ttMappa = true; openDay(0); });
     const giorno = await croce('#dayMap');
+    /* e aperta sotto il segnaposto: toccato in alto (prima che la mappa si
+       sistemi succedeva da solo) la scheda scende verso la citazione, e
+       sulla mappa alta 130 px fra la citazione in basso e «Tutto il viaggio»
+       in alto la strada c'e' solo di sbieco. Restava sopra la citazione,
+       con «Fonti» sotto la crocetta */
+    await q.evaluate(() => {
+      chiudiScheda(dayMapObj);
+      const el = document.querySelector('#dayMap .maplibregl-marker.pin'), mk = Object.values(dayMapSegni).find(x => x && x.getElement && x.getElement() === el);
+      dayMapObj.panBy([0, dayMapObj.project(mk.getLngLat()).y - 60], { duration: 0 });
+    });
+    await q.waitForTimeout(300);
+    const inAlto = await croce('#dayMap');
     await q.close();
-    ok('1. la crocetta della scheda sulla mappa della giornata risponde su 44 px, si chiama «Close» in inglese, e la scheda dice l\'ora in inglese', giorno.tocco && giorno.nome === 'Close' && giorno.titolo === 'Close' && /\nat \d\d:\d\d$/.test(giorno.scheda), JSON.stringify(giorno));
+    ok('1. la crocetta della scheda sulla mappa della giornata risponde su 44 px, si chiama «Close» in inglese, e la scheda dice l\'ora in inglese', giorno.tocco && !giorno.sotto && giorno.nome === 'Close' && giorno.titolo === 'Close' && /\nat \d\d:\d\d$/.test(giorno.scheda), JSON.stringify(giorno));
+    ok('1. e anche aperta sotto un segnaposto in alto, sulla mappa bassa del telefono, la scheda non resta sotto la citazione o i tasti e la crocetta risponde su 44 px', inAlto.tocco && !inAlto.sotto, JSON.stringify(inAlto));
   });
 
   // ── 2. il PDF: cosa c'e' dentro, e le opzioni ──────────────────────────────

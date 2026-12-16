@@ -1933,7 +1933,11 @@ dello scatto e, se si vuole, la posizione).
 3. **le modifiche**: modello, foto, didascalia, frase a mano, foglietto,
    titolo, copertina, sposta, togli, aggiungi, rifai da capo;
 4. **sfogliare**: le pagine girano col dito, coi tasti e con le frecce, due
-   affiancate da 640 px, niente movimento con «Riduci movimento»;
+   affiancate da 640 px, niente movimento con «Riduci movimento»; e chi
+   aspetta le foto del libro (`libroMeglioInCorso`, `prova-nitide` 5) le
+   aspetta tutte, anche quella la cui miniatura sta ancora arrivando (sul
+   codice di prima l'insieme restava vuoto, e una volta su GitHub si è
+   misurata la miniatura);
 5. **i compagni e Wikimedia**: le loro foto coi nomi nei crediti, fuori
    persona per persona o foto per foto (rimettendo dentro una foto di chi
    era fuori tutto, torna solo quella); Wikimedia solo se si vuole, con
@@ -2377,3 +2381,50 @@ arrivava dopo restava senza correzione. Su GitHub, in WebKit, una volta su
 due la tappa si spostava di 10 px (lo scorrimento 804, 866, 856, senza che
 nessun codice lo toccasse). Adesso, finché l'app tiene il punto, il browser
 non ancora (`overflow-anchor: none` sullo scorrimento, tolto alla fine).
+
+## Il Programma a linea del tempo (dicembre 2026)
+
+```sh
+node test/prova-elenco.js         # dieci gruppi; o solo alcuni: node test/prova-elenco.js 4 5
+```
+
+Il viaggio è il Giappone di `test/viaggio-programma.js`: quindici giorni,
+sei persone, tre alloggi, nove tappe al giorno con pasti, monumenti,
+parchi, un volo e i treni. La prova apre il Programma come lo apre il dito
+e guarda quello che è stato chiesto:
+
+1. la testata sul cielo («PROGRAMMA · GIORNO 2 DI 15», la città in
+   Fraunces, l'umore in corsivo oro, i gradi e la data a destra); sotto i
+   giorni, «Elenco | Griglia» a sinistra e «+ Aggiungi» a destra, l'unico
+   tasto d'oro; la riga dei tasti beige (Ordina il giro, Autopilota, Mappa)
+   e il riepilogo («9 tappe · 2 h 23′ di spostamenti · 6 in viaggio»);
+2. la linea del tempo: tre colonne, le ore con le cifre allineate, la linea
+   d'oro e un pallino per tappa col bordo del tipo; la scheda (bordo
+   sinistro del tipo, il quadretto chiaro con l'icona, il nome in Fraunces
+   grassetto, la riga in corsivo, l'adesivo), le attività dentro rientrate,
+   i tragitti sulla linea tratteggiata («Metro · 25′»), gli alloggi coi
+   loro nomi («Partenza dall'alloggio», «Check-in», «Rientro
+   all'alloggio», «Check-out»);
+3. i colori dei tipi (alloggio blu notte, pasto terracotta, monumento oro,
+   natura verde salvia) e i contrasti a norma nei due temi;
+4. le etichette: la metro solo entro 600 m (un finto Overpass con tre
+   stazioni, e la domanda deve essere una che il ponte ammette), «Mappa», i
+   biglietti, gli avvisi («Da prenotare», «Fra e Marti altrove»), alte 28 e
+   toccabili su 44;
+5. una tappa spostata tenendola premuta: la scheda si solleva inclinata con
+   l'ombra, «Rilascia qui», l'ora nuova, «… spostata alle … · Annulla», e
+   «Annulla» rimette tutto;
+6. «Elenco | Griglia»: la griglia coi riquadri da trascinare, le persone in
+   parallelo, «1 | 2 | 3» giorni affiancati, «Annulla»; la scelta resta
+   riaprendo l'app;
+7. «+ Aggiungi»: il foglio «Aggiungi al giorno» con le sette voci, e
+   Pasto, Spostamento e Attività dentro una tappa che riempiono la scheda;
+8. il tema scuro: blu notte, schede ardesia, l'oro più chiaro;
+9. cinque lingue da 320 a 430 px, niente fuori schermo, e la versione larga
+   (l'elenco a sinistra, la mappa a destra);
+10. axe: nessuna violazione grave, nei due temi.
+
+Sul codice di prima non parte: `#ttVistaElenco` non c'è. Le prove che
+guardano la griglia (undo, giornata, stile, carattere, schermi grandi e
+altre) adesso la scelgono (`ttVista:'griglia'`), perché il Programma si
+apre a elenco.

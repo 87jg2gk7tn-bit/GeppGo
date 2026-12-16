@@ -295,9 +295,13 @@ const scheda = p => p.evaluate(() => {
   /* ── 5. la lista si apre ancora dalla scheda del viaggio ───────────────── */
   await prova('5', async () => {
     const p = await apri(browser, { fra: 20 });
-    // come farebbe una persona: Time Table dalla barra, il titolo, «🎒 Bagagli»
+    // come farebbe una persona: il nome del viaggio in alto, «Viaggio»,
+    // «Bagagli» (dal Programma a linea del tempo, dicembre 2026, l'occhiello
+    // del Programma non apre piu' la scheda: il viaggio si apre dal menu dei
+    // viaggi, da ogni schermata)
     await p.locator('.nav-item[data-p="mDay"]').click();
-    await p.locator('#ttEyebrow').click();
+    await p.locator('#menuViaggi').click();
+    await p.locator('#vgAzioni .vg-az', { hasText: /Viaggio/ }).first().click();
     const scheda = await foglioAperto(p, 'mTripZoom');
     await p.locator('#tripZoomBody button', { hasText: 'Bagagli' }).click();
     const lista = await foglioAperto(p, 'mPacking');
