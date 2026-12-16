@@ -434,6 +434,20 @@ quel file è la memoria.
   ponte, gli indirizzi del quadretto, e il più vicino al punto vero lo
   sceglie il telefono (`viaVicina`, entro 60 m: se no niente via, e il foglio
   lo dice); quartiere e città vengono da Nominatim (`reverseDettagli`). Un
+  punto rimasto senza via (la campagna, una baita, mezzo Giappone) prende
+  sotto la posizione il campo «Indirizzo a mano» (`alViaManoScrivi`): quello
+  che si scrive è la via dell'alloggio, nel nome mostrato e nell'indirizzo
+  davanti a quartiere e città, e la posizione resta il punto scelto; con un
+  punto nuovo il campo riparte vuoto. La mail di conferma dice anche il
+  tipo (`tipoAlloggioDaTesto`): prima il nome («Hostel», «Appartamento»,
+  «B&B»; «Villa» e «Casa» da sole no, tanti alberghi si chiamano così), poi
+  quello che dice l'assistente, poi le parole del testo («Entire
+  apartment», «Airbnb», «campsite»; «B&B» solo davanti a un nome, perché è
+  anche la tariffa con la colazione); senza indizi resta Hotel, e
+  l'anteprima della mail ha «Tipo» per cambiarlo. Lo stesso da un foglio
+  di Excel (`impAlloggioDi`): il tipo dalla colonna «Tipo» («Casa»,
+  «B&B», «Ostello»; se dice solo «Alloggio», dal nome), e una riga
+  «Check-in» col solo indirizzo fa un alloggio senza nome, con la via. Un
   alloggio per notte: se una notte ce l'ha già, il foglio chiede
   «Sostituisci» (l'altro si accorcia, si divide in due o se ne va) o
   «Lascia» (il nuovo prende solo le notti libere; se sono in due pezzi,

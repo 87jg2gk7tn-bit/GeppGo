@@ -36,7 +36,20 @@
       «Alloggio» apre il foglio sulla notte del giorno guardato in Home e
       «Nuova attività» l'attività di quel giorno; la scheda «Aggiungi la
       prima tappa» va dritta all'attività; cinque lingue, tasti da 44;
-  10. nessun errore in pagina.
+  10. il tipo dalla mail (dicembre 2026): dal nome della struttura,
+      dall'assistente, dalle parole della mail (Airbnb, B&B, ostello,
+      campeggio, in cinque lingue; la colazione inclusa di un albergo non lo
+      fa un B&B); l'anteprima con la tendina «Tipo»; Scopri › Importa ›
+      Prenotazione col tipo già scelto nel foglio;
+  11. l'indirizzo a mano: dove la via non si trova il foglio lo dice e
+      compare «Indirizzo a mano»; quello che si scrive va nel nome, nella
+      via e nel check-in, la posizione resta il punto; riaperto c'è ancora,
+      e con un punto nuovo se ne va; in inglese a 320 px, axe;
+  12. il tipo anche da un foglio di Excel: la colonna «Tipo» (Casa, Ostello,
+      Hotel) o, se dice solo «Alloggio», il nome (B&B Il Glicine); la riga
+      «Check-in» col solo indirizzo fa un alloggio senza nome, «Casa · Via
+      Roma 12», anche nell'anteprima, nel check-in e nella spesa;
+  13. nessun errore in pagina.
 
    `node test/prova-alloggi.js` (o solo alcuni gruppi: `node test/prova-alloggi.js 2 5`).
    Controprova: APP_URL col file del codice di prima. */
@@ -54,6 +67,9 @@ const errori = [];
 const prova = async (nome, fn) => { try { await fn(); } catch (e) { ok(nome, false, 'si è fermata: ' + String(e && e.message || e).split('\n')[0]); } };
 const AXE = require.resolve('axe-core/axe.min.js');
 const JSPDF = require.resolve('jspdf/dist/jspdf.umd.min.js');
+/* il ponte dell'assistente (si risponde solo dove serve: altrove e' giu') */
+const PONTE = /geppgo-ai\.merati-giacomo94\.workers\.dev/;
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST, OPTIONS' };
 
 /* Otto giorni, sette notti, a Milano: il primo giorno e' oggi. */
 const G = [0, 1, 2, 3, 4, 5, 6, 7].map(i => iso(giornoA(i)));
@@ -710,7 +726,204 @@ function testoPdf(buf) {
     ok('9. la scelta in cinque lingue, a 320 e 390 px: tradotta, dentro lo schermo, tasti da 44', !male.length, male.join(' | ') || '10 schermate');
   });
 
-  ok('10. nessun errore in pagina', !errori.length, errori.slice(0, 3).join(' | '));
+  /* ── 10. il tipo dalla mail ──────────────────────────────────────────── */
+  if (fare(10)) await prova('10', async () => {
+    const page = await apri(browser);
+    /* l'assistente finto: per la mail della «Casa do Rio» dice che e' una casa
+       (il nome non lo dice: «Casa» da sola non basta); per le altre non risponde,
+       e legge il lettore a regole */
+    await page.route(PONTE, async route => {
+      const q = route.request();
+      if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+      if (!/Casa do Rio/.test(q.postData() || '')) return route.fulfill({ status: 503, contentType: 'application/json', headers: CORS, body: JSON.stringify({ error: { message: 'giu' } }) });
+      route.fulfill({ status: 200, contentType: 'application/json', headers: CORS,
+        body: JSON.stringify({ content: [{ type: 'text', text: JSON.stringify({ struttura: 'Casa do Rio', tipo: 'casa', indirizzo: 'Rua do Rio 4', citta: 'Milano', checkin: G[5], checkout: G[7], codice: 'RIO4' }) }], stop_reason: 'end_turn' }) });
+    });
+    /* le regole, una per caso: il nome, l'assistente, le parole della mail */
+    const CASI = [
+      ['Alfama Charming Apartment', 'Booking.com · Conferma. Check-in: 15:00', '', 'casa', 'un appartamento dal nome'],
+      ['Sunny room in Bairro Alto', 'Your host, Ana, is waiting for you. Entire home/apt · Self check-in with lockbox. Airbnb', '', 'casa', 'Airbnb dalle parole («your host», «entire home»)'],
+      ['B&B Il Glicine', 'Grazie per la prenotazione. Colazione inclusa.', '', 'bb', 'un B&B dal nome'],
+      ['Il Glicine', 'Grazie per aver prenotato il B&B Il Glicine. Check-in dalle 14:00.', '', 'bb', '«il B&B Il Glicine» nel testo'],
+      ['Maison d’hôtes Les Lilas', 'Ta réservation est confirmée.', '', 'bb', 'una maison d\'hôtes, con gli accenti'],
+      ['Lisbon Destination Hostel', 'Bed in 6-bed mixed dorm', '', 'ostello', 'un ostello dal nome'],
+      ['Albergue Juvenil de Lisboa', 'Reserva confirmada.', '', 'ostello', 'un albergue (spagnolo)'],
+      ['Parque de Campismo de Lisboa', 'Reserva da sua parcela', '', 'campeggio', 'un parque de campismo (portoghese)'],
+      ['Sole', 'Prenotazione confermata', 'apartment', 'casa', 'l\'assistente dice «apartment»'],
+      ['Hotel Avenida', 'Tariffa: B&B · colazione inclusa. Check-in 14:00', 'bb', 'hotel', 'un albergo con la colazione inclusa (tariffa B&B) resta un hotel, anche se l\'assistente sbaglia'],
+      ['B&B HOTEL Lisboa', 'Your booking at B&B HOTEL Lisboa', '', 'hotel', 'B&B Hotels è una catena di alberghi'],
+      ['Grand Palace', 'Room: Double, B&B rate, check-in 14:00', '', 'hotel', 'la tariffa B&B nel testo non fa un B&B'],
+      ['Sakura', 'check-in 15:00', 'amici', 'hotel', 'senza indizi (e «amici» dall\'assistente non vale): Hotel']
+    ];
+    const casi = await page.evaluate(C => C.map(([nome, testo, ia, atteso, cosa]) => ({ cosa, atteso, dato: typeof tipoAlloggioDaTesto === 'function' ? tipoAlloggioDaTesto(nome, testo, ia) || 'hotel' : 'hotel' })), CASI);
+    const sbagliati = casi.filter(x => x.dato !== x.atteso);
+    ok(`10. il tipo dal nome, dall'assistente e dalle parole della mail: ${casi.length} casi in cinque lingue`, !sbagliati.length,
+      sbagliati.map(x => `${x.cosa}: ${x.dato} invece di ${x.atteso}`).join(' | '));
+    /* la mail di Airbnb, letta davvero (l'assistente non risponde): l'anteprima
+       dice «Casa o appartamento», e salvando l'alloggio e' una casa */
+    const leggi = async testo => {
+      await chiudiTutto(page);
+      await page.evaluate(x => { apriMailHotel(); document.getElementById('mhText').value = x; leggiMailAlloggio(); }, testo);
+      await page.waitForFunction(() => mailAlloggio && document.getElementById('mhNome'), null, { timeout: 30000 });
+      return page.evaluate(() => { const s = document.getElementById('mhTipo'); return s ? { tipo: mailAlloggio.tipo, scelta: s.value, voce: s.options[s.selectedIndex].textContent, voci: s.options.length } : { tipo: mailAlloggio.tipo, scelta: 'nessuna tendina' }; });
+    };
+    const airbnb = await leggi(`Airbnb\nLa tua prenotazione è confermata!\nSunny room near Brera\nIl tuo host, Marta, ti aspetta.\nIntero alloggio: appartamento · 1 camera da letto\nCheck-in: ${G[0]} dalle 15:00\nCheck-out: ${G[1]} entro le 11:00\nIndirizzo: Via Roma 5, Milano\nCodice di conferma: HMXK12\nTotale: 180,00 €`);
+    ok('10. la mail di Airbnb: l\'anteprima mostra il tipo «Casa o appartamento», con la tendina «Tipo» per cambiarlo', airbnb.tipo === 'casa' && airbnb.scelta === 'casa' && airbnb.voce === 'Casa o appartamento' && airbnb.voci === 7, JSON.stringify(airbnb));
+    await page.evaluate(() => salvaAlloggioDaMail());
+    await page.waitForTimeout(400);
+    let t = await viaggio(page);
+    const casa = t.hotels.find(h => h.code === 'HMXK12');
+    ok('10. salvata, l\'alloggio della mail di Airbnb è una casa', !!casa && casa.tipo === 'casa' && casa.checkIn === G[0], casa ? `${casa.tipo} ${casa.name} ${casa.checkIn}` : 'non salvato');
+    /* la tendina corregge: un ostello letto come hotel diventa ostello */
+    const albergo = await leggi(`Booking.com\nConferma della prenotazione\nHotel Centrale\nCheck-in: ${G[2]} dalle 14:00\nCheck-out: ${G[3]} entro le 10:00\nIndirizzo: Via Roma 9, Milano\nNumero di prenotazione: 4455667788`);
+    if (await page.$('#mhTipo')) await page.selectOption('#mhTipo', 'ostello');
+    await page.evaluate(() => salvaAlloggioDaMail());
+    await page.waitForTimeout(400);
+    t = await viaggio(page);
+    const corretto = t.hotels.find(h => h.name === 'Hotel Centrale');
+    ok('10. una mail d\'albergo resta un Hotel, e dalla tendina lo si cambia prima di salvare', albergo.tipo === 'hotel' && !!corretto && corretto.tipo === 'ostello', `${albergo.tipo} → ${corretto && corretto.tipo}`);
+    /* l'assistente che risponde: il tipo che dice lui, se il nome non dice niente */
+    const rio = await leggi(`Prenotazione confermata\nCasa do Rio\nCheck-in ${G[5]} · Check-out ${G[7]}\nRua do Rio 4\nCodice RIO4`);
+    ok('10. quando legge l\'assistente, vale il tipo che dice lui («Casa do Rio» è una casa)', rio.tipo === 'casa' && rio.scelta === 'casa', JSON.stringify(rio));
+    /* Scopri › Importa › Prenotazione: la mail di un ostello apre il foglio
+       dell'alloggio col tipo Ostello già scelto */
+    await chiudiTutto(page);
+    const scopri = await page.evaluate(x => {
+      document.getElementById('bookText').value = x;
+      analyzeBooking();
+      const p = prenTrovate[0];
+      return { tipo: p && p.tipo, tipoAlloggio: p && p.tipoAlloggio };
+    }, `Your booking is confirmed\nProperty: Lisbon Destination Hostel\nBed in 6-bed mixed dorm\nCheck-in: ${G[3]}\nCheck-out: ${G[5]}\nBooking reference: HST998`);
+    await page.evaluate(() => confirmBookingImport());
+    await nelFoglio(page);
+    const foglio = await page.evaluate(() => ({ tipo: alStato.tipo, acceso: [...document.querySelectorAll('#alTipi button[aria-pressed="true"]')].map(b => b.textContent.trim()).join(','), nome: document.getElementById('alNome').value }));
+    ok('10. Scopri › Importa › Prenotazione: la mail di un ostello apre il foglio dell\'alloggio con «Ostello» già scelto', scopri.tipo === 'hotel' && scopri.tipoAlloggio === 'ostello' && foglio.tipo === 'ostello' && foglio.acceso === 'Ostello' && foglio.nome === 'Lisbon Destination Hostel', JSON.stringify({ scopri, foglio }));
+    /* e una mail che parla solo di un campeggio (senza «check-in») è un alloggio */
+    const campo = await page.evaluate(() => detectBookingType('Camping Village Milano: la tua piazzola è prenotata dal 3 al 5 agosto. Codice CMP12'));
+    ok('10. una mail di campeggio senza «check-in» è riconosciuta come alloggio', campo === 'hotel', campo);
+    await page.close();
+  });
+
+  /* ── 11. l'indirizzo a mano, dove la via non si trova ─────────────────── */
+  if (fare(11)) await prova('11', async () => {
+    const page = await apri(browser);
+    const scegli = async (lng, lat) => {
+      if (!await page.isVisible('#alMappaWrap')) await page.click('#alMappaTasto');
+      await page.waitForFunction(() => typeof alMappaObj !== 'undefined' && alMappaObj && vivo(alMappaObj), null, { timeout: 20000 });
+      await page.evaluate(([x, y]) => alMappaObj.jumpTo({ center: [x, y], zoom: 17 }), [lng, lat]);
+      await page.locator('#alMappaWrap button', { hasText: 'Usa questo punto' }).click();
+      await page.waitForFunction(() => alStato && alStato.pos && !alStato.pos.cerca, null, { timeout: 12000 });
+      await page.waitForTimeout(100);
+    };
+    const stato = () => page.evaluate(() => ({ box: !!document.getElementById('alViaManoBox') && !document.getElementById('alViaManoBox').hidden, valore: (document.getElementById('alViaMano') || {}).value, riga: document.getElementById('alPosto').textContent, nome: document.getElementById('alNomeNota').textContent, via: alStato && alStato.pos && alStato.pos.via }));
+    await page.evaluate(n => apriAlloggio({ notte: n }), G[2]);
+    await nelFoglio(page);
+    const prima = await stato();
+    await tipo(page, 'Casa o appartamento');
+    /* in campagna (sopra i 45,60 gradi gli indirizzi finti non ci sono) */
+    await scegli(9.2, 45.65);
+    const senza = await stato();
+    ok('11. il campo «Indirizzo a mano» non c\'è finché la via si trova, e compare quando dove hai scelto la via non c\'è, col foglio che lo dice', !prima.box && senza.box && senza.valore === '' && senza.via === '' && /Qui non trovo la via: puoi scriverla qui sotto\./.test(senza.riga), JSON.stringify({ prima: prima.box, senza }));
+    await page.fill('#alViaMano', 'Strada Vicinale 3');
+    const scrivendo = await stato();
+    await page.locator('#alViaMano').blur();
+    await page.waitForTimeout(100);
+    const scritto = await stato();
+    ok('11. quello che scrivi prende il posto della via: nel nome che si vedrà («Casa · Strada Vicinale 3») e nella posizione, che resta il punto scelto', /«Casa · Strada Vicinale 3»/.test(scrivendo.nome) && /Strada Vicinale 3/.test(scritto.riga) && /Scritto da te: la posizione resta il punto sulla mappa\./.test(scritto.riga) && !/Qui non trovo/.test(scritto.riga) && scritto.box, JSON.stringify(scritto));
+    await salva(page);
+    let t = await viaggio(page);
+    let h = t.hotels.find(x => x.checkIn === G[2]);
+    const ci = h && t.days[2].activities.find(a => a.hotelId === h.id && a.alloggio === 'in');
+    const mostrato = h && await page.evaluate(id => { const x = T().hotels.find(y => y.id === id); return { nome: nomeAlloggio(x), ind: indirizzoAlloggio(x, T()) }; }, h.id);
+    ok('11. salvato: la via scritta è la via dell\'alloggio (nel nome, nell\'indirizzo e nel check-in), la posizione il punto sulla mappa',
+      !!h && h.via === 'Strada Vicinale 3' && h.viaMano === true && /^Strada Vicinale 3, /.test(h.address) && Math.abs(h.lat - 45.65) < 0.001 && Math.abs(h.lng - 9.2) < 0.001 && mostrato.nome === 'Casa · Strada Vicinale 3' && /^Strada Vicinale 3/.test(mostrato.ind) && ci && ci.name === 'Check-in · Casa · Strada Vicinale 3',
+      h ? JSON.stringify({ via: h.via, mano: h.viaMano, ind: h.address, lat: h.lat, nome: mostrato.nome, ci: ci && ci.name }) : 'non salvato');
+    /* riaperto: il campo c'è, con quello che avevi scritto; cambiandolo cambiano il nome e il check-in */
+    await page.evaluate(id => apriAlloggio({ id }), h.id);
+    await nelFoglio(page);
+    const riaperto = await stato();
+    await page.fill('#alViaMano', 'Strada Vicinale 5');
+    await page.locator('#alViaMano').blur();
+    await salva(page);
+    t = await viaggio(page);
+    h = t.hotels.find(x => x.id === h.id);
+    const ci2 = t.days[2].activities.find(a => a.hotelId === h.id && a.alloggio === 'in');
+    ok('11. riaprendo l\'alloggio la via scritta è nel campo, e cambiandola cambiano anche il nome e il check-in', riaperto.box && riaperto.valore === 'Strada Vicinale 3' && h.via === 'Strada Vicinale 5' && /^Strada Vicinale 5, /.test(h.address) && !/Vicinale 3/.test(h.address) && ci2 && ci2.name === 'Check-in · Casa · Strada Vicinale 5',
+      JSON.stringify({ riaperto, via: h.via, ind: h.address, ci: ci2 && ci2.name }));
+    /* un punto nuovo dove la via c'è: il campo se ne va e riparte vuoto, la via è quella trovata */
+    await page.evaluate(id => apriAlloggio({ id }), h.id);
+    await nelFoglio(page);
+    await scegli(9.1907, 45.4708);
+    const citta = await stato();
+    await salva(page);
+    t = await viaggio(page);
+    h = t.hotels.find(x => x.id === h.id);
+    ok('11. scegliendo un punto dove la via si trova il campo sparisce, vuoto, e vale la via trovata', !citta.box && citta.valore === '' && /^Via Dante \d+$/.test(citta.via) && h.via === citta.via && !h.viaMano && !/Vicinale/.test(h.address), JSON.stringify({ citta, via: h.via, mano: h.viaMano, ind: h.address }));
+    await page.close();
+    /* in inglese, a 320 px: tradotto, dentro lo schermo, axe senza violazioni gravi */
+    const en = await apri(browser, { lingua: 'en', larghezza: 320 });
+    await en.evaluate(n => apriAlloggio({ notte: n }), G[1]);
+    await nelFoglio(en);
+    await en.locator('#alTipi button').nth(1).click();
+    if (!await en.isVisible('#alMappaWrap')) await en.click('#alMappaTasto');
+    await en.waitForFunction(() => typeof alMappaObj !== 'undefined' && alMappaObj && vivo(alMappaObj), null, { timeout: 20000 });
+    await en.evaluate(() => alMappaObj.jumpTo({ center: [9.21, 45.66], zoom: 17 }));
+    await en.locator('#alMappaWrap .al-mappa-a button').first().click();
+    try { await en.waitForFunction(() => alStato && alStato.pos && !alStato.pos.cerca && !document.getElementById('alViaManoBox').hidden, null, { timeout: 12000 }); }
+    catch (e) { throw new Error('il campo non compare: ' + await en.evaluate(() => JSON.stringify({ pos: alStato && alStato.pos, riga: document.getElementById('alPosto').textContent, mappa: !document.getElementById('alMappaWrap').hidden }))); }
+    await en.addScriptTag({ path: AXE });
+    const m = await en.evaluate(async () => {
+      const box = document.getElementById('alViaManoBox'), inp = document.getElementById('alViaMano'), q = inp.getBoundingClientRect();
+      const res = await axe.run({ include: [document.querySelector('#mAlloggio')] }, { resultTypes: ['violations'] });
+      return { etichetta: box.querySelector('label').textContent, segnaposto: inp.placeholder, riga: document.getElementById('alPosto').textContent, fuori: q.left < 0 || q.right > innerWidth, alto: q.height,
+        gravi: res.violations.filter(x => x.impact === 'serious' || x.impact === 'critical').map(x => `${x.impact} ${x.id}: ${x.nodes.slice(0, 2).map(n => n.target.join(' ')).join(', ')}`) };
+    });
+    ok('11. in inglese a 320 px il campo e la frase sono tradotti, il campo sta nello schermo e axe non trova violazioni gravi', m.etichetta === 'Address (type it in)' && m.segnaposto === 'Street and number, or how to get there' && /I can’t find the street here: you can write it below\./.test(m.riga) && !m.fuori && m.alto >= 44 && !m.gravi.length, JSON.stringify(m));
+    await en.close();
+  });
+
+  /* ── 12. il tipo da un foglio di Excel (le celle incollate) ─────────── */
+  if (fare(12)) await prova('12', async () => {
+    const page = await apri(browser);
+    const righe = [['Data', 'Ora', 'Attività', 'Luogo', 'Indirizzo', 'Città', 'Tipo', 'Costo'],
+      [G[1], '15:00', 'Check-in', '', 'Via Roma 12', 'Milano', 'Casa', '300'],
+      [G[3], '10:00', 'Check-out', '', 'Via Roma 12', 'Milano', 'Casa', ''],
+      [G[3], '16:00', 'Check-in', 'B&B Il Glicine', 'Via Roma 30', 'Milano', 'Alloggio', ''],
+      [G[4], '11:00', 'Check-out', 'B&B Il Glicine', 'Via Roma 30', 'Milano', 'Alloggio', ''],
+      [G[4], '14:00', 'Check-in', 'Lisbon Destination Hostel', '', 'Milano', 'Ostello', ''],
+      [G[5], '15:00', 'Notte', 'Hotel Sakura', '', 'Milano', 'Hotel', ''],
+      [G[6], '12:00', 'Visita', 'Duomo', '', 'Milano', 'Attrazione', '']];
+    await page.evaluate(() => openImport());
+    await page.waitForTimeout(300);
+    await page.fill('#impTripText', righe.map(r => r.join('\t')).join('\n'));
+    await page.click('#impScegli button.btn-secondario');
+    await page.waitForFunction(() => document.getElementById('impControlla').style.display !== 'none', null, { timeout: 10000 });
+    const anteprima = await page.evaluate(() => [...document.querySelectorAll('#impControlla .imp-pv-n')].map(x => x.textContent.trim()));
+    ok('12. nell\'anteprima l\'alloggio col solo indirizzo si chiama col tipo e la via, gli altri col loro nome',
+      anteprima.includes('🏨 Casa · Via Roma 12') && anteprima.includes('🏨 B&B Il Glicine') && anteprima.includes('🏨 Lisbon Destination Hostel') && !anteprima.some(x => /Check-in|Check-out/.test(x)), anteprima.join(' | '));
+    await page.evaluate(() => { imp.dest = 'aggiungi'; impDisegnaControllo(); });
+    await page.click('#impControlla .imp-vai');
+    await page.waitForFunction(() => document.getElementById('impFatto').style.display !== 'none', null, { timeout: 10000 });
+    const t = await viaggio(page);
+    const di = n => t.hotels.find(h => h.checkIn === n);
+    const casa = di(G[1]), bb = di(G[3]), ost = di(G[4]), sak = di(G[5]);
+    const mostra = await page.evaluate(() => T().hotels.map(h => [h.checkIn, nomeAlloggio(h)]));
+    ok('12. il tipo viene dalla colonna «Tipo» (Casa, Ostello, Hotel) o, se dice solo «Alloggio», dal nome (B&B Il Glicine): non più sempre Hotel',
+      t.hotels.length === 4 && casa && casa.tipo === 'casa' && bb && bb.tipo === 'bb' && ost && ost.tipo === 'ostello' && sak && sak.tipo === 'hotel',
+      JSON.stringify(t.hotels.map(h => [h.name, h.tipo, h.checkIn, h.checkOut])));
+    const ci = casa && t.days[1].activities.find(a => a.hotelId === casa.id && a.alloggio === 'in');
+    const co = casa && t.days[3].activities.find(a => a.hotelId === casa.id && a.alloggio === 'out');
+    const spesa = casa && t.expenses.find(e => e.hotelId === casa.id);
+    ok('12. «Check-in» col solo indirizzo fa un alloggio senza nome, con la via: «Casa · Via Roma 12» nel check-in, nel check-out e nella spesa',
+      !!casa && casa.name === '' && casa.via === 'Via Roma 12' && casa.checkOut === G[3] && ci && ci.name === 'Check-in · Casa · Via Roma 12' && co && co.name === 'Check-out · Casa · Via Roma 12' && spesa && spesa.desc === 'Casa · Via Roma 12'
+        && mostra.some(([d, n]) => d === G[1] && n === 'Casa · Via Roma 12') && !t.hotels.some(h => /^Check-|^Notte$/i.test(h.name)),
+      JSON.stringify({ casa: casa && { n: casa.name, via: casa.via, co: casa.checkOut }, ci: ci && ci.name, co: co && co.name, spesa: spesa && spesa.desc, mostra }));
+    const duomo = t.days[6].activities.find(a => a.name === 'Visita');
+    ok('12. le righe che non sono alloggi restano attività', !!duomo && !duomo.hotelId);
+    await page.close();
+  });
+
+  ok('13. nessun errore in pagina', !errori.length, errori.slice(0, 3).join(' | '));
   await browser.close();
   const num = x => parseInt((x.match(/^\s*(?:OK|FALLITO)\s+(\d+)/) || [])[1] || '99', 10);
   r.sort((a, b) => num(a) - num(b)).forEach(x => console.log(x));
