@@ -35,7 +35,8 @@ quel file è la memoria.
   `index.html`, le icone (`icona.svg` e i PNG in `icone/`, fatti dal logo
   con `npm run icone`, cioè `test/fai-le-icone.js`), i caratteri del PDF
   del fotolibro (`caratteri/`), le sagome del Manifesto (`dati/`), le funzioni Supabase
-  in `supabase/functions/`, le prove in `test/`. Le librerie arrivano da CDN (MapLibre GL JS per
+  in `supabase/functions/`, le prove in `test/`, il test book e il
+  viaggio di prova in `docs/` (vedi «Il test book»). Le librerie arrivano da CDN (MapLibre GL JS per
   le mappe, supabase-js, jsQR, ZXing, bwip-js, SheetJS per i file di Excel,
   fflate per il file del backup, jsPDF per il PDF dell'itinerario, exifr per
   le foto del rullino del fotolibro; pdf.js per i PDF),
@@ -1031,14 +1032,53 @@ dell'iPhone Duo, l'iPad, il computer. Sarà la stessa dell'app nativa
    c'entrano.
 7. Se cambia l'interfaccia, aggiorna `MAPPA_APP` (dentro l'HTML): è la mappa
    che l'assistente dell'app usa per rispondere all'utente.
-8. Se l'app inizia a raccogliere un dato nuovo o a parlare con un servizio
+8. **A ogni funzione nuova o cambiata aggiorna anche il test book**
+   (`docs/TEST-BOOK.txt`, vedi «Il test book»): la prova che la tocca, o
+   una nuova nella sua area, coi nomi dei tasti di adesso, e in cima la
+   versione dell'app fino a cui è stato controllato.
+9. Se l'app inizia a raccogliere un dato nuovo o a parlare con un servizio
    nuovo, aggiorna `privacy.html` e `PRIVACY-STORE.md`: devono restare **veri**.
    Una prova confronta i servizi chiamati dal codice con quelli dichiarati.
    Le quattro traduzioni (`privacy-en/es/fr/pt.html`) si cambiano insieme
    all'italiano: devono dire la stessa cosa, e una prova controlla almeno che
    abbiano le stesse sezioni.
-9. A fine lavoro, riassumi in poche righe cosa hai cambiato e la nuova
-   versione.
+10. A fine lavoro, riassumi in poche righe cosa hai cambiato e la nuova
+    versione.
+
+## Il test book
+
+`docs/TEST-BOOK.txt` sono le prove da fare a mano, sul telefono, per chi
+prova l'app prima di chi la usa (dicembre 2026). Testo semplice, righe da 46
+caratteri al massimo (si legge sul telefono, da
+`https://raw.githubusercontent.com/87jg2gk7tn-bit/GeppGo/main/docs/TEST-BOOK.txt`),
+niente tabelle. In testa la versione dell'app a cui si riferisce, come
+preparare il telefono, come caricare il viaggio di prova, come segnare
+l'esito e riportare un problema, e i limiti noti che non sono guasti. Poi 23
+aree nell'ordine d'uso, e per ogni prova: il codice (`PROG-04`), la
+priorità (A deve funzionare sempre, B importante, C rara), «Prima:», i
+passi numerati coi nomi esatti dei tasti fra «», «Atteso:» e la riga
+«Esito: OK / KO — note:». In fondo il giro rapido (al massimo 15 prove A, da
+rifare dopo ogni aggiornamento) e le funzioni che le prove automatiche non
+possono provare.
+
+- Si ricava dal codice vero e da `MAPPA_APP`, non dalla memoria: ogni nome
+  fra «» deve esistere nell'app, e lo controlla `test/nomi-test-book.js`
+  (`node test/nomi-test-book.js docs/TEST-BOOK.txt` dice riga per riga
+  quelli che non trova). Fra " " sta quello che scrive chi prova, o un dato.
+- La riga «Versione dell'app» dice fino a quale versione il test book è
+  stato controllato: si rifà quando si aggiorna il test book, non a ogni
+  versione (la versione dell'app resta in due posti soli, vedi «A ogni
+  modifica dell'app»), e non può essere più nuova di `VERSIONE_APP`.
+- Il viaggio di prova (`docs/viaggio-di-prova.xlsx`, cinque giorni a
+  Lisbona da «Importa da Excel») lo scrive `test/fai-il-viaggio-di-prova.js`,
+  mai a mano: si cambiano le righe lì e si rifà il file. I numeri che IMP-01
+  promette (righe, giorni, attività, alloggi, spese, luoghi) vengono da
+  quelle righe.
+- `docs/` non va online: il test book si legge da GitHub, come gli altri
+  documenti.
+- `test/prova-test-book.js` guarda com'è fatto, i nomi, il file Excel, e
+  importa il viaggio di prova nell'app (incollando le celle e dal file)
+  controllando i numeri di IMP-01 e gli alloggi di IMP-02.
 
 ## Come si lavora
 
