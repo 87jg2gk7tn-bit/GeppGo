@@ -1933,7 +1933,11 @@ dello scatto e, se si vuole, la posizione).
 3. **le modifiche**: modello, foto, didascalia, frase a mano, foglietto,
    titolo, copertina, sposta, togli, aggiungi, rifai da capo;
 4. **sfogliare**: le pagine girano col dito, coi tasti e con le frecce, due
-   affiancate da 640 px, niente movimento con «Riduci movimento»;
+   affiancate da 640 px, niente movimento con «Riduci movimento»; e chi
+   aspetta le foto del libro (`libroMeglioInCorso`, `prova-nitide` 5) le
+   aspetta tutte, anche quella la cui miniatura sta ancora arrivando (sul
+   codice di prima l'insieme restava vuoto, e una volta su GitHub si è
+   misurata la miniatura);
 5. **i compagni e Wikimedia**: le loro foto coi nomi nei crediti, fuori
    persona per persona o foto per foto (rimettendo dentro una foto di chi
    era fuori tutto, torna solo quella); Wikimedia solo se si vuole, con

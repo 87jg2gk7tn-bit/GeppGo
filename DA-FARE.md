@@ -2535,6 +2535,15 @@ scoperte:
   `prova-mappe.js` 8 (sul codice di prima 124 disegni da nascosta, e la
   mappa si spostava); navigazione 1 e 2 col disegnatore di GitHub e la
   macchina carica: prima ferma 40 secondi, adesso al verde in 50 secondi.
+- **Trovato strada facendo: le prove del libro a volte misuravano la
+  miniatura.** `prova-nitide` 5 è fallita una volta su GitHub con «blob
+  480 px per 470 punti × 3». Le prove aspettano che `libroMeglioInCorso` si
+  vuoti, ma `libroRiempi` ci metteva ogni foto solo dopo averne aspettata
+  la miniatura: in quel momento l'insieme era vuoto, e la prova misurava la
+  miniatura prima che la foto giusta fosse chiesta. Adesso il giro intero
+  ci sta dentro da subito e se ne va quando le sue foto sono arrivate.
+  Prova: `prova-fotolibro.js` 4, con la miniatura trattenuta (sul codice di
+  prima l'insieme resta vuoto).
 
 ### Il Programma si apre nel punto giusto (13 dicembre 2026, terzo giro): fatto
 
