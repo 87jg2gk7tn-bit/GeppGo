@@ -2478,7 +2478,7 @@ CLAUDE.md, «Il test book». Le cose scoperte scrivendolo:
   l'itinerario», che risponde «Il viaggio non ha giorni». Il test book
   prova «Su misura» da «+ Aggiungi» del Programma, dove funziona (AI-08).
 
-### L'avvio col campo debole, dicembre 2026: il tetto al 78%
+### L'avvio col campo debole, dicembre 2026: il tetto al 78%, e di nuovo al 75%
 
 La prova 10 di `prova-avvio` (la rete finta a 400 kbps con 400 ms di
 latenza, sulla copia che va online) voleva l'app usabile in meno del 75%
@@ -2491,10 +2491,13 @@ Prima passava per circa 130 ms. Misure in locale, il meglio di tre avvii
 del Programma nuovo, 17 864 con lui, 17 959 con gli alloggi e il fotolibro
 di dicembre.
 
-**Scelta fatta nel lavoro del Programma, da confermare**: il tetto passa al
-78% (16,48 s, `TETTO_USABILE`), con circa 18 KB di spazio dopo i lavori di
-dicembre. Resta stretto apposta: alla prossima funzione grande torna a
-cadere, e allora va alleggerita la pagina, non alzato il tetto.
+**Nel lavoro del Programma il tetto era passato al 78%** (16,48 s,
+`TETTO_USABILE`), scelta mai confermata. Stretto apposta: alla prossima
+funzione grande sarebbe tornato a cadere, e allora andava alleggerita la
+pagina, non alzato il tetto. **È successo il 22 dicembre, e il tetto è
+tornato al 75%** (15,85 s): la copia che va online scrive ogni frase dei
+dizionari una volta sola (vedi sotto) e resta circa mezzo secondo di spazio,
+cioè 25 KB compressi.
 
 Come alleggerirla, misurato sulla copia del 15 dicembre (755 KB compressi
 con gzip 9):
@@ -2503,7 +2506,10 @@ con gzip 9):
   le frasi italiane). Caricare solo quello della lingua del telefono è il
   taglio grande (fino a quasi 5 s col campo debole), ma cambia una regola di
   `CLAUDE.md` («i dizionari stanno dentro l'HTML») e l'offline (la service
-  worker li deve tenere), quindi va deciso prima.
+  worker li deve tenere), quindi va deciso prima. Il 22 dicembre non c'è
+  ancora: nel repo non è mai arrivato un lavoro «Avvio: solo la lingua del
+  telefono». Dopo le tabelle qui sotto i dizionari pesano 192 KB: a caricare
+  una lingua sola restano da guadagnare 3,8 s in italiano e 2,3 nelle altre.
 - **`MAPPA_APP`**: 67 KB, 24 KB compressi, e serve solo all'assistente.
 - **I rientri del JavaScript nella copia: fatto il 22 dicembre 2026.** La
   ricerca degli indirizzi pesa 14,7 KB compressi (gzip 6: 778 → 793 KB) e
@@ -2512,6 +2518,25 @@ con gzip 9):
   come per i commenti): 12,5 KB compressi, un quarto di secondo. Togliere
   anche gli spazi dentro le righe non aggiunge quasi niente: gzip li
   comprime già.
+- **Ogni frase dei dizionari una volta sola, nella copia: fatto il 22
+  dicembre 2026.** L'elenco affiancato e la griglia nuova pesano 10,9 KB
+  compressi (gzip 6: 782,6 → 793,4), e il tetto è caduto: su GitHub 16 499 ms
+  contro 16 484 in una corsa su quattro. Il file di lavoro tiene le lingue
+  una dopo l'altra, e ognuna ripete le 3.032 frasi italiane: gzip riconosce
+  una ripetizione solo negli ultimi 32 KB, e nei dizionari grandi una lingua
+  ne occupa di più. `fai-il-sito.js` adesso li scrive come tabelle (la frase
+  e accanto le sue quattro traduzioni) e una funzione di una riga li rimette
+  com'erano all'avvio: 54,5 KB compressi in meno (793,4 → 738,9), poco più di
+  un secondo a quella velocità. Il file di lavoro non cambia, e la copia si
+  controlla rileggendo ogni dizionario, frase per frase e nello stesso
+  ordine.
+- **Le frasi col simbolo davanti non sono morte.** 136 chiavi («✓ Salva»,
+  «↩ Annulla») nel codice non si trovano più, ma l'app ne ricava la frase
+  senza il simbolo, che per 88 c'è solo lì. Il 22 dicembre si è provato a
+  togliere le 209 chiavi che sembravano morte (14 KB compressi, prima delle
+  tabelle) e l'italiano è tornato fuori: `prova-traduzioni` 30 su 35. Quelle
+  senza simbolo che nel codice non si trovano, un centinaio, vanno guardate
+  una per una.
 
 ### La griglia: giorni divisi e nomi interi (22 dicembre 2026): fatto
 

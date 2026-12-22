@@ -1627,9 +1627,11 @@ lì (`RIFERIMENTO` in cima alla prova). Le domande, una per prova:
    provvisoria; nella copia non resta un commento (JavaScript, CSS, HTML,
    le altre pagine e la service worker), nel file di lavoro sì; restano
    quelli di licenza, e dove un commento separava due pezzi resta uno
-   spazio; i token degli script sono gli stessi; nel browser gli stessi
-   fogli di stile e la stessa pagina, e l'app che parte e si usa senza
-   errori; sei prove principali passano sulla copia (versione, barra,
+   spazio; i token degli script sono gli stessi, dizionari a parte; i
+   dizionari, che lì sono tabelle, riletti sono quelli del file di lavoro,
+   frase per frase, e uno fatto in un altro modo resta com'è; nel browser gli
+   stessi fogli di stile e la stessa pagina, e l'app che parte e si usa
+   senza errori; sei prove principali passano sulla copia (versione, barra,
    giornata, spese, annulla, prenotazioni); i KB compressi scendono di più
    del 15%; i flussi di GitHub la fanno, la provano e la pubblicano, e
    `_site/` non va nel repo.

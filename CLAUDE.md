@@ -66,13 +66,16 @@ quel file è la memoria.
   com'è: a ogni push su `main`, `.github/workflows/pubblica.yml` fa con
   `test/fai-il-sito.js` (`npm run sito`) la cartella `_site/`, cioè gli
   stessi file del sito senza i commenti di JavaScript, CSS e HTML (restano
-  solo quelli di licenza, `/*! … */`) e senza i rientri del JavaScript, e
-  pubblica quella: circa 280 KB compressi in meno a ogni avvio, cinque
-  secondi e mezzo col campo debole. Si
+  solo quelli di licenza, `/*! … */`), senza i rientri del JavaScript e coi
+  dizionari in tabella (ogni frase italiana una volta sola, con accanto le
+  sue traduzioni: per questo in un dizionario le lingue hanno le stesse
+  frasi nello stesso ordine), e pubblica quella: circa 340 KB compressi in
+  meno a ogni avvio, quasi sette secondi col campo debole. Si
   lavora sempre su `Index 2.1.html`, coi commenti: **la copia non si
   modifica mai a mano**, si rifà, e non sta nel repo (`_site/` è in
   `.gitignore`). Prima di uscire la copia si confronta con l'originale
-  token per token (stessi token, stessi a capo dove contano), e le prove
+  token per token (stessi token, stessi a capo dove contano; i dizionari,
+  riletti, voce per voce), e le prove
   girano anche su di lei: le parti «copia» di `prove.yml`, cioè
   `APP_URL=file://…/_site/Index%202.1.html npm run test:app` divisa in
   quattro. Un file nuovo

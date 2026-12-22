@@ -41,14 +41,15 @@ const VERSIONE = /const VERSIONE_APP='([^']+)'/.exec(HTML)[1];
    prese con misuraAvvio su questa stessa rete finta: 400 kbps, 400 ms di
    latenza, mediana di tre avvii. */
 const PRIMA = { prima: 1220, usabile: 21133, kbJs: 523 };
-/* Il tetto della prova 10: l'app usabile in meno del 78% di quei 21,1 s,
-   cioè sotto 16,48 s. Fino a dicembre 2026 era il 75% (15,85 s): la copia
-   che va online è cresciuta con le funzioni (le mappe, il fotolibro, il
-   Programma a linea del tempo, che da solo vale 14 KB compressi e 0,3 s), e
-   su GitHub passava per circa 130 ms. Ogni KB compresso costa 20 ms: il
-   tetto resta stretto apposta, perché la crescita si veda. Come alleggerire
-   la pagina sta in DA-FARE («L'avvio col campo debole, dicembre 2026»). */
-const TETTO_USABILE = 0.78;
+/* Il tetto della prova 10: l'app usabile in meno del 75% di quei 21,1 s,
+   cioè sotto 15,85 s. Ogni KB compresso costa 20 ms, e il tetto resta stretto
+   apposta, perché la crescita si veda. Nel dicembre 2026 le funzioni nuove
+   (le mappe, il fotolibro, il Programma a linea del tempo) l'avevano portato
+   per una settimana al 78%: è tornato dov'era quando la copia che va online
+   ha cominciato a scrivere ogni frase dei dizionari una volta sola. Come
+   alleggerire ancora la pagina sta in DA-FARE («L'avvio col campo debole,
+   dicembre 2026»). */
+const TETTO_USABILE = 0.75;
 
 const r = [];
 const ok = (nome, cond, extra = '') => r.push(`${cond ? '  OK  ' : ' FALLITO '} ${nome}${extra ? ' — ' + extra : ''}`);
