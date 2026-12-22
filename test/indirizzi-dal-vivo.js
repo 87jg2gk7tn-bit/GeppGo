@@ -25,7 +25,7 @@ async function photon(par, quanti = 5) {
   const r = await prendi('https://photon.komoot.io/api/?' + par);
   console.log(`\nPHOTON ?${decodeURIComponent(par)}\n   HTTP ${r.stato} in ${r.ms} ms, cors ${r.cors}${r.d && r.d.features ? ', ' + r.d.features.length + ' risultati' : ' — ' + r.testo}`);
   ((r.d && r.d.features) || []).slice(0, quanti).forEach(f => console.log('   ' + riga(f.properties) + '  @' + f.geometry.coordinates.map(x => (+x).toFixed(4)).join(',')));
-  await aspetta(400);
+  await aspetta(1300);
 }
 async function nominatim(q) {
   const r = await prendi('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&accept-language=it&' + q);
@@ -35,17 +35,12 @@ async function nominatim(q) {
 }
 const e = encodeURIComponent;
 (async () => {
-  const st = await prendi('https://photon.komoot.io/status');
-  console.log('PHOTON /status', st.stato, JSON.stringify(st.d) || st.testo);
-  const B = e('Via capitano grandi 5 bormio'), TOKYO = '&lat=35.7&lon=139.7', ALTA = '&lat=46.45&lon=10.35';
-  for (const l of ['&lang=it', '&lang=default', '&lang=en', '&lang=fr', '&lang=es', '']) await photon('q=' + e('via roma bormio') + '&limit=3' + l, 3);
-  await photon('q=' + B + '&limit=10&lang=default', 10);
-  await photon('q=' + B + '&limit=10&lang=default' + TOKYO + '&zoom=10', 10);
-  await photon('q=' + B + '&limit=10&lang=default' + ALTA + '&zoom=10&location_bias_scale=0.2', 10);
-  for (const q of ['Via Capitano Giuseppe Grandi 5, 23032 Bormio', 'via capitano grandi bormio', 'via peccedi 5 bormio', 'via don evarsto pecedi bormio', 'via peccedi 9999 bormio', 'via monte ortigarra 5 bormio', 'via cap', 'hotel gracery shinjuku', 'torre eiffel', 'fushimi inari', 'uniqlo ginza'])
-    await photon('q=' + e(q) + '&limit=6&lang=default', 6);
-  for (const q of ['hotel gracery shinjuku', 'uniqlo ginza', 'fushimi inari']) await photon('q=' + e(q) + '&limit=6&lang=en' + TOKYO + '&zoom=10', 6);
-  for (const q of ['bormio', 'castrozza', 'baviera', 'york', 'grandi']) await photon('q=' + e(q) + '&limit=5&lang=default&layer=city&layer=district', 5);
-  for (const q of ['Via capitano grandi 5 bormio', 'Via Capitano Giuseppe Grandi 5, 23032 Bormio', 'via peccedi 5 bormio', 'via don evarsto pecedi bormio', 'via peccedi 9999 bormio']) await nominatim('q=' + e(q));
-  await nominatim('q=bormio&featureType=settlement');
+  const ALTA = '&lat=46.45&lon=10.35&zoom=10', TOKYO = '&lat=35.7&lon=139.7&zoom=10';
+  const c = await fetch('https://photon.komoot.io/api/?q=bormio&limit=1', { headers: { 'User-Agent': UA, Origin: 'https://example.com' } });
+  console.log('CORS con un Origin:', c.status, c.headers.get('access-control-allow-origin'), c.headers.get('vary'));
+  await aspetta(1500);
+  for (const q of ['bormio', 'castrozza', 'gastein', 'york', 'grandi', 'oga']) await photon('q=' + e(q) + '&limit=5&lang=default&layer=city&layer=district', 5);
+  for (const q of ['via pecc', 'via peccedi', 'peccedi 5', 'via roma', 'via monte ortigarra 5', 'via roma 5 bormio', 'hotel stela alpina', 'via capitano grandi']) await photon('q=' + e(q) + '&limit=6&lang=default' + ALTA, 6);
+  for (const q of ['uniqlo ginza', 'shibuya sky', '2-1-1 nishi-shinjuku', 'tokyo disneysea']) await photon('q=' + e(q) + '&limit=6&lang=en' + TOKYO, 6);
+  for (const q of ['10 downing street london', 'rue de rivoli 99 paris', 'calle mayor 5 madrid', 'via roma 1 milano']) await photon('q=' + e(q) + '&limit=4&lang=default', 4);
 })();
