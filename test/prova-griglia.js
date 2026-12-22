@@ -53,16 +53,23 @@ const LEGGI = () => {
       while ((m = re.exec(n.data))) {
         const g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length);
         const q = [...g.getClientRects()].filter(x => x.width > .5 && x.height > .5);
-        if (q.length && getComputedStyle(n.parentElement).clipPath !== 'inset(50%)') out.push({ t: m[0], q, da: n.parentElement });
+        /* senza un rettangolo: e' spento (display:none), o e' oltre i puntini */
+        if (n.parentElement.getClientRects().length && getComputedStyle(n.parentElement).clipPath !== 'inset(50%)') out.push({ t: m[0], q, da: n.parentElement });
       }
     }
     return out;
   };
   const puntini = (da, su) => { for (let e = da; e; e = e.parentElement) { const c = getComputedStyle(e); if (c.overflowX !== 'visible' && c.textOverflow === 'ellipsis' && /nowrap|pre$/.test(c.whiteSpace)) return true; if (c.webkitLineClamp && c.webkitLineClamp !== 'none') return true; if (e === su) return false; } return false; };
+  /* Se una riga finisce coi puntini lo dice la sua misura: in WebKit le parole
+     oltre i puntini non hanno un rettangolo e quella a meta' lo ha gia' corto,
+     in Chrome tutte e due come se i puntini non ci fossero. */
+  const sborda = (da, su) => { for (let e = da; e; e = e.parentElement) { const c = getComputedStyle(e); if (c.overflowX !== 'visible' && c.display !== 'inline' && (/^vertical/.test(c.writingMode) ? e.scrollHeight > e.clientHeight + 1 : e.scrollWidth > e.clientWidth + 1)) return true; if (e === su) return false; } return false; };
   /* guarda le parole di `el` dentro `b`: intere, tagliate, spezzate */
   const guarda = (el, b) => {
     const r = { intero: true, male: [], righe: 0, q: null }, inPiedi = /^vertical/.test(getComputedStyle(el).writingMode), capi = new Set();
     parole(el).forEach(p => {
+      if (sborda(p.da, el)) r.intero = false;
+      if (!p.q.length) { r.intero = false; if (!puntini(p.da, b)) r.male.push(`«${p.t}» non si vede`); return; }
       const T = taglio(p.da, b), una = p.q[0], [a0, a1, A0, A1] = inPiedi ? [una.left, una.right, T.l, T.r] : [una.top, una.bottom, T.t, T.b];
       if (new Set(p.q.map(x => Math.round(inPiedi ? x.left : x.top))).size > 1) { r.male.push(`«${p.t}» spezzata`); r.intero = false; return; }
       if (a0 >= A1 - V || a1 <= A0 + V) { r.intero = false; if (!puntini(p.da, b)) r.male.push(`«${p.t}» sparisce senza puntini`); return; }
@@ -231,8 +238,9 @@ function conDentro(da) {
         }
         ok(N(`3. a ${w} px, con 1, 2 e 3 giorni, «Fujiyoshida», «Disneysea» e gli altri nomi si leggono interi`), !male.length, male.slice(0, 4).join(' | ') || detto.join(', '));
       }
-      /* un nome lungo usa l'altezza del riquadro, uno basso sta in una riga coi puntini */
-      await p.evaluate(() => { const d = T().days[1], a = d.activities; a[0].name = 'Fujiyoshida e la pagoda Chureito al tramonto coi ciliegi in fiore'; a[2].name = 'Cena a Shinjuku con la famiglia Yamamoto e gli amici di Osaka'; a[2].timeEnd = '23:25'; });
+      /* un nome lungo usa l'altezza del riquadro, uno basso sta in una riga coi puntini
+         (lunghi tanto che i puntini ci siano con qualunque carattere) */
+      await p.evaluate(() => { const d = T().days[1], a = d.activities; a[0].name = 'Fujiyoshida e la pagoda Chureito al tramonto coi ciliegi in fiore'; a[2].name = 'Cena a Shinjuku con la famiglia Yamamoto e gli amici di Osaka, di Kyoto e di Kobe, venuti apposta in treno'; a[2].timeEnd = '23:25'; });
       await p.setViewportSize({ width: 390, height: 900 }); await vai(p, 1, 1); const m = await leggi(p), L = m.voci[0], B = m.voci.find(x => /^Cena a Shinjuku con/.test(x.nome));
       ok(N('3. un nome lungo va a capo fra le parole e usa l\'altezza del riquadro'), L && L.intero && L.righe >= 3 && !m.male.length, J([L, m.male.slice(0, 3)]));
       ok(N('3. … e in un riquadro basso è una riga sola, intera, coi puntini'), B && !B.intero && B.righe === 1 && B.h <= 32, J(B));
@@ -287,8 +295,8 @@ function conDentro(da) {
         for (let i = 1; i <= 6; i++) { await p.mouse.move(q.x, q.y + dy * i / 6); await p.waitForTimeout(20); }
         await prima(); await p.mouse.up(); await p.waitForTimeout(700);
       };
-      await p.evaluate(() => { T().days[4].activities.find(a => a.id === 43).name = 'Uniqlo Ginza e il negozio di stoviglie di Kappabashi'; openDay(4); }); await p.waitForTimeout(400);
-      const prima = v(await leggi(p), 'Uniqlo Ginza e il negozio di stoviglie di Kappabashi'); let durante, basso;
+      await p.evaluate(() => { T().days[4].activities.find(a => a.id === 43).name = 'Uniqlo Ginza e il negozio di stoviglie di Kappabashi coi coltelli da sushi e le ciotole'; openDay(4); }); await p.waitForTimeout(400);
+      const prima = v(await leggi(p), 'Uniqlo Ginza e il negozio di stoviglie di Kappabashi coi coltelli da sushi e le ciotole'); let durante, basso;
       await tira(43, 6, async () => { const m = await leggi(p); durante = [m.voci.find(x => /^Uniqlo/.test(x.nome)), m.male]; });
       const m1 = await leggi(p), dopo = m1.voci.find(x => /^Uniqlo/.test(x.nome));
       ok(N('6. allungando una tappa il nome prende le righe in più, già mentre la si tira'), prima && !prima.intero && durante[0].h > prima.h && durante[0].righe > prima.righe && !durante[1].length && dopo.righe >= durante[0].righe && !m1.male.length, J([prima, durante, dopo]));

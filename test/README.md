@@ -2492,7 +2492,11 @@ node test/prova-griglia.js 3 4    # solo i nomi e i minuti
 I viaggi sono quelli di `test/viaggio-programma.js` (il Giappone concluso
 con le giornate che si accavallano). La prova non guarda le classi: prende
 le parole una per una coi loro rettangoli, e dice quali sono tagliate a metà,
-spezzate, coperte o sparite senza i puntini.
+spezzate, coperte o sparite senza i puntini. I due motori non le dicono allo
+stesso modo: una parola oltre i puntini in WebKit non ha un rettangolo, in
+Chromium sì, come se i puntini non ci fossero (il 22 dicembre la prova
+credeva intero in WebKit un nome che non lo era). Che una riga finisca coi
+puntini lo si chiede quindi alla sua misura.
 
 1. con 2 e 3 giorni la linea fra un giorno e l'altro, guardata nei pixel
    (3:1 contro la carta), per tutta l'altezza, titoli compresi, in cima, a
