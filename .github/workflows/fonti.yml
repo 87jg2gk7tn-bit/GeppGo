@@ -6,14 +6,25 @@
 # posto ha trovato più vicino. Serve a scegliere le fonti misurando, invece
 # di aggiungerle perché esistono — che è come era entrato il server che
 # rispondeva «non c'è niente» a tutto.
+#
+# Con «indirizzi» chiede invece a Photon e a Nominatim, i servizi veri, gli
+# indirizzi di `test/indirizzi-dal-vivo.js`: quelli che l'app cerca mentre si
+# scrive e nella ricerca finale.
 
 name: Le fonti del qui intorno
 
 on:
   workflow_dispatch:
+    inputs:
+      cosa:
+        description: 'Cosa chiedere ai servizi veri'
+        type: choice
+        options: [voci, indirizzi]
+        default: voci
 
 jobs:
   misura:
+    if: ${{ inputs.cosa != 'indirizzi' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,3 +37,14 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Le fonti, voce per voce
         run: node test/fonti-dal-vivo.js
+  indirizzi:
+    if: ${{ inputs.cosa == 'indirizzi' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Gli indirizzi, chiesti ai servizi veri
+        run: node test/indirizzi-dal-vivo.js
