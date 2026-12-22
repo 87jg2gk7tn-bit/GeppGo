@@ -797,8 +797,11 @@ if (require.main === module) (async () => {
       let mappa = null;
       if (homeMapObj) { const c = homeMapObj.getCenter(); vaiA(homeMapObj, [c.lng + 0.01, c.lat], homeMapObj.getZoom()); mappa = homeMapObj.isMoving(); homeMapObj.stop(); }
       openSheet('mNewTrip'); toast('Un messaggio');
-      await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
-      const durate = document.getAnimations().map(a => { const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : {}; return Number(t.duration) || 0; });
+      /* subito, e nei due fotogrammi dopo: con la macchina carica due
+         fotogrammi duravano piu' del foglio che sale (350 ms), e quando si
+         guardava era gia' tutto fermo */
+      const durate = [], guarda = () => document.getAnimations().forEach(a => { const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : {}; durate.push(Number(t.duration) || 0); });
+      guarda(); for (let i = 0; i < 2; i++) { await new Promise(ok => requestAnimationFrame(ok)); guarda(); }
       const sheet = getComputedStyle(document.querySelector('#mNewTrip .sheet')).transitionDuration.split(',').map(s => parseFloat(s) * (/ms/.test(s) ? 1 : 1000));
       closeSheet('mNewTrip');
       return { n: durate.length, lunghe: durate.filter(d => d > 1).length, max: Math.max(0, ...durate), foglio: Math.max(...sheet), meno: menoMovimento(), scorre: comeScorrere(), mappa };
