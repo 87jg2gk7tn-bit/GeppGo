@@ -2513,6 +2513,45 @@ con gzip 9):
   anche gli spazi dentro le righe non aggiunge quasi niente: gzip li
   comprime già.
 
+### La griglia: giorni divisi e nomi interi (22 dicembre 2026): fatto
+
+Dall'iPhone, con due e tre giorni affiancati: i giorni non si distinguevano,
+scorrendo non si sapeva più di che giorno era una colonna, i nomi erano
+«Fujiyos…», «Disney…» e un «Pranzo» a metà con mezzo riquadro vuoto sotto,
+«non necessario ✕» copriva i minuti dello spostamento, e un viaggio concluso
+proponeva «Sposta a sabato». Com'è adesso sta in `CLAUDE.md` («La griglia:
+giorni divisi e nomi interi»); qui quello che si è scoperto.
+
+- **Il foglio di stile da solo non ci arriva.** Con un giorno il nome stava
+  su una riga sola coi puntini, qualunque fosse l'altezza; con più giorni due
+  righe, spezzate dove capitava (`overflow-wrap:anywhere`) e tagliate dove
+  il riquadro finiva. Quante righe ci stanno, se una parola ci sta per il
+  largo, cosa togliere per primo: il CSS non lo sa dire. Le container query
+  sì, in parte, ma ogni riquadro diventerebbe un contenitore che si misura
+  da solo, cioè proprio quello che in Safari fa saltare la pagina in cima
+  (vedi «Il Programma resta fermo»). Quindi le parole si misurano, tutte
+  insieme e una volta sola, e ogni riquadro sceglie la strada che perde meno
+  (`ttAdatta`: ogni rinuncia ha un costo).
+- **Mai misurare un riquadro a schermo.** Dopo una modifica le schede
+  scorrono al posto nuovo in 200 ms, larghezza compresa: misurandole lì la
+  scritta si adattava alla misura di prima, e restava sbagliata. Le misure
+  vengono dai numeri del disegno.
+- **Le parole si misurano una per una** (`inline-block`): in fila Chrome le
+  modella insieme, e mezzo pixel di differenza bastava a mandare a capo una
+  parola che a schermo ci stava, o a tagliarne una.
+- **In piedi solo quando serve.** «Fujiyoshida» a 12 px è larga 68: con tre
+  giorni e due tappe insieme la colonna su un iPhone ne ha 48. L'altezza
+  c'è (ottocento pixel), quindi il nome si legge in piedi, dall'alto in
+  basso. Restano i puntini solo per una parola troppo lunga in un riquadro
+  stretto *e* basso (tre giorni affiancati, un'ora, una colonna divisa).
+- **Trovato e sistemato per strada**: una tappa prima delle 06:00 (il ramen
+  alle 00:30) si disegnava sopra la griglia, addosso ai tasti: adesso la
+  griglia comincia dalla sua ora; quando due gruppi si ritrovano c'era il
+  tragitto di uno solo, adesso ce n'è uno per gruppo; dentro una tappa la
+  targhetta della strada copriva il nome dell'attività, e due attività alla
+  stessa ora stavano una sopra l'altra.
+- `test/prova-griglia.js` (WebKit come un iPhone, e Chromium).
+
 ### La giornata intera e le tappe affiancate (22 dicembre 2026): fatto
 
 Dall'iPhone, domenica 9 del Giappone: Fujiyoshida 07:00–21:00 in quattro e

@@ -369,9 +369,9 @@ const MISURA = ([sels, mezzi]) => {
     if (cs.color === cs.backgroundColor) out.invisibili.push(nome(el));
     if (tasto(el)) { const male = quadrato(el); if (male) out.piccoli.push(male); }
   });
-  /* Il mezzo fra due tappe: nella griglia un'icona senza scritta, nell'elenco
-     «A piedi · 8′»; da 44×44 tutti e due. */
-  if (mezzi) document.querySelectorAll('#ttBody .tt-travel-mezzo, #ttBody .pl-mezzo').forEach(el => {
+  /* Il mezzo fra due tappe: nella griglia la striscia intera, coi minuti,
+     nell'elenco «A piedi · 8′»; da 44×44 tutti e due. */
+  if (mezzi) document.querySelectorAll('#ttBody button.tt-travel, #ttBody .tt-hotel-travel, #ttBody .pl-mezzo').forEach(el => {
     if (!visibile(el)) return;
     out.mezzi++;
     el.scrollIntoView({ block: 'center', inline: 'nearest' });

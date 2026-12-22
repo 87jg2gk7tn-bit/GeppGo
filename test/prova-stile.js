@@ -104,7 +104,7 @@ const TIPI = {
   'barra in alto': '.menu-btn,.th-btn,.tb-profilo', 'cielo della Home': '.hh-cerca,.hh-grado,.hh-eyebrow,.hh-city,.pl-gradi',
   'scheda': '.card,.hh-card,.hh-soon,.hh-empty,.hist-card,.exp-row,.person,.wcard,.cat,.tt-block,.tt-act,.res,.rcard,.ms-row,.split-item',
   'nome nella scheda': '.come-testo,.trip-hero-name,.hist-n,.ticket-n,.pl-nome', 'link nel testo': 'a[href]:not(.btn):not(.chip)',
-  'tragitto in Time Table': '.tt-travel-mezzo,.tt-travel-x,.tt-travel-skip,.tt-travel-toggle,.pl-mezzo', 'link da copiare': '.share-link',
+  'tragitto nel Programma': '.tt-travel-shown,.tt-travel-skip,.tt-travel-toggle,.pl-mezzo', 'link da copiare': '.share-link',
   /* il Programma a linea del tempo (dicembre 2026): sotto il nome di una
      tappa le etichette che si toccano («Mappa», «6 biglietti»), e dentro la
      scheda le attivita' della tappa, ognuna con la sua ora e il suo nome;
@@ -130,7 +130,7 @@ const CON_PAROLE = ['principale', 'secondario', 'terziario', 'eliminazione', 'pi
 /* I comandi che possono essere fatti di un segno solo, col nome per
    VoiceOver: la crocetta, i controlli della mappa, l'iniziale del Profilo
    e il tondo del tema, il mezzo e la crocetta del tragitto. */
-const SOLO_SEGNO = ['crocetta', 'mappa', 'barra in alto', 'tragitto in Time Table', 'giorni affiancati'];
+const SOLO_SEGNO = ['crocetta', 'mappa', 'barra in alto', 'giorni affiancati'];
 
 (async () => {
   const browser = await apriBrowser();
