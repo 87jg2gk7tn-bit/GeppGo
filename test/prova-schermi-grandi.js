@@ -31,6 +31,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const vm = require('vm');
 const { pathToFileURL } = require('url');
 const { spawnSync } = require('child_process');
 const { apriBrowser, APP, RADICE } = require('./browser');
@@ -165,8 +166,23 @@ const CONFRONTA = async ([a, b]) => {
          controlla la copia stessa mentre si fa, qui lo si rifà da fuori. */
       const scr = h => sito.pezziHtml(h).filter(p => p.tipo === 'script' && !/\bsrc\s*=/i.test(p.apertura)).map(p => h.slice(p.start, p.end));
       const sL = scr(LAVORO), sC = scr(copia);
-      const diversi = sL.map((s, i) => JSON.stringify(sito.tokenJs(s, 'script')) === JSON.stringify(sito.tokenJs(sC[i] || '', 'script')) ? null : i).filter(x => x !== null);
-      ok(`2. negli script della copia i token sono gli stessi dell'originale (${sL.length} script)`, sL.length === sC.length && !diversi.length, diversi.join(', '));
+      const eL = sL.map(s => sito.staccaDizionari(s)), eC = sL.map((s, i) => sito.staccaDizionari(sC[i] || ''));
+      const diversi = eL.map((s, i) => JSON.stringify(sito.tokenJs(s.js, 'script')) === JSON.stringify(sito.tokenJs(eC[i].js, 'script')) ? null : i).filter(x => x !== null);
+      ok(`2. negli script della copia i token sono gli stessi dell'originale (${sL.length} script, i dizionari a parte)`, sL.length === sC.length && !diversi.length, diversi.join(', '));
+      /* I dizionari nella copia sono tabelle, ogni frase una volta sola: letti,
+         devono essere quelli di prima, con le frasi nello stesso ordine. */
+      const dL = Object.assign({}, ...eL.map(x => x.dizionari)), dC = Object.assign({}, ...eC.map(x => x.dizionari)), tab = eC.flatMap(x => x.tabelle);
+      const cambiati = Object.keys(dL).filter(k => JSON.stringify(dL[k]) !== JSON.stringify(dC[k]));
+      const frasi = Object.values(dL).reduce((n, d) => n + Object.keys(d.en).length, 0);
+      ok(`2. i dizionari della copia sono in tabella e, letti, uguali a quelli del file di lavoro (${tab.length} dizionari, ${frasi} frasi)`,
+        Object.keys(dL).length > 30 && frasi > 2500 && !cambiati.length && Object.keys(dC).length === Object.keys(dL).length && tab.length === Object.keys(dL).length,
+        cambiati.join(', ') || Object.keys(dL).filter(k => !tab.includes(k)).join(', '));
+      const inTab = s => sito.dizionariInTabella(s), prova1 = inTab("const DIZIONARIO={en:{'Sì':'Yes','L\\'ora':\"It's\"},fr:{'Sì':'Oui','L\\'ora':'L\\'heure'}};x=1;");
+      const comEra = ["const DIZIONARIO={en:{'a':'b'},fr:{'c':'d'}};", "const DIZIONARIO={en:{'a':'b','c':'d'},fr:{'c':'d','a':'b'}};", "const DIZIONARIO={en:{'a':f()},fr:{'a':'b'}};", "const DIZIONARIO={};", "const ALTRO={en:{'a':'b'},fr:{'a':'c'}};"];
+      let nome = null; try { inTab("const DIZIONARIO={en:{'a':'b'},fr:{'a':'c'}},dizTabella=1;"); } catch (e) { nome = e.message; }
+      ok('2. un dizionario fatto in un altro modo resta com\'è, e il nome di chi li rilegge non si può usare',
+        /^function dizTabella/.test(prova1) && JSON.stringify(vm.runInNewContext(prova1.replace('const ', 'var ') + 'DIZIONARIO')) === JSON.stringify({ en: { 'Sì': 'Yes', "L'ora": "It's" }, fr: { 'Sì': 'Oui', "L'ora": "L'heure" } }) &&
+        comEra.every(s => inTab(s) === s) && /dizTabella/.test(nome || ''), JSON.stringify([prova1, comEra.filter(s => inTab(s) !== s), nome]));
       /* Nel browser: i fogli di stile e la pagina (senza JavaScript) uguali, e
          l'app che parte e si usa senza errori. */
       const leggi = async u => {

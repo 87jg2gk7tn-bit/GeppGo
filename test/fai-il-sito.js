@@ -8,10 +8,11 @@
 
    Questo script scrive in _site/ (o nella cartella che gli si dà) la copia
    da pubblicare: gli stessi file con gli stessi nomi, senza i commenti di
-   JavaScript, CSS e HTML (restano solo quelli di licenza, /*! … *\/) e senza
-   i rientri del codice. La pubblica su GitHub Pages
-   .github/workflows/pubblica.yml a ogni push su main; il file di lavoro nel
-   repo non cambia mai. La copia è generata: non si modifica a mano, si rifà.
+   JavaScript, CSS e HTML (restano solo quelli di licenza, /*! … *\/), senza
+   i rientri del codice e coi dizionari scritti in tabella, ogni frase una
+   volta sola. La pubblica su GitHub Pages .github/workflows/pubblica.yml a
+   ogni push su main; il file di lavoro nel repo non cambia mai. La copia è
+   generata: non si modifica a mano, si rifà.
 
    Cosa si toglie, e come, perché il comportamento resti identico:
    - JavaScript: i commenti li trova acorn, che legge il codice come il
@@ -26,6 +27,9 @@
      un token e l'altro (dentro una stringa o un testo fra apici inversi non
      si tocca niente). Erano 100 KB, 12 e mezzo compressi: un quarto di
      secondo a ogni avvio col campo debole.
+   - I dizionari: vedi «i dizionari in tabella» più sotto. È l'unica cosa che
+     nella copia è scritta in un altro modo, e si controlla rileggendola:
+     ogni dizionario deve tornare com'era, voce per voce e nello stesso ordine.
    - CSS: lo stesso, saltando stringhe e url(...); dove un commento separava
      due pezzi («1px/**\/2px») resta uno spazio.
    - HTML: i commenti fuori da script e style, letti nell'ordine in cui li
@@ -39,6 +43,7 @@
    Uso: node test/fai-il-sito.js [cartella]      (di solito npm run sito) */
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const zlib = require('zlib');
 const acorn = require('acorn');
 
@@ -148,6 +153,65 @@ function senzaCommentiJs(src, tipo = 'script') {
   return out;
 }
 
+/* ── i dizionari in tabella ───────────────────────────────────────────────
+   Nel file di lavoro un dizionario ha le sue lingue una dopo l'altra, e
+   ognuna ripete la frase italiana: tremila frasi scritte quattro volte. gzip
+   riconosce una ripetizione solo se sta negli ultimi 32 KB, e nei dizionari
+   grandi una lingua ne occupa di più: le frasi si ricomprimevano da capo.
+   Nella copia un dizionario è una tabella, la frase e accanto le sue
+   traduzioni, che dizTabella() rimette com'era appena il codice parte. Sono
+   55 KB compressi in meno: un secondo a ogni avvio col campo debole.
+   Le stringhe sono quelle del sorgente, apici compresi. Un dizionario fatto
+   in un altro modo (lingue con frasi diverse o in un altro ordine, una
+   traduzione che non è una stringa) resta com'è, e prova-schermi-grandi (2)
+   dice quale. */
+const AIUTO_TABELLA = 'function dizTabella(l,v){const o={},n=l.length+1;l.forEach((x,i)=>{const d=o[x]={};for(let k=0;k<v.length;k+=n)d[v[k]]=v[k+i+1];});return o;}\n';
+
+function dizionariJs(src, tipo) {
+  const out = [];
+  for (const b of acorn.parse(src, Object.assign({ sourceType: tipo }, ACORN)).body) {
+    if (b.type !== 'VariableDeclaration') continue;
+    for (const d of b.declarations) if (d.id.type === 'Identifier' && /^DIZIONARIO/.test(d.id.name) && d.init) out.push({ nome: d.id.name, frase: b.start, da: d.init.start, a: d.init.end, init: d.init });
+  }
+  return out;
+}
+
+function dizionariInTabella(src, tipo = 'script') {
+  const raw = n => src.slice(n.start, n.end), stringa = n => n.type === 'Literal' && typeof n.value === 'string';
+  const pari = p => p.type === 'Property' && p.kind === 'init' && !p.computed;
+  let out = '', da = 0, aiuto = false;
+  for (const d of dizionariJs(src, tipo)) {
+    const lingue = d.init.type === 'ObjectExpression' ? d.init.properties : [];
+    if (lingue.length < 2 || !lingue.every(l => pari(l) && l.value.type === 'ObjectExpression')) continue;
+    const voci = lingue.map(l => l.value.properties);
+    if (!voci.every(v => v.length === voci[0].length && v.every((p, i) => pari(p) && stringa(p.key) && stringa(p.value) && p.key.value === voci[0][i].key.value))) continue;
+    const righe = voci[0].map((p, i) => [p.key].concat(voci.map(v => v[i].value)).map(raw).join(','));
+    const tabella = `dizTabella([${lingue.map(l => JSON.stringify(String(l.key.name || l.key.value))).join(',')}],[\n${righe.join(',\n')}])`;
+    if (JSON.stringify(vm.runInNewContext(AIUTO_TABELLA + tabella)) !== JSON.stringify(vm.runInNewContext('(' + raw(d.init) + ')')))
+      throw new Error(`${d.nome}: riletto dalla tabella non è più com'era`);
+    if (!aiuto) {
+      if (/\bdizTabella\b/.test(src)) throw new Error('«dizTabella» nella copia è il nome di chi rilegge i dizionari: nel codice non ci può stare');
+      out += src.slice(da, d.frase) + AIUTO_TABELLA; da = d.frase; aiuto = true;
+    }
+    out += src.slice(da, d.da) + tabella; da = d.a;
+  }
+  return out + src.slice(da);
+}
+
+/* Il codice coi dizionari tolti (al loro posto uno zero) e i dizionari letti:
+   per confrontare da fuori la copia con l'originale. */
+function staccaDizionari(src, tipo = 'script') {
+  const aiuto = src.includes(AIUTO_TABELLA) ? AIUTO_TABELLA : '', js = src.replace(AIUTO_TABELLA, '');
+  const dizionari = {}, tabelle = [];
+  let out = '', da = 0;
+  for (const d of dizionariJs(js, tipo)) {
+    dizionari[d.nome] = vm.runInNewContext(aiuto + '(' + js.slice(d.da, d.a) + ')');
+    if (d.init.type === 'CallExpression') tabelle.push(d.nome);
+    out += js.slice(da, d.da) + '0'; da = d.a;
+  }
+  return { js: out + js.slice(da), dizionari, tabelle };
+}
+
 /* ── CSS ─────────────────────────────────────────────────────────────── */
 function commentiCss(css) {
   const c = [];
@@ -181,8 +245,9 @@ function senzaCommentiCss(css) {
 /* ── HTML ────────────────────────────────────────────────────────────────
    Si legge in ordine, come il browser: un commento, uno script o uno stile,
    quello che viene prima. Il contenuto degli script si passa a
-   senzaCommentiJs, quello degli stili a senzaCommentiCss; gli script che
-   non sono JavaScript (type="application/json" e simili) restano com'erano. */
+   senzaCommentiJs (e i dizionari in tabella), quello degli stili a
+   senzaCommentiCss; gli script che non sono JavaScript
+   (type="application/json" e simili) restano com'erano. */
 function pezziHtml(html) {
   const pezzi = [];
   const re = /<!--|<(script|style)\b[^>]*>/gi;
@@ -219,7 +284,10 @@ function senzaCommentiHtml(html) {
     const dentro = html.slice(p.start, p.end);
     let nuovo = dentro;
     if (p.tipo === 'style') nuovo = senzaCommentiCss(dentro);
-    else if (eJavaScript(p.apertura)) nuovo = senzaCommentiJs(dentro, /type\s*=\s*["']?module/i.test(p.apertura) ? 'module' : 'script');
+    else if (eJavaScript(p.apertura)) {
+      const tipo = /type\s*=\s*["']?module/i.test(p.apertura) ? 'module' : 'script';
+      nuovo = dizionariInTabella(senzaCommentiJs(dentro, tipo), tipo);
+    }
     out += html.slice(da, p.start) + nuovo;
     da = p.end;
   }
@@ -270,7 +338,7 @@ function faiIlSito(dest = path.join(RADICE, '_site'), opz = {}) {
   return { dir, misure };
 }
 
-module.exports = { faiIlSito, senzaCommentiJs, senzaCommentiCss, senzaCommentiHtml, tokenJs, commentiJs, commentiCss, pezziHtml, eJavaScript, PAGINE, SCRIPT, COPIE, CARTELLE };
+module.exports = { faiIlSito, senzaCommentiJs, senzaCommentiCss, senzaCommentiHtml, dizionariInTabella, staccaDizionari, tokenJs, commentiJs, commentiCss, pezziHtml, eJavaScript, PAGINE, SCRIPT, COPIE, CARTELLE };
 
 if (require.main === module) {
   try { faiIlSito(process.argv[2] ? path.resolve(process.argv[2]) : undefined); }
