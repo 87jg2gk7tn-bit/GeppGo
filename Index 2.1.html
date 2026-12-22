@@ -40264,7 +40264,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-22 21:16';
+const VERSIONE_APP='2026-12-22 21:35';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
@@ -45850,8 +45850,26 @@ function libroRiapriAllAvvio(){
 function libroRidisegnaTutto(){
   if(!libroAperto)return;
   libroDisegnaSezione();
-  const pg=document.getElementById('mLibroPagina');if(pg&&pg.classList.contains('active'))libroDisegnaPagina();
+  libroPaginaDaSola();
   const sf=document.getElementById('mLibroSfoglia');if(sf&&sf.classList.contains('active')&&libroVista&&!libroVista.autore)libroVistaDisegna();
+}
+/* Il foglio della pagina quando non l'ha chiesto chi usa l'app. Rifatto
+   intero, la casella in cui si sta scrivendo sparisce da sotto le dita: la
+   tastiera si chiude, e le lettere scritte in quel momento vanno perse
+   (22 dicembre 2026: le sagome dei paesi arrivano un attimo dopo aver aperto
+   il libro, e una prova su GitHub ci ha perso la frase). Finche' si e' in una
+   casella si rifa' solo l'anteprima; il resto quando la si lascia. */
+function libroPaginaDaSola(){
+  const pg=document.getElementById('mLibroPagina');if(!libroAperto||!pg||!pg.classList.contains('active'))return;
+  const c=document.activeElement;
+  if(!c||!c.matches('#lbpBody input,#lbpBody textarea'))return void libroDisegnaPagina();
+  libroDisegnaPagina(true);
+  if(c.dataset.poi)return;
+  c.dataset.poi='1';
+  /* non subito: chi lascia la casella toccando un tasto lo deve ancora
+     premere, e un foglio rifatto fra il dito che scende e quello che sale si
+     mangia il tocco. Passando da una casella all'altra si aspetta ancora. */
+  c.addEventListener('blur',()=>{delete c.dataset.poi;setTimeout(libroPaginaDaSola,600);},{once:true});
 }
 let libroSezioneT=null;
 function libroSezioneDopo(){clearTimeout(libroSezioneT);libroSezioneT=setTimeout(libroDisegnaSezione,700);}

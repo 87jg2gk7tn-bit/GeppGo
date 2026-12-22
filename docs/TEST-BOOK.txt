@@ -1,9 +1,9 @@
 GEPPGO · TEST BOOK
 Le prove da fare a mano, sul telefono.
 
-Versione dell'app: 2026-12-22 21:16
+Versione dell'app: 2026-12-22 21:35
 In Profilo, nella scheda «Versione», si
-legge «Versione del 22 dicembre 2026, 21:16».
+legge «Versione del 22 dicembre 2026, 21:35».
 Se il telefono ha una versione più nuova,
 qualche prova può essere rimasta indietro:
 dimmelo, e la sistemo.
@@ -2001,8 +2001,10 @@ Prima: LIBRO-01.
 1. Apri una pagina, scrivi una didascalia.
 2. Subito chiudi l'app dal multitasking.
 3. Riaprila.
-Atteso: torna al libro, su quella pagina,
-con la didascalia scritta.
+Atteso: mentre scrivi la tastiera non si
+chiude da sola; riaperta, l'app torna al
+libro, su quella pagina, con la didascalia
+scritta.
 Esito: OK / KO — note:
 
 LIBRO-06 · B · Foto direttamente nella pagina
