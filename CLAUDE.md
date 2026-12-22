@@ -66,8 +66,9 @@ quel file è la memoria.
   com'è: a ogni push su `main`, `.github/workflows/pubblica.yml` fa con
   `test/fai-il-sito.js` (`npm run sito`) la cartella `_site/`, cioè gli
   stessi file del sito senza i commenti di JavaScript, CSS e HTML (restano
-  solo quelli di licenza, `/*! … */`), e pubblica quella: circa 180 KB
-  compressi in meno a ogni avvio, tre secondi e mezzo col campo debole. Si
+  solo quelli di licenza, `/*! … */`) e senza i rientri del JavaScript, e
+  pubblica quella: circa 280 KB compressi in meno a ogni avvio, cinque
+  secondi e mezzo col campo debole. Si
   lavora sempre su `Index 2.1.html`, coi commenti: **la copia non si
   modifica mai a mano**, si rifà, e non sta nel repo (`_site/` è in
   `.gitignore`). Prima di uscire la copia si confronta con l'originale

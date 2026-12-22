@@ -2505,10 +2505,13 @@ con gzip 9):
   `CLAUDE.md` («i dizionari stanno dentro l'HTML») e l'offline (la service
   worker li deve tenere), quindi va deciso prima.
 - **`MAPPA_APP`**: 67 KB, 24 KB compressi, e serve solo all'assistente.
-- **I rientri del JavaScript nella copia**: toglierli a inizio riga (gli
-  stessi token, controllati da `fai-il-sito.js` come per i commenti) vale
-  12 KB compressi, 0,24 s. Togliere anche gli spazi dentro le righe non
-  aggiunge quasi niente (12,1 KB in tutto): gzip li comprime già.
+- **I rientri del JavaScript nella copia: fatto il 22 dicembre 2026.** La
+  ricerca degli indirizzi pesa 14,7 KB compressi (gzip 6: 778 → 793 KB) e
+  lasciava 3 KB prima del tetto. `fai-il-sito.js` adesso toglie anche gli
+  spazi in testa alle righe e le righe vuote (gli stessi token, controllati
+  come per i commenti): 12,5 KB compressi, un quarto di secondo. Togliere
+  anche gli spazi dentro le righe non aggiunge quasi niente: gzip li
+  comprime già.
 
 ### Il Programma come elenco a linea del tempo (14 dicembre 2026): fatto
 

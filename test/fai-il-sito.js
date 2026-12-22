@@ -8,10 +8,10 @@
 
    Questo script scrive in _site/ (o nella cartella che gli si dà) la copia
    da pubblicare: gli stessi file con gli stessi nomi, senza i commenti di
-   JavaScript, CSS e HTML. Restano solo quelli di licenza (/*! … *\/). La
-   pubblica su GitHub Pages .github/workflows/pubblica.yml a ogni push su
-   main; il file di lavoro nel repo non cambia mai. La copia è generata: non
-   si modifica a mano, si rifà.
+   JavaScript, CSS e HTML (restano solo quelli di licenza, /*! … *\/) e senza
+   i rientri del codice. La pubblica su GitHub Pages
+   .github/workflows/pubblica.yml a ogni push su main; il file di lavoro nel
+   repo non cambia mai. La copia è generata: non si modifica a mano, si rifà.
 
    Cosa si toglie, e come, perché il comportamento resti identico:
    - JavaScript: i commenti li trova acorn, che legge il codice come il
@@ -22,6 +22,10 @@
      vale un a capo. Alla fine si confrontano i token della copia con quelli
      dell'originale, uno per uno, compreso dove c'è un a capo fra due token:
      se non sono identici la copia non si scrive.
+     E i rientri: gli spazi in testa alle righe e le righe vuote, cercati fra
+     un token e l'altro (dentro una stringa o un testo fra apici inversi non
+     si tocca niente). Erano 100 KB, 12 e mezzo compressi: un quarto di
+     secondo a ogni avvio col campo debole.
    - CSS: lo stesso, saltando stringhe e url(...); dove un commento separava
      due pezzi («1px/**\/2px») resta uno spazio.
    - HTML: i commenti fuori da script e style, letti nell'ordine in cui li
@@ -114,9 +118,25 @@ function tokenJs(src, tipo) {
   return out;
 }
 
+/* Dove fra due token c'e' un a capo ne resta uno, senza gli spazi: per il
+   punto e virgola automatico conta che l'a capo ci sia, non quanti spazi lo
+   seguono. Gli spazi sulla stessa riga restano come sono. */
+function senzaRientriJs(src, tipo) {
+  const pezzi = [];
+  let fine = 0;
+  for (const t of acorn.tokenizer(src, Object.assign({ sourceType: tipo }, ACORN))) {
+    const g = src.slice(fine, t.start);
+    /* un commento di licenza sta fra due token: li' non si tocca niente */
+    pezzi.push(/\n/.test(g) && !g.trim() ? '\n' : g, src.slice(t.start, t.end));
+    fine = t.end;
+  }
+  const coda = src.slice(fine);
+  return pezzi.join('') + (coda.trim() ? coda : /\n/.test(coda) ? '\n' : coda);
+}
+
 function senzaCommentiJs(src, tipo = 'script') {
   const via = commentiJs(src, tipo).filter(c => !(c.blocco && c.testo.startsWith('!')));
-  const out = togli(src, via, restoCommento);
+  const out = senzaRientriJs(togli(src, via, restoCommento), tipo);
   const a = tokenJs(src, tipo), b = tokenJs(out, tipo);
   if (a.length !== b.length) throw new Error(`i token non tornano: ${a.length} prima, ${b.length} dopo`);
   for (let i = 0; i < a.length; i++) {
