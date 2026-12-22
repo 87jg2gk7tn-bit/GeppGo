@@ -2513,6 +2513,46 @@ con gzip 9):
   anche gli spazi dentro le righe non aggiunge quasi niente: gzip li
   comprime già.
 
+### Il Programma resta fermo (22 dicembre 2026): fatto
+
+Dal telefono: allungando «Uniqlo Ginza» sopra «Itoya Hontren» la pagina
+saltava in cima, e l'avviso della sovrapposizione copriva la testata. Le
+regole di adesso stanno in CLAUDE.md («Il Programma resta fermo»).
+
+- **La causa è Safari, non una regola dell'app.** Il sospetto era che dopo
+  il salvataggio ripartisse «viaggio concluso, si apre in cima»: no, dopo una
+  modifica non riparte, e una spia sullo scorrimento dice che nessun codice
+  lo tocca. `.tt-sheet` e `#homeHero` sono contenitori che si misurano da
+  soli (`container-type: inline-size`): riscrivendo quello che c'è dentro,
+  WebKit li misura una volta prima di disegnare il contenuto nuovo, la
+  pagina per un attimo è corta, lo scorrimento torna a zero e a zero resta.
+  Misurato in WebKit 26 come un iPhone, nel fotogramma in cui il dito si
+  alza: da 314 a 0 in Griglia, da 302 a 0 con tre giorni, da 408 a 0 in
+  Elenco, da 200 a 0 in Oggi. **La sovrapposizione non c'entrava**: saltava
+  a ogni spostamento, «Annulla», mezzo cambiato, tempo di percorso arrivato
+  dopo. Con una tappa accavallata si notava di più, per l'avviso.
+- **Chromium non lo fa**, e le prove giravano lì: `prova-dove-si-apre`
+  guardava in WebKit l'apertura, non le modifiche.
+- **Il rimedio** (`senzaSalto`): il contenitore tiene la sua altezza finché
+  il contenuto nuovo non è misurato. Tenere quella del solo `#ttBody` non
+  basta (saltava ancora), e rimettere lo scorrimento dopo si vedeva: un
+  fotogramma in cima.
+- **L'altro spostamento, di 10 px.** Una schermata entra salendo di 10 px, e
+  Safari ci ancora lo scorrimento: chi scorreva in quel momento si trovava la
+  pagina a 190, o a 210, invece che a 200 (visto su GitHub una volta su
+  dodici, poi rifatto apposta: tre volte su tre se intanto la schermata si
+  ridisegna). Finché dura l'entrata l'ancoraggio è spento, dentro
+  l'animazione stessa (`fade`, `overflow-anchor:none`).
+- **Trovati per strada, e corretti**: una tappa tolta dalla sua scheda, o
+  cambiata da un compagno, restava nella giornata aperta finché non si
+  usciva; un compagno che cambiava il viaggio mentre il dito teneva una
+  tappa faceva perdere lo spostamento; spostando una tappa in un altro
+  giorno quel giorno si apriva in cima, con la tappa 1.200 px più giù;
+  spostata la prima tappa due ore dopo, la griglia ripartiva più tardi e
+  tutta la giornata saliva; toccando il tredicesimo giorno la fila tornava
+  ai primi; senza meteo la temperatura restava un tasto vuoto, senza nome
+  per VoiceOver; **«Elimina questo giorno» lasciava lo schermo vuoto**.
+
 ### Il Programma come elenco a linea del tempo (14 dicembre 2026): fatto
 
 Il design era approvato senza anteprima. La giornata si guarda come un
@@ -3574,6 +3614,18 @@ qualcuno che risponde".
 
 ## Cose scoperte a caro prezzo, da non riscoprire
 
+- **In Safari un contenitore che si misura da solo riporta la pagina in
+  cima** (22 dicembre 2026). Con `container-type` su un elemento, riscrivere
+  `innerHTML` lì dentro fa misurare a WebKit il contenitore vuoto: la pagina
+  si accorcia, `scrollTop` torna a zero e nessuno lo rimette. Chi riscrive
+  dentro `.tt-sheet` o `#homeHero` passa da `senzaSalto`. Una container query
+  nuova si prova in WebKit con la pagina scesa.
+- **Una prova che tocca una pagina appena aperta aspetta che sia ferma** (22
+  dicembre 2026). La pagina entra salendo di 10 px, e in WebKit su GitHub, al
+  primo avvio, il primo disegno è arrivato 1,7 secondi dopo: la maniglia era
+  misurata 10 px più in basso, e il gesto cadeva di fianco. Sembrava un
+  allungamento non preso. Si aspetta la fine di `getAnimations()`, non un
+  numero di millisecondi.
 - **Un PDF si guarda con Poppler, non con pdf.js** (dicembre 2026). Qui
   `npm install` di un pacchetto nuovo rifà tutte le dipendenze e chiede
   SheetJS a cdn.sheetjs.com, che l'ambiente a volte rifiuta (403): pdf.js

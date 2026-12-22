@@ -1,9 +1,9 @@
 GEPPGO · TEST BOOK
 Le prove da fare a mano, sul telefono.
 
-Versione dell'app: 2026-12-22 17:33
+Versione dell'app: 2026-12-22 21:16
 In Profilo, nella scheda «Versione», si
-legge «Versione del 22 dicembre 2026, 17:33».
+legge «Versione del 22 dicembre 2026, 21:16».
 Se il telefono ha una versione più nuova,
 qualche prova può essere rimasta indietro:
 dimmelo, e la sistemo.
@@ -910,9 +910,10 @@ Atteso:
   segno tratteggiato con l'ora che avrà,
   per esempio «Rilascia qui · 17:45»
   (l'ora dipende dal tragitto);
-- lasciata, prende quell'ora;
-- in basso, per esempio,
-  «Torre de Belém spostata alle 17:45»
+- lasciata, prende quell'ora, e le schede
+  scorrono al loro posto nuovo;
+- in basso un messaggio solo, per esempio
+  «Torre de Belém spostata alle 17:45»,
   con «Annulla».
 3. Tocca «Annulla».
 Atteso: torna alle 12:15, dov'era.
@@ -941,7 +942,9 @@ riquadri.
 Atteso: compare «Annulla»; toccandolo
 torna dov'era.
 3. Tira il bordo di sotto di un riquadro.
-Atteso: la tappa si allunga.
+Atteso: la tappa si allunga; in basso, per
+esempio, «LX Factory finisce alle 17:15»
+con «Annulla».
 4. Tocca «2» nel controllo «1 | 2 | 3».
 Atteso: due giorni affiancati.
 5. Chiudi l'app e riaprila sul Programma.
@@ -1047,7 +1050,31 @@ PROG-18 · C · Eliminare un giorno
 Prima: il giorno 6 vuoto (VIAG-03).
 1. In fondo, staccato,
    «Elimina questo giorno». Conferma.
-Atteso: il giorno sparisce.
+Atteso: il giorno sparisce, e si apre il
+giorno prima.
+Esito: OK / KO — note:
+
+PROG-19 · A · La pagina resta ferma
+Prima: il viaggio di prova; «Programma»,
+giorno 2, «Griglia». Scendi a metà pagina.
+1. Tira il bordo di sotto di un riquadro
+   finché copre quello dopo.
+Atteso:
+- la pagina resta dov'è: niente salto in
+  cima;
+- i due riquadri si affiancano scorrendo;
+- in basso un messaggio solo: chi è, la
+  fine nuova, «si accavalla con …»;
+- niente avvisi sopra la testata.
+2. Tocca «Annulla».
+Atteso: torna com'era, e la pagina resta
+ferma.
+3. In «Elenco», a metà pagina, sposta una
+   tappa tenendola premuta.
+Atteso: come sopra.
+4. Cambia giorno, poi esci e rientra.
+Atteso: qui sì, si apre in cima (oggi, in
+un viaggio in corso, sulla tappa in corso).
 Esito: OK / KO — note:
 
 
