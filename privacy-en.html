@@ -39,7 +39,7 @@
 <div class="w">
 
 <h1>GeppGo privacy policy</h1>
-<p class="data">In force since 1 September 2026 · updated on 14 December 2026</p>
+<p class="data">In force since 1 September 2026 · updated on 22 December 2026</p>
 <p class="lingue"><a href="privacy.html" lang="it">Italiano</a> · <strong>English</strong> · <a href="privacy-es.html" lang="es">Español</a> · <a href="privacy-fr.html" lang="fr">Français</a> · <a href="privacy-pt.html" lang="pt">Português</a></p>
 
 <div class="box" id="fa-fede">
@@ -372,7 +372,7 @@ needs to do its part.</p>
 <tr><td>Copies of the OpenStreetMap map run by others: <b>kumi.systems</b> (Austria), <b>private.coffee</b> (Austria), <b>maps.mail.ru</b> (Russia)</td><td>What you are looking for and a point on a grid of about 200 metres. If the request comes from the phone — that is, when the bridge doesn’t respond — they also see the IP address</td><td>The same map data, when the main server doesn’t respond. Without them, when that one is queued the app finds nothing</td></tr>
 <tr><td>The map bridge, on Supabase</td><td>What you are looking for (a toilet, a cash machine, an address, the name of a hotel) and, when needed, a point on a grid of about 200 metres — <b>not</b> exactly where you are. Nothing that says who you are.</td><td>Asking the map once for everyone, instead of from every phone</td></tr>
 <tr><td><b>Google</b>, through a function of ours on Supabase</td><td>Only the short Google Maps link you paste or share (<code>maps.app.goo.gl/…</code>) — <b>not</b> who you are or your IP address (see “Google Maps links”)</td><td>Finding out where the link leads, to put the place on the map</td></tr>
-<tr><td>Photon (Komoot)</td><td>Text searched and coordinates; for «what are you looking for around here» only the type of place and a point on a grid of about 200 metres</td><td>Address search when the other one isn’t enough, and places around here when the map doesn’t respond</td></tr>
+<tr><td>Photon (Komoot)</td><td>The address or name you are typing and the area of the trip, rounded to about five kilometres — <b>not</b> where you are. The questions come from the phone, so it also sees the IP address; for «what are you looking for around here» only the type of place and a point on a grid of about 200 metres</td><td>Suggestions while you type an address, the name of a stop, a place in Discover or a city of the trip, and the full search together with Nominatim (see «The map bridge»); places around here when the map doesn’t respond</td></tr>
 <tr><td>Open-Meteo</td><td>Coordinates (for the time zone: those of the destination)</td><td>The weather for the trip’s days, and hour by hour for the day you are looking at; the destination’s time zone, for the calendar</td></tr>
 <tr><td>Your phone’s calendar, and its account’s servers if it is synced (iCloud, Google…)</td><td>The trip itinerary, when it downloads the calendar link you created (see «The self-updating calendar»)</td><td>Showing the stops in the calendar and keeping them up to date</td></tr>
 <tr><td>Wikipedia, Wikimedia, Wikidata</td><td>Name of the place; for the photo book’s credits, the file name of a Wikimedia photo</td><td>Description and photos of places, and who took them</td></tr>
@@ -416,6 +416,16 @@ exist.</li>
 </ul>
 <p>If the bridge doesn’t respond, the app goes back to asking the map
 directly, as it did before: it doesn’t get stuck.</p>
+<p><b>Suggestions while you type don’t go through the bridge.</b> When you type
+an address, the name of a stop or a place, or a city of the trip, from the
+fourth letter on the phone asks Photon directly: it is Komoot’s search service,
+which uses OpenStreetMap data, and through the bridge the suggestions would
+arrive too late. It receives what you are typing and the area of that day of
+the trip, or of the destination, rounded to about five kilometres; like any
+website, it also sees the IP address. It doesn’t receive your location or who
+you are. The answers stay in memory while the app is open, so the same question
+isn’t asked twice. The full search, the one that starts with “Search”, also
+asks Photon as well as the map.</p>
 
 <h3>Google Maps links</h3>
 <p>A long Google Maps link pasted into GeppGo is read on the phone, and

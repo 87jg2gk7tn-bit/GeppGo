@@ -39,7 +39,7 @@
 <div class="w">
 
 <h1>Confidentialité de GeppGo</h1>
-<p class="data">En vigueur depuis le 1er septembre 2026 · mise à jour le 14 décembre 2026</p>
+<p class="data">En vigueur depuis le 1er septembre 2026 · mise à jour le 22 décembre 2026</p>
 <p class="lingue"><a href="privacy.html" lang="it">Italiano</a> · <a href="privacy-en.html" lang="en">English</a> · <a href="privacy-es.html" lang="es">Español</a> · <strong>Français</strong> · <a href="privacy-pt.html" lang="pt">Português</a></p>
 
 <div class="box" id="fa-fede">
@@ -398,7 +398,7 @@ lui sert pour faire sa part.</p>
 <tr><td>Copies de la carte OpenStreetMap tenues par d’autres : <b>kumi.systems</b> (Autriche), <b>private.coffee</b> (Autriche), <b>maps.mail.ru</b> (Russie)</td><td>Ce que tu cherches et un point d’une grille d’environ 200 mètres. Si la demande part du téléphone — c’est-à-dire quand le pont ne répond pas — elles voient aussi l’adresse IP</td><td>Les mêmes données de la carte, quand le serveur principal ne répond pas. Sans elles, quand celui-ci est saturé, l’appli ne trouve rien</td></tr>
 <tr><td>Le pont de la carte, sur Supabase</td><td>Ce que tu cherches (des toilettes, un distributeur, une adresse, le nom d’un hôtel) et, quand il le faut, un point d’une grille d’environ 200 mètres — <b>pas</b> l’endroit exact où tu es. Rien qui dise qui tu es.</td><td>Interroger la carte une seule fois pour tout le monde, au lieu de le faire depuis chaque téléphone</td></tr>
 <tr><td><b>Google</b>, par une fonction à nous sur Supabase</td><td>Seulement le lien court Google Maps que tu colles ou que tu partages (<code>maps.app.goo.gl/…</code>) — <b>pas</b> qui tu es ni ton adresse IP (voir « Les liens Google Maps »)</td><td>Savoir où mène le lien, pour mettre le lieu sur la carte</td></tr>
-<tr><td>Photon (Komoot)</td><td>Texte cherché et coordonnées ; pour « que cherches-tu par ici » seulement le type de lieu et un point d’une grille d’environ 200 mètres</td><td>Recherche d’adresses quand l’autre ne suffit pas, et lieux aux alentours quand la carte ne répond pas</td></tr>
+<tr><td>Photon (Komoot)</td><td>L’adresse ou le nom que tu écris et la zone du voyage, arrondie à environ cinq kilomètres — <b>pas</b> l’endroit où tu es. Les questions partent du téléphone, il voit donc aussi l’adresse IP ; pour « que cherches-tu par ici » seulement le type de lieu et un point d’une grille d’environ 200 mètres</td><td>Les suggestions pendant que tu écris une adresse, le nom d’une étape, un lieu dans Découvrir ou une ville du voyage, et la recherche complète avec Nominatim (vois « Le pont de la carte ») ; les lieux aux alentours quand la carte ne répond pas</td></tr>
 <tr><td>Open-Meteo</td><td>Coordonnées (pour le fuseau horaire : celles de la destination)</td><td>La météo des jours du voyage, et heure par heure celle du jour que tu regardes ; le fuseau horaire de la destination, pour l’agenda</td></tr>
 <tr><td>L’agenda de ton téléphone, et les serveurs de son compte s’il est synchronisé (iCloud, Google…)</td><td>L’itinéraire du voyage, quand il télécharge le lien d’agenda que tu as créé (voir « L’agenda qui se met à jour »)</td><td>Afficher les étapes dans l’agenda et les tenir à jour</td></tr>
 <tr><td>Wikipedia, Wikimedia, Wikidata</td><td>Nom du lieu ; pour les crédits du livre photo, le nom du fichier d’une photo de Wikimedia</td><td>Description et photos des lieux, et qui les a prises</td></tr>
@@ -443,6 +443,16 @@ colonne « qui », parce que cette donnée n’existe pas.</li>
 </ul>
 <p>Si le pont ne répond pas, l’appli recommence à interroger directement la
 carte, comme avant : elle ne reste pas bloquée.</p>
+<p><b>Les suggestions pendant que tu écris ne passent pas par le pont.</b> Quand
+tu écris une adresse, le nom d’une étape ou d’un lieu, ou une ville du voyage, à
+partir de la quatrième lettre le téléphone interroge directement Photon, le
+service de recherche de Komoot qui utilise les données d’OpenStreetMap : par le
+pont, elles arriveraient trop tard. Il reçoit ce que tu écris et la zone de ce
+jour du voyage, ou de la destination, arrondie à environ cinq kilomètres ;
+comme tout site, il voit aussi l’adresse IP. Il ne reçoit ni ta position ni qui
+tu es. Les réponses restent en mémoire tant que l’appli est ouverte, pour ne
+pas reposer la même question. La recherche complète, celle qui part avec
+« Rechercher », interroge elle aussi Photon en plus de la carte.</p>
 
 <h3>Les liens Google Maps</h3>
 <p>Un lien long de Google Maps collé dans GeppGo se lit sur le téléphone, et

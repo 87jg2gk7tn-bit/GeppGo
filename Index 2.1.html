@@ -1934,7 +1934,8 @@ button.giorno:active{transform:scale(.95)}
 .al-risultati:empty{display:none}
 .al-ris .riga-txt i{display:block}
 .al-mappa-tasto{margin-top:var(--sp-2)}
-.al-mappa-wrap{margin-top:var(--sp-2);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;background:var(--surface)}
+.al-mappa-tasto[hidden]{display:none}
+.al-mappa-wrap{scroll-margin-bottom:104px;margin-top:var(--sp-2);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;background:var(--surface)}
 .al-mappa-riquadro{position:relative}
 .al-mappa{height:260px}
 /* la punta del segno sta sul centro della mappa: e' il punto che si prende */
@@ -1948,6 +1949,20 @@ button.giorno:active{transform:scale(.95)}
 .al-posto-no{color:var(--ink-faint);font-size:var(--fs-xs)}
 .al-posto i.al-posto-mano{color:var(--ink-faint)}
 .al-via-mano[hidden]{display:none}
+/* il campo col suo «Cerca» accanto, e il luogo agganciato a una tappa: nome
+   e, sotto, l'indirizzo */
+.cerca-riga{margin-top:0}
+.cerca-riga input{text-overflow:ellipsis}
+.cerca-riga button{padding:0 var(--sp-4)}
+.al-cerca-nota{font-size:var(--fs-s);color:var(--ink-soft)}
+.al-cerca-nota+.al-ris{margin-top:var(--sp-1)}
+.sc-risultati:not(:empty){margin-bottom:var(--sp-3)}
+.sc-nota .res{padding:var(--sp-3) var(--sp-4);font-size:var(--fs-s);line-height:1.45;color:var(--ink-soft)}
+.sc-nota+.results{margin-top:var(--sp-2)}
+.ad-luogo{display:block;min-width:0;overflow:hidden}
+.ad-luogo #adPoiName{display:block;font-weight:700;font-size:var(--fs-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-luogo #adPoiInd{display:block;font-size:var(--fs-xs);color:var(--ink-faint);overflow-wrap:anywhere}
+.ad-luogo #adPoiInd:empty{display:none}
 .al-ore{display:flex;gap:var(--sp-2)}
 .al-ore .fg{flex:1}
 .al-costo{margin:0 0 var(--sp-4)}
@@ -3785,8 +3800,8 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
         <button class="seg-btn" id="segImp" onclick="setDiscover('imp')">Importa</button>
       </div>
       <div id="searchMode">
-        <div class="search-wrap"><span class="search-ic" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-cerca"/></svg></span><input class="search-in" id="poiSearch" placeholder="Museo, stazione, hotel…" oninput="onSearch()"></div>
-        <div id="searchResults"></div>
+        <div class="search-wrap"><span class="search-ic" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-cerca"/></svg></span><input class="search-in" id="poiSearch" type="text" enterkeyhint="search" autocomplete="off" placeholder="Museo, stazione, hotel…" oninput="onSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();scopriCerca();}"></div>
+        <div id="searchResults" class="sc-risultati"></div>
         <!-- I consigli nei dintorni si accendevano solo dalla scheda del
              viaggio («Consigli attivi/off»): qui stanno accanto ai posti che
              li fanno nascere. Lo stesso interruttore, sullo stesso viaggio. -->
@@ -4619,13 +4634,19 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
 <div class="modal" id="mActDetail"><div class="sheet">
   <div class="sheet-grip"></div>
   <div class="sheet-head"><div class="sheet-t" id="adTitle">Attività</div><button class="x x-close" onclick="cancelActDetail()"><svg class="ico" aria-hidden="true"><use href="#i-chiudi"/></svg></button></div>
-  <div class="fg"><label>Nome</label><input id="adName" type="text" name="titolo-attivita" onblur="flyDetect()" oninput="adNameInput()" autocomplete="off" autocapitalize="sentences" autocorrect="on" spellcheck="true">
-    <div id="adNameSug"></div>
-    <div id="adAddrWrap" style="display:none;margin-top:var(--sp-2)">
-      <div style="font-size:var(--fs-xs);color:var(--ink-faint);font-weight:600">Non appare nei suggeriti? Incolla qui l'indirizzo</div>
-      <div class="add-row"><input id="adAddr" placeholder="Indirizzo, coordinate o link della mappa" autocomplete="off" autocapitalize="sentences" onkeydown="if(event.key==='Enter'){event.preventDefault();adAddrFind();}"><button class="btn btn-secondario" onclick="adAddrFind()">Cerca</button></div>
-      <div id="adAddrHint" style="font-size:var(--fs-xs);color:var(--ink-faint);margin-top:var(--sp-1)"></div>
+  <div class="fg"><label>Nome</label><input id="adName" type="text" name="titolo-attivita" onblur="flyDetect()" onchange="adNameFine()" oninput="adNameInput()" autocomplete="off" autocapitalize="sentences" autocorrect="on" spellcheck="true">
+    <div class="al-risultati" id="adNameSug"></div>
+    <div id="adAddrWrap" style="display:none;margin-top:var(--sp-3)">
+      <label for="adAddr">Indirizzo <span style="font-weight:500;color:var(--ink-faint)">(se non è fra i suggeriti)</span></label>
+      <div class="add-row cerca-riga"><input id="adAddr" type="text" enterkeyhint="search" placeholder="Indirizzo, coordinate o link della mappa" autocomplete="off" autocapitalize="sentences" oninput="adAddrScrivi()" onkeydown="if(event.key==='Enter'){event.preventDefault();adAddrFind();}"><button type="button" class="btn btn-secondario" onclick="adAddrFind()">Cerca</button></div>
+      <div class="al-risultati" id="adAddrSug"></div>
+      <button type="button" class="btn btn-secondario btn-compatto al-mappa-tasto" id="adMappaTasto" onclick="adMappaApri()"><svg class="ico" aria-hidden="true"><use href="#i-mappa"/></svg>Scegli sulla mappa</button>
     </div>
+    <!-- fuori dal riquadro dell'indirizzo, che col posto agganciato sparisce:
+         quello che si dice del posto trovato e la mappa per spostarlo restano -->
+    <div class="al-nota" id="adAddrHint" role="status"></div>
+    <div class="al-mappa-wrap" id="adMappaWrap" hidden><div class="al-mappa-riquadro"><div id="adMappa" class="al-mappa"></div><span class="al-mirino" aria-hidden="true"><svg class="ico"><use href="#i-posizione"/></svg></span></div>
+      <div class="al-mappa-a"><button type="button" class="btn btn-secondario btn-compatto" onclick="adMappaUsa()"><svg class="ico" aria-hidden="true"><use href="#i-spunta"/></svg>Usa questo punto</button><button type="button" class="btn btn-terziario btn-compatto" onclick="adMappaChiudi()">Chiudi la mappa</button></div></div>
   </div>
   <div style="display:flex;gap:var(--sp-2)"><div class="fg" style="flex:1"><label>Inizio</label><input type="time" id="adTime"></div><div class="fg" style="flex:1"><label>Fine</label><input type="time" id="adTimeEnd"></div></div>
   <div class="fg"><label class="split-item" style="margin:0"><input type="checkbox" id="adNextDay"><span>Finisce il giorno dopo (es. volo notturno)</span></label></div>
@@ -4653,7 +4674,8 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
   <div class="fg"><label class="split-item on" style="margin:0"><input type="checkbox" id="adDone"><span>Attività completata</span></label></div>
   <div class="fg"><label>Si svolge dentro un'altra attività? <span style="font-weight:500;color:var(--ink-faint)">(es. ristorante nel parco)</span></label><select id="adParent"><option value="">No, indipendente</option></select></div>
   <div class="fg"><label>Luogo <span style="font-weight:500;color:var(--ink-faint)">(mappa e meteo del giorno)</span></label>
-    <div id="adPoiCur" style="display:none;align-items:center;gap:var(--sp-2);justify-content:space-between;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-ctl);padding:var(--sp-2) var(--sp-3)"><span style="display:flex;align-items:center;gap:var(--sp-2);min-width:0;overflow:hidden"><span>📍</span><img id="adPoiPhoto" alt="" style="display:none;width:44px;height:44px;border-radius:var(--r-ctl);object-fit:cover;flex-shrink:0"><span id="adPoiName" style="font-weight:700;font-size:var(--fs-s);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></span><button class="chip" style="flex-shrink:0" onclick="adPoiClear()">Non è questo</button></div>
+    <div id="adPoiCur" style="display:none;align-items:center;gap:var(--sp-2);justify-content:space-between;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-ctl);padding:var(--sp-2) var(--sp-3)"><span style="display:flex;align-items:center;gap:var(--sp-2);min-width:0;overflow:hidden"><span>📍</span><img id="adPoiPhoto" alt="" style="display:none;width:44px;height:44px;border-radius:var(--r-ctl);object-fit:cover;flex-shrink:0"><span class="ad-luogo"><span id="adPoiName"></span><span id="adPoiInd" translate="no"></span></span></span><button class="chip" style="flex-shrink:0" onclick="adPoiClear()">Non è questo</button></div>
+    <button type="button" class="btn btn-secondario btn-compatto al-mappa-tasto" id="adPuntoTasto" onclick="adMappaApri()" hidden><svg class="ico" aria-hidden="true"><use href="#i-posizione"/></svg>Sposta il punto</button>
     <div id="adPoiHint" style="font-size:var(--fs-xs);color:var(--ink-faint);margin-top:var(--sp-1)"></div>
   </div>
   <div id="adVotes" style="margin:calc(var(--sp-1) * -1) 0 var(--sp-4)"></div>
@@ -4877,7 +4899,7 @@ body.dark .ps-foglio .cartina{background:var(--surface);box-shadow:0 16px 26px r
   <div class="sheet-head"><div class="sheet-t" id="alTitolo">Nuovo alloggio</div><button class="x x-close" onclick="closeSheet('mAlloggio')" aria-label="Chiudi"><svg class="ico" aria-hidden="true"><use href="#i-chiudi"/></svg></button></div>
   <div class="fg"><label id="alTipoL">Di che tipo è?</label><div class="al-tipi" id="alTipi" role="group" aria-labelledby="alTipoL"></div></div>
   <div class="fg"><label for="alNome">Nome (facoltativo)</label><input id="alNome" type="text" autocomplete="off" oninput="alNomeNota()"><div class="al-nota" id="alNomeNota" aria-live="polite"></div></div>
-  <div class="fg"><label for="alCerca">Dove</label><input id="alCerca" type="text" autocomplete="off" placeholder="Via e città, nome o link di Google Maps" oninput="alCercaScrivi()">
+  <div class="fg"><label for="alCerca">Dove</label><div class="add-row cerca-riga"><input id="alCerca" type="text" enterkeyhint="search" autocomplete="off" placeholder="Via e città, nome o link di Google Maps" oninput="alCercaScrivi()" onkeydown="if(event.key==='Enter'){event.preventDefault();alCercaOra();}"><button type="button" class="btn btn-secondario" onclick="alCercaOra()">Cerca</button></div>
     <div class="al-risultati" id="alRisultati"></div>
     <button type="button" class="btn btn-secondario btn-compatto al-mappa-tasto" id="alMappaTasto" onclick="alMappaApri()"><svg class="ico" aria-hidden="true"><use href="#i-mappa"/></svg>Scegli sulla mappa</button>
     <div class="al-mappa-wrap" id="alMappaWrap" hidden><div class="al-mappa-riquadro"><div id="alMappa" class="al-mappa"></div><span class="al-mirino" aria-hidden="true"><svg class="ico"><use href="#i-posizione"/></svg></span></div>
@@ -6998,7 +7020,6 @@ const DIZIONARIO_FRASI={
     'Usa senza account (dati solo su questo telefono)':'Use it without an account (data stays on this phone)',
     'Inquadra il QR o il codice a barre del biglietto':'Point at the ticket’s QR or barcode',
     'Chiedi, incolla un itinerario o allega un PDF...':'Ask, paste an itinerary or attach a PDF…',
-    'Non appare nei suggeriti? Incolla qui l\'indirizzo':'Not in the suggestions? Paste the address here',
     'Foto mia o di una persona che non ha acconsentito':'A photo of me or of someone who didn’t agree to it',
     'Incolla qui l\'email o il testo della prenotazione...':'Paste the email or the booking text here…',
     'Spesa già pagata (togli la spunta se è una previsione)':'Already paid (untick it if it’s just planned)',
@@ -7056,7 +7077,6 @@ const DIZIONARIO_FRASI={
     'Usa senza account (dati solo su questo telefono)':'Úsala sin cuenta (los datos solo en este teléfono)',
     'Inquadra il QR o il codice a barre del biglietto':'Enfoca el QR o el código de barras del billete',
     'Chiedi, incolla un itinerario o allega un PDF...':'Pregunta, pega un itinerario o adjunta un PDF…',
-    'Non appare nei suggeriti? Incolla qui l\'indirizzo':'¿No sale en las sugerencias? Pega aquí la dirección',
     'Foto mia o di una persona che non ha acconsentito':'Una foto mía o de alguien que no dio su permiso',
     'Incolla qui l\'email o il testo della prenotazione...':'Pega aquí el correo o el texto de la reserva…',
     'Spesa già pagata (togli la spunta se è una previsione)':'Ya pagado (quita la marca si es solo una previsión)',
@@ -7114,7 +7134,6 @@ const DIZIONARIO_FRASI={
     'Usa senza account (dati solo su questo telefono)':'Utilise-la sans compte (données seulement sur ce téléphone)',
     'Inquadra il QR o il codice a barre del biglietto':'Vise le QR ou le code-barres du billet',
     'Chiedi, incolla un itinerario o allega un PDF...':'Demande, colle un itinéraire ou joins un PDF…',
-    'Non appare nei suggeriti? Incolla qui l\'indirizzo':'Pas dans les suggestions ? Colle l’adresse ici',
     'Foto mia o di una persona che non ha acconsentito':'Une photo de moi ou de quelqu’un qui n’a pas donné son accord',
     'Incolla qui l\'email o il testo della prenotazione...':'Colle ici l’e-mail ou le texte de la réservation…',
     'Spesa già pagata (togli la spunta se è una previsione)':'Déjà payée (décoche si ce n’est qu’une prévision)',
@@ -7172,7 +7191,6 @@ const DIZIONARIO_FRASI={
     'Usa senza account (dati solo su questo telefono)':'Usa sem conta (dados só neste telemóvel)',
     'Inquadra il QR o il codice a barre del biglietto':'Aponta ao QR ou ao código de barras do bilhete',
     'Chiedi, incolla un itinerario o allega un PDF...':'Pergunta, cola um roteiro ou anexa um PDF…',
-    'Non appare nei suggeriti? Incolla qui l\'indirizzo':'Não aparece nas sugestões? Cola aqui a morada',
     'Foto mia o di una persona che non ha acconsentito':'Uma foto minha ou de alguém que não deu autorização',
     'Incolla qui l\'email o il testo della prenotazione...':'Cola aqui o e-mail ou o texto da reserva…',
     'Spesa già pagata (togli la spunta se è una previsione)':'Já paga (tira a marca se for só uma previsão)',
@@ -10921,9 +10939,6 @@ const DIZIONARIO_CENTO={
     '✦ {1} Cerco le cose da mettere in valigia...':'✦ {1} Looking for things to pack...',
     'Non ho trovato cose da mettere in valigia in questo PDF.':'I didn’t find anything to pack in this PDF.',
     'da {1}':'from {1}',
-    '🔍 Ricerca...':'🔍 Searching...',
-    'Nessun risultato':'No results',
-    '⚠️ Errore connessione':'⚠️ Connection error',
     '⭐ Top':'⭐ Top',
     '💾 Salva':'💾 Save',
     '🌐 Sito':'🌐 Website',
@@ -11689,7 +11704,6 @@ const DIZIONARIO_CENTO={
     'Tornare a questo punto?':'Go back to this point?',
     'Sostituisce i dati attuali e li rimanda al cloud, per tutti.':'It replaces the current data and sends it back to the cloud, for everyone.',
     '🔍 Verifico se è un luogo reale...':'🔍 Checking whether it’s a real place...',
-    'Non l\'ho riconosciuto come luogo: incolla qui sotto l\'indirizzo.':'I didn’t recognise it as a place: paste the address below.',
     'Non è questo?':'Not this one?',
     'Scrivi o incolla un indirizzo.':'Type or paste an address.',
     'Posizione incollata':'Location pasted',
@@ -11889,9 +11903,6 @@ const DIZIONARIO_CENTO={
     '✦ {1} Cerco le cose da mettere in valigia...':'✦ {1} Busco las cosas que meter en la maleta...',
     'Non ho trovato cose da mettere in valigia in questo PDF.':'No he encontrado cosas que meter en la maleta en este PDF.',
     'da {1}':'de {1}',
-    '🔍 Ricerca...':'🔍 Buscando...',
-    'Nessun risultato':'Sin resultados',
-    '⚠️ Errore connessione':'⚠️ Error de conexión',
     '⭐ Top':'⭐ Top',
     '💾 Salva':'💾 Guardar',
     '🌐 Sito':'🌐 Web',
@@ -12657,7 +12668,6 @@ const DIZIONARIO_CENTO={
     'Tornare a questo punto?':'¿Volver a este punto?',
     'Sostituisce i dati attuali e li rimanda al cloud, per tutti.':'Sustituye los datos actuales y los vuelve a enviar a la nube, para todos.',
     '🔍 Verifico se è un luogo reale...':'🔍 Compruebo si es un lugar real...',
-    'Non l\'ho riconosciuto come luogo: incolla qui sotto l\'indirizzo.':'No lo he reconocido como lugar: pega la dirección aquí abajo.',
     'Non è questo?':'¿No es este?',
     'Scrivi o incolla un indirizzo.':'Escribe o pega una dirección.',
     'Posizione incollata':'Ubicación pegada',
@@ -12857,9 +12867,6 @@ const DIZIONARIO_CENTO={
     '✦ {1} Cerco le cose da mettere in valigia...':'✦ {1} Je cherche les choses à mettre dans la valise...',
     'Non ho trovato cose da mettere in valigia in questo PDF.':'Je n’ai rien trouvé à mettre dans la valise dans ce PDF.',
     'da {1}':'de {1}',
-    '🔍 Ricerca...':'🔍 Recherche...',
-    'Nessun risultato':'Aucun résultat',
-    '⚠️ Errore connessione':'⚠️ Erreur de connexion',
     '⭐ Top':'⭐ Top',
     '💾 Salva':'💾 Enregistrer',
     '🌐 Sito':'🌐 Site',
@@ -13625,7 +13632,6 @@ const DIZIONARIO_CENTO={
     'Tornare a questo punto?':'Revenir à ce point ?',
     'Sostituisce i dati attuali e li rimanda al cloud, per tutti.':'Ça remplace les données actuelles et les renvoie dans le cloud, pour tout le monde.',
     '🔍 Verifico se è un luogo reale...':'🔍 Je vérifie si c’est un vrai lieu...',
-    'Non l\'ho riconosciuto come luogo: incolla qui sotto l\'indirizzo.':'Je ne l’ai pas reconnu comme un lieu : colle l’adresse ci-dessous.',
     'Non è questo?':'Ce n’est pas celui-ci ?',
     'Scrivi o incolla un indirizzo.':'Écris ou colle une adresse.',
     'Posizione incollata':'Position collée',
@@ -13825,9 +13831,6 @@ const DIZIONARIO_CENTO={
     '✦ {1} Cerco le cose da mettere in valigia...':'✦ {1} A procurar as coisas para pôr na mala...',
     'Non ho trovato cose da mettere in valigia in questo PDF.':'Não encontrei coisas para pôr na mala neste PDF.',
     'da {1}':'de {1}',
-    '🔍 Ricerca...':'🔍 A procurar...',
-    'Nessun risultato':'Sem resultados',
-    '⚠️ Errore connessione':'⚠️ Erro de ligação',
     '⭐ Top':'⭐ Top',
     '💾 Salva':'💾 Guardar',
     '🌐 Sito':'🌐 Site',
@@ -14593,7 +14596,6 @@ const DIZIONARIO_CENTO={
     'Tornare a questo punto?':'Voltar a este ponto?',
     'Sostituisce i dati attuali e li rimanda al cloud, per tutti.':'Substitui os dados atuais e volta a enviá-los para a nuvem, para todos.',
     '🔍 Verifico se è un luogo reale...':'🔍 A verificar se é um local real...',
-    'Non l\'ho riconosciuto come luogo: incolla qui sotto l\'indirizzo.':'Não o reconheci como local: cola a morada aqui em baixo.',
     'Non è questo?':'Não é este?',
     'Scrivi o incolla un indirizzo.':'Escreve ou cola uma morada.',
     'Posizione incollata':'Localização colada',
@@ -16837,7 +16839,6 @@ const DIZIONARIO_ALLOGGI={
     'Nessuna posizione ancora: serve per portarti qui e per i tempi di spostamento.':'No location yet: it’s needed to take you there and for travel times.',
     'Posizione':'Location',
     'Approssimativa: controllala sulla mappa.':'Approximate: check it on the map.',
-    'Non lo trovo: prova con la via e la città, incolla il link di Google Maps o scegli il punto sulla mappa.':'I can’t find it: try the street and city, paste the Google Maps link or choose the spot on the map.',
     'trovato dall\'indirizzo':'found from the address',
     'la via, senza il numero civico':'the street, without the house number',
     'trovato dal nome, non dall\'indirizzo':'found from the name, not the address',
@@ -16931,7 +16932,6 @@ const DIZIONARIO_ALLOGGI={
     'Nessuna posizione ancora: serve per portarti qui e per i tempi di spostamento.':'Aún sin ubicación: sirve para llevarte allí y para los tiempos de desplazamiento.',
     'Posizione':'Ubicación',
     'Approssimativa: controllala sulla mappa.':'Aproximada: compruébala en el mapa.',
-    'Non lo trovo: prova con la via e la città, incolla il link di Google Maps o scegli il punto sulla mappa.':'No lo encuentro: prueba con la calle y la ciudad, pega el enlace de Google Maps o elige el punto en el mapa.',
     'trovato dall\'indirizzo':'encontrado por la dirección',
     'la via, senza il numero civico':'la calle, sin el número',
     'trovato dal nome, non dall\'indirizzo':'encontrado por el nombre, no por la dirección',
@@ -17025,7 +17025,6 @@ const DIZIONARIO_ALLOGGI={
     'Nessuna posizione ancora: serve per portarti qui e per i tempi di spostamento.':'Pas encore de position : elle sert à t’y emmener et pour les temps de trajet.',
     'Posizione':'Position',
     'Approssimativa: controllala sulla mappa.':'Approximative : vérifie-la sur la carte.',
-    'Non lo trovo: prova con la via e la città, incolla il link di Google Maps o scegli il punto sulla mappa.':'Je ne le trouve pas : essaie avec la rue et la ville, colle le lien Google Maps ou choisis le point sur la carte.',
     'trovato dall\'indirizzo':'trouvé à partir de l’adresse',
     'la via, senza il numero civico':'la rue, sans le numéro',
     'trovato dal nome, non dall\'indirizzo':'trouvé à partir du nom, pas de l’adresse',
@@ -17119,7 +17118,6 @@ const DIZIONARIO_ALLOGGI={
     'Nessuna posizione ancora: serve per portarti qui e per i tempi di spostamento.':'Ainda sem localização: serve para te levar lá e para os tempos de deslocação.',
     'Posizione':'Localização',
     'Approssimativa: controllala sulla mappa.':'Aproximada: confirma-a no mapa.',
-    'Non lo trovo: prova con la via e la città, incolla il link di Google Maps o scegli il punto sulla mappa.':'Não o encontro: tenta com a rua e a cidade, cola o link do Google Maps ou escolhe o ponto no mapa.',
     'trovato dall\'indirizzo':'encontrado pela morada',
     'la via, senza il numero civico':'a rua, sem o número da porta',
     'trovato dal nome, non dall\'indirizzo':'encontrado pelo nome, não pela morada',
@@ -17357,6 +17355,99 @@ const DIZIONARIO_PROGRAMMA={
   }
 };
 Object.keys(DIZIONARIO_PROGRAMMA).forEach(l=>Object.assign(DIZIONARIO[l],DIZIONARIO_PROGRAMMA[l]));
+/* La ricerca degli indirizzi (vedi LA RICERCA DEGLI INDIRIZZI), uguale nel
+   foglio dell'alloggio, in quello di una tappa e in Scopri. */
+const DIZIONARIO_INDIRIZZI={
+  en:{
+    '(se non è fra i suggeriti)':'(if it’s not in the suggestions)',
+    'L\'indirizzo resta «{1}».':'The address stays “{1}”.',
+    'Ho trovato la via, non il numero: sposta il punto se serve.':'I found the street, not the number: move the pin if you need to.',
+    'Non lo trovo: sposta la mappa finché il segno è sul posto giusto, poi tocca «Usa questo punto». Quello che hai scritto resta l\'indirizzo.':'I can’t find it: move the map until the pin is on the right place, then tap “Use this spot”. What you typed stays as the address.',
+    'Questa via sulla mappa non c\'è: ho aperto la mappa su {1}. Spostala finché il segno è sul posto giusto, poi tocca «Usa questo punto».':'This street isn’t on the map: I’ve opened the map on {1}. Move it until the pin is on the right place, then tap “Use this spot”.',
+    'Mappa: spostala finché il segno è sul posto giusto':'Map: move it until the pin is on the right place',
+    'Scegli l\'indirizzo giusto sotto «Dove», oppure cancella quello che hai scritto: poi salva.':'Choose the right address under “Where”, or delete what you typed: then save.',
+    'Scegli l\'indirizzo o il punto sulla mappa, oppure salva così: quello che hai scritto resta nella tappa.':'Choose the address or the spot on the map, or save it like this: what you typed stays in the stop.',
+    'Controlla il punto sulla mappa, poi salva.':'Check the spot on the map, then save.',
+    'Ancora niente: finisci di scrivere, poi tocca «Cerca».':'Nothing yet: finish typing, then tap “Search”.',
+    'Non riesco a cercare: controlla la rete e riprova. Quello che hai scritto resta qui.':'I can’t search: check your connection and try again. What you typed stays here.',
+    'questa via sulla mappa non c\'è: il punto lo metti tu':'this street isn’t on the map: you place the pin',
+    'questa via sulla mappa non c\'è: ho trovato solo il paese':'this street isn’t on the map: I only found the town',
+    'Questa via sulla mappa non c\'è: ho trovato solo {1}.':'This street isn’t on the map: I only found {1}.',
+    'Sposta il punto':'Move the pin',
+    'Punto sulla mappa':'Spot on the map',
+    'Scegli quello giusto.':'Choose the right one.',
+    'Cerca «{1}»':'Search for “{1}”',
+    'Non trovo niente con questo nome: controlla come è scritto, o aggiungi la città.':'I can’t find anything with this name: check the spelling, or add the city.',
+    'Non l\'ho riconosciuto come luogo: scrivi l\'indirizzo sotto il nome, o scegli il punto sulla mappa.':'I didn’t recognise it as a place: type the address under the name, or choose the spot on the map.'
+  },
+  es:{
+    '(se non è fra i suggeriti)':'(si no está en las sugerencias)',
+    'L\'indirizzo resta «{1}».':'La dirección sigue siendo «{1}».',
+    'Ho trovato la via, non il numero: sposta il punto se serve.':'He encontrado la calle, no el número: mueve el punto si hace falta.',
+    'Non lo trovo: sposta la mappa finché il segno è sul posto giusto, poi tocca «Usa questo punto». Quello che hai scritto resta l\'indirizzo.':'No lo encuentro: mueve el mapa hasta que la marca esté en el sitio justo y toca «Usar este punto». Lo que has escrito queda como dirección.',
+    'Questa via sulla mappa non c\'è: ho aperto la mappa su {1}. Spostala finché il segno è sul posto giusto, poi tocca «Usa questo punto».':'Esta calle no está en el mapa: he abierto el mapa en {1}. Muévelo hasta que la marca esté en el sitio justo y toca «Usar este punto».',
+    'Mappa: spostala finché il segno è sul posto giusto':'Mapa: muévelo hasta que la marca esté en el sitio justo',
+    'Scegli l\'indirizzo giusto sotto «Dove», oppure cancella quello che hai scritto: poi salva.':'Elige la dirección correcta debajo de «Dónde», o borra lo que has escrito: luego guarda.',
+    'Scegli l\'indirizzo o il punto sulla mappa, oppure salva così: quello che hai scritto resta nella tappa.':'Elige la dirección o el punto en el mapa, o guarda así: lo que has escrito queda en la parada.',
+    'Controlla il punto sulla mappa, poi salva.':'Comprueba el punto en el mapa y luego guarda.',
+    'Ancora niente: finisci di scrivere, poi tocca «Cerca».':'Todavía nada: termina de escribir y toca «Buscar».',
+    'Non riesco a cercare: controlla la rete e riprova. Quello che hai scritto resta qui.':'No consigo buscar: comprueba la conexión e inténtalo de nuevo. Lo que has escrito sigue aquí.',
+    'questa via sulla mappa non c\'è: il punto lo metti tu':'esta calle no está en el mapa: el punto lo pones tú',
+    'questa via sulla mappa non c\'è: ho trovato solo il paese':'esta calle no está en el mapa: solo he encontrado el pueblo',
+    'Questa via sulla mappa non c\'è: ho trovato solo {1}.':'Esta calle no está en el mapa: solo he encontrado {1}.',
+    'Sposta il punto':'Mover el punto',
+    'Punto sulla mappa':'Punto en el mapa',
+    'Scegli quello giusto.':'Elige el correcto.',
+    'Cerca «{1}»':'Buscar «{1}»',
+    'Non trovo niente con questo nome: controlla come è scritto, o aggiungi la città.':'No encuentro nada con este nombre: comprueba cómo está escrito o añade la ciudad.',
+    'Non l\'ho riconosciuto come luogo: scrivi l\'indirizzo sotto il nome, o scegli il punto sulla mappa.':'No lo he reconocido como lugar: escribe la dirección debajo del nombre o elige el punto en el mapa.'
+  },
+  fr:{
+    '(se non è fra i suggeriti)':'(s’il n’est pas dans les suggestions)',
+    'L\'indirizzo resta «{1}».':'L’adresse reste « {1} ».',
+    'Ho trovato la via, non il numero: sposta il punto se serve.':'J’ai trouvé la rue, pas le numéro : déplace le point si besoin.',
+    'Non lo trovo: sposta la mappa finché il segno è sul posto giusto, poi tocca «Usa questo punto». Quello che hai scritto resta l\'indirizzo.':'Je ne le trouve pas : déplace la carte jusqu’à ce que le repère soit au bon endroit, puis touche « Utiliser ce point ». Ce que tu as écrit reste l’adresse.',
+    'Questa via sulla mappa non c\'è: ho aperto la mappa su {1}. Spostala finché il segno è sul posto giusto, poi tocca «Usa questo punto».':'Cette rue n’est pas sur la carte : j’ai ouvert la carte sur {1}. Déplace-la jusqu’à ce que le repère soit au bon endroit, puis touche « Utiliser ce point ».',
+    'Mappa: spostala finché il segno è sul posto giusto':'Carte : déplace-la jusqu’à ce que le repère soit au bon endroit',
+    'Scegli l\'indirizzo giusto sotto «Dove», oppure cancella quello che hai scritto: poi salva.':'Choisis la bonne adresse sous « Où », ou efface ce que tu as écrit : puis enregistre.',
+    'Scegli l\'indirizzo o il punto sulla mappa, oppure salva così: quello che hai scritto resta nella tappa.':'Choisis l’adresse ou le point sur la carte, ou enregistre ainsi : ce que tu as écrit reste dans l’étape.',
+    'Controlla il punto sulla mappa, poi salva.':'Vérifie le point sur la carte, puis enregistre.',
+    'Ancora niente: finisci di scrivere, poi tocca «Cerca».':'Rien pour l’instant : finis d’écrire, puis touche « Rechercher ».',
+    'Non riesco a cercare: controlla la rete e riprova. Quello che hai scritto resta qui.':'Je n’arrive pas à chercher : vérifie la connexion et réessaie. Ce que tu as écrit reste ici.',
+    'questa via sulla mappa non c\'è: il punto lo metti tu':'cette rue n’est pas sur la carte : à toi de placer le point',
+    'questa via sulla mappa non c\'è: ho trovato solo il paese':'cette rue n’est pas sur la carte : je n’ai trouvé que la ville',
+    'Questa via sulla mappa non c\'è: ho trovato solo {1}.':'Cette rue n’est pas sur la carte : je n’ai trouvé que {1}.',
+    'Sposta il punto':'Déplacer le point',
+    'Punto sulla mappa':'Point sur la carte',
+    'Scegli quello giusto.':'Choisis le bon résultat.',
+    'Cerca «{1}»':'Rechercher « {1} »',
+    'Non trovo niente con questo nome: controlla come è scritto, o aggiungi la città.':'Je ne trouve rien à ce nom : vérifie l’orthographe ou ajoute la ville.',
+    'Non l\'ho riconosciuto come luogo: scrivi l\'indirizzo sotto il nome, o scegli il punto sulla mappa.':'Je ne l’ai pas reconnu comme un lieu : écris l’adresse sous le nom, ou choisis le point sur la carte.'
+  },
+  pt:{
+    '(se non è fra i suggeriti)':'(se não estiver nas sugestões)',
+    'L\'indirizzo resta «{1}».':'A morada continua a ser «{1}».',
+    'Ho trovato la via, non il numero: sposta il punto se serve.':'Encontrei a rua, não o número: move o ponto se for preciso.',
+    'Non lo trovo: sposta la mappa finché il segno è sul posto giusto, poi tocca «Usa questo punto». Quello che hai scritto resta l\'indirizzo.':'Não o encontro: move o mapa até a marca estar no sítio certo e toca em «Usar este ponto». O que escreveste fica como morada.',
+    'Questa via sulla mappa non c\'è: ho aperto la mappa su {1}. Spostala finché il segno è sul posto giusto, poi tocca «Usa questo punto».':'Esta rua não está no mapa: abri o mapa em {1}. Move-o até a marca estar no sítio certo e toca em «Usar este ponto».',
+    'Mappa: spostala finché il segno è sul posto giusto':'Mapa: move-o até a marca estar no sítio certo',
+    'Scegli l\'indirizzo giusto sotto «Dove», oppure cancella quello che hai scritto: poi salva.':'Escolhe a morada certa por baixo de «Onde», ou apaga o que escreveste: depois guarda.',
+    'Scegli l\'indirizzo o il punto sulla mappa, oppure salva così: quello che hai scritto resta nella tappa.':'Escolhe a morada ou o ponto no mapa, ou guarda assim: o que escreveste fica na paragem.',
+    'Controlla il punto sulla mappa, poi salva.':'Confirma o ponto no mapa e depois guarda.',
+    'Ancora niente: finisci di scrivere, poi tocca «Cerca».':'Ainda nada: acaba de escrever e toca em «Procurar».',
+    'Non riesco a cercare: controlla la rete e riprova. Quello che hai scritto resta qui.':'Não consigo procurar: verifica a ligação e tenta de novo. O que escreveste fica aqui.',
+    'questa via sulla mappa non c\'è: il punto lo metti tu':'esta rua não está no mapa: o ponto pões tu',
+    'questa via sulla mappa non c\'è: ho trovato solo il paese':'esta rua não está no mapa: só encontrei a localidade',
+    'Questa via sulla mappa non c\'è: ho trovato solo {1}.':'Esta rua não está no mapa: só encontrei {1}.',
+    'Sposta il punto':'Mover o ponto',
+    'Punto sulla mappa':'Ponto no mapa',
+    'Scegli quello giusto.':'Escolhe o certo.',
+    'Cerca «{1}»':'Procurar «{1}»',
+    'Non trovo niente con questo nome: controlla come è scritto, o aggiungi la città.':'Não encontro nada com este nome: verifica como está escrito ou junta a cidade.',
+    'Non l\'ho riconosciuto come luogo: scrivi l\'indirizzo sotto il nome, o scegli il punto sulla mappa.':'Não o reconheci como local: escreve a morada por baixo do nome, ou escolhe o ponto no mapa.'
+  }
+};
+Object.keys(DIZIONARIO_INDIRIZZI).forEach(l=>Object.assign(DIZIONARIO[l],DIZIONARIO_INDIRIZZI[l]));
 
 /* Le frasi con un simbolo davanti valgono anche senza (Layout 1). I comandi
    hanno lasciato le emoji per le icone a linea (vedi ico): «🗺️ Tutto il
@@ -18824,7 +18915,7 @@ function dopoLApertura(fn){
 }
 function chiediMappe(){
   return new Promise(dopoLApertura).then(()=>caricaLibreria('maplibre')).then(()=>{quandoAvviata(mappaArrivata);if(librerieDette)diciLibrerieAllaSw();}).catch(()=>{
-    document.querySelectorAll('#homeMap,#dayMap,#map,#vmMappa,#piMap').forEach(el=>{if(el.offsetParent)mappaNonSiPuo(el,'rete');});
+    document.querySelectorAll('#homeMap,#dayMap,#map,#vmMappa,#piMap,#alMappa,#adMappa').forEach(el=>{if(el.offsetParent)mappaNonSiPuo(el,'rete');});
   });
 }
 /* Le mappe che erano a schermo prima che MapLibre ci fosse - quella di
@@ -18841,7 +18932,7 @@ function mappaArrivata(){
   const vm=document.getElementById('mViaggioMappa');
   if(vm&&vm.classList.contains('active')&&!vmMappa)try{vmCreaMappa();}catch(e){console.log(e);}
   if(piAttesa){const f=piAttesa;piAttesa=null;try{f();}catch(e){console.log(e);}}
-  if(alMappaAttesa)try{alMappaCrea();}catch(e){console.log(e);}
+  if(alMappaAttesa)try{puntoMappaCrea(alMappaAttesa);}catch(e){console.log(e);}
 }
 /* Il tema cambia anche le mappe aperte, senza rifarle: si ridipingono gli
    stessi strati. */
@@ -21698,10 +21789,10 @@ function ogChiave(t,day){
   if(!h)return '';
   const d=new Date(String(day.date)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);
   const ultima=d.toISOString().slice(0,10)===h.checkOut;
-  /* la zona: la prima parte dell'indirizzo che non e' il nome, il civico o
-     la via (che, senza nome, sta gia' nel nome) */
+  /* la zona: la prima parte dell'indirizzo che non e' il nome, il civico, la
+     via (che, senza nome, sta gia' nel nome) o il paese */
   const via=viaAlloggio(h);
-  const zona=String(h.address||'').split(',').map(x=>x.trim()).filter(x=>x&&x!==h.name&&!/^\d/.test(x)&&!(via&&via.includes(x)))[0]||'';
+  const zona=String(h.address||'').split(',').map(x=>x.trim()).filter(x=>x&&x!==h.name&&!/^\d/.test(x)&&!(via&&via.includes(x))&&!ePaese(x))[0]||'';
   const nota=[zona,ultima?tv('l\'ultima notte'):''].filter(Boolean).join(' · ');
   const nome=String(h.name||'').trim()?nomeDaMostrare(h.name,t):nomeAlloggio(h);
   return `<li class="og-chiave"><svg class="spago" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 33C4 22 9 12 20 9c7-2 12-6 14-8"/></svg>`+
@@ -22368,11 +22459,41 @@ function setDiscover(m){
   document.getElementById('impMode').style.display=m==='imp'?'block':'none';
   if(m==='ai')initChat();
 }
+/* LA RICERCA DI SCOPRI. Mentre si scrive arrivano i suggerimenti (Photon, LA
+   RICERCA DEGLI INDIRIZZI): righe leggere, un tocco apre la scheda del
+   posto. Invio, o l'ultima riga, fanno la ricerca intera, con le schede, la
+   mappina e gli orari: quella passa da Nominatim, che non vuole una domanda
+   a ogni lettera, e prima partiva a ogni pausa. */
+let scRighe=[],scL=null;
+function scopriNota(x){return `<div class="results sc-nota"><div class="res" role="status">${esc(x)}</div></div>`;}
+function scopriDillo(x,html){document.getElementById('searchResults').innerHTML=(x?scopriNota(x):'')+(html||'');}
+function scopriTasto(q){return `<button type="button" class="riga al-ris sc-cerca" onclick="scopriCerca()">${ico('cerca')}<span class="riga-txt"><b>${esc(tv('Cerca «{1}»',q))}</b></span></button>`;}
 function onSearch(){
-  const q=document.getElementById('poiSearch').value.trim();if(searchT)clearTimeout(searchT);
-  if(q.length<3){document.getElementById('searchResults').innerHTML='';return;}
-  document.getElementById('searchResults').innerHTML=`<div class="results"><div class="res" style="text-align:center;color:var(--green-deep)">🔍 Ricerca...</div></div>`;
-  searchT=setTimeout(()=>doSearch(q),500);
+  const q=document.getElementById('poiSearch').value.trim();clearTimeout(searchT);
+  if(linkMappa(q)){smettiDiCercare('scopri');scopriDillo(tv('Cerco…'));searchT=setTimeout(()=>doSearch(q),500);return;}
+  if(q.length<CERCA_MIN||/^https?:/i.test(q)){smettiDiCercare('scopri');scopriDillo('',q.length>1?scopriTasto(q):'');return;}
+  const t=T(),zona=zonaRicerca(t,oggiISO());
+  mentreScrivi('scopri',ancora=>suggerisci(q,{t,zona,ancora}),r=>{
+    scL=r.L;scRighe=r.righe.length?r.righe:r.paese?[Object.assign({},r.paese,{_come:PAESE_SENZA_VIA_QUI})]:[];
+    scopriDillo('',scRighe.map((x,i)=>rigaRisultato(x,`scopriApri(${i})`)).join('')+scopriTasto(q));
+  });
+}
+function scopriCerca(){
+  const i=document.getElementById('poiSearch'),q=i.value.trim();
+  if(q.length<2){i.focus();return;}
+  if(document.activeElement===i)i.blur();
+  clearTimeout(searchT);doSearch(q);
+}
+/* Il posto di un risultato, come lo vogliono la scheda e i luoghi salvati. */
+function postoDaRisultato(p,L){
+  const r=colNumero(p,L),ex=p.extratags||{};
+  return {name:titoloRisultato(r),lat:parseFloat(p.lat),lng:parseFloat(p.lon),address:adIndirizzo(r),type:p.type||p.class,
+    hours:ex.opening_hours||'',website:ex.website||ex['contact:website']||'',phone:ex.phone||ex['contact:phone']||''};
+}
+function scopriApri(i){
+  const r=scRighe[i];if(!r)return;
+  const c=document.getElementById('poiSearch');if(document.activeElement===c)c.blur();
+  openPlaceInfo(postoDaRisultato(r,scL));
 }
 async function geoSearch(fullQ,langHint){
   const out=[],seen=new Set();
@@ -22386,13 +22507,12 @@ async function geoSearch(fullQ,langHint){
     ((await r1.json())||[]).forEach(add);
   }catch(e){}
   if(out.length<5){
+    /* Photon risponde sempre qualcosa, anche quando non c'entra: si tiene
+       solo quello che ha dentro tutte le parole cercate. Senza errori di
+       battitura da perdonare: chi chiama spesso prende il primo da solo. */
     try{
-      const r2=await fetchGeo(`https://photon.komoot.io/api/?q=${encodeURIComponent(fullQ)}&lang=it&limit=15`);
-      const d2=await r2.json();
-      (d2.features||[]).forEach(f=>{
-        const pr=f.properties||{},g=(f.geometry||{}).coordinates||[];
-        add({display_name:[pr.name,pr.street,pr.city||pr.district,pr.country].filter(Boolean).join(', '),lat:String(g[1]),lon:String(g[0]),class:pr.osm_key||'',type:pr.osm_value||'',importance:.3});
-      });
+      const L=leggiRicerca(fullQ);
+      (await photonCerca(fullQ,{t:T(),quanti:15})).filter(r=>combacia(L,r,{preciso:true})).forEach(r=>add(Object.assign(r,{importance:.3})));
     }catch(e){}
   }
   if(out.length<3&&langHint){
@@ -22411,21 +22531,39 @@ async function geoSearch(fullQ,langHint){
   return out;
 }
 async function doSearch(q){
-  const stillCurrent=()=>document.getElementById('poiSearch').value.trim()===q;
+  const stillCurrent=()=>document.getElementById('poiSearch').value.trim()===q,dillo=x=>{if(stillCurrent())scopriDillo(x);};
+  smettiDiCercare('scopri');dillo(tv('Cerco…'));
   if(linkMappa(q))return cercaDaLink(q,stillCurrent);
-  try{
-    let data=await geoSearch(q,destLangHint(T()));
-    if(!stillCurrent())return;
-    if(!data.length){document.getElementById('searchResults').innerHTML=`<div class="results"><div class="res" style="text-align:center;color:var(--ink-faint)">Nessun risultato</div></div>`;return;}
-    data=rankPlaces(data,q);renderResults(data,'searchResults');
-  }catch(e){if(stillCurrent())document.getElementById('searchResults').innerHTML=`<div class="results"><div class="res" style="text-align:center;color:var(--red)">⚠️ Errore connessione</div></div>`;}
+  const t=T(),L=leggiRicerca(q,t);let righe=[],r=null;
+  /* un posto si cerca per nome, con la sua importanza e i suoi orari; un
+     indirizzo, o un nome che non si trova, passa dalla ricerca a gradi */
+  const indirizzo=async()=>{
+    try{r=await cercaIndirizzo(q,{t,data:oggiISO(),dillo});}catch(e){r={righe:[],paese:null,detto:messaggioLink(e)};}
+    return r.righe;
+  };
+  const nome=async()=>{
+    let d=[];try{d=await geoSearch(q,destLangHint(t));}catch(e){}
+    const b=d.length?rankPlaces(d,q):[];
+    return b.length?b:d.slice(0,8);
+  };
+  righe=L.via?await indirizzo():await nome();
+  if(!stillCurrent())return;
+  if(!righe.length)righe=L.via?(r.paese||r.detto?[]:await nome()):await indirizzo();
+  if(!stillCurrent())return;
+  scL=L;
+  if(righe.length){renderResults(righe,'searchResults',L);return;}
+  if(r&&r.paese){
+    renderResults([Object.assign({},r.paese,{_come:''})],'searchResults',L);
+    document.getElementById('searchResults').insertAdjacentHTML('afterbegin',scopriNota(tv('Questa via sulla mappa non c\'è: ho trovato solo {1}.',titoloRisultato(r.paese))));
+    return;
+  }
+  dillo(r&&r.detto||tv(r&&r.guasto?CERCA_GUASTA:'Non trovo niente con questo nome: controlla come è scritto, o aggiungi la città.'));
 }
 /* Un link di Google Maps nella ricerca dei luoghi (incollato, o arrivato dal
    tasto Condividi): con le coordinate diventa un risultato solo, il posto del
    link, da aprire e salvare come gli altri; col solo nome, si cerca il nome. */
 async function cercaDaLink(q,stillCurrent){
-  const box=document.getElementById('searchResults');
-  const dillo=s=>{if(stillCurrent())box.innerHTML=`<div class="results"><div class="res" style="text-align:center;color:var(--ink-faint)">${esc(s)}</div></div>`;};
+  const dillo=s=>{if(stillCurrent())scopriDillo(s);};
   let l;
   try{l=await leggiLinkMappa(q,dillo);}catch(e){dillo(messaggioLink(e));return;}
   if(!stillCurrent())return;
@@ -22466,16 +22604,15 @@ function rankPlaces(data,q){
   data.sort((a,b)=>b._s-a._s);return data.filter(d=>d._s>-200).slice(0,8);
 }
 function placeIcon(t,c){const m={station:'🚉',aerodrome:'✈️',airport:'✈️',museum:'🏛️',castle:'🏰',palace:'🏰',cathedral:'⛪',church:'⛪',monument:'🗿',attraction:'⭐',memorial:'🪦',ruins:'🏛️',hotel:'🏨',restaurant:'🍴',cafe:'☕',park:'🌳',beach:'🏖️',viewpoint:'🔭',theme_park:'🎢',zoo:'🦁',aquarium:'🐠',archaeological_site:'🗿',artwork:'🖼️',bus_station:'🚌',subway_entrance:'🚇',garden:'🌸'};return m[t]||m[c]||'📍';}
-function renderResults(data,target){
+function renderResults(data,target,L){
   document.getElementById(target).innerHTML=`<div class="results">${data.map((p,i)=>{
-    const name=p.display_name.split(',')[0],addr=p.display_name.split(',').slice(1,4).join(',').trim();
-    const type=p.type||p.class,hours=p.extratags?.opening_hours||'',website=p.extratags?.website||p.extratags?.['contact:website']||'',phone=p.extratags?.phone||p.extratags?.['contact:phone']||'';
-    const lat=parseFloat(p.lat),lng=parseFloat(p.lon),ic=placeIcon(p.type,p.class);
-    const pd=JSON.stringify({name,lat,lng,address:addr,type,hours,website,phone}).replace(/'/g,'&apos;').replace(/"/g,'&quot;');
+    const posto=postoDaRisultato(p,L),{name,type,hours,website,phone,lat,lng}=posto,ic=placeIcon(p.type,p.class);
+    const addr=p.address?sottoRisultato(colNumero(p,L)):posto.address,come=p._come?tv(p._come):'';
+    const pd=JSON.stringify(posto).replace(/'/g,'&apos;').replace(/"/g,'&quot;');
     /* Il nome e' un tasto vero: dentro la scheda c'e' la mappina con la sua
        citazione, che e' un link, e un tasto con dentro un link VoiceOver
        non lo legge. La scheda resta da toccare tutta, per il dito. */
-    return `<div class="res" style="cursor:pointer" onclick='openPlaceInfo(${pd})'><div class="res-top"><div class="res-ic">${ic}</div><div class="res-body"><button class="res-name come-testo" onclick='event.stopPropagation();openPlaceInfo(${pd})'>${esc(name)}</button><div class="res-addr">${esc(addr)}</div><div class="tags">${p._top?'<span class="tag top">⭐ Top</span>':''}${type?`<span class="tag">${esc(type)}</span>`:''}${hours?`<span class="tag b">🕐 ${esc(hours.substring(0,22))}</span>`:''}</div></div></div><div class="mini-map" id="${target}-mini-${i}"></div><div class="chips"><button class="chip green" onclick='event.stopPropagation();openSavePOI(${pd})'><svg class="ico" aria-hidden="true"><use href="#i-salva"/></svg>Salva</button><a class="chip" onclick="event.stopPropagation()" href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank"><svg class="ico" aria-hidden="true"><use href="#i-mappa"/></svg>Maps</a>${website?`<a class="chip" onclick="event.stopPropagation()" href="${esc(website)}" target="_blank"><svg class="ico" aria-hidden="true"><use href="#i-globo"/></svg>Sito</a>`:''}${phone?`<a class="chip" onclick="event.stopPropagation()" href="tel:${esc(phone)}">${ico('telefono')}${esc(tv('Chiama'))}</a>`:''}</div></div>`;
+    return `<div class="res" style="cursor:pointer" onclick='openPlaceInfo(${pd})'><div class="res-top"><div class="res-ic">${ic}</div><div class="res-body"><button class="res-name come-testo" onclick='event.stopPropagation();openPlaceInfo(${pd})'>${esc(name)}</button><div class="res-addr">${esc(addr)}</div><div class="tags">${p._top?'<span class="tag top">⭐ Top</span>':''}${come?`<span class="tag">${esc(come)}</span>`:''}${type&&!come?`<span class="tag">${esc(type)}</span>`:''}${hours?`<span class="tag b">🕐 ${esc(hours.substring(0,22))}</span>`:''}</div></div></div><div class="mini-map" id="${target}-mini-${i}"></div><div class="chips"><button class="chip green" onclick='event.stopPropagation();openSavePOI(${pd})'><svg class="ico" aria-hidden="true"><use href="#i-salva"/></svg>Salva</button><a class="chip" onclick="event.stopPropagation()" href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank"><svg class="ico" aria-hidden="true"><use href="#i-mappa"/></svg>Maps</a>${website?`<a class="chip" onclick="event.stopPropagation()" href="${esc(website)}" target="_blank"><svg class="ico" aria-hidden="true"><use href="#i-globo"/></svg>Sito</a>`:''}${phone?`<a class="chip" onclick="event.stopPropagation()" href="tel:${esc(phone)}">${ico('telefono')}${esc(tv('Chiama'))}</a>`:''}</div></div>`;
   }).join('')}</div>`;
   /* Le mappine sono immagini ferme (vedi LE MAPPINE FERME): non si muovono e
      non prendono la tastiera, che altrimenti si posava su ogni risultato due
@@ -22729,7 +22866,7 @@ function psDati(){
       const poi=a.poiId?(t.pois||[]).find(p=>p.id===a.poiId):null,loc=actLoc(t,a),pp=r.posto||{};
       const alloggio=a.hotelId?(t.hotels||[]).find(h=>h.id===a.hotelId)||null:null;
       return {tappa:true,t,di:r.di,d,a,poi,albergo:!!a.hotelId,alloggio,nome:String(a.name||''),lat:loc?Number(loc.lat):null,lng:loc?Number(loc.lng):null,
-        tipoOsm:(poi&&poi.type)||pp.type||'',indirizzo:(poi&&poi.address)||(alloggio&&alloggio.address)||pp.address||'',sito:(poi&&poi.website)||pp.website||pp.sito||'',
+        tipoOsm:(poi&&poi.type)||pp.type||'',indirizzo:(poi&&poi.address)||(alloggio&&alloggio.address)||pp.address||a.address||'',sito:(poi&&poi.website)||pp.website||pp.sito||'',
         tel:(poi&&poi.phone)||pp.phone||'',orari:orariDi(t,a)||pp.hours||'',foto:fotoTappa(t,a)||(!a.hotelId&&fotoPlausibile(pp.photo)?pp.photo:''),tipo:tipoStampa(a,poi),
         storia:pp.storia||'',prenota:pp.prenotazione||''};
     }
@@ -23470,7 +23607,7 @@ const MAPPA_APP=`COM'E' FATTA GEPPGO, per le domande sull'app stessa:
 - "Prenotazione" e' il lettore delle mail di conferma: si incolla il testo della mail (o le arriva da solo col tasto Condividi del telefono) e ne ricava tipo, nome, luoghi, date, orari, codice di prenotazione e totale. Riconosce voli, treni, autobus, traghetti, alloggi, noleggio auto, ristoranti e attivita', e legge le mail scritte in italiano, inglese, spagnolo, francese e portoghese - la mail arriva nella lingua del sito su cui hai prenotato, non nella tua. Se nella mail ci sono andata E ritorno le trova tutte e due e si aggiungono una per volta. Gate, terminal, binario, carrozza e posto finiscono nelle note dell'attivita'. Tutto questo succede dentro il telefono: il testo della prenotazione non viene mandato a nessuno.
 - Spese: chi ha pagato cosa e i conti del gruppo. Aggiungendo una spesa la si puo' agganciare a una o piu' tappe del viaggio: comparira' dentro ognuna di quelle tappe nel Programma, restando una spesa sola nei conti. Come e' divisa la spesa non cambia mai per via di un collegamento: lo decide chi la scrive. Sotto la cifra di ogni spesa divisa si legge quante persone mancano ("2 persone mancanti", o "tutti a posto"): quella scritta e' anche il tasto che apre l'elenco di chi deve ancora dare la sua parte, dove si tocca il nome di chi ha pagato. Toccando la spesa si apre per modificarla; "Elimina spesa", in rosso, sta in fondo al suo foglio. Nella scheda "Saldi" su ogni persona e su ogni riga di "come pareggiare" c'e' il tasto verde "Pagato": si tocca e si registra il rimborso, anche fra due altri. Per aggiungere una spesa c'e' "Spesa" (col +) in cima, accanto al nome del viaggio, e "Aggiungi spesa" in fondo. Nella scheda in cima ci sono anche "Compagni", "Condividi" e "Concludi" (o "Riapri", per un viaggio concluso). Budget: quanto si sta spendendo rispetto al previsto. In tutte e due, di fianco alla cifra grossa c'e' una tendina con la valuta: si sceglie e tutti i numeri della pagina si leggono in quella, convertiti. Le spese restano registrate nella valuta del viaggio: cambia solo come si leggono. Una spesa fatta in un'altra valuta si converte col cambio del giorno, che l'app scarica quando c'e' rete e tiene in memoria: senza rete usa l'ultimo che ha e sotto la cifra scrive "cambio del" con la data. Se un cambio non l'ha proprio, la spesa si salva lo stesso ma resta "cambio in attesa": si vede nella sua valuta, non entra in totali, saldi e budget (lo dice una riga "N spese non ancora incluse") e ci entra da sola appena torna la rete. Il cambio si puo' anche scrivere a mano nel campo "Cambio" della spesa (per esempio quello della propria banca): scritto a mano non viene mai cambiato da solo. Il cambio di una spesa resta quello con cui e' stata segnata: correggerne descrizione, persone, data o cifra non lo rifa' col cambio di oggi. Si ricalcola solo cambiando la valuta della spesa, o con "Ricalcola col cambio attuale". Le spese vecchie in un'altra valuta salvate con cambio 1 sono segnate "da verificare": aprendo il viaggio un avviso le elenca e offre "Ricalcola col cambio attuale", "Inserisco io il cambio" o "Va bene così". In cima alla sezione c'e' un interruttore fra "Spese" e "Budget": Spese e' l'elenco di chi ha pagato cosa con le sue schede "Spese" e "Saldi", Budget e' il totale del viaggio diviso per categoria (Voli, Alloggio, Cibo, Attrazioni, Trasporti, Shopping) con la tendina per vedere i conti di una persona sola. Nel Budget c'e' anche la scheda dei tetti di spesa (vedi "I tetti di spesa").
 - Da fuori: su Android, con GeppGo installato, l'app compare fra le opzioni del tasto Condividi della posta e il testo condiviso arriva dentro l'app gia' letto. Su iPhone la stessa cosa si fa con un Comando (Shortcut) chiamato GeppGo, spiegato dentro il pannello della mail dell'hotel. Una conferma di alloggio apre il lettore delle prenotazioni, tutto il resto va nell'assistente.
-- Prenotazioni (l'ultima voce della barra in basso): in cima due schede, "Biglietti" e "Alloggi" (si chiamava "Hotel"). Si apre su Biglietti se oggi o nelle prossime 24 ore c'e' un biglietto, se no sull'ultima scheda scelta. Alloggi: dove si dorme ogni notte - un hotel, una casa o un appartamento, un B&B, un ostello, un campeggio, gli amici o i parenti, o altro - anche senza un nome. In cima alla scheda, prima di tutto, c'e' la striscia delle NOTTI del viaggio: una casella per notte, piena (con l'icona del tipo) se quella notte un alloggio ce l'hai e vuota tratteggiata se non ce l'hai; ogni casella si tocca (quella piena apre il suo alloggio, quella vuota il foglio per aggiungerlo su quella notte), e sotto una riga dice quali mancano, con "Aggiungine uno". Un viaggio dal 14 al 18 ha quattro notti, non cinque: la notte si conta da dove si dorme, e l'ultimo giorno si torna a casa. Un alloggio con check-in il 14 e check-out il 16 copre le notti del 14 e del 15. Poi "Aggiungi un alloggio" e "Ho la mail di conferma: leggila tu" (si incolla il testo della mail dell'albergo, o si carica il PDF del voucher, e l'app ne ricava nome, tipo, indirizzo, date, orari di check-in/check-out, codice e costo, cerca la posizione sulla mappa e mostra tutto da controllare prima di salvare. Il tipo lo capisce dal nome della struttura e dalla mail: un appartamento o una casa, anche da Airbnb, diventa "Casa o appartamento", un B&B o una guest house "B&B", un ostello "Ostello", un campeggio "Campeggio", il resto "Hotel"; la colazione inclusa di un albergo non lo fa diventare un B&B. Nell'anteprima c'e' la tendina "Tipo" per correggerlo. Lo stesso vale per Scopri › Importa › Prenotazione), e sotto l'elenco degli alloggi del viaggio: l'icona e il tipo, il nome (o, senza nome, il tipo e la via: "Casa · Via Roma 12"), le date, quante notti, quanto costa e se e' ancora da pagare (la spesa collegata, quella che si vede anche in Spese), le note, "Modifica" (apre il foglio dell'alloggio; "Elimina alloggio", in rosso, sta in fondo a quel foglio) e "Portami qui" (pieno, "Portami qui, e' stanotte", solo per l'alloggio di stanotte). IL FOGLIO DELL'ALLOGGIO (lo stesso da Prenotazioni › Alloggi e da Programma › Aggiungi › "Alloggio"): prima "Di che tipo e'?" (Hotel, Casa o appartamento, B&B, Ostello, Campeggio, Da amici o parenti, Altro, ognuno con la sua icona); poi il nome, facoltativo (senza, l'app lo chiama col tipo e la via); poi "Dove", obbligatorio, in uno dei tre modi: si scrive la via e la citta' (o il nome dell'albergo) e si sceglie fra i risultati, oppure si incolla un link di Google Maps (anche quelli corti), oppure "Scegli sulla mappa" - si sposta la mappa finche' il segno sta sull'alloggio e si tocca "Usa questo punto". Sotto si legge la posizione con la via trovata; se dove hai scelto la via non si trova (in campagna, una baita, posti con pochi numeri civici) il foglio lo dice ("Qui non trovo la via: puoi scriverla qui sotto") e compare il campo "Indirizzo a mano": quello che scrivi prende il posto della via (nel nome mostrato, "Casa · Strada Vicinale 3", e nell'indirizzo), e la posizione resta il punto scelto sulla mappa; poi le NOTTI, i tondi delle notti del viaggio: parte accesa quella del giorno da cui l'hai aperto, e toccandone altre si aggiungono (sempre di seguito; quelle che hanno gia' un alloggio portano la sua icona); poi "Check-in dalle" e "Check-out entro" (facoltativi: nel Programma check-in e check-out vanno a quelle ore, se no alle 15:00 e alle 10:00), le note (il codice del portone, chi ti apre) e "Costo (facoltativo)" con valuta e "Prevista"/"Già pagata"/"Non aggiungere". In fondo "Salva alloggio". Un alloggio per notte: se una notte scelta ce l'ha gia', il foglio chiede "Sostituisci" (quelle notti passano al nuovo; quello di prima si accorcia, o se ne va se non gliene restano) o "Lascia" (restano dove sono, e il nuovo prende solo le notti libere). Gli hotel di prima sono alloggi di tipo Hotel. Anche la mail di conferma rispetta la regola: se le sue notti hanno gia' un alloggio, invece di salvare apre il foglio dell'alloggio gia' riempito, con la stessa domanda. Un albergo che compare in una lista incollata all'assistente finisce qui, non fra le tappe: nel Programma restano solo il suo check-in e il suo check-out, e il costo lo si mette aprendo l'alloggio, scegliendo li' come dividerlo; le notti che hanno gia' un alloggio restano a quello (e alla fine l'app lo dice). Biglietti: i biglietti delle ATTRAZIONI - l'ingresso a un castello, un museo, una torre - e i voucher. In cima ci sono tre tasti uguali, che sono tre modi per fare la stessa cosa: "Scansiona" (col codice davanti), "Foto o PDF" (se ce l'hai gia' nel telefono) e "A mano". Sotto c'e' "Prenotazione dalla mail", che apre il lettore delle mail di conferma (lo stesso di Scopri › Importa › Prenotazione). Di fianco, la scritta "Come funziona la lettura" si apre toccandola. L'elenco parte da TUTTI i biglietti del viaggio, non solo dai tuoi: un ingresso preso per il gruppo non e' di nessuno in particolare. Se le persone sono piu' di una, sopra l'elenco c'e' una tendina per guardare i biglietti di una persona alla volta; da li' si torna a tutti con un tasto, e quello che aggiungi mentre stai guardando una persona viene intestato a lei. I biglietti stanno sotto l'attrazione a cui servono, e il titolo del gruppo dice anche quando ci vai: giorno, data e ora. Quelli non attaccati a nessuna tappa stanno insieme, sotto un titolo loro. Il voucher si vede sempre. Si aggiungono scansionando il codice, da foto, o da un PDF scaricato dalla mail (anche con piu' biglietti dentro). Legge sia i QR sia i codici a barre (Code 128, EAN, PDF417 delle carte d'imbarco, Aztec dei treni) e li ridisegna con la stessa forma dell'originale; se sbaglia forma la si corregge aprendo il biglietto. Da un PDF legge anche il testo intorno a ogni codice: se c'e' scritto il nome di un viaggiatore il biglietto va a lui, e il codice del voucher/prenotazione viene riconosciuto come tale e non assegnato a nessuno. Leggere un codice qui non lo consuma e non lo convalida: e' solo una copia, il codice resta nel telefono. Un biglietto aggiunto dentro un'attivita' va da solo a una persona dell'attivita', uno a testa; lo stesso codice letto due volte non viene contato due volte.
+- Prenotazioni (l'ultima voce della barra in basso): in cima due schede, "Biglietti" e "Alloggi" (si chiamava "Hotel"). Si apre su Biglietti se oggi o nelle prossime 24 ore c'e' un biglietto, se no sull'ultima scheda scelta. Alloggi: dove si dorme ogni notte - un hotel, una casa o un appartamento, un B&B, un ostello, un campeggio, gli amici o i parenti, o altro - anche senza un nome. In cima alla scheda, prima di tutto, c'e' la striscia delle NOTTI del viaggio: una casella per notte, piena (con l'icona del tipo) se quella notte un alloggio ce l'hai e vuota tratteggiata se non ce l'hai; ogni casella si tocca (quella piena apre il suo alloggio, quella vuota il foglio per aggiungerlo su quella notte), e sotto una riga dice quali mancano, con "Aggiungine uno". Un viaggio dal 14 al 18 ha quattro notti, non cinque: la notte si conta da dove si dorme, e l'ultimo giorno si torna a casa. Un alloggio con check-in il 14 e check-out il 16 copre le notti del 14 e del 15. Poi "Aggiungi un alloggio" e "Ho la mail di conferma: leggila tu" (si incolla il testo della mail dell'albergo, o si carica il PDF del voucher, e l'app ne ricava nome, tipo, indirizzo, date, orari di check-in/check-out, codice e costo, cerca la posizione sulla mappa e mostra tutto da controllare prima di salvare. Il tipo lo capisce dal nome della struttura e dalla mail: un appartamento o una casa, anche da Airbnb, diventa "Casa o appartamento", un B&B o una guest house "B&B", un ostello "Ostello", un campeggio "Campeggio", il resto "Hotel"; la colazione inclusa di un albergo non lo fa diventare un B&B. Nell'anteprima c'e' la tendina "Tipo" per correggerlo. Lo stesso vale per Scopri › Importa › Prenotazione), e sotto l'elenco degli alloggi del viaggio: l'icona e il tipo, il nome (o, senza nome, il tipo e la via: "Casa · Via Roma 12"), le date, quante notti, quanto costa e se e' ancora da pagare (la spesa collegata, quella che si vede anche in Spese), le note, "Modifica" (apre il foglio dell'alloggio; "Elimina alloggio", in rosso, sta in fondo a quel foglio) e "Portami qui" (pieno, "Portami qui, e' stanotte", solo per l'alloggio di stanotte). IL FOGLIO DELL'ALLOGGIO (lo stesso da Prenotazioni › Alloggi e da Programma › Aggiungi › "Alloggio"): prima "Di che tipo e'?" (Hotel, Casa o appartamento, B&B, Ostello, Campeggio, Da amici o parenti, Altro, ognuno con la sua icona); poi il nome, facoltativo (senza, l'app lo chiama col tipo e la via); poi "Dove", obbligatorio, in uno dei tre modi: si scrive la via e la citta' (o il nome dell'albergo) e si sceglie fra i suggerimenti (vedi "Cercare un indirizzo"), oppure si incolla un link di Google Maps (anche quelli corti), oppure "Scegli sulla mappa" - si sposta la mappa finche' il segno sta sull'alloggio e si tocca "Usa questo punto". Sotto si legge la posizione con la via trovata; se dove hai scelto la via non si trova (in campagna, una baita, posti con pochi numeri civici) il foglio lo dice ("Qui non trovo la via: puoi scriverla qui sotto") e compare il campo "Indirizzo a mano": quello che scrivi prende il posto della via (nel nome mostrato, "Casa · Strada Vicinale 3", e nell'indirizzo), e la posizione resta il punto scelto sulla mappa, anche spostandolo; poi le NOTTI, i tondi delle notti del viaggio: parte accesa quella del giorno da cui l'hai aperto, e toccandone altre si aggiungono (sempre di seguito; quelle che hanno gia' un alloggio portano la sua icona); poi "Check-in dalle" e "Check-out entro" (facoltativi: nel Programma check-in e check-out vanno a quelle ore, se no alle 15:00 e alle 10:00), le note (il codice del portone, chi ti apre) e "Costo (facoltativo)" con valuta e "Prevista"/"Già pagata"/"Non aggiungere". In fondo "Salva alloggio". Un alloggio per notte: se una notte scelta ce l'ha gia', il foglio chiede "Sostituisci" (quelle notti passano al nuovo; quello di prima si accorcia, o se ne va se non gliene restano) o "Lascia" (restano dove sono, e il nuovo prende solo le notti libere). Gli hotel di prima sono alloggi di tipo Hotel. Anche la mail di conferma rispetta la regola: se le sue notti hanno gia' un alloggio, invece di salvare apre il foglio dell'alloggio gia' riempito, con la stessa domanda. Un albergo che compare in una lista incollata all'assistente finisce qui, non fra le tappe: nel Programma restano solo il suo check-in e il suo check-out, e il costo lo si mette aprendo l'alloggio, scegliendo li' come dividerlo; le notti che hanno gia' un alloggio restano a quello (e alla fine l'app lo dice). Biglietti: i biglietti delle ATTRAZIONI - l'ingresso a un castello, un museo, una torre - e i voucher. In cima ci sono tre tasti uguali, che sono tre modi per fare la stessa cosa: "Scansiona" (col codice davanti), "Foto o PDF" (se ce l'hai gia' nel telefono) e "A mano". Sotto c'e' "Prenotazione dalla mail", che apre il lettore delle mail di conferma (lo stesso di Scopri › Importa › Prenotazione). Di fianco, la scritta "Come funziona la lettura" si apre toccandola. L'elenco parte da TUTTI i biglietti del viaggio, non solo dai tuoi: un ingresso preso per il gruppo non e' di nessuno in particolare. Se le persone sono piu' di una, sopra l'elenco c'e' una tendina per guardare i biglietti di una persona alla volta; da li' si torna a tutti con un tasto, e quello che aggiungi mentre stai guardando una persona viene intestato a lei. I biglietti stanno sotto l'attrazione a cui servono, e il titolo del gruppo dice anche quando ci vai: giorno, data e ora. Quelli non attaccati a nessuna tappa stanno insieme, sotto un titolo loro. Il voucher si vede sempre. Si aggiungono scansionando il codice, da foto, o da un PDF scaricato dalla mail (anche con piu' biglietti dentro). Legge sia i QR sia i codici a barre (Code 128, EAN, PDF417 delle carte d'imbarco, Aztec dei treni) e li ridisegna con la stessa forma dell'originale; se sbaglia forma la si corregge aprendo il biglietto. Da un PDF legge anche il testo intorno a ogni codice: se c'e' scritto il nome di un viaggiatore il biglietto va a lui, e il codice del voucher/prenotazione viene riconosciuto come tale e non assegnato a nessuno. Leggere un codice qui non lo consuma e non lo convalida: e' solo una copia, il codice resta nel telefono. Un biglietto aggiunto dentro un'attivita' va da solo a una persona dell'attivita', uno a testa; lo stesso codice letto due volte non viene contato due volte.
 - Meteo: si apre toccando "22° · Meteo ›" in cima alla Home, a destra sotto la luna o il sole. Scende una tendina dall'alto: prima il giorno che la Home stava mostrando, con le ore una per una, poi tutti gli altri giorni del viaggio - toccandone uno si passa a quello. Le previsioni sono prese sul posto dove sta il grosso delle tappe di quella giornata - non c'e' niente da dire e niente da toccare, lo capisce da solo. Il posto scelto si legge sotto la data nel Programma. Coprono sedici giorni: piu' in la' il riquadro dice fra quanto arriveranno. TUTTI GLI ORARI DEL METEO SONO ORARI DEL POSTO, non del telefono: sul giorno che li' e' oggi il riquadro dice se e' giorno o notte e che ora e' la' ("E' notte - a Tokyo sono le 02:00"), nella fila delle ore la casella "adesso" e' l'ora del posto e le ore prima dell'alba e dopo il tramonto sono disegnate col buio. IL CIELO DISEGNATO SEGUE L'ORA DI ADESSO NEL POSTO SU QUALUNQUE GIORNATA, anche una che deve ancora arrivare: se a Parigi sono le due di notte, il cielo e' notturno anche guardando le previsioni di venerdi'. L'ora del posto NON viene mai dall'orologio del telefono: se la previsione non porta il fuso - perche' e' stata salvata prima - si ricava dalla longitudine del posto, che e' la sua ora solare (ogni quindici gradi un'ora). Cosi' funziona in tutto il mondo anche prima che la previsione si riscarichi. L'orario scritto a parole invece compare solo col fuso vero, perche' la stima puo' sbagliare di un'ora dove il fuso politico non segue il sole. Il tempo che fa - pioggia, nuvole, neve - resta invece quello della giornata che si sta guardando. Anche la frase sotto il nome della citta' ("notte limpida", "mattina piovosa") prende l'ora dal posto. Il fuso lo dice il servizio del meteo insieme alle previsioni; se per qualche motivo non arriva, l'app non scrive che ora e' li' invece di indovinarla.
 - Le foto del diario: da "Aggiungi" nel Programma si aggiunge una foto alla giornata. Restano sul telefono E vanno nel cloud, cosi' cambiando telefono non si perdono; se non c'e' rete partono da sole appena torna. Le vedono SOLO le persone di quel viaggio: non esiste nessuna bacheca pubblica e gli indirizzi con cui si scaricano durano un'ora. Nella striscia del giorno si vede una copia piccola e leggera: la foto vera si scarica quando la si apre, quindi la prima volta puo' metterci un attimo a diventare nitida, e dopo resta sul telefono. Chi la salva nel rullino la salva sempre intera, nella qualita' con cui e' stata caricata. Toccando una foto si legge chi l'ha messa e quando, si puo' eliminare (la propria sempre; quella di un altro solo se sei admin del viaggio) e c'e' "Segnala questa foto" per avvisare chi gestisce GeppGo. In Profilo, sotto "Segnalazioni e contatti", c'e' l'indirizzo per scrivere.
 - Il ricordo del viaggio: quando si conclude un viaggio si apre da solo, e si apre quando si vuole dalla scheda del viaggio col tasto "Il ricordo", anche a viaggio in corso (coi numeri fin li'); per un viaggio concluso, dal Profilo toccando il viaggio e poi "Il ricordo del viaggio". Dentro ci sono i numeri (giorni, tappe, persone, chilometri, luoghi, spesa e spesa a testa), dove e' andata di piu' la spesa, il giorno piu' pieno, e una cartolina da mandare a chi non c'era, col filo delle tappe disegnato. Si puo' scegliere di metterci quattro foto del viaggio. La cartolina si disegna sul telefono e la manda la persona col tasto Condividi del suo telefono: GeppGo non pubblica nessuna pagina del viaggio e il racconto NON contiene il codice d'invito.
@@ -23489,6 +23626,7 @@ const MAPPA_APP=`COM'E' FATTA GEPPGO, per le domande sull'app stessa:
 - Gli avvisi: promemoria "Tra poco" (si chiede aprendo la tappa), "E' ora di partire" (guarda dove sei e col mezzo scelto), "Da prenotare" e "Prenotazione in scadenza", le tappe vicine e i consigli col GPS acceso, e A raccolta. Arrivano SOLO mentre GeppGo e' aperta: e' l'app a guardare l'ora e dove sei. Con l'app chiusa, o lasciata a lungo in secondo piano, non arrivano ancora (serve l'app nativa, che non c'e'); il calendario esportato dal Profilo invece avvisa anche ad app chiusa. Con le notifiche attive, e GeppGo in secondo piano, l'avviso arriva come notifica del telefono, e toccandola si apre nel punto giusto: la tappa, la giornata, il posto vicino, la chiamata. Senza notifiche, o con l'app davanti agli occhi, compare dentro l'app come banner in alto con "Apri" e "Chiudi". La prima volta che si accende il GPS un foglio solo spiega posizione e avvisi, poi il telefono chiede i due permessi uno dopo l'altro. Su iPhone le notifiche arrivano solo con GeppGo aggiunta alla schermata Home: da Safari l'app non le chiede, lo spiega e mostra come aggiungerla. Dopo un "Non ora" le notifiche si accendono dal Profilo, scheda "Avvisi e notifiche"; se sono state bloccate nelle impostazioni del telefono, si riaccendono da li'.
 - Profilo (il tondo con l'iniziale in alto a destra, o in fondo al cassetto delle tre righine; non nella barra in basso): l'account, il tema scuro, il diario del viaggio (c'e' anche nella scheda del viaggio), la scheda "Punti di ripristino", i viaggi in corso e quelli conclusi, le segnalazioni e i contatti, e sotto la scritta "Impostazioni" tutto il resto: il piano, "Avvisi e notifiche" (quali avvisi arrivano e il tasto "Attiva le notifiche"), gli avvisi di prossimita' (cosa notificare e con che raggio), l'esportazione nel calendario, quale navigatore aprire, le copie di sicurezza e il reset. Prima c'era anche una sezione Impostazioni separata che ripeteva l'Account: non c'e' piu'. Se l'app dice di essere in modalita' locale, il tasto "Accedi o crea account" porta anche a incollare un link d'invito o a configurare il cloud a mano.
 - Invitare i compagni: "Condividi" nel menu dei viaggi (o "Condividi" di fianco al viaggio nell'elenco del Profilo, o dentro la scheda del viaggio) da' un link e un QR. Con un account, "Copia il link" e il tocco sul link stesso lo copiano negli appunti, e "Copia il codice" (nella tendina "Se il link non funziona, c'e' il codice") copia il codice di riserva; compare una conferma breve. Su iPhone c'e' anche "Invia il link", che apre il tasto Condividi del telefono. Se il telefono non lascia copiare, il testo resta a schermo gia' selezionato: si tiene premuto e si sceglie "Copia". Chi riceve il link apre l'app, crea il suo account ed entra nel viaggio scegliendo chi e'. Un link che porta a un server diverso da quello che usa GeppGo viene ignorato e l'app dice "Questo invito non e' valido": non e' un guasto, e' una protezione contro i link finti - basta farsi mandare un invito nuovo, fatto dall'app. Chi ha ricevuto un link o un codice puo' incollarlo anche in "Ho un codice" (in Home quando non c'e' ancora un viaggio, e nel Profilo accanto ad "Aggiungi viaggio"): il codice nel campo in alto, il link intero nel riquadro "Ti hanno mandato un link?". Nessun link puo' cambiare il server dell'app: lo si cambia solo a mano, da un pannello tecnico per chi ha un server suo, che non ha un tasto: si apre tenendo premuta per due secondi la riga della versione nel Profilo.
+- Cercare un indirizzo e' uguale dappertutto: nel campo "Dove" dell'alloggio, nel nome e nell'"Indirizzo" di una tappa, in Scopri › "Cerca". Mentre si scrive (da quattro lettere) arrivano i suggerimenti, prima quelli nella zona del viaggio, anche con la via a meta' o un errore di battitura; "Cerca" (o Invio) fa la ricerca intera. Se il numero civico sulla mappa non c'e', l'app propone la via e lo dice ("Ho trovato la via, non il numero: sposta il punto se serve"). Se la via non c'e' proprio (la mappa e' OpenStreetMap, e qualche via manca), nell'alloggio e nella tappa la mappa si apre sul paese: si porta il segno sul posto giusto e si tocca "Usa questo punto". Quello che si e' scritto non si perde: resta l'indirizzo (nell'alloggio sta in "Indirizzo a mano"), anche col punto messo sulla mappa.
 - I link di Google Maps: si incollano, anche quelli corti di "Condividi" (maps.app.goo.gl), nella ricerca di Scopri › "Cerca", nel campo "Dove" del foglio dell'alloggio, nella posizione a mano della mail dell'hotel e nell'indirizzo di una tappa: l'app legge il posto dal link (le coordinate, oppure il nome, che poi cerca). Su Android, condividendo un posto da Google Maps a GeppGo, si apre Scopri › "Cerca" con quel posto, da aprire e salvare nel viaggio. Se un link non si riesce a leggere l'app lo dice, e si incolla l'indirizzo.
 - I tetti di spesa: in Spese › Budget, la scheda "Tetti di spesa" (si apre anche dalla scheda del viaggio: "Viaggio" nel menu dei viaggi › "Tetti di spesa"). Tre tipi di tetto, tutti facoltativi e nella valuta del viaggio: il tetto del gruppo, per tutto il viaggio; un tetto per categoria (Voli, Alloggio, Cibo, Attrazioni, Trasporti, Shopping), sempre del gruppo; e il tuo tetto, per la tua parte delle spese, che e' privato: lo vedi solo tu, i compagni no. I tetti del gruppo li vedono tutti, ma li impostano e li cambiano solo gli admin del viaggio. Per ogni tetto si legge quanto e' speso, quanto resta, la percentuale e "restano X per i prossimi N giorni, cioe' Y al giorno". Le spese previste (non ancora pagate) non contano nello speso: una riga dice "con le previste arriveresti a Z". Le spese in attesa di cambio restano fuori finche' il cambio non arriva, e una riga lo dice. All'80% e al 100% arriva un avviso, una volta sola per soglia, come gli altri avvisi (notifica se e' permessa, se no un banner nell'app); se un admin cambia il tetto, gli avvisi ripartono per quello nuovo. Quando un tetto passa l'80%, in Home compare una riga che porta al Budget.
 - La mappa di tutto il viaggio: tutte le tappe di tutti i giorni su una mappa, un colore per giorno, coi numeri nell'ordine della giornata, la linea che le unisce giorno per giorno e gli alberghi con la casetta. Si apre da "Tutto il viaggio ›" sulla mappa della giornata nel Programma e dalla scheda del viaggio ("Viaggio" nel menu dei viaggi › "Tutto il viaggio"). In cima si sceglie "Tutti i giorni" o un giorno solo ("Giorno 1", "Giorno 2"...); all'apertura la mappa inquadra tutto. Toccando un numero compare una scheda con nome, giorno e ora, e il tasto "Apri la tappa". Dove le tappe sono vicine diventano un segno scuro col numero ("9 tappe", col letto se dentro c'e' un alloggio): toccandolo ci si avvicina, e se stanno nello stesso posto (lo stesso museo in due giorni) si apre il loro elenco, dove ogni riga apre la tappa. Da lontano la mappa e' un globo: la terra tonda, col suo cielo. "Elenco" mostra le stesse tappe in fila, giorno per giorno (anche quelle senza posizione): e' anche il modo di usarla con VoiceOver. Senza rete si vedono le zone della mappa gia' viste (per il tempo che Esri permette).
@@ -23540,6 +23678,7 @@ const MAPPA_CHIAVI=[
   ['Invitare i compagni',['invitare','invito','invite','invitar','inviter','convidar','codice d\'invito','invite code']],
   ['I tetti di spesa',['tetto','tetti','tetto di spesa','limite di spesa','budget massimo','spending cap','spending limit','budget cap','tope de gasto','limite de gasto','plafond','limite de despesa','teto de gastos','teto']],
   ['La mappa di tutto il viaggio',['mappa del viaggio','tutto il viaggio','tutte le tappe','mappa di tutte','trip map','whole trip','all stops','mapa del viaje','todo el viaje','carte du voyage','tout le voyage','mapa da viagem','toda a viagem']],
+  ['Cercare un indirizzo',['indirizzo','indirizzi','via','numero civico','civico','non lo trovo','address','street','direccion','calle','adresse','rue','morada','rua','endereco']],
   ['I link di Google Maps',['google maps','maps.app','goo.gl','link di google','link corto','link corti','short link','enlace de google','enlace corto','lien google','lien court','ligacao do google','ligacao curta']],
   ['Il PDF dell\'itinerario',['pdf dell\'itinerario','itinerario in pdf','pdf','stampare','stampa','itinerary pdf','print','pdf del itinerario','imprimir','pdf de l\'itineraire','imprimer','pdf do itinerario']],
   ['Il calendario che si aggiorna',['calendario','calendar','ics','webcal','agenda','iscriversi','abbonamento','subscribe','subscription','suscribir','suscripcion','abonner','abonnement','subscrever','subscricao','calendrier','calendario do telemovel']],
@@ -28504,7 +28643,7 @@ function pontePerVicini(){
   if(!u||!k)return null;
   return {url:String(u).replace(/\/+$/,'')+'/functions/v1/vicini',chiave:k};
 }
-let ponteRotto=0,ponteGeoRotto=0,ponteAncora=0;
+let ponteRotto=0,ponteGeoRotto=0,pontePhotonRotto=0,ponteAncora=0;
 /* IL PONTE PER GLI INDIRIZZI. Nominatim e Photon sono usati in ventun punti
    dell'app - la ricerca degli hotel, gli indirizzi, la citta' di ogni
    viaggio, la valuta - e le regole di Nominatim sono piu' strette di quelle
@@ -28536,7 +28675,10 @@ function fetchGeo(url,opzioni){
   const dritto=()=>/^https:\/\/nominatim\.openstreetmap\.org\//.test(String(url))?inFilaNominatim(()=>fetch(url,opzioni)):fetch(url,opzioni);
   const p=pontePerVicini();
   if(!p)return dritto();
-  if(Date.now()-ponteGeoRotto<60000)return dritto();
+  /* Un guasto per uno: Photon, che risponde a chi scrive e ogni tanto dice
+     «troppe domande», non deve far saltare il ponte anche a Nominatim. */
+  const photon=/^https:\/\/photon\./.test(String(url));
+  if(Date.now()-(photon?pontePhotonRotto:ponteGeoRotto)<60000)return dritto();
   let pulito;
   try{ pulito=geoArrotondaPosizione(String(url)); }catch(e){ return dritto(); }
   return (async()=>{
@@ -28551,7 +28693,10 @@ function fetchGeo(url,opzioni){
          i ventun punti chiamano .json() e guardano .ok, e non devono sapere
          da dove sia arrivata la roba. */
       return {ok:true,status:200,json:async()=>d.dati,text:async()=>JSON.stringify(d.dati)};
-    }catch(e){ ponteGeoRotto=Date.now(); return dritto(); }
+    }catch(e){
+      if(photon)pontePhotonRotto=Date.now();else ponteGeoRotto=Date.now();
+      return dritto();
+    }
   })();
 }
 /* La posizione si arrotonda PRIMA di partire, come per le ricerche vicine, e
@@ -30195,7 +30340,8 @@ function closeSheet(id){
      ricarica (vedi DI NUOVO AL LIBRO) segue. */
   if(m.id==='mLibro')libroSegnoVia();
   /* il foglio dell'alloggio chiuso: la sua mappa (WebGL) non serve piu' */
-  if(m.id==='mAlloggio')alMappaChiudi();
+  if(m.id==='mAlloggio'){alMappaChiudi();smettiDiCercare('alloggio');}
+  else if(m.id==='mActDetail'){adMappaChiudi();adSmetti();}
   else if(m.id==='mLibroPagina'&&eraAperto&&libroSegnoLeggi())libroSegna();
   /* Un avviso sui dati che aspettava lo schermo libero (vedi I DATI AL
      SICURO) non aspetta il giro dopo. */
@@ -31013,6 +31159,7 @@ function confirmBookingImport(){
     const tipo=tipoAlloggioDalNome(name)||p.tipoAlloggio||'hotel';
     /* Zero-zero è in mezzo all'oceano: se il posto non si trova è meglio
        nessuna posizione, così il foglio la chiede invece di inventarla. */
+    toast('Cerco…');
     cercaAlloggio(name,t.destination).then(res=>{
       const r=res&&res[0];
       const pos=r?{lat:parseFloat(r.lat),lng:parseFloat(r.lon),address:r.display_name||'',via:viaDaDettagli(r.address)||viaDaIndirizzo(r.display_name),approx:r._liv==='circa'}:null;
@@ -35328,7 +35475,11 @@ function openActDetail(di,id){
   document.getElementById('adNameSug').innerHTML='';document.getElementById('adPoiHint').textContent='';
   if(a.poiId||a.lat){const lp=a.poiId?t.pois.find(x=>x.id===a.poiId):null;document.getElementById('adPoiName').textContent=lp?lp.name:a.name;pcur.style.display='flex';}
   else pcur.style.display='none';
-  document.getElementById('adAddr').value='';document.getElementById('adAddrHint').textContent='';adAddrSync();
+  document.getElementById('adPoiInd').textContent=(p=>p&&p.address&&p.address!==p.name?indirizzoBreve(p.address,p.name,t):'')(adPostoOra());
+  adNomeVisto='';adSmetti();adMappaChiudi();document.getElementById('adAddrSug').innerHTML='';
+  /* un indirizzo scritto e non trovato sulla mappa si ritrova qui com'era */
+  adCercato=adAgganciato()?'':String(a.address||'');
+  document.getElementById('adAddr').value=adCercato;document.getElementById('adAddrHint').textContent='';adAddrSync();
   renderAdVotes(isNew?null:a);
   document.getElementById('adNotes').value=a.notes||'';
   const g=document.getElementById('adGcal');
@@ -35349,6 +35500,13 @@ function saveActDetail(){
   const who=[...document.querySelectorAll('#adWho input:checked')].map(c=>parseInt(c.value));
   if(!who.length){toast('Scegli almeno una persona');return;}
   const newDi=parseInt(document.getElementById('adDay').value);
+  /* un indirizzo scritto e non ancora cercato: si cerca adesso, una volta
+     sola (adSalvaCercando). Quello che resta senza un punto sulla mappa e'
+     l'indirizzo della tappa, com'e' scritto. */
+  const scritto=adAgganciato()?'':document.getElementById('adAddr').value.trim();
+  if(scritto.length>2&&scritto!==adCercato){adSalvaCercando();return;}
+  if(scritto&&!/^https?:/i.test(scritto)&&!coordsFromText(scritto))a.address=scritto.slice(0,200);
+  else if(!adAgganciato()||adPoiPick)delete a.address;
   let parentId=document.getElementById('adParent').value?parseInt(document.getElementById('adParent').value):null;
   if(parentId&&!(t.days[newDi].activities||[]).some(x=>x.id===parentId&&x.id!==(adRef.id||-1)))parentId=null;
   if(adPoiPick){if(adPoiPick.clear){a.lat=null;a.lng=null;a.poiId=null;}else{a.lat=adPoiPick.lat;a.lng=adPoiPick.lng;}}
@@ -35412,8 +35570,14 @@ function saveActDetail(){
   if(needed&&a.booking.by||remindOn||leaveOn)chiediAvvisi();
   if(adPoiPick&&!adPoiPick.clear){
     const ex=t.pois.find(pp=>pp.name.toLowerCase()===adPoiPick.name.toLowerCase());
-    if(ex){a.poiId=ex.id;if(!ex.assignedDay)ex.assignedDay=t.days[newDi].date;}
-    else{const poi={id:uid(),name:adPoiPick.name,lat:a.lat,lng:a.lng,notes:'',photo:'',priority:'essential',assignedDay:t.days[newDi].date};t.pois.push(poi);a.poiId=poi.id;enrichPoiPhoto(t.id,poi.id,poi.name,poi.lat,poi.lng);}
+    const ind=String(adPoiPick.address||'').slice(0,200);
+    if(ex){
+      a.poiId=ex.id;if(!ex.assignedDay)ex.assignedDay=t.days[newDi].date;
+      if(ind&&(adPoiPick.mano||!ex.address))ex.address=ind;
+      /* il punto messo a mano sulla mappa vale per il luogo, non solo qui */
+      if(adPoiPick.spostato){ex.lat=a.lat;ex.lng=a.lng;}
+    }
+    else{const poi={id:uid(),name:adPoiPick.name,lat:a.lat,lng:a.lng,address:ind,notes:'',photo:'',priority:'essential',assignedDay:t.days[newDi].date};t.pois.push(poi);a.poiId=poi.id;enrichPoiPhoto(t.id,poi.id,poi.name,poi.lat,poi.lng);}
   }
   adPoiPick=null;
   if(a.completed&&a.poiId){const pp=t.pois.find(x=>x.id===a.poiId);if(pp)pp.visited=true;}
@@ -37572,7 +37736,7 @@ async function geocodeCities(t){
     await new Promise(r2=>setTimeout(r2,1100));
   }
 }
-let bulkBusy=false,cityT=null,cityInpRef=null;
+let bulkBusy=false,cityInpRef=null;
 function fmtRange(a,b){try{const f=d=>new Date(d).toLocaleDateString(loc(),{day:'numeric',month:'short'});return (a&&b)?f(a)+' – '+f(b):'';}catch(e){return'';}}
 function migrateData(){
   const seenT={},outT=[];
@@ -37921,12 +38085,19 @@ function pezziIndirizzo(q){
   }
   return (out.street||out.city)?out:null;
 }
-async function nominatimQ(par){
+/* zona: Nominatim guarda prima li' (viewbox), senza escludere il resto.
+   null se non ha risposto. La lingua e' quella dell'app e poi l'inglese:
+   chiesto il solo italiano, un posto senza nome italiano arrivava nella
+   lingua del posto («ユニクロ» per Uniqlo, a Ginza). */
+async function nominatimQ(par,zona){
   try{
     await nomiAttendi();
-    const r=await fetchGeo(`https://nominatim.openstreetmap.org/search?${par}&format=json&accept-language=it&limit=8&addressdetails=1`,{headers:{'Accept-Language':'it,en'}});
-    return (await r.json())||[];
-  }catch(e){return [];}
+    const l=linguaScelta(),nomi=l==='en'?l:l+',en',z=zona&&!zona.largo?['viewbox='+[zona.lng-0.4,zona.lat+0.3,zona.lng+0.4,zona.lat-0.3].map(x=>x.toFixed(2)).join(',')]:[];
+    const r=await fetchGeo(`https://nominatim.openstreetmap.org/search?${[par].concat(z).join('&')}&format=json&accept-language=${nomi}&limit=8&addressdetails=1`,{headers:{'Accept-Language':nomi}});
+    if(!r.ok)return null;
+    const d=await r.json();
+    return Array.isArray(d)?d:[];
+  }catch(e){return null;}
 }
 async function reverseNome(lat,lng){
   try{
@@ -37935,98 +38106,511 @@ async function reverseNome(lat,lng){
     return ((await r.json())||{}).display_name||'';
   }catch(e){return '';}
 }
-/* Photon è l'altro indice sugli stessi dati OSM, ma tollera i nomi scritti
-   a orecchio: quando Nominatim non trova il nome dell'albergo, spesso lui sì. */
-async function geoAlloggio(s){
-  const r=await nominatimQ('q='+encodeURIComponent(s));
-  if(r.length)return r;
-  try{
-    const p=await fetchGeo(`https://photon.komoot.io/api/?q=${encodeURIComponent(s)}&lang=it&limit=8`);
-    const d=await p.json();
-    return (d.features||[]).map(f=>{
-      const pr=f.properties||{},g=(f.geometry||{}).coordinates||[];
-      if(g.length<2)return null;
-      return {display_name:[pr.name,[pr.street,pr.housenumber].filter(Boolean).join(' '),pr.postcode,pr.city||pr.district,pr.country].filter(Boolean).join(', '),
-        lat:String(g[1]),lon:String(g[0]),class:pr.osm_key||'',type:pr.osm_value||''};
-    }).filter(Boolean);
-  }catch(e){return [];}
+/* ===== LA RICERCA DEGLI INDIRIZZI (dicembre 2026) =====
+   Una sola per tutta l'app: «Dove» dell'alloggio, il nome e l'indirizzo di
+   una tappa, la ricerca di Scopri, la mail dell'hotel, gli elenchi.
+
+   IN DUE TEMPI. Mentre si scrive risponde Photon: ha gli stessi dati di
+   OpenStreetMap, ma regge i nomi a meta' («via peccedi» per Via Don Evaristo
+   Peccedi) e gli errori di battitura. Nominatim no: le sue regole vietano di
+   interrogarlo a ogni lettera, e si chiede solo alla fine, quando si tocca
+   «Cerca», si preme Invio o si salva.
+
+   PER GRADI. Prima il testo com'e'; poi senza il numero civico («Ho trovato
+   la via, non il numero»); poi il paese, con la mappa aperta li' e il testo
+   gia' scritto nell'indirizzo a mano. Una via che OpenStreetMap non ha non
+   la trova nessuno dei due (Via Capitano Giuseppe Grandi, a Bormio, chiesta
+   dal vivo: non c'e' nemmeno col nome ufficiale), e prima l'app diceva «Non
+   lo trovo» e li' si restava.
+
+   Photon risponde sempre qualcosa, anche a mille chilometri e con un'altra
+   parola: si tiene solo quello che ha dentro le parole cercate (combacia). E
+   parla quattro lingue (photonLingua): con «it», come lo chiamava l'app
+   prima, risponde errore 400, quindi non aveva mai risposto.
+
+   A Photon chiede il telefono, senza passare dal ponte: chi scrive aspetta
+   mezzo secondo, e il ponte fa una domanda ogni secondo per tutti. Partono
+   il testo scritto e la zona del viaggio arrotondata, mai dove si e'. */
+const CERCA_PAUSA_MS=400,CERCA_CALMA_MS=900,CERCA_MIN=4,CERCA_QUANTI=6,CERCA_VICINO_M=25000,CERCA_FINE_MS=14000;
+const PHOTON_ATTESA_MS=8000,PHOTON_RIPOSO_MS=12000;
+const photonMemoria=new Map();
+let photonFermo=0;
+function altroAlfabeto(s){s=String(s||'');return /\p{L}/u.test(s)&&!/\p{Script=Latin}/u.test(s);}
+/* default sono i nomi del posto («Via Roma, Milano, Italia»); dove
+   l'alfabeto e' un altro, quelli inglesi. */
+function photonLingua(t){
+  const l=linguaScelta();
+  return l==='en'||l==='fr'?l:destLangHint(t)?'en':'default';
 }
-async function cercaAlloggio(q,dest,dillo){
-  const parla=s=>{try{if(dillo)dillo(s);}catch(e){}};
-  const out=[],visti=new Set();
-  const add=(arr,liv,come)=>{
-    (arr||[]).forEach(r=>{
-      if(!r||r.lat==null||isNaN(parseFloat(r.lat)))return;
-      const k=Math.round(parseFloat(r.lat)*3000)+'|'+Math.round(parseFloat(r.lon)*3000);
-      if(visti.has(k))return;visti.add(k);
-      r._liv=liv;r._come=come||'';out.push(r);
+/* Una domanda a Photon, con le risposte tenute in memoria: cancellare una
+   lettera e riscriverla non la rifa'. E' un server pubblico che chi chiede
+   troppo in fretta lo manda via (503): allora si aspetta qualche secondo, e
+   intanto resta la ricerca finale. */
+async function photonDomanda(par){
+  if(photonMemoria.has(par)){const v=photonMemoria.get(par);photonMemoria.delete(par);photonMemoria.set(par,v);return v;}
+  if(Date.now()<photonFermo)throw new Error('Photon riposa');
+  const stop=new AbortController(),taglia=setTimeout(()=>{photonFermo=Date.now()+PHOTON_RIPOSO_MS;stop.abort();},PHOTON_ATTESA_MS);
+  try{
+    const r=await fetch('https://photon.komoot.io/api/?'+par,{signal:stop.signal});
+    if(!r.ok){if(r.status===429||r.status>=500)photonFermo=Date.now()+PHOTON_RIPOSO_MS;throw new Error('Photon '+r.status);}
+    const d=await r.json(),v=(d&&d.features)||[];
+    photonMemoria.set(par,v);
+    if(photonMemoria.size>200)photonMemoria.delete(photonMemoria.keys().next().value);
+    return v;
+  }finally{clearTimeout(taglia);}
+}
+/* Il nome di un paese nella lingua dell'app, dal suo codice (il telefono li
+   sa tutti): Photon lo scrive nella lingua del posto («Italia», «日本»). */
+function paeseNellaLingua(codice,riserva){
+  const c=String(codice||'').toUpperCase();
+  try{const n=/^[A-Z]{2}$/.test(c)?new Intl.DisplayNames([loc()],{type:'region'}).of(c):'';if(n&&n!==c)return n;}catch(e){}
+  return riserva||'';
+}
+/* Quello che dice Photon, nella forma di Nominatim che l'app legge gia'.
+   Con due ritocchi per chi viaggia lontano: una via o una regione in un altro
+   alfabeto accanto a un nome che si legge si toglie («Shinjuku, 京王 新宿駅»);
+   e in Giappone, dove le vie non hanno nome, Photon mette nella «via» il
+   numero dell'isolato: «1», civico «1», in «Nishi-Shinjuku 2» e' l'indirizzo
+   che tutti scrivono Nishi-Shinjuku 2-1-1. */
+const PHOTON_AREE=new Set(['city','district','locality','county','state','country']);
+function photonRiga(f){
+  const p=(f&&f.properties)||{},g=((f&&f.geometry)||{}).coordinates||[],lat=+g[1],lng=+g[0];
+  if(g.length<2||!isFinite(lat)||!isFinite(lng))return null;
+  const siLegge=!altroAlfabeto([p.name,p.city,p.district,p.locality].filter(Boolean).join(' ')),v=x=>siLegge&&altroAlfabeto(x)?'':String(x||'');
+  const area=PHOTON_AREE.has(p.type),nome=p.type==='street'?'':String(p.name||'');
+  let via=p.type==='street'?String(p.name||''):v(p.street),civico=String(p.housenumber||''),zona=area?'':v(p.district)||v(p.locality),blocco='';
+  if(/^\d+$/.test(via)&&p.type!=='street'){
+    const rione=String(p.locality||p.district||'').match(/^(.*\D)\s?(\d+)$/);
+    if(rione){blocco=[rione[2],via,civico].filter(Boolean).join('-');zona=rione[1].trim()+' '+blocco;}
+    via='';civico='';
+  }
+  if(/^b?\d{1,3}f$/i.test(via))via='';   /* il piano: «B3F» */
+  const a={road:via,house_number:civico,suburb:zona,city:area&&p.type==='city'?'':v(p.city),county:v(p.county),state:v(p.state),
+    country:paeseNellaLingua(p.countrycode,v(p.country)),country_code:String(p.countrycode||'').toLowerCase()};
+  const riga=a.road?viaDaDettagli(a):'';
+  const parti=[nome,riga!==nome?riga:'',a.suburb,a.city,area?a.state:'',a.country].filter((x,i,l)=>x&&l.indexOf(x)===i);
+  return {display_name:parti.join(', '),lat:String(lat),lon:String(lng),class:p.osm_key||'',type:p.osm_value||'',address:a,_ph:p.type||'altro',_nome:nome,_blocco:blocco,_rione:v(p.locality)};
+}
+/* Una ricerca su Photon. zona: il posto attorno a cui guardare prima. */
+async function photonCerca(testo,o){
+  o=o||{};
+  const l=photonLingua(o.t),z=o.zona;
+  const par=x=>['q='+encodeURIComponent(String(testo).slice(0,160)),'limit='+(o.quanti||10),'lang='+x]
+    .concat(z?['lat='+z.lat,'lon='+z.lng,'zoom='+(z.largo?7:12),'location_bias_scale='+(z.largo?0.3:0.1)]:[],(o.strati||[]).map(s=>'layer='+s)).join('&');
+  let ff=await photonDomanda(par(l));
+  /* un nome in un altro alfabeto («京都市») non si legge: si prende quello inglese */
+  const strano=f=>{const p=(f&&f.properties)||{};return altroAlfabeto(p.name||p.city||p.country);};
+  if(l==='default'&&!altroAlfabeto(testo)&&ff.some(strano)){
+    try{
+      const chi=f=>{const p=(f&&f.properties)||{};return p.osm_type+'|'+p.osm_id;};
+      const en=new Map((await photonDomanda(par('en'))).map(f=>[chi(f),f]));
+      ff=ff.map(f=>strano(f)&&en.get(chi(f))||f);
+    }catch(e){}
+  }
+  return ff.map(photonRiga).filter(Boolean);
+}
+/* LA ZONA DEL VIAGGIO, per dare la precedenza a quello che e' vicino: il
+   giorno di cui si parla (la notte scelta), se no la meta. Esce dal
+   telefono arrotondata a un ventesimo di grado, circa cinque chilometri:
+   basta per la citta', e non dice dove si dorme. Una meta grande (un paese
+   intero) vale come zona larga. */
+function zonaRicerca(t,data){
+  if(!t)return null;
+  const d=data?(t.days||[]).find(x=>x.date===data):null;
+  let l=null;try{l=d?dayLoc(t,d):null;}catch(e){}
+  const meta=!l;l=l||t.destLoc;if(!l)return null;
+  const lat=+l.lat,lng=+(l.lng!=null?l.lng:l.lon);if(!isFinite(lat)||!isFinite(lng))return null;
+  const bb=t.destBB,largo=meta&&(/^(country|state|region|island|archipelago|continent)$/.test(String(t.destTipo||''))||!!(bb&&bb.length===4&&Math.abs(bb[1]-bb[0])>1.5));
+  const passo=x=>+(Math.round(x*20)/20).toFixed(2);
+  return {lat:passo(lat),lng:passo(lng),largo};
+}
+function vicinoA(z,r,metri){return !z||calcDist(z.lat,z.lng,parseFloat(r.lat),parseFloat(r.lon))<=metri;}
+/* ----- leggere quello che si e' scritto ----- */
+/* Le parole che non distinguono un indirizzo da un altro. */
+const CERCA_COMUNI=new Set(('via viale vicolo vico corso piazza piazzale piazzetta largo strada stradone stradella borgo salita lungo contrada localita loc frazione fraz calle calla carrer carretera avenida avda avinguda plaza placa paseo passeig camino rua travessa praca estrada alameda rue avenue av boulevard bd bld place allee allees quai impasse chemin route cours square passage street st road rd ave lane ln drive dr court ct strasse str platz weg gasse chome '
+  +'hotel albergo hostel ostello residence appartamento appartamenti apartment apartments appartement appartements apartamento apartamentos camping campeggio '
+  +'di de del della dello dei degli delle da dal do dos das du des la le les lo il gli el los las the of and et al alla alle ai agli nel nella dell all in at num numero nr snc bis ter civico interno int').split(' '));
+/* «4 Novembre», «8 mai 1945», «5 Giornate»: quel numero e' il nome della via. */
+const NUMERO_NEL_NOME=/^(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|giornate|january|february|march|april|may|june|july|august|september|october|november|december|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|decembre|enero|febrero|abril|mayo|junio|julio|septiembre|octubre|noviembre|diciembre|janeiro|fevereiro|marco|maio|junho|julho|setembro|outubro|dezembro)$/;
+const VIA_DOPO_RE=/^(street|st\.|road|rd\.|lane|square|avenue|av\.|boulevard|place|plaza|strasse|stra[ßs]e|str\.|platz|gasse|weg)$/i;
+function paroleCerca(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ß/g,'ss').replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(' ').filter(Boolean);}
+/* Il testo smontato: il numero civico, il testo senza, quello che viene dopo
+   (di solito il paese), le parole che contano. Un codice postale, un anno e
+   il numero di «Via 4 Novembre» non sono civici. */
+function leggiRicerca(q,t){
+  const testo=pulisciIndirizzo(q).slice(0,160);
+  const numeri=[...testo.matchAll(/(^|[\s,])(\d{1,4}[a-z]?(?:[\/-]\d{0,4}[a-z]?)*(?:\s(?:bis|ter|quater))?)(?=$|[\s,])/gi)].map(m=>{
+    const i=m.index+m[1].length,f=m.index+m[0].length,prima=testo.slice(0,i),poi=testo.slice(f);
+    return {n:m[2],i,f,prima:prima.trim(),poi:poi.trim(),su:paroleCerca(prima).pop()||'',giu:paroleCerca(poi)[0]||''};
+  }).filter(x=>!NUMERO_NEL_NOME.test(x.giu)&&!(x.n.length===4&&(NUMERO_NEL_NOME.test(x.su)||(/,$/.test(x.prima)&&x.giu))));
+  const primo=numeri[0],conPrima=numeri.filter(x=>/\p{L}/u.test(x.prima));
+  const c=primo&&primo.i===0&&/^\p{L}/u.test(primo.poi)&&!(primo.n.length===4&&numeri.length>1)?primo:conPrima[conPrima.length-1]||null;
+  const pulisci=s=>s.replace(/\s*,(\s*,)+/g,',').replace(/\s+/g,' ').replace(/\s+,/g,',').replace(/^[\s,]+|[\s,]+$/g,'');
+  const tutte=paroleCerca(testo);
+  let paro=tutte.filter(w=>w.length>1&&!/^\d/.test(w)&&!CERCA_COMUNI.has(w));
+  /* il paese in fondo («…, Francia») Photon lo scrive nella sua lingua: non si confronta */
+  const coda=testo.split(',').pop();
+  if(testo.includes(',')&&ePaese(coda)){const via=new Set(paroleCerca(coda)),resto=paro.filter(w=>!via.has(w));if(resto.length)paro=resto;}
+  const casa=new Set();
+  if(t){[t.destination].concat((t.cities||[]).map(x=>x&&x.name),[...cittaDelViaggio(t)]).forEach(x=>paroleCerca(x).forEach(w=>{if(w.length>2)casa.add(w);}));}
+  const dopo=c&&c.i>0?pulisci(c.poi):'';
+  /* il paese scritto chiaro (dopo il numero, o l'ultimo pezzo fra le
+     virgole): quello deve esserci, non e' una parola che puo' mancare */
+  const paese=new Set(paroleCerca(dopo||(testo.includes(',')?coda:'')).filter(w=>paro.includes(w)));
+  /* quello che sta prima della via: il nome di un posto («Hotel Stella
+     Alpina, Via Roma 5»). In inglese e in tedesco «street» viene dopo il
+     nome della via, e allora il nome del posto e' quello prima della virgola */
+  const v=VIA_RE.exec(testo);let prima='';
+  if(v){const su=testo.slice(0,v.index);prima=su.includes(',')?su.slice(0,su.lastIndexOf(',')):VIA_DOPO_RE.test(v[2])?'':su;}
+  return {testo,civico:c?c.n:'',senza:c?pulisci(testo.slice(0,c.i)+' '+testo.slice(c.f)):testo,dopo,paese,
+    paro,ultima:tutte[tutte.length-1]||'',via:!!c||!!v,tipoVia:!!v,prima:paroleCerca(prima).filter(w=>w.length>1&&!/^\d/.test(w)&&!CERCA_COMUNI.has(w)),casa,t};
+}
+/* Una parola cercata sta fra quelle del risultato? Vale anche con un errore
+   di battitura (due se e' lunga), e l'ultima, che si sta ancora scrivendo,
+   vale a meta'. */
+function parolaTrovata(w,H,ultima,preciso){
+  const lim=preciso?0:w.length>=8?2:w.length>=4?1:0,dist=(a,b)=>Math.round((1-strSim(a,b))*Math.max(a.length,b.length));
+  return H.some(h=>h===w||(ultima&&w.length>=3&&h.startsWith(w))
+    ||(Math.abs(h.length-w.length)<=2&&Math.min(h.length,w.length)>=5&&(h.startsWith(w)||w.startsWith(h)))
+    ||(lim&&Math.abs(h.length-w.length)<=lim&&dist(w,h)<=lim)
+    ||(lim&&ultima&&w.length>=5&&h.length>w.length&&dist(w,h.slice(0,w.length))<=1));
+}
+/* Il risultato ha dentro le parole cercate? Con gli errori di battitura e a
+   meta' si guardano il nome, la via, il quartiere e la citta'; provincia,
+   regione e paese solo se sono uguali: «capitano» somiglia a Medio
+   Campidano, e a chi cercava Via Capitano Grandi a Bormio veniva proposta
+   Via Achille Grandi in Sardegna. Una parola puo' mancare se sono almeno
+   quattro (il quartiere, il nome del centro benessere), mai quella del
+   paese scritto. Le citta' del viaggio valgono anche in un'altra lingua
+   («Parigi» per Paris), se il posto e' da quelle parti. */
+function combacia(L,r,o){
+  const preciso=!!(o&&o.preciso);
+  if(!L.paro.length||altroAlfabeto(L.testo))return true;
+  if(altroAlfabeto(r.display_name))return !preciso;
+  const a=r.address||{},tutto=new Set(paroleCerca([r.display_name].concat(Object.values(a)).join(' ')));
+  const da=paroleCerca([r._nome!=null?r._nome:String(r.display_name||'').split(',')[0],a.road,a.suburb,a.city,r._rione].join(' '));
+  const qui=eDiCasa(L.t,r);
+  const manca=L.paro.filter(w=>!tutto.has(w)&&!parolaTrovata(w,da,w===L.ultima&&!preciso,preciso)&&!(qui&&L.casa.has(w)));
+  return !manca.length||(!preciso&&L.paro.length>=4&&manca.length===1&&!L.paese.has(manca[0]));
+}
+/* Il posto sta nella meta del viaggio, o in una delle sue citta'? */
+function eDiCasa(t,r){
+  if(!t)return false;
+  const dove=[t.destLoc].concat(t.cities||[]).filter(l=>l&&l.lat!=null);
+  if(t.destCountry&&/^(country|state|region)$/.test(String(t.destTipo||''))&&(r.address||{}).country_code===t.destCountry)return true;
+  return dove.some(l=>calcDist(+l.lat,+(l.lng!=null?l.lng:l.lon),parseFloat(r.lat),parseFloat(r.lon))<=60000);
+}
+/* Un posto lontano dal viaggio si propone solo se il testo dice dov'e':
+   «torre eiffel», in un viaggio a Parigi, dava tre vie del Messico. */
+function fuoriZona(L,r,zona){
+  if(!zona||!r._ph||vicinoA(zona,r,zona.largo?1.5e6:4e5))return false;
+  const a=r.address||{},dove=new Set(paroleCerca([a.city,a.suburb,a.county,a.state,a.country,PHOTON_AREE.has(r._ph)?r._nome:''].join(' ')));
+  return !L.paro.some(w=>dove.has(w));
+}
+function stessoNumero(a,b){
+  const n=x=>String(x||'').toLowerCase().replace(/[\s\/]/g,'');
+  return !!n(b)&&String(a||'').split(/[;,]/).some(x=>n(x)===n(b));
+}
+function eStrada(r){return r._ph?r._ph==='street':String(r.class||'')==='highway'&&!/^(bus_stop|platform|rest_area|services|elevator|crossing|traffic_signals)$/.test(String(r.type||''));}
+/* Quanto e' preciso: «esatto»; «vicino», la via senza il numero; «circa»,
+   solo il paese o il quartiere; niente, se non c'entra. */
+function eArea(r){return r._ph?PHOTON_AREE.has(r._ph):troppoGenerico(r);}
+function livelloRicerca(L,r){
+  if(r._ph&&!combacia(L,r))return '';
+  if(!L.via)return 'esatto';
+  if(eArea(r))return 'circa';
+  const a=r.address||{},nome=paroleCerca(r._nome),ce=(v,dove)=>v.filter(w=>parolaTrovata(w,dove,!L.civico&&w===L.ultima,false)).length;
+  const chiamato=()=>L.prima.length>0&&ce(L.prima,nome)*2>=L.prima.length;
+  /* si e' scritta una via: un posto vale se sta su quella via («via cap» non
+     e' il faro di Capo Colonna), o se il suo nome e' scritto prima */
+  if(L.tipoVia&&r._ph&&!eStrada(r)&&!chiamato()&&!ce(L.paro,paroleCerca([a.road,VIA_RE.test(r._nome)?r._nome:''].join(' '))))return '';
+  if(!L.civico||stessoNumero(a.house_number,L.civico)||stessoNumero(r._blocco,L.civico))return 'esatto';
+  if(eStrada(r))return 'vicino';
+  if(!r._ph)return 'esatto';
+  /* un altro numero di quella via, o un posto li' accanto: solo se e' lui
+     che si cercava per nome («Hotel Stella Alpina, Via Roma 5», «Shibuya
+     109»); con «Via Roma 1» il Palazzo del Banco di Roma non c'entra */
+  if(L.tipoVia)return chiamato()?'esatto':'';
+  if(nome.some(w=>stessoNumero(w,L.civico)))return 'esatto';
+  const dove=new Set(paroleCerca([a.suburb,a.city,r._rione].join(' '))),resto=L.paro.filter(w=>!dove.has(w)),n=ce(resto,nome);
+  return n&&n*2>=resto.length?'esatto':'';
+}
+const COME_SENZA_NUMERO='la via, senza il numero civico';
+function segnaRicerca(L,r){
+  const liv=livelloRicerca(L,r);if(!liv)return null;
+  const x=Object.assign({},r,{_liv:liv});
+  if(eArea(r))x._area=true;
+  /* scritto proprio cosi', o indovinato («Louvres» per «louvre»)? */
+  if(r._ph){const H=new Set(paroleCerca([r.display_name,r._rione].concat(Object.values(r.address||{})).join(' ')));x._quasi=L.paro.some(w=>!H.has(w));}
+  if(liv==='vicino'){x._via=true;x._come=COME_SENZA_NUMERO;}
+  return x;
+}
+/* Il titolo e la riga sotto di un risultato: una casa si legge «Via Roma 5»
+   (OpenStreetMap scrive «5, Via Roma»), un posto col suo nome. */
+function titoloRisultato(r){
+  const a=r.address||{},parti=String(r.display_name||'').split(',').map(x=>x.trim()),primo=parti[0]||'';
+  const strada=a.road||a.pedestrian||a.footway||a.path||a.square||'';
+  if(strada&&(primo===strada||/^\d/.test(primo)&&parti[1]===strada))return viaDaDettagli(a);
+  if(!r.address&&/^\d+[a-z]?(\s?(bis|ter))?$/i.test(primo)&&VIA_RE.test(parti[1]||''))return viaDaIndirizzo(r.display_name)||primo;
+  return primo;
+}
+/* La via trovata senza il numero: quello scritto resta, anche se sulla mappa
+   non c'e'. */
+function colNumero(r,L){return r._via&&L&&L.civico?Object.assign({},r,{address:Object.assign({},r.address||{},{house_number:L.civico})}):r;}
+function cittaRisultato(r){const a=r.address||{};return a.city||a.town||a.village||a.municipality||a.hamlet||'';}
+function sottoRisultato(r){
+  const a=r.address,titolo=titoloRisultato(r);
+  if(!a)return String(r.display_name||'').split(',').slice(1,3).join(',').trim();
+  const citta=cittaRisultato(r),zona=a.suburb||a.quarter||a.neighbourhood||'';
+  const via=a.road||a.pedestrian||a.square?viaDaDettagli(a):'';
+  return [via,!via||r._quartiere?zona:'',citta,!citta||citta===titolo?a.state||'':'',a.country||''].filter((x,i,v)=>x&&x!==titolo&&v.indexOf(x)===i).join(', ');
+}
+/* Lo stesso posto detto due volte: una via e' fatta di pezzi, e ogni pezzo
+   arriva come un risultato a se'; due negozi con lo stesso nome no, quelli
+   sono due. Le fermate si tolgono se c'e' gia' il posto da cui prendono il
+   nome. */
+function eFermata(r){return /^(bus_stop|platform|tram_stop|stop|stop_position|subway_entrance|halt|stop_area)$/.test(String(r.type||''));}
+function aggiungiRisultati(righe,nuovi){
+  nuovi.forEach(r=>{
+    if(!r||!isFinite(parseFloat(r.lat))||!isFinite(parseFloat(r.lon)))return;
+    const ti=titoloRisultato(r).toLowerCase(),ci=cittaRisultato(r).toLowerCase();
+    const i=righe.findIndex(x=>{
+      if(titoloRisultato(x).toLowerCase()!==ti)return false;
+      const m=calcDist(parseFloat(x.lat),parseFloat(x.lon),parseFloat(r.lat),parseFloat(r.lon));
+      return m<150||(m<3000&&eStrada(x)&&eStrada(r)&&cittaRisultato(x).toLowerCase()===ci)||(m<1000&&eFermata(x)!==eFermata(r));
     });
+    if(i<0)righe.push(r);
+    else if(eFermata(righe[i])&&!eFermata(r))righe[i]=r;
+  });
+  /* due con lo stesso nome nella stessa citta': si distinguono col quartiere */
+  righe.forEach(r=>{r._quartiere=righe.some(x=>x!==r&&titoloRisultato(x)===titoloRisultato(r)&&cittaRisultato(x)===cittaRisultato(r));});
+  return righe;
+}
+/* Prima quello che e' nella zona del viaggio, poi chi ha il numero; un
+   albergo prima di una strada, quando si cerca dove dormire; chi e' scritto
+   proprio cosi' prima di chi gli somiglia. */
+function ordinaRisultati(righe,zona,alberghi){
+  const p=r=>(zona&&!zona.largo&&!vicinoA(zona,r,CERCA_VICINO_M)?100:0)+(r._liv==='esatto'?0:r._liv==='vicino'?10:200)+(r._quasi?1:0)
+    -(alberghi&&(/hotel|hostel|guest_house|motel|apartment|chalet|resort/.test(String(r.type||''))||String(r.class||'')==='tourism')?2:0);
+  return righe.map((r,i)=>[p(r),i,r]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
+}
+/* IL PAESE DENTRO UN INDIRIZZO: quello che viene dopo il numero («Via … 5,
+   23032 Bormio»), l'ultimo pezzo fra le virgole, se no le ultime parole. Mai
+   la parola subito dopo «via»: e' il nome della via. */
+function paesiDaProvare(L){
+  const out=[];
+  const metti=(x,sicuro)=>{
+    /* «via capitano gr»: due lettere non sono ancora un paese (Re, Ne e Ro
+       si', ma scritti chiari, dopo il numero o una virgola) */
+    if(!sicuro&&String(x||'').trim().length<CERCA_MIN)return;
+    x=String(x||'').replace(/\(([a-z]{2})\)/gi,' ').replace(/\b\d{4,6}\b/g,' ').replace(/\s+/g,' ').trim().replace(/\s+[A-Z]{2}$/,'').replace(/^(?:a|ad|in|at|en|em|à|nel|nella|presso|vicino a)\s+/i,'').trim();
+    if(/\p{L}{2}/u.test(x)&&!ePaese(x)&&!VIA_RE.test(x)&&!out.some(y=>y.x.toLowerCase()===x.toLowerCase()))out.push({x,sicuro});
   };
-  /* Un link di Google Maps, anche corto: con le coordinate e' gia' il posto;
-     col solo nome, si cerca il nome come se l'avessi scritto tu. Un link che
-     non si legge esce come errore (.codice), e lo dice chi ha chiamato. */
+  if(L.dopo)L.dopo.split(',').forEach(x=>metti(x,true));
+  const parti=L.testo.split(',');
+  if(parti.length>1)parti.slice(1).reverse().forEach(x=>metti(x,true));
+  if(!out.length){
+    /* un nome che finisce con «hostel» o «residence» il paese in fondo non ce l'ha */
+    const w=L.senza.split(/\s+/).filter(x=>/\p{L}/u.test(x)),comune=x=>CERCA_COMUNI.has(paroleCerca(x)[0]||'');
+    if(w.length&&!comune(w[w.length-1])){
+      while(w.length&&comune(w[0]))w.shift();
+      if(w.length>2&&!comune(w[w.length-2]))metti(w.slice(-2).join(' '));
+      if(w.length>1)metti(w[w.length-1]);
+    }
+  }
+  return out.slice(0,3);
+}
+/* Si accetta un paese solo se tutto il suo nome sta nel testo: Photon a
+   «grandi» risponde Grandin, nel Nord Dakota. */
+function paeseGiusto(L,c,righe){
+  const testo=new Set(paroleCerca(L.testo)),nome=r=>paroleCerca(r._nome||titoloRisultato(r));
+  const vero=n=>n.some(w=>w.length>1&&!CERCA_COMUNI.has(w));
+  const giusti=righe.filter(r=>{const n=nome(r);return n.length&&vero(n)&&n.every(w=>testo.has(w));});
+  if(giusti.length)return giusti.map((r,i)=>[nome(r).length,i,r]).sort((a,b)=>b[0]-a[0]||a[1]-b[1])[0][2];
+  if(!c.sicuro)return null;
+  const cc=paroleCerca(c.x);
+  return righe.find(r=>{const n=nome(r);return n.length&&vero(n)&&n.length===cc.length&&n.every((w,i)=>w===cc[i]||(w.length>=5&&parolaTrovata(cc[i],[w],false,false)));})||null;
+}
+/* vicino: solo nella zona del viaggio, quando il paese non e' scritto chiaro
+   (l'ultima parola di una via lasciata a meta' puo' essere un paese lontano) */
+async function paeseNelTesto(L,o){
+  for(const c of paesiDaProvare(L)){
+    const r=paeseGiusto(L,c,await photonCerca(c.x,{t:o.t,zona:o.zona,quanti:8,strati:['city','district']}));
+    if(r&&(c.sicuro||!o.vicino||!o.zona||vicinoA(o.zona,r,o.zona.largo?1.5e6:4e5)))return Object.assign({},r,{_liv:'circa',_area:true});
+  }
+  return null;
+}
+/* ----- MENTRE SI SCRIVE: solo Photon -----
+   ancora(): si e' smesso di scrivere? I tentativi dopo il primo partono solo
+   allora, per non fare tre domande a ogni pausa. */
+async function suggerisci(q,o){
+  const L=leggiRicerca(q,o.t),righe=[];let paese=null;
+  if(L.testo.length<CERCA_MIN)return {L,righe,paese};
+  const prendi=async testo=>(await photonCerca(testo,{t:o.t,zona:o.zona})).map(r=>segnaRicerca(L,r)).filter(r=>r&&!fuoriZona(L,r,o.zona));
+  const metti=v=>{paese=paese||v.find(r=>r._liv==='circa')||null;aggiungiRisultati(righe,v.filter(r=>r._liv!=='circa'));};
+  metti(await prendi(L.testo));
+  if(L.civico&&L.senza.length>=CERCA_MIN&&!righe.some(r=>r._liv==='esatto'&&(!o.zona||o.zona.largo||vicinoA(o.zona,r,CERCA_VICINO_M)))){
+    if(o.ancora&&!(await o.ancora()))return null;
+    metti(await prendi(L.senza));
+  }
+  if(!righe.length&&!paese&&L.via){
+    if(o.ancora&&!(await o.ancora()))return null;
+    paese=await paeseNelTesto(L,Object.assign({vicino:true},o));
+  }
+  return {L,righe:ordinaRisultati(righe,o.zona,o.alberghi).slice(0,CERCA_QUANTI),paese:righe.length?null:paese};
+}
+/* Una domanda per volta, e solo sull'ultimo testo: chi scrive in fretta non
+   ne mette in fila dieci. campo: chi chiede (ogni campo ha il suo giro). */
+const CERCA_CAMPI={};
+function mentreScrivi(campo,chiedi,mostra){
+  const c=CERCA_CAMPI[campo]||(CERCA_CAMPI[campo]={giro:0,t:null,corso:null,quando:0});
+  const giro=++c.giro;c.quando=Date.now();
+  clearTimeout(c.t);
+  c.t=setTimeout(async()=>{
+    while(c.corso){try{await c.corso;}catch(e){}}
+    if(giro!==c.giro)return;
+    const ancora=async()=>{const m=CERCA_CALMA_MS-(Date.now()-c.quando);if(m>0)await attendi(m);return giro===c.giro;};
+    let r=null;
+    try{c.corso=chiedi(ancora);r=await c.corso;}
+    catch(e){console.log('i suggerimenti:',e&&e.message);r={righe:[],paese:null,guasto:true};}
+    finally{c.corso=null;}
+    if(r&&giro===c.giro)mostra(r);
+  },CERCA_PAUSA_MS);
+}
+function smettiDiCercare(campo){const c=CERCA_CAMPI[campo];if(c){c.giro++;clearTimeout(c.t);}}
+/* ----- ALLA FINE: Nominatim, con Photon accanto -----
+   Torna {righe, paese, guasto}: le righe trovate, se non ce ne sono il paese
+   (o la zona), guasto se non ha risposto nessuno. Un link di Google Maps e
+   delle coordinate sono gia' il posto. Un link che non si legge esce come
+   errore (.codice), e lo dice chi ha chiamato. */
+async function cercaIndirizzo(q,o){
+  o=o||{};
+  const t=o.t||T(),parla=s=>{try{if(o.dillo)o.dillo(s);}catch(e){}};
   const daLink=await leggiLinkMappa(q,parla);
   if(daLink&&daLink.lat!=null){
     const nome=daLink.nome||await reverseNome(daLink.lat,daLink.lng);
-    return [{display_name:nome||(daLink.lat.toFixed(5)+', '+daLink.lng.toFixed(5)),lat:String(daLink.lat),lon:String(daLink.lng),
-      _liv:'esatto',_come:tv('preso dal link di Google Maps'),_daLink:true}];
+    return {righe:[{display_name:nome||(daLink.lat.toFixed(5)+', '+daLink.lng.toFixed(5)),lat:String(daLink.lat),lon:String(daLink.lng),
+      _liv:'esatto',_come:tv('preso dal link di Google Maps'),_daLink:true}],paese:null};
   }
   if(daLink)q=daLink.nome;
   const c=coordDaTesto(q);
   if(c){
-    parla('Leggo le coordinate…');
+    parla(tv('Leggo le coordinate…'));
     const nome=await reverseNome(c.lat,c.lng);
-    return [{display_name:nome||(c.lat.toFixed(5)+', '+c.lng.toFixed(5)),lat:String(c.lat),lon:String(c.lng),
-      _liv:'esatto',_come:tv('preso dalle coordinate che hai incollato')}];
+    return {righe:[{display_name:nome||(c.lat.toFixed(5)+', '+c.lng.toFixed(5)),lat:String(c.lat),lon:String(c.lng),
+      _liv:'esatto',_come:tv('preso dalle coordinate che hai incollato')}],paese:null};
   }
-  const pulito=pulisciIndirizzo(q);
-  if(!pulito)return [];
-  const citta=String(dest||'').split(',')[0].trim();
-  parla('Cerco…');
-  add(await geoAlloggio(pulito),'esatto','');
-  if(!out.length&&citta&&pulito.toLowerCase().indexOf(citta.toLowerCase())<0){
-    parla(tv('Cerco a {1}…',citta));
-    add(await geoAlloggio(pulito+', '+citta),'esatto',tv('cercato a {1}',citta));
+  if(/^\s*https?:\/\/\S+\s*$/i.test(q))throw guaioLink('non_ammesso');
+  const L=leggiRicerca(q,t);
+  if(!L.testo)return {L,righe:[],paese:null,testo:q};
+  const citta=String(o.citta!=null?o.citta:(t&&t.destination)||'').split(',')[0].trim();
+  const zona=o.zona!==undefined?o.zona:zonaRicerca(t,o.data);
+  const righe=[],fine=Date.now()+CERCA_FINE_MS,tempo=()=>Date.now()<fine;let paese=null,chieste=0,cadute=0;
+  /* cercando con meno parole di quelle scritte puo' uscire la stessa via in
+     un altro paese: si tiene solo quella vicino al paese scritto, o al viaggio */
+  const alPosto=r=>paese?vicinoA({lat:+paese.lat,lng:+paese.lon},r,30000):!zona||vicinoA(zona,r,zona.largo?1.5e6:4e5);
+  const metti=(v,come,liv)=>{
+    v=v.map(r=>segnaRicerca(L,r)).filter(Boolean);
+    if(!paese)paese=v.find(r=>r._liv==='circa')||null;
+    v=v.filter(r=>r._liv!=='circa');
+    v.forEach(r=>{if(come&&!r._come)r._come=come;if(liv&&r._liv==='esatto')r._liv=liv;});
+    aggiungiRisultati(righe,v);
+  };
+  /* la stessa domanda due volte e' solo un secondo in piu' di attesa */
+  const gia=new Set();
+  const nom=async(par,senzaZona)=>{
+    if(gia.has(par))return [];
+    chieste++;const v=await nominatimQ(par,senzaZona?null:zona);
+    if(!v){cadute++;return [];}
+    gia.add(par);return v;
+  };
+  const pho=async testo=>{chieste++;try{return await photonCerca(testo,{t,zona});}catch(e){cadute++;return [];}};
+  const testoQ=x=>'q='+encodeURIComponent(x);
+  /* 1. com'e' scritto, a tutti e due */
+  parla(tv('Cerco…'));
+  {const [a,b]=await Promise.all([nom(testoQ(L.testo)),pho(L.testo)]);metti(a);metti(b);}
+  if(cadute===chieste)return {L,righe:[],paese:null,guasto:true,testo:q};
+  /* quelli lontani di Photon restano solo se non c'e' altro */
+  if(righe.some(r=>!fuoriZona(L,r,zona)))for(let i=righe.length-1;i>=0;i--)if(fuoriZona(L,righe[i],zona))righe.splice(i,1);
+  /* col numero e senza un paese nel testo («via roma 5»): quella della zona
+     del viaggio viene prima, anche se il numero li' non c'e' */
+  if(righe.length&&L.civico&&zona&&!zona.largo&&!L.paese.size&&!righe.some(r=>vicinoA(zona,r,CERCA_VICINO_M)))metti((await pho(L.senza)).filter(r=>vicinoA(zona,r,CERCA_VICINO_M)));
+  const paeseDaNominatim=async nomi=>{
+    for(const x of [...new Set(nomi.filter(Boolean))].slice(0,2)){
+      if(!tempo())break;
+      const r=paeseGiusto(L,{x,sicuro:true},await nom(testoQ(x)+'&featureType=settlement',true));
+      if(r)return Object.assign({},r,{_liv:'circa',_area:true});
+    }
+    return null;
+  };
+  /* 2. il testo ha un paese suo? Se no si aggiunge la citta' del viaggio */
+  if(!righe.length&&!paese){
+    chieste++;
+    try{paese=await paeseNelTesto(L,{t,zona});}catch(e){cadute++;}
+    if(!paese&&L.paese.size){parla(tv('Almeno la città…'));paese=await paeseDaNominatim(paesiDaProvare(L).filter(y=>y.sicuro).map(y=>y.x));}
+    if(!paese&&!L.paese.size&&citta&&tempo()&&L.testo.toLowerCase().indexOf(citta.toLowerCase())<0){
+      parla(tv('Cerco a {1}…',citta));
+      const come=tv('cercato a {1}',citta);
+      metti(await nom(testoQ(L.testo+', '+citta)),come);
+    }
   }
-  const p=pezziIndirizzo(pulito);
-  if(!out.length&&p){
-    parla('Provo l\'indirizzo pezzo per pezzo…');
-    const par=[];
-    if(p.street)par.push('street='+encodeURIComponent(p.street));
+  /* 3. smontato nei suoi pezzi: cosi' il CAP e la sigla della provincia
+     smettono di essere rumore e diventano un aiuto */
+  const p=pezziIndirizzo(L.testo);
+  if(!righe.length&&p&&p.street&&tempo()){
+    parla(tv('Provo l\'indirizzo pezzo per pezzo…'));
+    const par=['street='+encodeURIComponent(p.street)];
     if(p.city)par.push('city='+encodeURIComponent(p.city));
     if(p.postalcode)par.push('postalcode='+encodeURIComponent(p.postalcode));
     if(p.country)par.push('country='+encodeURIComponent(p.country));
-    if(par.length)add(await nominatimQ(par.join('&')),'esatto','trovato dall\'indirizzo');
-    if(!out.length&&p.street){
-      const via=p.street.replace(/\s*\d+[a-zA-Z]?\s*$/,'').replace(/^\s*\d+[a-zA-Z]?\s+/,'').trim();
-      if(via&&via!==p.street){
-        parla('Provo la via senza il numero civico…');
-        const par2=['street='+encodeURIComponent(via)];
-        if(p.city)par2.push('city='+encodeURIComponent(p.city));
-        if(p.country)par2.push('country='+encodeURIComponent(p.country));
-        add(await nominatimQ(par2.join('&')),'vicino','la via, senza il numero civico');
-      }
+    metti((await nom(par.join('&'),true)).filter(alPosto),'trovato dall\'indirizzo');
+  }
+  /* 4. la via senza il numero */
+  if(!righe.length&&L.civico&&tempo()){
+    parla(tv('Provo la via senza il numero civico…'));
+    const [a,b]=await Promise.all([nom(testoQ(L.senza)),pho(L.senza)]);
+    metti(a.filter(alPosto));metti(b.filter(alPosto));
+  }
+  /* 5. un indirizzo lungo, o scritto al contrario come in Giappone; se il
+     paese si sa gia', basta provare senza il codice postale */
+  if(!righe.length&&L.testo.includes(',')){
+    for(const v of addrVariants(L.testo).filter(x=>x!==L.testo&&x!==L.senza).slice(0,paese?1:5)){
+      if(!tempo())break;
+      metti((await nom(testoQ(v))).filter(r=>!troppoGenerico(r)&&alPosto(r)));
+      if(righe.length)break;
     }
   }
-  if(!out.length){
-    const nome=pulito.split(',')[0].trim(),dove=(p&&p.city)||citta;
-    if(nome&&dove&&nome.toLowerCase()!==dove.toLowerCase()){
-      parla('Provo con il solo nome…');
-      add(await geoAlloggio(nome+', '+dove),'vicino','trovato dal nome, non dall\'indirizzo');
+  /* 6. il solo nome, nella sua citta' */
+  if(!righe.length&&!L.civico&&tempo()){
+    const nome=L.testo.split(',')[0].trim(),dove=(p&&p.city)||(paese?titoloRisultato(paese):citta);
+    if(nome&&dove&&nome.toLowerCase()!==dove.toLowerCase()&&(nome+', '+dove).toLowerCase()!==L.testo.toLowerCase()&&!nome.toLowerCase().includes(dove.toLowerCase())){
+      parla(tv('Provo con il solo nome…'));
+      metti((await nom(testoQ(nome+', '+dove))).filter(alPosto),'trovato dal nome, non dall\'indirizzo','vicino');
     }
   }
-  if(!out.length&&p&&p.city){
-    parla('Almeno la città…');
-    add(await geoAlloggio(p.city+(p.country?', '+p.country:'')),'circa','solo la città: la posizione è da sistemare');
-  }
-  /* Un albergo prima di una strada qualsiasi, a parità di livello. */
-  const peso=r=>(r._liv==='esatto'?0:r._liv==='vicino'?100:200)-(/hotel|hostel|guest_house|motel|apartment|chalet|resort/.test(String(r.type||''))?10:0)-(String(r.class||'')==='tourism'?5:0);
-  /* Trovato col nome che stava nel link, non con le coordinate: va detto,
-     perche' un nome comune puo' portare all'albergo sbagliato. */
-  if(daLink)out.forEach(r=>{r._daNome=true;if(!r._come)r._come=tv('trovato dal nome nel link');});
-  return out.sort((a,b)=>peso(a)-peso(b));
+  /* 7. almeno il paese, se non l'ha detto Photon */
+  if(!righe.length&&!paese&&!L.paese.size&&tempo()){parla(tv('Almeno la città…'));paese=await paeseDaNominatim([p&&p.city].concat(paesiDaProvare(L).filter(y=>y.sicuro||!p).map(y=>y.x)));}
+  if(daLink)righe.concat(paese||[]).forEach(r=>{r._daNome=true;if(!r._come)r._come=tv('trovato dal nome nel link');});
+  if(paese&&!paese._come)paese._come='solo la città: la posizione è da sistemare';
+  return {L,righe:ordinaRisultati(righe,zona,o.alberghi).slice(0,8),paese:righe.length?null:paese,guasto:!righe.length&&!paese&&cadute===chieste,testo:q};
 }
+/* Come la chiamano la mail dell'hotel, gli elenchi e l'assistente: una lista
+   sola, il migliore per primo, il paese da solo se non c'e' altro. */
+async function cercaAlloggio(q,dest,dillo){
+  const r=await cercaIndirizzo(q,{citta:dest,dillo,alberghi:true});
+  return (r.righe.length?r.righe:r.paese?[r.paese]:[]).map(x=>x._area&&x._liv!=='circa'?Object.assign({},x,{_liv:'circa'}):x);
+}
+const ANCORA_NIENTE='Ancora niente: finisci di scrivere, poi tocca «Cerca».';
+const CERCA_GUASTA='Non riesco a cercare: controlla la rete e riprova. Quello che hai scritto resta qui.';
+const PAESE_SENZA_VIA='questa via sulla mappa non c\'è: il punto lo metti tu';
+const PAESE_SENZA_VIA_QUI='questa via sulla mappa non c\'è: ho trovato solo il paese';
 const HOT_LIV={esatto:'',vicino:'⚠️ posizione vicina',circa:'⚠️ posizione approssimativa'};
+/* Una riga dei risultati, uguale dovunque si cerca un indirizzo. */
+function rigaRisultato(r,tocco){
+  /* il solo paese, e la via senza numero, lo dicono gia' con parole loro */
+  const nota=[r._via||r._area&&r._come||!HOT_LIV[r._liv]?'':tv(HOT_LIV[r._liv]),r._come?tv(r._come):''].filter(Boolean).join(' · '),sotto=sottoRisultato(r);
+  return `<button type="button" class="riga al-ris" onclick="${tocco}">${ico('posizione')}<span class="riga-txt"><b translate="no">${esc(titoloRisultato(r))}</b><i>${sotto?`<span translate="no">${esc(sotto)}</span>`:''}${nota?(sotto?' · ':'')+esc(nota):''}</i></span></button>`;
+}
 /* ===== QUELLO CHE ARRIVA DAL TASTO "CONDIVIDI" =====
    Su Android, con l'app installata, GeppGo compare nel foglio di condivisione
    del client di posta: il manifest lo dichiara come destinatario e il testo
@@ -38520,6 +39104,11 @@ function viaAlloggio(h){return String((h&&h.via)||'').trim()||viaDaIndirizzo(h&&
    Milano» (quello di OpenStreetMap mette il civico davanti). senzaVia: solo
    il quartiere e la citta', quando la via sta gia' nel nome. */
 function indirizzoAlloggio(x,t,senzaVia){
+  /* scritto a mano: resta com'e', e dietro c'e' solo la zona che non dice gia' */
+  if(x&&x.viaMano&&x.via){
+    const a=String(x.address||''),zona=a.startsWith(x.via)?indirizzoBreve(a.slice(x.via.length),x.name,t):'';
+    return [senzaVia?'':x.via,zona].filter(Boolean).join(', ');
+  }
   const via=viaAlloggio(x),strada=via.replace(/^\d+[a-z]?\s+/i,'').replace(/\s+\d+[a-z]?$/i,'').trim().toLowerCase();
   const parti=indirizzoBreve(x&&x.address,x&&x.name,t).split(',').map(p=>p.trim()).filter(p=>p&&!(strada&&p.toLowerCase().includes(strada)));
   return (senzaVia||!via?parti:[via].concat(parti)).join(', ');
@@ -38650,7 +39239,7 @@ function cercaLetto(){const t=T();apriAlloggio({notte:t?primaNotteLibera(t):''})
    da cui si parte (quella del giorno che si guarda); {rientro: indice del
    giorno} per mettere anche la tappa del rientro dopo il salvataggio;
    {prima: {...}} i campi gia' letti (una prenotazione dalla mail). */
-let alStato=null,alCercaT=null,alCercaGiro=0,alRisultati=[],alMappaObj=null,alMappaAttesa=false,alInSalvataggio=false;
+let alStato=null,alLinkT=null,alCercaGiro=0,alRisultati=[],alRicerca=null,alMappaObj=null,alMappaAttesa='',alInSalvataggio=false;
 function apriAlloggio(o){
   o=o||{};
   const t=T();if(!t){toast('Crea prima un viaggio');return;}
@@ -38672,11 +39261,14 @@ function apriAlloggio(o){
   const c=(k,dah)=>p[k]!=null?p[k]:(h?dah:'');
   alStato={id:h?h.id:null,tipo:h?tipoAlloggio(h):(ALLOGGI_TIPI[p.tipo]?p.tipo:''),
     pos:p.pos||(h&&h.lat!=null&&h.lng!=null?{lat:+h.lat,lng:+h.lng,address:h.address||'',via:h.via||'',approx:!!h.approx,viaMano:!!h.viaMano,senzaVia:!h.viaMano&&!viaAlloggio(h)}:null),
-    notti:sel,rientro:o.rientro!=null?o.rientro:null,code:p.code||''};
+    notti:sel,rientro:o.rientro!=null?o.rientro:null,code:p.code||'',mano:'',trovata:null};
+  /* l'indirizzo scritto a mano e' del foglio, non del punto (vedi sotto) */
+  if(alStato.pos&&alStato.pos.viaMano)alStato.mano=String(alStato.pos.via||'');
   const v=(id,x)=>{const el=document.getElementById(id);if(el)el.value=x==null?'':String(x);};
   document.getElementById('alTitolo').textContent=tv(h?'Modifica l\'alloggio':'Nuovo alloggio');
   v('alNome',c('nome',h&&h.name));v('alCerca','');v('alOraIn',c('oraIn',h&&h.oraCheckIn));v('alOraOut',c('oraOut',h&&h.oraCheckOut));v('alNote',c('note',h&&h.note));
   document.getElementById('alRisultati').innerHTML='';
+  alRisultati=[];alRicerca=null;alCercaGiro++;clearTimeout(alLinkT);smettiDiCercare('alloggio');
   const ex=h?(t.expenses||[]).find(x=>x.hotelId===h.id):null;
   const costoP=p.costo!=null&&p.costo!=='';
   v('alCosto',costoP?p.costo:(ex?(ex.origAmount!=null?ex.origAmount:ex.amount):''));
@@ -38706,28 +39298,32 @@ function alNomeNota(){
   const nome=(document.getElementById('alNome').value||'').trim();
   el.textContent=!nome&&s.tipo?tv('Senza nome si vedrà «{1}».',nomeAlloggio({tipo:s.tipo,via:s.pos&&s.pos.via,address:s.pos&&s.pos.address})):'';
 }
+const VIA_SENZA_NUMERO='Ho trovato la via, non il numero: sposta il punto se serve.';
 function alPostoDisegna(){
   const s=alStato,el=document.getElementById('alPosto');if(!s||!el)return;
+  alViaManoMostra();
   if(!s.pos){el.innerHTML=`<span class="al-posto-no">${esc(tv('Nessuna posizione ancora: serve per portarti qui e per i tempi di spostamento.'))}</span>`;return;}
   const breve=indirizzoAlloggio(s.pos,T())||(fmtNum(s.pos.lat,5)+', '+fmtNum(s.pos.lng,5));
-  const mano=!s.pos.approx&&!s.pos.cerca&&!!s.pos.viaMano;
-  const nota=s.pos.approx?tv('Approssimativa: controllala sulla mappa.'):s.pos.cerca?tv('Cerco la via…'):mano?tv('Scritto da te: la posizione resta il punto sulla mappa.'):s.pos.senzaVia?tv('Qui non trovo la via: puoi scriverla qui sotto.'):'';
+  const mano=!s.pos.approx&&!s.pos.cerca&&!s.pos.soloVia&&!!s.pos.viaMano;
+  const nota=s.pos.cerca?tv('Cerco la via…'):s.pos.soloVia?tv(VIA_SENZA_NUMERO):s.pos.approx?tv('Approssimativa: controllala sulla mappa.'):mano?tv('Scritto da te: la posizione resta il punto sulla mappa.'):s.pos.senzaVia?tv('Qui non trovo la via: puoi scriverla qui sotto.'):'';
   el.innerHTML=`${ico('posizione')}<span><b>${esc(tv('Posizione'))}</b> <span translate="no">${esc(breve)}</span>${nota?`<i${mano?' class="al-posto-mano"':''}>${esc(nota)}</i>`:''}</span>`;
-  alViaManoMostra();
 }
 /* L'INDIRIZZO A MANO (dicembre 2026). Dove gli indirizzi coi civici sono
    pochi (la campagna, una baita, mezzo Giappone) un punto sulla mappa resta
    senza via, e prima si poteva solo scriverla nel nome. Adesso sotto la
    posizione c'e' un campo: quello che si scrive e' la via dell'alloggio
    (nel nome mostrato, «Casa · Strada Vicinale 3», e nell'indirizzo, davanti
-   al quartiere e alla citta'), e la posizione resta il punto scelto. Il
-   campo appartiene a una posizione sola: con un punto nuovo riparte vuoto. */
+   al quartiere e alla citta'), e la posizione resta il punto scelto.
+   Quello che si scrive e' del foglio (s.mano), non di un punto solo: chi ha
+   scritto l'indirizzo e poi sposta il segno sulla mappa lo ritrova uguale.
+   Prima, con un punto nuovo, il campo ripartiva vuoto. Lo cambia solo chi lo
+   riscrive, o chi sceglie un altro indirizzo dalla ricerca. */
 let alViaManoDi=null;
 function alViaManoMostra(){
-  const s=alStato,box=document.getElementById('alViaManoBox'),inp=document.getElementById('alViaMano');if(!box||!inp)return;
-  const pos=s&&s.pos;
-  if(pos!==alViaManoDi){alViaManoDi=pos;inp.value=pos&&pos.viaMano?String(pos.via||''):'';}
-  box.hidden=!(pos&&!pos.cerca&&(pos.senzaVia||pos.viaMano));
+  const s=alStato,box=document.getElementById('alViaManoBox'),inp=document.getElementById('alViaMano');if(!box||!inp||!s)return;
+  const pos=s.pos;
+  if(alViaManoDi!==s||document.activeElement!==inp){alViaManoDi=s;inp.value=s.mano||'';}
+  box.hidden=!(s.mano||(pos&&!pos.cerca&&(pos.senzaVia||pos.viaMano)));
 }
 /* La zona (quartiere, citta', paese) che sta dietro la via scritta: quella
    arrivata col punto, senza la via scritta prima. */
@@ -38738,63 +39334,137 @@ function alZona(pos){
   }
   return pos.zonaInd;
 }
+function alZonaDi(a){return [a.suburb||a.quarter||a.neighbourhood||'',a.city||a.town||a.village||a.municipality||'',a.country||''].filter((x,i,l)=>x&&l.indexOf(x)===i).join(', ');}
+/* La via e dietro la zona, senza ripetere quello che la via dice gia':
+   «Via Capitano Grandi 5 Bormio», non «…, Bormio». */
+function alConZona(via,zona){
+  const dette=new Set(paroleCerca(via));
+  return [String(via||'').trim()].concat(String(zona||'').split(',').map(x=>x.trim()).filter(x=>{const w=paroleCerca(x);return w.length?!w.every(p=>dette.has(p)):!!x;})).filter(Boolean).join(', ');
+}
 /* A ogni lettera cambiano la via e il nome che si vedra'; la riga della
    posizione (che VoiceOver legge da sola) si rifa' solo quando si lascia
    il campo. */
 function alViaManoScrivi(){
-  const s=alStato,inp=document.getElementById('alViaMano');if(!s||!s.pos||!inp)return;
-  const v=inp.value.replace(/\s+/g,' ').trim().slice(0,120),zona=alZona(s.pos);
-  s.pos.via=v;s.pos.viaMano=!!v;
-  s.pos.address=[v,zona].filter(Boolean).join(', ');
+  const s=alStato,inp=document.getElementById('alViaMano');if(!s||!inp)return;
+  const v=inp.value.replace(/\s+/g,' ').trim().slice(0,120);
+  s.mano=v;
+  if(s.pos){
+    const zona=alZona(s.pos);
+    s.pos.via=v;s.pos.viaMano=!!v;s.pos.soloVia=false;
+    if(!v)s.pos.senzaVia=true;
+    s.pos.address=alConZona(v,zona);
+  }
   alNomeNota();
 }
-/* La ricerca: la via, il nome, un link di Google Maps (anche corto) o delle
-   coordinate, nello stesso campo, come la ricerca degli hotel di prima. Un
-   link si prende da solo: e' gia' il posto. */
+/* ----- «DOVE»: la via, il nome, un link di Google Maps (anche corto) o
+   delle coordinate, nello stesso campo. Mentre si scrive arrivano i
+   suggerimenti (Photon); «Cerca», Invio o il salvataggio fanno la ricerca
+   intera (LA RICERCA DEGLI INDIRIZZI). Un link si prende da solo: e' gia'
+   il posto. */
+function alDillo(x){document.getElementById('alRisultati').innerHTML=x?`<p class="al-nota al-cerca-nota" role="status">${esc(x)}</p>`:'';}
 function alCercaScrivi(){
-  clearTimeout(alCercaT);
-  const q=(document.getElementById('alCerca').value||'').trim(),box=document.getElementById('alRisultati');
-  const giro=++alCercaGiro;
-  if(q.length<2){box.innerHTML='';return;}
-  const dillo=x=>{if(giro===alCercaGiro)box.innerHTML=`<p class="al-nota" role="status">${esc(x)}</p>`;};
+  const s=alStato,q=(document.getElementById('alCerca').value||'').trim();if(!s)return;
+  alCercaGiro++;clearTimeout(alLinkT);
+  if(linkMappa(q)||coordDaTesto(q)){smettiDiCercare('alloggio');alLinkT=setTimeout(alCercaOra,500);return;}
+  if(q.length<CERCA_MIN||/^https?:/i.test(q)){smettiDiCercare('alloggio');alRisultati=[];alDillo('');return;}
+  const t=T(),zona=zonaRicerca(t,s.notti[0]);
+  mentreScrivi('alloggio',ancora=>suggerisci(q,{t,zona,ancora,alberghi:true}),r=>{if(alStato===s)alMostra(r,q,false);});
+}
+/* La ricerca intera. Torna com'e' andata: 'scelto' (un link), 'scegli' (c'e'
+   un elenco), 'paese', 'niente', 'guasto', 'guaio' (il link non si legge). */
+async function alCercaOra(){
+  const s=alStato,campo=document.getElementById('alCerca'),q=(campo.value||'').trim();if(!s)return '';
+  clearTimeout(alLinkT);smettiDiCercare('alloggio');
+  if(q.length<2){campo.focus();return '';}
+  const giro=++alCercaGiro,vale=()=>giro===alCercaGiro&&alStato===s,dillo=x=>{if(vale())alDillo(x);};
   dillo(tv('Cerco…'));
-  alCercaT=setTimeout(async()=>{
-    const t=T();let res=[],guaio=null;
-    try{res=await cercaAlloggio(q,t&&t.destination,dillo);}catch(e){guaio=e;}
-    if(giro!==alCercaGiro||!alStato)return;
-    if(guaio&&guaio.codice){dillo(messaggioLink(guaio));return;}
-    alRisultati=(res||[]).slice(0,8);
-    if(!alRisultati.length){dillo(tv('Non lo trovo: prova con la via e la città, incolla il link di Google Maps o scegli il punto sulla mappa.'));return;}
-    if(alRisultati.length===1&&(linkMappa(q)||coordDaTesto(q))){alScegli(0);return;}
-    box.innerHTML=alRisultati.map((r,i)=>{
-      const parti=String(r.display_name||'').split(','),nota=[HOT_LIV[r._liv]?tv(HOT_LIV[r._liv]):'',r._come?tv(r._come):''].filter(Boolean).join(' · ');
-      return `<button type="button" class="riga al-ris" onclick="alScegli(${i})">${ico('posizione')}<span class="riga-txt"><b translate="no">${esc(parti[0]||'')}</b><i><span translate="no">${esc(parti.slice(1,3).join(',').trim())}</span>${nota?' · '+esc(nota):''}</i></span></button>`;
-    }).join('');
-  },500);
+  let r=null;
+  try{r=await cercaIndirizzo(q,{t:T(),data:s.notti[0],dillo,alberghi:true});}
+  catch(e){dillo(messaggioLink(e));return 'guaio';}
+  if(!vale())return '';
+  /* via la tastiera: sotto ci sono i risultati, o la mappa */
+  if(document.activeElement===campo)campo.blur();
+  return alMostra(r,q,true);
+}
+function alMostra(r,q,finale){
+  const s=alStato,box=document.getElementById('alRisultati');if(!s)return '';
+  const testo=r.testo||q;
+  alRicerca={L:r.L,testo};alRisultati=r.righe.length?r.righe.slice():r.paese?[r.paese]:[];
+  if(r.righe.length){
+    if(finale&&r.righe.length===1&&(linkMappa(q)||coordDaTesto(q))){alScegli(0);return 'scelto';}
+    box.innerHTML=(r.righe.every(x=>x._via)?`<p class="al-nota al-cerca-nota" role="status">${esc(tv(VIA_SENZA_NUMERO))}</p>`:'')+r.righe.map((x,i)=>rigaRisultato(x,`alScegli(${i})`)).join('');
+    return 'scegli';
+  }
+  if(r.paese){
+    if(finale){alPaese(r.paese,testo);return 'paese';}
+    box.innerHTML=rigaRisultato(Object.assign({},r.paese,{_come:PAESE_SENZA_VIA}),'alScegli(0)');
+    return 'scegli';
+  }
+  if(!finale){alDillo(tv(ANCORA_NIENTE));return '';}
+  if(r.guasto){alDillo(tv(CERCA_GUASTA));return 'guasto';}
+  /* niente, nemmeno il paese: la mappa si apre sulla zona del viaggio, e
+     quello che si e' scritto e' l'indirizzo, col punto che si mettera' */
+  alManoDalTesto(testo);
+  if(s.pos){s.pos.approx=true;alDisegna();}
+  alMappaApri();
+  alDillo(tv('Non lo trovo: sposta la mappa finché il segno è sul posto giusto, poi tocca «Usa questo punto». Quello che hai scritto resta l\'indirizzo.'));
+  return 'niente';
+}
+/* Il testo scritto nella ricerca diventa l'indirizzo a mano: non si riscrive
+   mai due volte. */
+function alManoDalTesto(testo){
+  const s=alStato,v=String(testo||'').replace(/\s+/g,' ').trim().slice(0,120);if(!s)return;
+  s.mano=v;s.trovata=null;
+  if(s.pos){const zona=alZona(s.pos);Object.assign(s.pos,{via:v,viaMano:!!v,soloVia:false,address:alConZona(v,zona)});}
+  document.getElementById('alCerca').value='';alRisultati=[];alCercaGiro++;smettiDiCercare('alloggio');
+  alPostoDisegna();alNomeNota();
+}
+/* La via non c'e', il paese si': la mappa si apre li', e la posizione resta
+   approssimativa finche' il punto non lo mette chi usa l'app. */
+function alPaese(r,testo){
+  const s=alStato,lat=parseFloat(r.lat),lng=parseFloat(r.lon);if(!s||!isFinite(lat)||!isFinite(lng))return;
+  const nome=titoloRisultato(r);
+  s.pos={lat,lng,approx:true,via:'',address:'',zonaInd:[nome,(r.address||{}).country||''].filter(Boolean).join(', ')};
+  alManoDalTesto(testo);
+  alDisegna();alMappaApri();
+  alDillo(tv('Questa via sulla mappa non c\'è: ho aperto la mappa su {1}. Spostala finché il segno è sul posto giusto, poi tocca «Usa questo punto».',nome));
 }
 function alScegli(i){
   const s=alStato,r=alRisultati[i];if(!s||!r)return;
   const lat=parseFloat(r.lat),lng=parseFloat(r.lon);if(!isFinite(lat)||!isFinite(lng))return;
+  const L=alRicerca&&alRicerca.L;
+  if(r._liv==='circa'&&!r._daNome&&L&&L.via){alPaese(r,alRicerca.testo);return;}
   /* un risultato senza i dettagli dell'indirizzo (un link, delle coordinate)
      ha per nome quello del posto: l'indirizzo lo chiede alViaDalPunto */
-  const conDettagli=!!r.address,primo=String(r.display_name||'').split(',')[0].trim(),daLink=!conDettagli&&!r.class;
+  const a=r.address||{},conDettagli=!!r.address,primo=titoloRisultato(r),daLink=!conDettagli&&!r.class;
+  /* la via senza il numero: si tiene quello scritto, che sulla mappa non
+     c'e', e il punto resta da sistemare */
+  const soloVia=!!r._via&&!!(L&&L.civico);
+  const via=soloVia?viaDaDettagli(Object.assign({},a,{house_number:L.civico})):daLink?'':(viaDaDettagli(a)||viaDaIndirizzo(r.display_name));
   /* da un link la via giusta (col civico) la da' il punto: quella letta dal
      nome del link resta di riserva, se OpenStreetMap non risponde */
   /* trovato col solo nome scritto nel link: un nome comune puo' portare al
      posto sbagliato, e la posizione resta da controllare (come nel foglio
      dell'hotel di prima) */
-  s.pos={lat,lng,address:daLink?'':(r.display_name||''),via:daLink?'':(viaDaDettagli(r.address)||viaDaIndirizzo(r.display_name)),viaRiserva:viaDaIndirizzo(r.display_name),approx:r._liv==='circa'||!!r._daNome};
+  s.mano=soloVia?via:'';
+  s.pos={lat,lng,address:daLink?'':soloVia?alConZona(via,alZonaDi(a)):(r.display_name||''),via,viaMano:soloVia,soloVia,viaRiserva:viaDaIndirizzo(r.display_name),approx:r._liv==='circa'||!!r._area||!!r._daNome};
+  if(soloVia)s.pos.zonaInd=alZonaDi(a);
+  if(r._area&&!via)s.pos.senzaVia=true;
+  s.trovata=via&&!soloVia&&!s.pos.approx?{lat,lng,via,address:s.pos.address}:null;
   /* un albergo trovato per nome si porta dietro il nome e il tipo */
   const tipoOsm=String(r.type||''),struttura=String(r.class||'')==='tourism'||/^(hotel|motel|hostel|guest_house|apartment|chalet|camp_site|caravan_site)$/.test(tipoOsm);
   const nomeEl=document.getElementById('alNome');
   const nomeVero=primo&&!/\d/.test(primo)&&!VIA_RE.test(primo)&&!/^-?\d/.test(primo);
   if(!nomeEl.value.trim()&&nomeVero&&(struttura||daLink))nomeEl.value=primo;
   if(!s.tipo){const k={hotel:'hotel',motel:'hotel',hostel:'ostello',guest_house:'bb',apartment:'casa',chalet:'casa',camp_site:'campeggio',caravan_site:'campeggio'}[tipoOsm];if(k)s.tipo=k;}
-  document.getElementById('alRisultati').innerHTML='';document.getElementById('alCerca').value='';alCercaGiro++;
+  document.getElementById('alCerca').value='';alDillo('');alRisultati=[];alCercaGiro++;smettiDiCercare('alloggio');
   alMappaChiudi();alDisegna();
-  if(!s.pos.via||!s.pos.address)alViaDalPunto(s.pos);
+  if(!r._area&&(!s.pos.via||!s.pos.address))alViaDalPunto(s.pos);
+  /* il punto e' da sistemare: la mappa si apre gia' li' */
+  if(soloVia||r._area)alMappaApri();
   /* da dove viene la posizione, come lo diceva il foglio dell'hotel */
-  toast(r._daNome?tv('Trovato dal nome nel link: controlla che sia il posto giusto.')
+  toast(soloVia?tv(VIA_SENZA_NUMERO)
+    :r._daNome?tv('Trovato dal nome nel link: controlla che sia il posto giusto.')
     :r._daLink?tv('Posizione presa dal link di Google Maps')
     :tv('Posizione presa: {1}',nomeAlloggio({tipo:s.tipo||'altro',name:nomeEl.value,via:s.pos.via,address:s.pos.address})));
 }
@@ -38838,9 +39508,10 @@ async function alViaDalPunto(pos){
   pos.cerca=true;alPostoDisegna();
   /* la zona (quartiere, citta', paese) dal punto arrotondato, che per la
      zona basta; la via e il civico dagli indirizzi del quadretto */
-  const [d,vicino]=await Promise.all([reverseDettagli(pos.lat,pos.lng),viaVicina(pos.lat,pos.lng)]);
+  const [d,vicino]=await Promise.all([reverseDettagli(pos.lat,pos.lng),pos.viaMano?null:viaVicina(pos.lat,pos.lng)]);
   pos.cerca=false;
   const a=(d&&!d.error&&d.address)||{};
+  if(pos.viaMano||(alStato&&alStato.pos===pos&&alStato.mano)){alZonaDalPunto(pos,a);return;}
   let via=pos.via||'';
   if(!via){
     /* da un link: il suo indirizzo, se ha il civico, e' quello di Google */
@@ -38869,42 +39540,94 @@ async function alViaDalPunto(pos){
   });
   if(cambiato){save();renderAll();}
 }
-/* IL PUNTO SULLA MAPPA: la mappa si sposta sotto un segno fermo al centro,
-   e «Usa questo punto» prende il centro. MapLibre arriva solo se serve
-   (chiediMappe, poi mappaArrivata). */
-function alMappaApri(){
-  const w=document.getElementById('alMappaWrap');if(!w||!alStato)return;
-  w.hidden=false;document.getElementById('alMappaTasto').hidden=true;
-  if(typeof maplibregl==='undefined'){alMappaAttesa=true;chiediMappe();return;}
-  alMappaCrea();
-}
-function alMappaCrea(){
-  alMappaAttesa=false;
-  const s=alStato,t=T(),w=document.getElementById('alMappaWrap'),f=document.getElementById('mAlloggio');
-  if(!s||!t||!w||w.hidden||!f||!f.classList.contains('active'))return;
-  let centro=null,zoom=16;
-  if(s.pos)centro=[s.pos.lng,s.pos.lat];
-  else{
-    const d=(t.days||[]).find(x=>x.date===s.notti[0]),l=d?dayLoc(t,d):null;
-    if(l)centro=[+l.lng,+l.lat],zoom=14;
-    else if(t.destLoc)centro=[+t.destLoc.lng,+t.destLoc.lat],zoom=12;
+/* L'indirizzo l'ha scritto chi usa l'app: dal punto si prende solo quello che
+   gli sta dietro (il quartiere, la citta'), e la via resta la sua. Se il
+   testo era il solo nome del posto («Bormio», cercato prima di aprire la
+   mappa) non e' un indirizzo, e la via la da' il punto. */
+function alZonaDalPunto(pos,a){
+  const s=alStato&&alStato.pos===pos?alStato:null,zona=alZonaDi(a);
+  if(s&&s.manoDaCerca&&s.mano){
+    const nella=new Set(paroleCerca([zona,a.county||'',a.state||''].join(' ')));
+    if(paroleCerca(s.mano).every(w=>nella.has(w))){s.mano='';s.manoDaCerca=false;Object.assign(pos,{via:'',viaMano:false,address:'',zonaInd:null});alViaDalPunto(pos);return;}
   }
-  if(!centro){centro=[12.5,42];zoom=4;}
-  if(alMappaObj){togliMappa(alMappaObj);alMappaObj=null;}
-  alMappaObj=nuovaMappa('alMappa',{centro,zoom,diritti:'bl',zoomTasti:'top-right',nome:tv('Mappa: spostala finché il segno è sull\'alloggio')});
+  if(zona)pos.zonaInd=zona;
+  pos.address=alConZona(pos.via,pos.zonaInd);
+  if(s){alPostoDisegna();alNomeNota();return;}
+  /* salvato prima che la zona arrivasse */
+  const t=T();if(!t||pos.perAlloggio==null||!zona)return;
+  let cambiato=false;
+  (t.hotels||[]).forEach(h=>{
+    if(!h||!h.viaMano||h.via!==pos.via||+h.lat!==+pos.lat||+h.lng!==+pos.lng||h.address===pos.address)return;
+    const vecchioInd=h.address||'';h.address=pos.address;
+    alTappe(t,h,{vecchioNome:nomeAlloggio(h),vecchioIndirizzo:vecchioInd,zitto:true});cambiato=true;
+  });
+  if(cambiato){save();renderAll();}
 }
+/* IL PUNTO SULLA MAPPA: la mappa si sposta sotto un segno fermo al centro,
+   e «Usa questo punto» prende il centro. La stessa nel foglio dell'alloggio
+   ('al') e in quello di una tappa ('ad'). MapLibre arriva solo se serve
+   (chiediMappe, poi mappaArrivata). */
+const PUNTO_FOGLI={al:'mAlloggio',ad:'mActDetail'};
+let alMappaDi='';
+function puntoMappaApri(k){
+  const w=document.getElementById(k+'MappaWrap');if(!w)return;
+  w.hidden=false;
+  const b=document.getElementById(k+'MappaTasto');if(b)b.hidden=true;
+  if(typeof maplibregl==='undefined'){alMappaAttesa=k;chiediMappe();}
+  else puntoMappaCrea(k);
+  requestAnimationFrame(()=>{try{w.scrollIntoView({block:'nearest',behavior:comeScorrere()});}catch(e){}});
+}
+function puntoMappaCrea(k){
+  alMappaAttesa='';
+  const w=document.getElementById(k+'MappaWrap'),f=document.getElementById(PUNTO_FOGLI[k]);
+  if(!w||w.hidden||!f||!f.classList.contains('active'))return;
+  const v=k==='al'?alMappaVista():adMappaVista();if(!v)return;
+  /* gia' aperta: si sposta, senza rifarla */
+  if(alMappaObj&&alMappaDi===k&&vivo(alMappaObj)){alMappaObj.jumpTo({center:v.centro,zoom:v.zoom});return;}
+  if(alMappaObj)togliMappa(alMappaObj);
+  alMappaDi=k;
+  alMappaObj=nuovaMappa(k+'Mappa',{centro:v.centro,zoom:v.zoom,diritti:'bl',zoomTasti:'top-right',nome:tv(k==='al'?'Mappa: spostala finché il segno è sull\'alloggio':'Mappa: spostala finché il segno è sul posto giusto')});
+}
+function puntoMappaChiudi(k){
+  const w=document.getElementById(k+'MappaWrap');if(w)w.hidden=true;
+  const b=document.getElementById(k+'MappaTasto');if(b)b.hidden=false;
+  if(alMappaObj&&alMappaDi===k){togliMappa(alMappaObj);alMappaObj=null;alMappaDi='';}
+  if(alMappaAttesa===k)alMappaAttesa='';
+}
+function puntoTrovato(r){return r&&isFinite(parseFloat(r.lat))?{centro:[parseFloat(r.lon),parseFloat(r.lat)],zoom:r._area?14:17}:null;}
+/* Da dove parte la mappa quando un punto non c'e' ancora: il giorno di cui
+   si parla, se no la meta; un paese intero si guarda da lontano. */
+function puntoZona(t,data){
+  const d=data&&t?(t.days||[]).find(x=>x.date===data):null;let l=null;
+  try{l=d?dayLoc(t,d):null;}catch(e){}
+  if(l)return {centro:[+l.lng,+l.lat],zoom:14};
+  const z=zonaRicerca(t);
+  if(z&&t.destLoc)return {centro:[+t.destLoc.lng,+t.destLoc.lat],zoom:z.largo?5:12};
+  return {centro:[12.5,42],zoom:4};
+}
+function alMappaVista(){
+  const s=alStato,t=T();if(!s||!t)return null;
+  if(s.pos)return {centro:[s.pos.lng,s.pos.lat],zoom:s.pos.approx?14:s.pos.soloVia?17:16};
+  /* quello che i suggerimenti hanno gia' trovato vale piu' della zona del viaggio */
+  return puntoTrovato(alRisultati[0])||puntoZona(t,s.notti[0]);
+}
+function alMappaApri(){if(alStato)puntoMappaApri('al');}
+function alMappaChiudi(){puntoMappaChiudi('al');}
+/* Il punto spostato di poco resta all'indirizzo trovato con la ricerca (e'
+   l'albergo, col segno messo sul suo portone); piu' in la' la via si rifa'. */
+const AL_STESSO_POSTO_M=300;
 function alMappaUsa(){
   const s=alStato,m=alMappaObj;if(!s||!vivo(m))return;
-  const c=m.getCenter();
-  s.pos={lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),address:'',via:'',approx:false};
-  alDisegna();alViaDalPunto(s.pos);
+  const c=m.getCenter(),lat=+c.lat.toFixed(6),lng=+c.lng.toFixed(6);
+  /* quello che e' rimasto scritto nella ricerca e' l'indirizzo di questo punto */
+  const q=(document.getElementById('alCerca').value||'').trim();
+  if(q&&!s.mano&&!/^https?:/i.test(q)&&!coordDaTesto(q)){alManoDalTesto(q);s.manoDaCerca=true;}
+  alDillo('');
+  const tr=!s.mano&&s.trovata&&calcDist(s.trovata.lat,s.trovata.lng,lat,lng)<=AL_STESSO_POSTO_M?s.trovata:null;
+  s.pos={lat,lng,address:tr?tr.address:s.mano||'',via:tr?tr.via:s.mano||'',viaMano:!!s.mano,approx:false,zonaInd:s.mano&&s.pos?alZona(s.pos):null};
+  if(s.mano)s.pos.address=alConZona(s.mano,s.pos.zonaInd);
+  alDisegna();if(!tr)alViaDalPunto(s.pos);
   toast(tv('Posizione presa dalla mappa'));
-}
-function alMappaChiudi(){
-  const w=document.getElementById('alMappaWrap');if(w)w.hidden=true;
-  const b=document.getElementById('alMappaTasto');if(b)b.hidden=false;
-  if(alMappaObj){togliMappa(alMappaObj);alMappaObj=null;}
-  alMappaAttesa=false;
 }
 /* LE NOTTI: i tondi delle notti del viaggio, sempre di seguito. Una notte
    piu' in la' si prende con quelle in mezzo; toccando quella in cima o in
@@ -38958,15 +39681,21 @@ async function alSalva(scelta){
 async function alSalvaDavvero(scelta){
   const s=alStato,t=T();if(!s||!t)return;
   if(!s.tipo){toast(tv('Scegli di che tipo è l\'alloggio.'));const b=document.querySelector('#alTipi button');if(b)b.focus();return;}
-  /* un link incollato e non ancora letto si legge adesso */
+  /* un indirizzo scritto (o un link incollato) e non ancora scelto non si
+     butta: si cerca adesso, e si salva quando il posto e' quello giusto */
   const q=(document.getElementById('alCerca').value||'').trim();
-  if(!s.pos&&q&&(linkMappa(q)||coordDaTesto(q))){
-    let res=[];
-    try{res=await cercaAlloggio(q,t.destination);}catch(e){toast(messaggioLink(e));return;}
-    if(!alStato)return;
-    if(res&&res.length){alRisultati=res.slice(0,1);alScegli(0);}
+  if(q){
+    const com=await alCercaOra();
+    if(alStato!==s)return;
+    if(com!=='scelto'){
+      const dove=document.getElementById('alRisultati');
+      if(com==='guaio'||com==='guasto')toast((dove.textContent||'').trim());
+      else toast(tv(com==='scegli'?'Scegli l\'indirizzo giusto sotto «Dove», oppure cancella quello che hai scritto: poi salva.':'Controlla il punto sulla mappa, poi salva.'));
+      try{dove.scrollIntoView({block:'center',behavior:comeScorrere()});}catch(e){}
+      return;
+    }
   }
-  if(!s.pos){toast(tv('Manca la posizione: cerca la via, incolla un link di Google Maps o scegli il punto sulla mappa.'));document.getElementById('alCerca').focus();return;}
+  if(!s.pos){toast(tv('Manca la posizione: cerca la via, incolla un link di Google Maps o scegli il punto sulla mappa.'));if(s.mano)alMappaApri();else document.getElementById('alCerca').focus();return;}
   if(!s.notti.length){toast(tv('Scegli almeno una notte.'));return;}
   const altri=[];
   (t.hotels||[]).forEach(h=>{if(h.id===s.id)return;const nn=nottiAlloggio(h).filter(n=>s.notti.includes(n));if(nn.length)altri.push({h,nn});});
@@ -39034,19 +39763,19 @@ function alApplica(scelta){
   toast(tv(nuovo?'Alloggio salvato: check-in e check-out sono nel Programma.':'Alloggio aggiornato.'));
   if(rientro!=null&&t.days[rientro])setTimeout(()=>{const hh=(t.hotels||[]).find(x=>x.id===id);if(hh)creaRientro(t,rientro,hh);},250);
 }
+/* I suggerimenti delle citta' del viaggio. Photon non parla italiano: con
+   «lang=it» rispondeva errore 400, e questi suggerimenti non sono mai
+   arrivati. */
 function cityAuto(inp,boxId){
-  cityInpRef=inp;clearTimeout(cityT);
+  cityInpRef=inp;
   const box=document.getElementById(boxId);if(!box)return;
   const seg=inp.value.split(',').pop().trim();
-  if(seg.length<2){box.innerHTML='';return;}
-  cityT=setTimeout(async()=>{
-    try{
-      const r=await fetchGeo(`https://photon.komoot.io/api/?q=${encodeURIComponent(seg)}&limit=5&lang=it&osm_tag=place:city&osm_tag=place:town`);
-      const g=await r.json();
-      const names=[...new Set((g.features||[]).map(f=>f.properties&&f.properties.name).filter(Boolean))];
-      box.innerHTML=names.map(n=>`<button class="chip" style="margin:var(--sp-1) var(--sp-1) 0 0" onclick="pickCity('${boxId}',${jesc(n)})">${esc(n)}</button>`).join('');
-    }catch(e){}
-  },380);
+  if(seg.length<CERCA_MIN){smettiDiCercare('citta');box.innerHTML='';return;}
+  const t=T(),L=leggiRicerca(seg);
+  mentreScrivi('citta',()=>photonCerca(seg,{t,zona:zonaRicerca(t),strati:['city']}),r=>{
+    const names=[...new Set((Array.isArray(r)?r:[]).filter(x=>x._nome&&combacia(L,x)).map(x=>x._nome))].slice(0,5);
+    box.innerHTML=names.map(n=>`<button class="chip" style="margin:var(--sp-1) var(--sp-1) 0 0" onclick="pickCity('${boxId}',${jesc(n)})">${esc(n)}</button>`).join('');
+  });
 }
 function pickCity(boxId,name){
   const inp=cityInpRef;if(!inp)return;
@@ -39078,10 +39807,11 @@ async function importBulk(){
       const d=await r.json();if(d.length)hit=d[0];
     }catch(e){}
     if(!hit){
+      /* Photon regge i nomi scritti a meta' o con un errore; risponde sempre
+         qualcosa, quindi si tiene solo quello che somiglia e sta li' */
       try{
-        const r2=await fetchGeo(`https://photon.komoot.io/api/?q=${encodeURIComponent(t.destination?n+' '+t.destination:n)}&limit=1&lang=it`);
-        const g=await r2.json();const f=(g.features||[])[0];
-        if(f)hit={lat:String(f.geometry.coordinates[1]),lon:String(f.geometry.coordinates[0])};
+        const zona=zonaRicerca(t),L=leggiRicerca(n,t);
+        hit=(await photonCerca(n,{t,zona})).find(x=>combacia(L,x)&&(!zona||vicinoA(zona,x,zona.largo?1.5e6:1e5)))||null;
       }catch(e){}
     }
     if(hit){const poi={id:uid(),name:n,lat:parseFloat(hit.lat),lng:parseFloat(hit.lon),notes:'',priority:pri,assignedDay:null};t.pois.push(poi);enrichPoiPhoto(t.id,poi.id,poi.name,poi.lat,poi.lng);added++;}
@@ -39277,7 +40007,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-16 13:12';
+const VERSIONE_APP='2026-12-22 17:33';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
@@ -39364,48 +40094,80 @@ function strSim(a,b){
   }
   return 1-dp[n]/Math.max(m,n);
 }
-let adNameT=null,lastAdNameRes=[];
-function adNameInput(){
-  clearTimeout(adNameT);
-  const q=document.getElementById('adName').value.trim(),box=document.getElementById('adNameSug'),hint=document.getElementById('adPoiHint');
-  if(document.getElementById('adPoiCur').style.display==='flex'){box.innerHTML='';return;}
-  if(q.length<3){box.innerHTML='';hint.textContent='';return;}
-  hint.textContent='🔍 Verifico se è un luogo reale...';
-  adNameT=setTimeout(async()=>{
-    const t=T(),city=tripCityHint(t),lh=destLangHint(t);
-    let dd=await geoSearch(city?q+', '+city:q,lh);
-    if(!dd.length&&city)dd=await geoSearch(q,lh);
-    if(document.getElementById('adName').value.trim()!==q)return;
-    /* Nel frattempo puo' essere stato incollato un indirizzo: la ricerca per
-       nome era partita quando ancora non c'era nulla, e senza questo controllo
-       si prendeva il posto trovato lei, buttando via quello scelto a mano.
-       La guardia in cima alla funzione non basta: vale quando si digita, non
-       quando la risposta arriva. */
-    if(document.getElementById('adPoiCur').style.display==='flex'){box.innerHTML='';hint.textContent='';return;}
-    /* Come per l'indirizzo: se il punteggio di pertinenza scarta ogni cosa, si
-       tiene la risposta com'e' invece di dire che non si e' trovato niente. */
-    const rk=(typeof rankPlaces==='function')?rankPlaces(dd,q):dd;
-    lastAdNameRes=(rk&&rk.length)?rk:dd;
-    hint.textContent='';
-    if(!lastAdNameRes.length){box.innerHTML='';hint.textContent='Non l\'ho riconosciuto come luogo: incolla qui sotto l\'indirizzo.';return;}
-    /* Il risultato migliore, se assomiglia abbastanza a quello scritto, viene
-       collegato subito da solo: non serve più cercarlo a mano. Se non siamo
-       abbastanza sicuri (nome generico, non un luogo preciso) lasciamo
-       semplicemente la lista di suggerimenti da scegliere a mano. */
-    const top=lastAdNameRes[0],topName=String(top.display_name||'').split(',')[0].trim();
-    const sim=strSim(topName,q);
-    const confident=sim>=0.5||(top._top&&sim>=0.35);
-    if(confident){
-      adNameSel(0);
-      box.innerHTML=lastAdNameRes.length>1?'<div style="font-size:var(--fs-xs);color:var(--ink-faint);margin:var(--sp-1) 0 var(--sp-1)">Non è questo?</div>'+lastAdNameRes.slice(1,5).map((r,i)=>{const parts=String(r.display_name||'').split(',');return `<button class="chip" style="display:block;width:100%;text-align:left;margin-top:var(--sp-1);white-space:normal" onclick="adNameSel(${i+1})"><b>${esc(parts[0]||'')}</b> <span style="color:var(--ink-faint)">${esc(parts.slice(1,3).join(','))}</span></button>`;}).join(''):'';
-    }else{
-      box.innerHTML=lastAdNameRes.slice(0,5).map((r,i)=>{const parts=String(r.display_name||'').split(',');return `<button class="chip" style="display:block;width:100%;text-align:left;margin-top:var(--sp-1);white-space:normal" onclick="adNameSel(${i})"><b>${esc(parts[0]||'')}</b> <span style="color:var(--ink-faint)">${esc(parts.slice(1,3).join(','))}</span></button>`;}).join('');
-    }
-  },420);
+/* IL NOME DELLA TAPPA. Mentre si scrive arrivano i posti che gli somigliano
+   (Photon, LA RICERCA DEGLI INDIRIZZI) e si toccano; la verifica su Nominatim,
+   che prima partiva a ogni pausa, si fa una volta sola, quando si lascia il
+   campo. Li' il risultato migliore, se somiglia abbastanza, si aggancia da
+   solo, come sempre. */
+let lastAdNameRes=[],adNomeGiro=0,adNomeVisto='';
+function adAgganciato(){return document.getElementById('adPoiCur').style.display==='flex';}
+function adZona(){const t=T(),d=t&&t.days[parseInt(document.getElementById('adDay').value)];return zonaRicerca(t,d&&d.date);}
+function adRigheNome(righe,titolo){
+  document.getElementById('adNameSug').innerHTML=(titolo&&righe.length?`<div class="al-nota">${esc(titolo)}</div>`:'')+righe.map(([r,i])=>rigaRisultato(r,`adNameSel(${i})`)).join('');
 }
-function adNameSel(i){
-  const r=lastAdNameRes[i];if(!r)return;
-  adSetPlace(String(r.display_name||'').split(',')[0].trim(),parseFloat(r.lat),parseFloat(r.lon));
+function adNameInput(){
+  adNomeGiro++;
+  const q=document.getElementById('adName').value.trim(),box=document.getElementById('adNameSug'),hint=document.getElementById('adPoiHint');
+  if(adAgganciato()){smettiDiCercare('tappa');box.innerHTML='';return;}
+  hint.textContent='';
+  if(q.length<CERCA_MIN){smettiDiCercare('tappa');box.innerHTML='';return;}
+  const t=T(),zona=adZona();
+  mentreScrivi('tappa',ancora=>suggerisci(q,{t,zona,ancora}),r=>{
+    if(adAgganciato())return;
+    lastAdNameRes=r.righe.slice(0,5);
+    adRigheNome(lastAdNameRes.map((x,i)=>[x,i]));
+  });
+}
+async function adNameFine(){
+  const q=document.getElementById('adName').value.trim(),box=document.getElementById('adNameSug'),hint=document.getElementById('adPoiHint');
+  if(q.length<3||q===adNomeVisto||adAgganciato())return;
+  adNomeVisto=q;smettiDiCercare('tappa');
+  const giro=++adNomeGiro,ref=adRef;
+  hint.textContent='🔍 Verifico se è un luogo reale...';
+  const t=T(),city=tripCityHint(t),lh=destLangHint(t);
+  let dd=await geoSearch(city?q+', '+city:q,lh);
+  if(!dd.length&&city&&giro===adNomeGiro)dd=await geoSearch(q,lh);
+  if(giro!==adNomeGiro||adRef!==ref)return;
+  hint.textContent='';
+  /* Nel frattempo puo' essere stato incollato un indirizzo: la ricerca per
+     nome era partita quando ancora non c'era nulla, e senza questo controllo
+     si prendeva il posto trovato lei, buttando via quello scelto a mano. */
+  if(adAgganciato()){box.innerHTML='';return;}
+  /* Come per l'indirizzo: se il punteggio di pertinenza scarta ogni cosa, si
+     tiene la risposta com'e' invece di dire che non si e' trovato niente. */
+  const rk=(typeof rankPlaces==='function')?rankPlaces(dd,q):dd,buoni=(rk&&rk.length)?rk:dd;
+  if(!buoni.length){
+    /* quelli arrivati mentre si scriveva restano da toccare */
+    if(!box.innerHTML)hint.textContent='Non l\'ho riconosciuto come luogo: scrivi l\'indirizzo sotto il nome, o scegli il punto sulla mappa.';
+    return;
+  }
+  lastAdNameRes=buoni;
+  /* Il risultato migliore, se assomiglia abbastanza a quello scritto, viene
+     collegato subito da solo: non serve più cercarlo a mano. Se non siamo
+     abbastanza sicuri (nome generico, non un luogo preciso) lasciamo
+     semplicemente la lista di suggerimenti da scegliere a mano. */
+  const top=lastAdNameRes[0],topName=String(top.display_name||'').split(',')[0].trim();
+  const sim=strSim(topName,q);
+  const confident=sim>=0.5||(top._top&&sim>=0.35);
+  if(confident)adNameSel(0);
+  adRigheNome(lastAdNameRes.slice(confident?1:0,5).map((r,i)=>[r,i+(confident?1:0)]),confident?tv('Non è questo?'):'');
+}
+/* Il luogo scelto. Un indirizzo non da' il nome alla tappa («Cena da Marta»
+   in Via Roma 5): il luogo si chiama come lei, e l'indirizzo resta suo. */
+function adNameSel(i){adPrendi(lastAdNameRes[i]);}
+function adPrendi(r,extra){
+  if(!r)return;
+  const nomeEl=document.getElementById('adName'),scritto=nomeEl.value.trim(),a=r.address||{};
+  const titolo=titoloRisultato(r),strada=a.road?viaDaDettagli(a):'';
+  const eVia=eStrada(r)||!!strada&&titolo===strada||r._area||/^\d/.test(titolo)||VIA_RE.test(titolo)&&/\d/.test(titolo);
+  if(!scritto)nomeEl.value=titolo;
+  const nome=eVia&&scritto?scritto:titolo;
+  adSetPlace(nome,parseFloat(r.lat),parseFloat(r.lon),Object.assign({address:adIndirizzo(r,nome)},extra||{}));
+}
+/* L'indirizzo del luogo scelto, senza ripetere il nome che porta. */
+function adIndirizzo(r,nome){
+  const a=r.address,parti=a?[viaDaDettagli(a)].concat(alZonaDi(a).split(',')):String(r.display_name||'').split(',').slice(0,4);
+  return parti.map(x=>x.trim()).filter((x,i,v)=>x&&x!==nome&&v.indexOf(x)===i).join(', ')||titoloRisultato(r);
 }
 /* Una riga di testo non basta a essere sicuri che il posto agganciato sia
    quello giusto: nomi simili ce ne sono ovunque. La foto toglie il dubbio in
@@ -39424,17 +40186,56 @@ async function mostraFotoPosto(name,lat,lng){
 }
 function adPoiClear(){
   const im=document.getElementById('adPoiPhoto');if(im){im.style.display='none';im.removeAttribute('src');}
-  adPoiPick={clear:true};
+  /* l'indirizzo scritto a mano torna nel campo: non si riscrive */
+  if(adPoiPick&&adPoiPick.mano)document.getElementById('adAddr').value=adCercato=adPoiPick.address||'';
+  adPoiPick={clear:true};adNomeVisto='';
   document.getElementById('adPoiCur').style.display='none';
-  adAddrSync();
+  document.getElementById('adAddrHint').textContent='';
+  adMappaChiudi();adAddrSync();
   document.getElementById('adName').focus();
 }
 /* Il riquadro dell'indirizzo serve solo finche' un posto non e' agganciato:
    quando c'e' gia' sparisce, e ricompare se lo si toglie. */
 function adAddrSync(){
   const w=document.getElementById('adAddrWrap');if(!w)return;
-  w.style.display=document.getElementById('adPoiCur').style.display==='flex'?'none':'block';
+  const c=adAgganciato();
+  w.style.display=c?'none':'block';
+  /* il check-in e il check-out stanno dov'e' l'alloggio: si sposta lui */
+  const t=T(),a=adRef&&adRef.id!=null&&t&&t.days[adRef.di]?(t.days[adRef.di].activities||[]).find(x=>x.id===adRef.id):null;
+  document.getElementById('adPuntoTasto').hidden=!c||!!(a&&a.hotelId);
 }
+/* Il luogo agganciato adesso: quello appena scelto, o quello della tappa. */
+function adPostoOra(){
+  if(adPoiPick)return adPoiPick.clear?null:adPoiPick;
+  const t=T(),a=adRef&&adRef.id!=null&&t&&t.days[adRef.di]?(t.days[adRef.di].activities||[]).find(x=>x.id===adRef.id):null,l=a&&actLoc(t,a);
+  if(!l)return null;
+  const p=a.poiId?(t.pois||[]).find(x=>x.id===a.poiId):null;
+  return {name:p?p.name:a.name,lat:l.lat,lng:l.lng,address:(p&&p.address)||a.address||''};
+}
+/* LA MAPPA PER METTERE O SPOSTARE IL PUNTO DI UNA TAPPA, la stessa del foglio
+   dell'alloggio: per una via senza il numero, per un indirizzo che sulla
+   mappa non c'e'. */
+function adMappaVista(){
+  const t=T();if(!t||!adRef)return null;
+  const p=adPostoOra();
+  if(p&&p.lat!=null)return {centro:[+p.lng,+p.lat],zoom:p.approx?14:17};
+  return puntoTrovato(document.getElementById('adAddr').value.trim()?adAddrRighe[0]:null)||puntoZona(t,(t.days[parseInt(document.getElementById('adDay').value)]||{}).date);
+}
+function adMappaApri(){puntoMappaApri('ad');}
+function adMappaChiudi(){puntoMappaChiudi('ad');}
+function adMappaUsa(){
+  const m=alMappaObj;if(!adRef||!vivo(m))return;
+  const c=m.getCenter(),lat=+c.lat.toFixed(6),lng=+c.lng.toFixed(6);
+  const inp=document.getElementById('adAddr'),q=inp.value.trim(),p=adPostoOra();
+  /* quello che e' rimasto scritto e' l'indirizzo di questo punto; un
+     indirizzo trovato, se il punto va altrove, non vale piu' */
+  const scritto=q&&!/^https?:/i.test(q)&&!coordsFromText(q)?q:'';
+  const ind=scritto||(p&&(p.mano||calcDist(p.lat,p.lng,lat,lng)<=AL_STESSO_POSTO_M)?p.address||'':'');
+  adSetPlace(p?p.name:document.getElementById('adName').value.trim()||scritto||tv('Punto sulla mappa'),lat,lng,{address:ind,mano:!!scritto||!!(p&&p.mano),spostato:true});
+  inp.value='';document.getElementById('adAddrSug').innerHTML='';document.getElementById('adAddrHint').textContent='';
+  toast(tv('Posizione presa dalla mappa'));
+}
+function adSmetti(){adNomeGiro++;adAddrGiro++;clearTimeout(adLinkT);smettiDiCercare('tappa');smettiDiCercare('indirizzo');}
 /* Il nome dell'attivita' non sempre basta a riconoscere il posto: un
    ristorante con un nome comune, una casa privata, un nome inventato. Prima,
    in quel caso, non restava alcun modo di dire dov'e' - niente mappa, niente
@@ -39505,9 +40306,13 @@ function addrVariants(raw){
   out.push(...daOrdine(parts),...daOrdine(parts.slice().reverse()));
   return [...new Set(out.map(x=>x.trim()).filter(x=>x.length>2))];
 }
-function adSetPlace(name,lat,lng){
-  adPoiPick={name,lat,lng};
+/* extra: address, l'indirizzo che va col luogo; mano, se l'ha scritto chi usa
+   l'app; approx, se il punto e' da sistemare; spostato, messo sulla mappa */
+function adSetPlace(name,lat,lng,extra){
+  adPoiPick=Object.assign({name,lat,lng},extra||{});
+  adSmetti();document.getElementById('adPoiHint').textContent='';
   document.getElementById('adPoiName').textContent=name;
+  document.getElementById('adPoiInd').textContent=adPoiPick.address&&adPoiPick.address!==name?adPoiPick.address:'';
   mostraFotoPosto(name,lat,lng);
   flyDetect(name);
   document.getElementById('adPoiCur').style.display='flex';
@@ -39534,24 +40339,104 @@ function troppoGenerico(r){
   if(cl==='boundary')return true;
   return cl==='place'&&/^(city|town|village|suburb|quarter|neighbourhood|city_district|district|borough|state|region|county|province|municipality|island)$/.test(ty);
 }
+/* L'INDIRIZZO DI UNA TAPPA, con la stessa ricerca degli alloggi: i
+   suggerimenti mentre si scrive, e «Cerca» (o Invio) per quella intera. */
+let adAddrGiro=0,adLinkT=null,adAddrRighe=[],adAddrL=null,adCercato='';
+/* «Salva» con un indirizzo scritto e non ancora cercato. Trovato, o senza
+   rete, si salva; se c'e' da scegliere o da mettere il punto si resta qui, e
+   lo si dice: «Salva» di nuovo tiene quello che c'e'. */
+async function adSalvaCercando(){
+  const ref=adRef,esito=await adAddrFind();
+  if(!esito||adRef!==ref)return;
+  if(esito==='scelto'||esito==='guasto'){saveActDetail();return;}
+  const vedi=esito==='daVedere',e=document.getElementById(vedi?'adMappaWrap':'adAddr');
+  toast(esito==='guaio'?document.getElementById('adAddrHint').textContent
+    :tv(vedi?'Controlla il punto sulla mappa, poi salva.':'Scegli l\'indirizzo o il punto sulla mappa, oppure salva così: quello che hai scritto resta nella tappa.'));
+  try{e.scrollIntoView({block:'center',behavior:comeScorrere()});}catch(x){}
+}
+function adAddrDillo(x){document.getElementById('adAddrHint').textContent=x||'';}
+function adAddrScrivi(){
+  const q=document.getElementById('adAddr').value.trim(),box=document.getElementById('adAddrSug');
+  adAddrGiro++;clearTimeout(adLinkT);adAddrDillo('');
+  if(linkMappa(q)||coordsFromText(q)){smettiDiCercare('indirizzo');box.innerHTML='';adLinkT=setTimeout(adAddrFind,600);return;}
+  if(q.length<CERCA_MIN||/^https?:/i.test(q)){smettiDiCercare('indirizzo');box.innerHTML='';return;}
+  const t=T(),zona=adZona();
+  mentreScrivi('indirizzo',ancora=>suggerisci(q,{t,zona,ancora}),r=>{if(!adAgganciato())adAddrMostra(r,q,false);});
+}
+/* Torna com'e' andata, per chi sta salvando: 'scelto', 'daVedere' (il punto
+   va controllato), 'scegli', 'niente', 'guasto' (nessuno ha risposto). */
+function adAddrMostra(r,q,finale){
+  const box=document.getElementById('adAddrSug'),testo=r.testo||q;
+  adAddrL=r.L;adAddrRighe=r.righe.length?r.righe.slice():r.paese?[r.paese]:[];
+  if(finale&&r.righe.length){
+    /* il migliore si aggancia da solo, come sempre, se e' proprio quello
+       scritto e sta dove si va; gli altri restano sotto il nome */
+    const v=r.righe[0],t=T();
+    if(r.righe.length===1||(v._liv!=='circa'&&!v._quasi&&!lontanoDallaMeta(t,v)&&!troppoGenerico(v))){
+      lastAdNameRes=r.righe;adAddrSel(0,testo);
+      adRigheNome(r.righe.slice(1,5).map((x,i)=>[x,i+1]),tv('Non è questo?'));
+      return adPoiPick&&adPoiPick.daVedere?'daVedere':'scelto';
+    }
+  }
+  if(r.righe.length){
+    box.innerHTML=(r.righe.every(x=>x._via)?`<p class="al-nota al-cerca-nota">${esc(tv(VIA_SENZA_NUMERO))}</p>`:'')+r.righe.slice(0,6).map((x,i)=>rigaRisultato(x,`adAddrSel(${i})`)).join('');
+    if(finale)adAddrDillo(tv('Scegli quello giusto.'));
+    return 'scegli';
+  }
+  if(r.paese&&finale){adAddrPaese(r.paese,testo);return 'daVedere';}
+  if(r.paese){box.innerHTML=rigaRisultato(Object.assign({},r.paese,{_come:PAESE_SENZA_VIA}),'adAddrSel(0)');return;}
+  box.innerHTML='';
+  if(!finale){adAddrDillo(tv(ANCORA_NIENTE));return;}
+  if(r.guasto){adAddrDillo(tv(CERCA_GUASTA));return 'guasto';}
+  adMappaApri();
+  adAddrDillo(tv('Non lo trovo: sposta la mappa finché il segno è sul posto giusto, poi tocca «Usa questo punto». Quello che hai scritto resta l\'indirizzo.'));
+  return 'niente';
+}
+function adAddrSel(i,testo){
+  const r=adAddrRighe[i],inp=document.getElementById('adAddr'),L=adAddrL;if(!r)return;
+  if(r._liv==='circa'&&L&&L.via&&!r._daNome){adAddrPaese(r,testo||inp.value.trim());return;}
+  const soloVia=!!r._via&&!!(L&&L.civico),fuori=lontanoDallaMeta(T(),r);
+  const a=Object.assign({},r.address||{},soloVia?{house_number:L.civico}:{});
+  adPrendi(soloVia?Object.assign({},r,{address:a}):r,soloVia?{address:alConZona(viaDaDettagli(a),alZonaDi(a)),mano:true,daVedere:true}:r._area?{approx:true,daVedere:true}:{daVedere:fuori});
+  inp.value='';document.getElementById('adAddrSug').innerHTML='';
+  adAddrDillo(soloVia?tv(VIA_SENZA_NUMERO)+' '+tv('L\'indirizzo resta «{1}».',viaDaDettagli(a))
+    :fuori?'Attenzione: l\'unico risultato è lontano dalla destinazione del viaggio. Controlla la foto, o incolla le coordinate.'
+    :r._area?'Ho trovato solo la zona, non il posto preciso: controlla la foto, o incolla le coordinate.':'');
+  if(soloVia||r._area)adMappaApri();
+  toast('\uD83D\uDCCD Posizione agganciata');
+}
+/* La via non c'e', il paese si': il punto va sul paese, la mappa si apre
+   li', e l'indirizzo e' quello scritto. */
+function adAddrPaese(r,testo){
+  const nome=titoloRisultato(r),scritto=document.getElementById('adName').value.trim();
+  adSetPlace(scritto||testo,parseFloat(r.lat),parseFloat(r.lon),{address:testo,mano:true,approx:true,daVedere:true});
+  if(!scritto)document.getElementById('adName').value=testo;
+  document.getElementById('adAddr').value='';document.getElementById('adAddrSug').innerHTML='';
+  adMappaApri();
+  adAddrDillo(tv('Questa via sulla mappa non c\'è: ho aperto la mappa su {1}. Spostala finché il segno è sul posto giusto, poi tocca «Usa questo punto».',nome)+' '+tv('L\'indirizzo resta «{1}».',testo));
+}
 async function adAddrFind(){
   const inp=document.getElementById('adAddr');
   let q=inp.value.trim();
   const hint=document.getElementById('adAddrHint');
-  if(q.length<3){hint.textContent='Scrivi o incolla un indirizzo.';return;}
+  clearTimeout(adLinkT);smettiDiCercare('indirizzo');
+  if(q.length<3){hint.textContent='Scrivi o incolla un indirizzo.';return '';}
+  adCercato=q;
+  const giro=++adAddrGiro,ref=adRef,vale=()=>giro===adAddrGiro&&adRef===ref;
   /* 1. Un link di Google Maps, anche corto: con le coordinate e' gia' il
      posto; col solo nome, si cerca quello (sotto, come un indirizzo). */
+  let daNome='';
   if(linkMappa(q)){
     let l;
-    try{l=await leggiLinkMappa(q,s=>{hint.textContent=s;});}catch(e){hint.textContent=messaggioLink(e);return;}
-    if(inp.value.trim()!==q)return;
+    try{l=await leggiLinkMappa(q,s=>{if(vale())hint.textContent=s;});}catch(e){if(!vale())return '';hint.textContent=messaggioLink(e);return 'guaio';}
+    if(!vale())return '';
     if(l.lat!=null){
       adSetPlace(l.nome||document.getElementById('adName').value.trim()||'Posizione incollata',l.lat,l.lng);
       inp.value='';hint.textContent='';
       toast(tv('Posizione presa dal link di Google Maps'));
-      return;
+      return 'scelto';
     }
-    q=l.nome;
+    q=daNome=l.nome;
   }
   // 2. le coordinate, se ci sono, valgono piu' di qualsiasi ricerca
   const c=coordsFromText(q);
@@ -39560,57 +40445,32 @@ async function adAddrFind(){
     adSetPlace(nome,c.lat,c.lng);
     inp.value='';hint.textContent='';
     toast('\uD83D\uDCCD Posizione agganciata dalle coordinate');
-    return;
+    return 'scelto';
   }
   // 3. un indirizzo internet che non e' di Google Maps non dice dov'e' un posto
   if(/^https?:\/\//i.test(q)){
     hint.textContent=messaggioLink({codice:'non_ammesso'});
-    return;
+    return 'guaio';
   }
   hint.textContent='\uD83D\uDD0D Cerco...';
   const t=T(),city=tripCityHint(t),lh=destLangHint(t);
-  // 3. dal link lungo si recupera almeno il nome del posto
-  const base=placeNameFromUrl(q)||q;
-  const prove=addrVariants(base);
-  if(city)prove.push(base.split(',')[0].trim()+', '+city);
+  let r;
+  try{r=await cercaIndirizzo(q,{t,zona:adZona(),dillo:s=>{if(vale())hint.textContent=s;}});}catch(e){if(!vale())return '';hint.textContent=messaggioLink(e);return 'guaio';}
+  if(!vale())return '';
   /* Un locale si trova meglio col suo nome che con l'indirizzo dell'isolato:
-     "Gonpachi, Tokyo" batte "1 Chome-13-11 Shibuya". Si prova dopo le varianti
-     dell'indirizzo, prima di rassegnarsi a un risultato generico. */
+     "Gonpachi, Tokyo" batte "1 Chome-13-11 Shibuya". Si prova prima di
+     rassegnarsi al paese, e solo se il risultato sta dove si va. */
   const nomeAtt=document.getElementById('adName').value.trim();
-  if(nomeAtt&&city)prove.push(nomeAtt+', '+city);
-  if(nomeAtt)prove.push(nomeAtt);
-  let dd=[],usata='',ripiego=null,lontano=null;
-  for(const v of prove){
-    let res=[];
-    try{res=await geoSearch(v,lh);}catch(e){res=[];}
-    if(!res.length)continue;
-    /* Il punteggio di pertinenza scarta i risultati troppo lontani da quello
-       che si e' scritto. Con un indirizzo lungo e in un'altra lingua li scarta
-       tutti, e restavamo con le mani vuote pur avendo trovato il posto: qui la
-       ricerca l'abbiamo costruita noi, quindi cio' che torna e' gia' pertinente.
-       Se il filtro non lascia nulla, si tiene la risposta cosi' com'e'. */
-    const rank=(typeof rankPlaces==='function')?rankPlaces(res,v):res;
-    const ranked=(rank&&rank.length)?rank:res;
-    const buoni=ranked.filter(x=>!lontanoDallaMeta(t,x));
-    const preciso=buoni.find(x=>!troppoGenerico(x));
-    if(preciso){dd=[preciso];usata=v;break;}
-    // Da parte il meglio che c'e': prima un generico vicino, poi il resto.
-    if(!ripiego&&buoni[0])ripiego={r:buoni[0],v};
-    if(!lontano&&ranked[0])lontano={r:ranked[0],v};
+  if(!r.righe.length&&!r.guasto&&nomeAtt&&nomeAtt.toLowerCase()!==q.toLowerCase()&&city){
+    let res=[];try{res=await geoSearch(nomeAtt+', '+city,lh);}catch(e){}
+    if(!vale())return '';
+    const buono=rankPlaces(res,nomeAtt).find(x=>!troppoGenerico(x)&&!lontanoDallaMeta(t,x)&&strSim(titoloRisultato(x),nomeAtt)>=0.5);
+    if(buono)r=Object.assign({},r,{righe:[buono],paese:null});
   }
-  let generico=false,fuoriZona=false;
-  if(!dd.length&&ripiego){dd=[ripiego.r];usata=ripiego.v;generico=true;}
-  if(!dd.length&&lontano){dd=[lontano.r];usata=lontano.v;fuoriZona=true;}
-  if(!dd.length){
-    hint.textContent='Non l\'ho trovato. Prova con meno dettagli (via e citta\u0027), oppure incolla le coordinate.';
-    return;
-  }
-  hint.textContent=fuoriZona?'Attenzione: l\'unico risultato è lontano dalla destinazione del viaggio. Controlla la foto, o incolla le coordinate.'
-    :(generico?'Ho trovato solo la zona, non il posto preciso: controlla la foto, o incolla le coordinate.':'');
-  lastAdNameRes=dd;
-  adNameSel(0);
-  inp.value='';
-  toast('\uD83D\uDCCD Posizione agganciata');
+  hint.textContent='';
+  if(document.activeElement===inp)inp.blur();
+  if(daNome)r.righe.forEach(x=>{x._daNome=true;});
+  return adAddrMostra(Object.assign({},r,{testo:daNome||q}),q,true);
 }
 function updateAdParent(){
   const t=T();if(!t||!adRef)return;

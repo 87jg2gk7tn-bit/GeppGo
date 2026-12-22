@@ -66,8 +66,9 @@ quel file è la memoria.
   com'è: a ogni push su `main`, `.github/workflows/pubblica.yml` fa con
   `test/fai-il-sito.js` (`npm run sito`) la cartella `_site/`, cioè gli
   stessi file del sito senza i commenti di JavaScript, CSS e HTML (restano
-  solo quelli di licenza, `/*! … */`), e pubblica quella: circa 180 KB
-  compressi in meno a ogni avvio, tre secondi e mezzo col campo debole. Si
+  solo quelli di licenza, `/*! … */`) e senza i rientri del JavaScript, e
+  pubblica quella: circa 280 KB compressi in meno a ogni avvio, cinque
+  secondi e mezzo col campo debole. Si
   lavora sempre su `Index 2.1.html`, coi commenti: **la copia non si
   modifica mai a mano**, si rifà, e non sta nel repo (`_site/` è in
   `.gitignore`). Prima di uscire la copia si confronta con l'originale
@@ -427,7 +428,7 @@ quel file è la memoria.
   Aggiungi › Alloggio», dalla Home, dove «+ Aggiungi» chiede «Cosa
   aggiungi?», «Nuova attività» o «Alloggio» per la notte del giorno
   guardato (`homeAdd`), e da Prenotazioni › Alloggi) la vuole, in uno dei
-  tre modi del campo «Dove» (la ricerca di sempre, `cercaAlloggio`; un link
+  tre modi del campo «Dove» (la ricerca degli indirizzi, vedi sotto; un link
   di Google Maps, anche corto; «Scegli sulla mappa», col segno fermo al
   centro). La via di un punto (la mappa, un link) non si chiede sul punto:
   la posizione esce sempre arrotondata a circa 200 metri, e «che via c'è
@@ -438,8 +439,10 @@ quel file è la memoria.
   punto rimasto senza via (la campagna, una baita, mezzo Giappone) prende
   sotto la posizione il campo «Indirizzo a mano» (`alViaManoScrivi`): quello
   che si scrive è la via dell'alloggio, nel nome mostrato e nell'indirizzo
-  davanti a quartiere e città, e la posizione resta il punto scelto; con un
-  punto nuovo il campo riparte vuoto. La mail di conferma dice anche il
+  davanti a quartiere e città, e la posizione resta il punto scelto. Quello
+  che si è scritto è del foglio, non del punto (`alStato.mano`): spostando il
+  segno resta, e lo cambia solo chi lo riscrive o chi sceglie un altro
+  indirizzo dalla ricerca. La mail di conferma dice anche il
   tipo (`tipoAlloggioDaTesto`): prima il nome («Hostel», «Appartamento»,
   «B&B»; «Villa» e «Casa» da sole no, tanti alberghi si chiamano così), poi
   quello che dice l'assistente, poi le parole del testo («Entire
@@ -466,6 +469,30 @@ quel file è la memoria.
   `calendario/regole.mjs`, con le parole dell'app: una prova le
   confronta). Niente da cambiare nel database: gli alloggi stanno nel
   viaggio. `test/prova-alloggi.js`.
+- **La ricerca degli indirizzi** (dicembre 2026, blocco «LA RICERCA DEGLI
+  INDIRIZZI» nell'HTML): una sola per tutta l'app — «Dove» dell'alloggio, il
+  nome e l'indirizzo di una tappa, «Cerca» di Scopri, le città del viaggio,
+  la mail dell'hotel, gli elenchi. **Mentre si scrive** risponde **Photon**
+  (`suggerisci`, da `mentreScrivi`: 400 ms di attesa, almeno 4 lettere, una
+  domanda per volta, 200 risposte in memoria, 12 secondi di riposo se dice
+  basta), **mai Nominatim**: le sue regole vietano di interrogarlo a ogni
+  lettera. **Alla fine** («Cerca», Invio, il salvataggio) `cercaIndirizzo`
+  chiede a Nominatim, dal ponte, con Photon accanto, e scende per gradi: il
+  testo com'è, l'indirizzo a pezzi, la via senza il numero («Ho trovato la
+  via, non il numero: sposta il punto se serve»), il paese (la mappa si apre
+  lì). **Il testo scritto non si perde mai**: nell'alloggio passa da solo in
+  «Indirizzo a mano», nella tappa resta in `a.address`, ed è l'indirizzo
+  mostrato anche col punto messo sulla mappa. A Photon parla il telefono (il
+  ponte fa una domanda al secondo per tutti): partono il testo e la zona del
+  viaggio arrotondata a un ventesimo di grado, mai dove si è, e la privacy lo
+  dice. Photon accetta solo `lang=default|de|en|fr` (con `it` risponde
+  errore, `photonLingua`) e risponde sempre qualcosa: si tiene solo quello
+  che ha dentro le parole cercate (`combacia`). Un errore di rete non si
+  chiama mai «non lo trovo». Un campo nuovo dove si scrive un posto usa
+  questa, mai una `fetch` sua. Le prove rispondono con `test/osm-finto.js`;
+  `test/prova-indirizzi.js`, e coi servizi veri
+  `test/indirizzi-dal-vivo.js` (Actions › «Le fonti del qui intorno» ›
+  «indirizzi»).
 - **Il Programma a linea del tempo** (dicembre 2026, blocchi «IL
   PROGRAMMA A LINEA DEL TEMPO» nel foglio di stile e nel codice): la
   giornata si guarda come un elenco (`plElenco`): le ore a sinistra, una

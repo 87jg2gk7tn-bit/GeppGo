@@ -39,7 +39,7 @@
 <div class="w">
 
 <h1>Privacidade do GeppGo</h1>
-<p class="data">Em vigor desde 1 de setembro de 2026 · atualizada a 14 de dezembro de 2026</p>
+<p class="data">Em vigor desde 1 de setembro de 2026 · atualizada a 22 de dezembro de 2026</p>
 <p class="lingue"><a href="privacy.html" lang="it">Italiano</a> · <a href="privacy-en.html" lang="en">English</a> · <a href="privacy-es.html" lang="es">Español</a> · <a href="privacy-fr.html" lang="fr">Français</a> · <strong>Português</strong></p>
 
 <div class="box" id="fa-fede">
@@ -380,7 +380,7 @@ precisa para fazer a sua parte.</p>
 <tr><td>Cópias do mapa do OpenStreetMap mantidas por outros: <b>kumi.systems</b> (Áustria), <b>private.coffee</b> (Áustria), <b>maps.mail.ru</b> (Rússia)</td><td>O que estás a procurar e um ponto de uma grelha de cerca de 200 metros. Se o pedido sair do telemóvel — ou seja, quando a ponte não responde — veem também o endereço IP</td><td>Os mesmos dados do mapa, quando o servidor principal não responde. Sem elas, quando esse está em fila de espera, a app não encontra nada</td></tr>
 <tr><td>A ponte do mapa, no Supabase</td><td>O que estás a procurar (uma casa de banho, um multibanco, uma morada, o nome de um hotel) e, quando é preciso, um ponto de uma grelha de cerca de 200 metros — <b>não</b> onde estás exatamente. Nada que diga quem és.</td><td>Perguntar ao mapa uma só vez para todos, em vez de a partir de cada telemóvel</td></tr>
 <tr><td><b>Google</b>, através de uma função nossa no Supabase</td><td>Só a ligação curta do Google Maps que colas ou partilhas (<code>maps.app.goo.gl/…</code>) — <b>não</b> quem és nem o teu endereço IP (ver «As ligações do Google Maps»)</td><td>Saber para onde leva a ligação, para pôr o sítio no mapa</td></tr>
-<tr><td>Photon (Komoot)</td><td>Texto procurado e coordenadas; para «o que procuras aqui à volta» só o tipo de sítio e um ponto de uma grelha de cerca de 200 metros</td><td>Pesquisa de moradas quando a outra não chega, e os sítios aqui à volta quando o mapa não responde</td></tr>
+<tr><td>Photon (Komoot)</td><td>A morada ou o nome que estás a escrever e a zona da viagem, arredondada a cerca de cinco quilómetros — <b>não</b> onde estás tu. As perguntas saem do telemóvel, por isso vê também o endereço IP; para «o que procuras aqui à volta» só o tipo de sítio e um ponto de uma grelha de cerca de 200 metros</td><td>As sugestões enquanto escreves uma morada, o nome de uma paragem, um sítio em Descobrir ou uma cidade da viagem, e a pesquisa completa junto com o Nominatim (vê «A ponte do mapa»); os sítios aqui à volta quando o mapa não responde</td></tr>
 <tr><td>Open-Meteo</td><td>Coordenadas (para o fuso horário: as do destino)</td><td>O tempo dos dias da viagem, e hora a hora o do dia que estás a ver; o fuso horário do destino, para o calendário</td></tr>
 <tr><td>O calendário do teu telemóvel, e os servidores da conta dele se estiver sincronizado (iCloud, Google…)</td><td>O itinerário da viagem, quando descarrega a ligação do calendário que criaste (vê «O calendário que se atualiza»)</td><td>Mostrar as paragens no calendário e mantê-las atualizadas</td></tr>
 <tr><td>Wikipedia, Wikimedia, Wikidata</td><td>Nome do local; para os créditos do fotolivro, o nome do ficheiro de uma foto da Wikimedia</td><td>Descrição e fotos dos sítios, e quem as tirou</td></tr>
@@ -423,6 +423,16 @@ não existe.</li>
 </ul>
 <p>Se a ponte não responder, a app volta a perguntar diretamente ao mapa,
 como fazia antes: não fica bloqueada.</p>
+<p><b>As sugestões enquanto escreves não passam pela ponte.</b> Quando escreves
+uma morada, o nome de uma paragem ou de um sítio, ou uma cidade da viagem, a
+partir da quarta letra o telemóvel pergunta diretamente ao Photon, o serviço de
+pesquisa da Komoot que usa os dados do OpenStreetMap: pela ponte chegariam
+tarde. Recebe o que estás a escrever e a zona desse dia da viagem, ou do
+destino, arredondada a cerca de cinco quilómetros; como qualquer site, vê
+também o endereço IP. Não recebe a tua localização nem quem és. As respostas
+ficam na memória enquanto a app está aberta, para não repetir a mesma pergunta.
+Também a pesquisa completa, a que começa com «Procurar», pergunta ao Photon
+além do mapa.</p>
 
 <h3>As ligações do Google Maps</h3>
 <p>Uma ligação longa do Google Maps colada no GeppGo lê-se no telemóvel, e

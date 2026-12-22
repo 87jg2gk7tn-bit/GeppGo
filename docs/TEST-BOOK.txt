@@ -1,9 +1,9 @@
 GEPPGO · TEST BOOK
 Le prove da fare a mano, sul telefono.
 
-Versione dell'app: 2026-12-16 13:12
+Versione dell'app: 2026-12-22 17:33
 In Profilo, nella scheda «Versione», si
-legge «Versione del 16 dicembre 2026, 13:12».
+legge «Versione del 22 dicembre 2026, 17:33».
 Se il telefono ha una versione più nuova,
 qualche prova può essere rimasta indietro:
 dimmelo, e la sistemo.
@@ -203,6 +203,11 @@ LIMITI NOTI: NON SONO GUASTI
   che crei un PDF dell'itinerario o che
   compare una mappa serve la rete; dopo,
   quei pezzi restano nel telefono.
+- Gli indirizzi vengono da OpenStreetMap,
+  la mappa libera: qualche via o qualche
+  numero non c'è. Allora si porta il segno
+  sulla mappa, e l'indirizzo resta quello
+  che hai scritto (PREN-14).
 - Il calendario iscritto al link lo
   riguarda il telefono quando vuole lui:
   un cambio può metterci qualche ora.
@@ -783,6 +788,25 @@ Atteso: il blu notte, i foglietti e le
 scritte si leggono.
 Esito: OK / KO — note:
 
+TAPPA-11 · B · L'indirizzo di una tappa
+Prima: il viaggio di prova; la rete.
+1. «Programma», «+ Aggiungi»,
+   «Tappa o luogo»; come nome scrivi
+   "Cena da Marta".
+2. In «Indirizzo» scrivi
+   "via peccedi bormio" e tocca la via
+   che compare.
+3. Salva, e riapri la tappa.
+Atteso: il nome è il tuo, e l'indirizzo
+la via.
+4. Ripeti con un indirizzo inventato e
+   tocca «Salva» due volte.
+Atteso: la prima volta l'app chiede il
+punto sulla mappa, o di salvare così; la
+seconda salva, e quello che hai scritto
+resta nella tappa.
+Esito: OK / KO — note:
+
 
 ============================================
 6. PROG · PROGRAMMA, ELENCO E GRIGLIA
@@ -1172,6 +1196,18 @@ copiato; la rete.
 Atteso: i posti trovati, da salvare.
 Esito: OK / KO — note:
 
+SCOP-06 · B · Un indirizzo in Cerca
+Prima: il viaggio di prova; la rete.
+1. «Scopri», «Cerca»: scrivi
+   "via peccedi bormio" e aspetta.
+Atteso: la via, senza premere Invio.
+2. Scrivi "via capitano grandi 5 bormio"
+   e premi Invio.
+Atteso: l'app dice che quella via sulla
+mappa non c'è e che ha trovato solo
+Bormio.
+Esito: OK / KO — note:
+
 
 ============================================
 9. AI · ASSISTENTE
@@ -1465,7 +1501,10 @@ e il campo «Indirizzo a mano».
 Atteso:
 «Scritto da te: la posizione resta il punto
 sulla mappa.»
-3. Salva.
+3. Tocca «Scegli sulla mappa», sposta il
+   segno e tocca «Usa questo punto».
+Atteso: quello che hai scritto resta.
+4. Salva.
 Atteso: l'alloggio si chiama col tipo e
 quello che hai scritto
 ("Ostello · Strada del faro, km 3").
@@ -1528,6 +1567,55 @@ Prima: l'ostello di PREN-05.
    «Elimina alloggio».
 Atteso: sparisce, e con lui le sue
 tappe di check-in e check-out.
+Esito: OK / KO — note:
+
+PREN-13 · A · La via mentre la scrivi
+Prima: il viaggio di prova; la rete.
+1. Nuovo alloggio; in «Dove» scrivi, con
+   gli errori e senza toccare «Cerca»,
+   "via don evarsto pecedi bormio".
+Atteso: mezzo secondo dopo compare
+"Via Don Evaristo Peccedi", a Bormio.
+2. Cambialo in "via peccedi 5 bormio".
+Atteso: la stessa via, e sopra
+«Ho trovato la via, non il numero: sposta
+il punto se serve.»
+3. Toccala.
+Atteso: la mappa si apre lì, e la
+posizione dice la via col numero 5.
+Esito: OK / KO — note:
+
+PREN-14 · A · La via che non c'è
+Prima: il viaggio di prova; la rete. (Se
+un giorno qualcuno aggiunge quella via a
+OpenStreetMap, l'app la trova: meglio.)
+1. Nuovo alloggio, un tipo; in «Dove»
+   scrivi "via capitano grandi 5 bormio"
+   e tocca «Cerca».
+Atteso: la mappa si apre su Bormio, e
+quello che hai scritto è già in
+«Indirizzo a mano».
+2. Porta il segno sulla casa e tocca
+   «Usa questo punto».
+Atteso: l'indirizzo resta quello
+scritto da te.
+3. Salva, e riaprilo con «Modifica».
+Atteso: l'indirizzo c'è ancora, senza
+averlo riscritto.
+Esito: OK / KO — note:
+
+PREN-15 · B · Cercare senza rete
+Prima: il viaggio di prova; modalità
+aereo.
+1. Nuovo alloggio; in «Dove» scrivi una
+   via e tocca «Cerca».
+Atteso:
+«Non riesco a cercare: controlla la rete e
+riprova. Quello che hai scritto resta
+qui.»
+2. Togli la modalità aereo e tocca
+   «Cerca».
+Atteso: la via, senza riscriverla.
 Esito: OK / KO — note:
 
 
@@ -2385,7 +2473,8 @@ mostra, e qui sopra hanno la loro prova:
 - i cambi veri delle valute, le foto e i
   testi di Wikimedia e Wikipedia, le
   risposte vere di OpenStreetMap: SPESE-03,
-  TAPPA-08, OGGI-07, IMP-03;
+  TAPPA-08, OGGI-07, IMP-03, PREN-13,
+  PREN-14;
 - il calendario del telefono iscritto al
   link: PDF-03, PDF-04;
 - la stampa vera del fotolibro: LIBRO-04

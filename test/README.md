@@ -2261,8 +2261,8 @@ node test/prova-alloggi.js        # tredici gruppi; o solo alcuni: node test/pro
 ```
 
 Il viaggio è a Milano, otto giorni e sette notti. Finti la ricerca degli
-indirizzi («via roma N» è una casa, «hotel sakura» un albergo; all'indietro
-Via Dante col numero che viene dal punto), la funzione dei link corti
+indirizzi («via roma N» è una casa, «hotel sakura» un albergo, per Photon e
+per Nominatim; all'indietro Via Dante col numero che viene dal punto), la funzione dei link corti
 (ridà un link lungo con le coordinate) e jsPDF dal pacchetto installato;
 MapLibre lo serve il recinto, ed Esri risponde finto. I gruppi:
 
@@ -2297,8 +2297,8 @@ MapLibre lo serve il recinto, ed Esri risponde finto. I gruppi:
    Scopri › Importa › Prenotazione col tipo già scelto;
 11. l'indirizzo a mano: dove la via non si trova compare «Indirizzo a
    mano», quello che si scrive va nel nome, nella via e nel check-in, la
-   posizione resta il punto; riaperto c'è ancora, un punto nuovo lo
-   svuota; in inglese a 320 px, axe;
+   posizione resta il punto; riaperto c'è ancora, e con un punto nuovo
+   resta (tolto, vale la via trovata); in inglese a 320 px, axe;
 12. il tipo da un foglio di Excel (le celle incollate): dalla colonna
    «Tipo» o, se dice solo «Alloggio», dal nome; «Check-in» col solo
    indirizzo fa «Casa · Via Roma 12», nell'anteprima, nel check-in e nella
@@ -2310,6 +2310,46 @@ Controprova (10 dicembre): sul codice di prima 2 su 11 (passano solo
 errore»): il foglio non c'è, e Oggi mostra una casa senza nome come
 «L'albergo: ». Il 14 dicembre, il gruppo 12 sul codice di prima: 2 su 5
 (la casa non era nemmeno un alloggio, gli altri tutti Hotel).
+
+## La ricerca degli indirizzi (dicembre 2026)
+
+```sh
+node test/prova-indirizzi.js      # dodici gruppi; o solo alcuni: node test/prova-indirizzi.js 3 5
+node test/indirizzi-dal-vivo.js   # l'app coi servizi veri: esce in rete, non fa parte di npm test
+```
+
+`test/osm-finto.js` risponde al posto di Photon, di Nominatim e del ponte
+come rispondono loro (i campi, gli errori: un `lang=it` a Photon è un 400),
+con un pezzo di Bormio, Corsico, Milano, Tokyo e Parigi, e tiene il conto di
+chi ha chiesto cosa (`osm.chieste`). «Via Capitano Grandi» non c'è apposta:
+non c'è nemmeno su OpenStreetMap. I gruppi:
+
+1. mentre si scrive: niente con tre lettere, una domanda sola per chi scrive
+   di fila, 400 ms dopo l'ultimo tasto, solo a Photon, col testo e la zona
+   del viaggio arrotondata; una lettera cancellata e riscritta non richiede;
+2. nome a metà, due errori di battitura, l'albergo storpiato, la stessa via
+   in due paesi (prima quella del viaggio); quello che non c'entra non si
+   propone;
+3. il civico che manca: la via, la frase, il numero scritto che resta, il
+   punto che si sposta;
+4. la via che non c'è, scritta come sul telefono e col nome ufficiale: la
+   mappa sul paese, il testo già in «Indirizzo a mano», il salvataggio e la
+   riapertura;
+5. il testo mai perso: senza rete, col salvataggio subito dopo, cambiando il
+   punto due volte, con un indirizzo che non esiste da nessuna parte;
+6. la tappa: il nome e l'indirizzo, il salvataggio con un indirizzo non
+   ancora cercato, quello che non si trova che resta nella tappa;
+7. Scopri; 8. le città del viaggio; 9. cinque lingue da 320 a 1024 px; 10.
+   axe nei due temi; 11. WebKit come un iPhone; 12. nessun errore in pagina.
+
+Controprova (22 dicembre): sul codice di prima, gruppi 1-8, 5 su 27. Partiva
+una domanda a Nominatim a ogni pausa, e la via che non c'è dava «Non lo
+trovo».
+
+**Dal vivo**: Photon di solito non si raggiunge dall'ambiente di lavoro. Si
+lancia da Actions › «Le fonti del qui intorno» › «indirizzi»: apre l'app
+vera e le fa cercare sette indirizzi, mentre si scrive e nella ricerca
+finale, una domanda ogni 1,3 secondi.
 
 ## Le mappe ordinate anche da lontano (dicembre 2026)
 
