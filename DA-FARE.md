@@ -52,6 +52,16 @@ Restano queste cose, e non sono codice:
   color carta, i segnaposto e l'avviso), via la riga di
   `tile.openstreetmap.org` dalla privacy (cinque lingue) e da
   `PRIVACY-STORE.md`, e da `eMappa` in `sw.js` e da `test/prova-privacy.js`.
+- **Prima del lancio: rivedere Photon** (`photon.komoot.io`, i suggerimenti
+  mentre si scrive un indirizzo, dal 22 dicembre 2026). È il server pubblico
+  di komoot: gratis, senza chiave, «per un uso ragionevole» e senza
+  garanzie, e a chi chiede troppo in fretta risponde 503 (misurato: sopra
+  una domanda al secondo di fila, contate per indirizzo di rete, quindi un
+  telefono solo non ci arriva). Se l'app cresce le strade sono due: un
+  Photon nostro (il programma è libero, ma i dati di tutto il mondo pesano e
+  vogliono un server vero) o un servizio a pagamento. Se un giorno si spegne, i suggerimenti
+  spariscono e «Cerca» continua con Nominatim. È già nella privacy (cinque
+  lingue) e in `PRIVACY-STORE.md`; cambiandolo si cambia anche lì.
 - **Rifare la chiave di Esri prima di novembre 2027**, quando scade (sito di
   ArcGIS Location Platform, chiave col solo permesso «Basemaps», limitata
   all'indirizzo del sito), e scriverla in `ESRI_CHIAVE`, l'unico posto. Va
@@ -2748,6 +2758,40 @@ scelte e le cose scoperte.
   MapLibre solo quando la mappa la muove il dito. prova-mappe 1 segna il
   lato a ogni cambio: sul codice di prima sopra, sotto, sopra, ogni volta.
 
+### La ricerca degli indirizzi (22 dicembre 2026): fatto
+
+Dal telefono: «Via capitano grandi 5 bormio» nel foglio dell'alloggio dava
+«Non lo trovo». Come funziona adesso sta in CLAUDE.md («La ricerca degli
+indirizzi»).
+
+- **La causa: quella via su OpenStreetMap non c'è.** Chiesta dal vivo ai due
+  servizi (22 dicembre): né com'era scritta, né col nome ufficiale «Via
+  Capitano Giuseppe Grandi 5, 23032 Bormio», né senza numero o senza CAP.
+  Il sospetto era che i nomi parziali non andassero: vanno, «via peccedi 5
+  bormio» trova «Via Don Evaristo Peccedi» su tutti e due. Quelli che non
+  andavano erano gli errori di battitura (Nominatim non li regge, Photon sì).
+- **Ma l'app ci metteva del suo.** Senza una virgola non cercava mai il
+  paese, quindi diceva «Non lo trovo» e basta; un errore di rete diceva la
+  stessa cosa; e tutte le domande a Photon partivano con `lang=it`, che
+  Photon rifiuta con un 400: il ripiego su Photon e i suggerimenti delle
+  città non avevano mai funzionato, e nessuno se n'era accorto perché le
+  prove rispondevano al posto suo senza guardare la lingua. Ora il finto
+  risponde 400 come il vero.
+- **Photon risponde sempre qualcosa**, anche a mille chilometri: per «via
+  capitano grandi bormio» dava Via Achille Grandi in Sardegna e un palazzo
+  in Brasile, per «grandi» Grandin, nel Nord Dakota. Senza `combacia`, che
+  tiene solo quello che ha dentro le parole cercate, i suggerimenti
+  sarebbero stati peggio di niente.
+- **Il paese si indovina senza inventarlo**: è quello dopo il numero o dopo
+  una virgola, se no le ultime due parole, e si accetta solo se tutto il suo
+  nome è nel testo.
+- **La ricerca finale è più svelta di prima** quando non trova: 1,1 secondi
+  invece di 2,2 per un nome che non c'è, 3,3 invece di 5,5 per l'indirizzo
+  di Bormio (coi servizi finti, quindi solo l'attesa fra una domanda e
+  l'altra). La stessa domanda non si fa due volte.
+- **Una tappa con un indirizzo che non si trova lo perdeva**: ora resta in
+  `a.address`. E «Salva» toccato prima di «Cerca» cerca da solo.
+
 ### Gli alloggi, due rifiniture (14 dicembre 2026): fatto
 
 Il tipo dalla mail di conferma, e l'indirizzo scritto a mano dove la mappa
@@ -2769,7 +2813,7 @@ non ha la via. Come funziona sta in CLAUDE.md («Gli alloggi»).
   il foglio diceva di scriverla nel nome. Ora compare «Indirizzo a mano»:
   quello che si scrive è la via (`via`, con `viaMano`), davanti a quartiere
   e città, e la posizione resta il punto scelto; un punto nuovo lo
-  svuota. prova-alloggi 11.
+  svuotava, dal 22 dicembre resta. prova-alloggi 11.
 - **Anche da Excel** (`impAlloggioDi`): l'importazione faceva sempre un
   Hotel, e una riga «Check-in» col solo indirizzo diventava un hotel di
   nome «Check-in». Ora il tipo viene dalla colonna «Tipo» (la parola della

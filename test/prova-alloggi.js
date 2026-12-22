@@ -44,7 +44,7 @@
   11. l'indirizzo a mano: dove la via non si trova il foglio lo dice e
       compare «Indirizzo a mano»; quello che si scrive va nel nome, nella
       via e nel check-in, la posizione resta il punto; riaperto c'è ancora,
-      e con un punto nuovo se ne va; in inglese a 320 px, axe;
+      e resta anche con un punto nuovo (tolto, vale la via trovata); in inglese a 320 px, axe;
   12. il tipo anche da un foglio di Excel: la colonna «Tipo» (Casa, Ostello,
       Hotel) o, se dice solo «Alloggio», il nome (B&B Il Glicine); la riga
       «Check-in» col solo indirizzo fa un alloggio senza nome, «Casa · Via
@@ -80,9 +80,11 @@ const MILANO = (extra = {}) => Object.assign({
   days: G.map((d, i) => ({ id: 'd' + i, date: d, title: '', activities: [] }))
 }, extra);
 
-/* La ricerca degli indirizzi finta (Nominatim e il ponte geo): «via roma N»
-   e' una casa in Via Roma, «hotel sakura» un albergo; all'indietro (un punto
-   sulla mappa, un link) Via Dante col numero che viene dalla posizione. */
+/* La ricerca degli indirizzi finta: «via roma N» e' una casa in Via Roma,
+   «hotel sakura» un albergo, per Photon (i suggerimenti mentre si scrive) e
+   per Nominatim, dal ponte geo (la ricerca finale); all'indietro (un punto
+   sulla mappa, un link) Via Dante col numero che viene dalla posizione. Come
+   si cerca un indirizzo lo prova test/prova-indirizzi.js. */
 function rispostaGeo(url) {
   let q = '';
   try { const p = new URL(url).searchParams; q = (p.get('q') || p.get('street') || '').toLowerCase(); } catch (e) {}
@@ -92,8 +94,13 @@ function rispostaGeo(url) {
     const n = String(Math.round(Math.abs(lat * 10000)) % 90 + 1);
     return { display_name: `${n}, Via Dante, Centro, Milano, Lombardia, Italia`, address: { road: 'Via Dante', house_number: n, suburb: 'Centro', city: 'Milano', country_code: 'it' } };
   }
-  if (/photon/.test(url)) return { features: [] };
   const m = /via roma\s*(\d+)?/.exec(q);
+  if (/photon/.test(url)) {
+    const posto = (properties, lng, lat) => ({ features: [{ type: 'Feature', properties: Object.assign({ type: 'house', city: 'Milano', state: 'Lombardia', country: 'Italia', countrycode: 'IT', osm_type: 'N', osm_id: Math.round(lat * 1e4) }, properties), geometry: { type: 'Point', coordinates: [lng, lat] } }] });
+    if (m) { const n = m[1] || '12'; return posto({ street: 'Via Roma', housenumber: n, district: 'Brera', osm_key: 'place', osm_value: 'house' }, 9.1880, 45.47 + Number(n) / 10000); }
+    if (/hotel sakura/.test(q)) return posto({ name: 'Hotel Sakura', street: 'Via Torino', housenumber: '3', osm_key: 'tourism', osm_value: 'hotel' }, 9.1850, 45.4621);
+    return { features: [] };
+  }
   if (m) {
     const n = m[1] || '12';
     return [{ display_name: `${n}, Via Roma, Brera, Milano, Lombardia, 20121, Italia`, lat: String(45.47 + Number(n) / 10000), lon: '9.1880', class: 'place', type: 'house', address: { road: 'Via Roma', house_number: n, suburb: 'Brera', city: 'Milano', country_code: 'it' } }];
@@ -274,7 +281,7 @@ function testoPdf(buf) {
        punto arrotondato (quella che darebbe il «che via c'e' qui» di
        Nominatim, qui «Via Dante 21»). */
     const scegli = async (lng, lat, aspetta = true) => {
-      await page.click('#alMappaTasto');
+      if (!await page.isVisible('#alMappaWrap')) await page.click('#alMappaTasto');
       await page.waitForFunction(() => typeof alMappaObj !== 'undefined' && alMappaObj && vivo(alMappaObj), null, { timeout: 20000 });
       await page.evaluate(([x, y]) => alMappaObj.jumpTo({ center: [x, y], zoom: 17 }), [lng, lat]);
       await page.locator('#alMappaWrap button', { hasText: 'Usa questo punto' }).click();
@@ -850,7 +857,9 @@ function testoPdf(buf) {
     const ci2 = t.days[2].activities.find(a => a.hotelId === h.id && a.alloggio === 'in');
     ok('11. riaprendo l\'alloggio la via scritta è nel campo, e cambiandola cambiano anche il nome e il check-in', riaperto.box && riaperto.valore === 'Strada Vicinale 3' && h.via === 'Strada Vicinale 5' && /^Strada Vicinale 5, /.test(h.address) && !/Vicinale 3/.test(h.address) && ci2 && ci2.name === 'Check-in · Casa · Strada Vicinale 5',
       JSON.stringify({ riaperto, via: h.via, ind: h.address, ci: ci2 && ci2.name }));
-    /* un punto nuovo dove la via c'è: il campo se ne va e riparte vuoto, la via è quella trovata */
+    /* un punto nuovo dove la via c'è: quello scritto a mano resta l'indirizzo
+       (dicembre 2026, dal telefono: col punto spostato bisognava riscriverlo);
+       togliendolo vale la via trovata */
     await page.evaluate(id => apriAlloggio({ id }), h.id);
     await nelFoglio(page);
     await scegli(9.1907, 45.4708);
@@ -858,7 +867,15 @@ function testoPdf(buf) {
     await salva(page);
     t = await viaggio(page);
     h = t.hotels.find(x => x.id === h.id);
-    ok('11. scegliendo un punto dove la via si trova il campo sparisce, vuoto, e vale la via trovata', !citta.box && citta.valore === '' && /^Via Dante \d+$/.test(citta.via) && h.via === citta.via && !h.viaMano && !/Vicinale/.test(h.address), JSON.stringify({ citta, via: h.via, mano: h.viaMano, ind: h.address }));
+    ok('11. scegliendo un punto nuovo, anche dove la via si trova, quello scritto a mano resta l\'indirizzo, col punto nuovo', citta.box && citta.valore === 'Strada Vicinale 5' && h.via === 'Strada Vicinale 5' && h.viaMano === true && /^Strada Vicinale 5/.test(h.address) && !/Via Dante/.test(h.address) && Math.abs(h.lat - 45.4708) < 0.001 && Math.abs(h.lng - 9.1907) < 0.001, JSON.stringify({ citta, via: h.via, mano: h.viaMano, ind: h.address, lat: h.lat }));
+    await page.evaluate(id => apriAlloggio({ id }), h.id);
+    await nelFoglio(page);
+    await page.fill('#alViaMano', ''); await page.locator('#alViaMano').blur();
+    await scegli(9.1909, 45.4710);
+    const tolta = await stato();
+    await salva(page);
+    h = (await viaggio(page)).hotels.find(x => x.id === h.id);
+    ok('11. tolto quello scritto a mano, un punto nuovo prende la via trovata e il campo se ne va', !tolta.box && tolta.valore === '' && /^Via Dante \d+$/.test(tolta.via) && h.via === tolta.via && !h.viaMano && !/Vicinale/.test(h.address), JSON.stringify({ tolta, via: h.via, mano: h.viaMano, ind: h.address }));
     await page.close();
     /* in inglese, a 320 px: tradotto, dentro lo schermo, axe senza violazioni gravi */
     const en = await apri(browser, { lingua: 'en', larghezza: 320 });

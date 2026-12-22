@@ -85,6 +85,14 @@ ricostruisce un percorso.
 Se il ponte non risponde, l'app torna a chiedere direttamente alla mappa: il
 comportamento di prima resta come rete di sicurezza.
 
+**Un'eccezione, da dicembre 2026: i suggerimenti mentre si scrive.** Un
+indirizzo, il nome di una tappa o di un posto e una città del viaggio, dalla
+quarta lettera, vanno dal telefono direttamente a Photon (Komoot), che quindi
+vede l'indirizzo IP. Gli arrivano il testo scritto e la zona **del viaggio**
+arrotondata a circa cinque chilometri, mai la posizione di chi usa l'app né
+chi è. Passare dal ponte li renderebbe inutili: fa una domanda al secondo per
+tutti, e chi scrive non aspetta.
+
 Una cosa resta **sul telefono e basta**: la cache delle ricerche vicine. Per
 non chiedere due volte alla stessa mappa cosa c'è intorno, l'app tiene per un
 giorno le ultime sessanta risposte con il punto da cui sono state chieste.
@@ -365,7 +373,7 @@ Ricavato cercando nel codice ogni indirizzo esterno, il 1 settembre 2026.
 | `nominatim.openstreetmap.org` | Indirizzi cercati, coordinate; per il fotolibro dal rullino, le coordinate delle foto che le hanno (lette sul telefono dai dati dello scatto), per il nome dei posti. Non si conservano |
 | `overpass-api.de`, `overpass.kumi.systems`, `overpass.private.coffee` | Coordinate (su una griglia di ~200 m) |
 | `maps.mail.ru/osm/tools/overpass` (Russia) | Coordinate (su una griglia di ~200 m). **Non è di OpenStreetMap**: è una copia della mappa tenuta su da mail.ru, aggiunta perché è l'unica che risponda con dati aggiornati al giorno. Quando il ponte risponde, la richiesta parte dal nostro server; quando il ponte è giù parte dal telefono, e allora vede anche l'IP |
-| `photon.komoot.io` | Testo cercato, coordinate; per «qui intorno» solo il tipo di posto e un punto sulla griglia di ~200 m, e solo quando la mappa non risponde |
+| `photon.komoot.io` | **Dal telefono, quindi con l'IP**: il testo che si sta scrivendo (l'indirizzo di un alloggio o di una tappa, il nome di una tappa, un posto in Scopri, una città del viaggio), dalla quarta lettera, e la zona del viaggio arrotondata a ~5 km, mai la posizione di chi usa l'app. Per «qui intorno» solo il tipo di posto e un punto sulla griglia di ~200 m, e solo quando la mappa non risponde |
 | `routing.openstreetmap.de` (FOSSGIS) | Coordinate di due tappe del viaggio alla volta, non la posizione di chi usa l'app: serve il tempo a piedi, in bici e in auto fra le tappe. La risposta resta nel telefono |
 | `api.open-meteo.com` | Coordinate (anche quelle della destinazione, una volta, per il fuso orario del calendario) |
 | `it.wikipedia.org`, `commons.wikimedia.org`, `www.wikidata.org` | Nomi di luoghi; per i crediti del fotolibro, il nome del file di una foto di Wikimedia (chi l'ha fatta e la licenza) |

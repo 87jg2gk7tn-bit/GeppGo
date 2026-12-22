@@ -140,10 +140,12 @@ const PUNTI = {
     await page.waitForSelector('#alCerca', { state: 'visible' });
     await page.fill('#alCerca', link);
     await page.waitForFunction(() => { const b = document.getElementById('alRisultati'); return (alStato && alStato.pos) || b.querySelector('.al-ris') || /Google Maps|link|enlace|lien|ligação/i.test(b.textContent) && !/…$/.test(b.textContent.trim()); }, null, { timeout: 20000 }).catch(() => {});
+    /* finche' cerca la via la riga della posizione dice quello */
+    await page.waitForFunction(() => !(alStato && alStato.pos && alStato.pos.cerca), null, { timeout: 10000 }).catch(() => {});
     return page.evaluate(() => {
       const r = (alStato && alStato.pos) || null, primo = alRisultati[0] || null;
       return { lat: r ? r.lat : primo && +primo.lat, lng: r ? r.lng : primo && +primo.lon, approx: r && r.approx,
-               nota: primo && primo._come, avviso: (document.querySelector('.toast') || {}).textContent || '', testo: document.getElementById('alRisultati').textContent };
+               nota: document.getElementById('alPosto').textContent, avviso: (document.querySelector('.toast') || {}).textContent || '', testo: document.getElementById('alRisultati').textContent };
     });
   },
   /* Il link incollato e «Salva alloggio» toccato subito, prima che la
@@ -496,7 +498,7 @@ const testaPng = buf => ({ png: buf.slice(1, 4).toString('ascii') === 'PNG', w: 
     ok('6. e l\'app ne ricava le coordinate giuste ovunque si incolla un posto: luoghi, foglio dell\'alloggio (incollato e salvando), mail dell\'hotel, tappe',
        giusti.length === 5, Object.entries(esiti).map(([n, e]) => `${n} ${e.lat},${e.lng}`).join(' · '));
     ok('6. dicendo da dove viene la posizione (preso dal link di Google Maps)',
-       /preso dal link di Google Maps/.test(esiti.ricercaHotel.nota || '') && /Posizione presa dal link di Google Maps/.test(esiti.ricercaHotel.avviso) && esiti.ricercaHotel.approx === false
+       !/Approssimativa/.test(esiti.ricercaHotel.nota || '') && /Posizione presa dal link di Google Maps/.test(esiti.ricercaHotel.avviso) && esiti.ricercaHotel.approx === false
          && esiti.foglioHotel.approx === false && /Posizione presa dal link di Google Maps/.test(esiti.mailHotel.testo) && esiti.mailHotel.approx === false,
        `${esiti.ricercaHotel.nota} · ${esiti.ricercaHotel.avviso} / ${esiti.mailHotel.testo}`);
     const prima = fin.viste.length;
@@ -517,7 +519,7 @@ const testaPng = buf => ({ png: buf.slice(1, 4).toString('ascii') === 'PNG', w: 
        giusti.length === 4 && domande.some(u => /Ryokan(\+|%20| )Hoshi/i.test(u)),
        Object.entries(esiti).map(([n, e]) => `${n} ${e.lat},${e.lng}`).join(' · '));
     ok('7. e dice che l\'ha trovato col nome, perché un nome comune può sbagliare: la posizione resta approssimativa',
-       /trovato dal nome nel link/.test(esiti.ricercaHotel.nota || '') && /Trovato dal nome nel link: controlla/.test(esiti.ricercaHotel.avviso) && esiti.ricercaHotel.approx === true && esiti.foglioHotel.approx === true,
+       /Approssimativa: controllala sulla mappa/.test(esiti.ricercaHotel.nota || '') && /Trovato dal nome nel link: controlla/.test(esiti.ricercaHotel.avviso) && esiti.ricercaHotel.approx === true && esiti.foglioHotel.approx === true,
        `${esiti.ricercaHotel.nota} · ${esiti.ricercaHotel.avviso} / approssimativa: ${esiti.ricercaHotel.approx}, salvando ${esiti.foglioHotel.approx}`);
     await page.close();
   }

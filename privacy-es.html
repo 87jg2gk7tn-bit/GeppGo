@@ -39,7 +39,7 @@
 <div class="w">
 
 <h1>Privacidad de GeppGo</h1>
-<p class="data">En vigor desde el 1 de septiembre de 2026 · actualizada el 14 de diciembre de 2026</p>
+<p class="data">En vigor desde el 1 de septiembre de 2026 · actualizada el 22 de diciembre de 2026</p>
 <p class="lingue"><a href="privacy.html" lang="it">Italiano</a> · <a href="privacy-en.html" lang="en">English</a> · <strong>Español</strong> · <a href="privacy-fr.html" lang="fr">Français</a> · <a href="privacy-pt.html" lang="pt">Português</a></p>
 
 <div class="box" id="fa-fede">
@@ -372,7 +372,7 @@ necesita para hacer su parte.</p>
 <tr><td>Copias del mapa de OpenStreetMap gestionadas por otros: <b>kumi.systems</b> (Austria), <b>private.coffee</b> (Austria), <b>maps.mail.ru</b> (Rusia)</td><td>Lo que buscas y un punto en una cuadrícula de unos 200 metros. Si la petición sale del teléfono — es decir, cuando el puente no responde — ven también la dirección IP</td><td>Los mismos datos del mapa, cuando el servidor principal no responde. Sin ellas, cuando ese está en cola la app no encuentra nada</td></tr>
 <tr><td>El puente de los mapas, en Supabase</td><td>Lo que buscas (un baño, un cajero, una dirección, el nombre de un hotel) y, cuando hace falta, un punto en una cuadrícula de unos 200 metros — <b>no</b> dónde estás exactamente. Nada que diga quién eres.</td><td>Preguntar al mapa una vez para todos, en lugar de desde cada teléfono</td></tr>
 <tr><td><b>Google</b>, a través de una función nuestra en Supabase</td><td>Solo el enlace corto de Google Maps que pegas o compartes (<code>maps.app.goo.gl/…</code>) — <b>no</b> quién eres ni tu dirección IP (ver «Los enlaces de Google Maps»)</td><td>Saber adónde lleva el enlace, para poner el lugar en el mapa</td></tr>
-<tr><td>Photon (Komoot)</td><td>Texto buscado y coordenadas; para «qué buscas por aquí» solo el tipo de lugar y un punto en una cuadrícula de unos 200 metros</td><td>Búsqueda de direcciones cuando la otra no basta, y lugares por aquí cuando el mapa no responde</td></tr>
+<tr><td>Photon (Komoot)</td><td>La dirección o el nombre que estás escribiendo y la zona del viaje, redondeada a unos cinco kilómetros — <b>no</b> dónde estás tú. Las preguntas salen del teléfono, así que ve también la dirección IP; para «qué buscas por aquí» solo el tipo de lugar y un punto en una cuadrícula de unos 200 metros</td><td>Las sugerencias mientras escribes una dirección, el nombre de una parada, un lugar en Descubrir o una ciudad del viaje, y la búsqueda completa junto con Nominatim (mira «El puente de los mapas»); los lugares por aquí cuando el mapa no responde</td></tr>
 <tr><td>Open-Meteo</td><td>Coordenadas (para la zona horaria: las del destino)</td><td>El tiempo de los días del viaje, y hora por hora del día que estás mirando; la zona horaria del destino, para el calendario</td></tr>
 <tr><td>El calendario de tu teléfono, y los servidores de su cuenta si está sincronizado (iCloud, Google…)</td><td>El itinerario del viaje, cuando descarga el enlace del calendario que creaste (mira «El calendario que se actualiza»)</td><td>Mostrar las paradas en el calendario y mantenerlas al día</td></tr>
 <tr><td>Wikipedia, Wikimedia, Wikidata</td><td>Nombre del lugar; para los créditos del fotolibro, el nombre del archivo de una foto de Wikimedia</td><td>Descripción y fotos de los lugares, y quién las hizo</td></tr>
@@ -414,6 +414,16 @@ ese dato no existe.</li>
 </ul>
 <p>Si el puente no responde, la app vuelve a preguntar directamente al mapa,
 como hacía antes: no se queda bloqueada.</p>
+<p><b>Las sugerencias mientras escribes no pasan por el puente.</b> Cuando
+escribes una dirección, el nombre de una parada o de un lugar, o una ciudad del
+viaje, a partir de la cuarta letra el teléfono pregunta directamente a Photon,
+el servicio de búsqueda de Komoot que usa los datos de OpenStreetMap: por el
+puente llegarían tarde. Recibe lo que estás escribiendo y la zona de ese día
+del viaje, o del destino, redondeada a unos cinco kilómetros; como cualquier
+sitio web, ve también la dirección IP. No recibe tu posición ni quién eres. Las
+respuestas se quedan en memoria mientras la app está abierta, para no repetir
+la misma pregunta. También la búsqueda completa, la que empieza con «Buscar»,
+pregunta a Photon además de al mapa.</p>
 
 <h3>Los enlaces de Google Maps</h3>
 <p>Un enlace largo de Google Maps pegado en GeppGo se lee en el teléfono, y
