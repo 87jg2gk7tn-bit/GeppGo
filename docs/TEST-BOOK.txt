@@ -1,9 +1,9 @@
 GEPPGO · TEST BOOK
 Le prove da fare a mano, sul telefono.
 
-Versione dell'app: 2026-12-22 22:54
+Versione dell'app: 2026-12-22 23:42
 In Profilo, nella scheda «Versione», si
-legge «Versione del 22 dicembre 2026, 22:54».
+legge «Versione del 22 dicembre 2026, 23:42».
 Se il telefono ha una versione più nuova,
 qualche prova può essere rimasta indietro:
 dimmelo, e la sistemo.
@@ -941,7 +941,8 @@ PROG-08 · A · La griglia, con tutto
 Prima: il viaggio di prova; «Programma».
 1. Tocca «Griglia».
 Atteso: la giornata ora per ora coi
-riquadri.
+riquadri; i nomi vanno a capo fra le
+parole, mai tagliati a metà.
 2. Trascina un riquadro un'ora più giù.
 Atteso: compare «Annulla»; toccandolo
 torna dov'era.
@@ -949,11 +950,10 @@ torna dov'era.
 Atteso: la tappa si allunga; in basso, per
 esempio, «LX Factory finisce alle 17:15»
 con «Annulla».
-4. Tocca «2» nel controllo «1 | 2 | 3».
-Atteso: due giorni affiancati.
-5. Chiudi l'app e riaprila sul Programma.
-Atteso: è ancora sulla griglia, con due
-giorni. Rimetti «Elenco» e «1».
+4. Tocca una striscia fra due riquadri.
+Atteso: sulla striscia si leggono i
+minuti; si apre «Come ci vai», e in fondo
+c'è «Non necessario».
 Esito: OK / KO — note:
 
 PROG-09 · B · Cambiare mezzo
@@ -1126,6 +1126,43 @@ Atteso: sulla scheda "22:30–01:30 +1".
 2. Tocca il giorno 3.
 Atteso: in cima "Fado", con
 «fino alle 01:30» e «continua da ieri».
+Esito: OK / KO — note:
+
+PROG-22 · A · Più giorni affiancati
+Prima: il viaggio di prova; «Programma»,
+«Griglia», giorno 1.
+1. Tocca «2» nel controllo «1 | 2 | 3».
+Atteso: due giorni affiancati, divisi da
+una linea sottile per tutta l'altezza.
+2. Scorri la giornata in giù.
+Atteso: in cima a ogni colonna restano
+fermi il giorno e la data.
+3. Tocca la data del secondo giorno.
+Atteso: si apre quel giorno.
+4. Tocca «3».
+Atteso: tre giorni. I nomi vanno a capo
+fra le parole; in una colonna molto
+stretta si leggono in piedi, in un
+riquadro basso su una riga coi puntini.
+5. Tocca il tondo del tema, in alto.
+Atteso: le linee si vedono anche lì.
+6. Chiudi l'app e riaprila sul Programma.
+Atteso: ancora la griglia, con tre
+giorni. Rimetti «Elenco» e «1».
+Esito: OK / KO — note:
+
+PROG-23 · B · L'avviso della pioggia
+Prima: un viaggio aperto in questi giorni,
+dove è prevista pioggia (più di 5 mm), con
+una tappa all'aperto quel giorno.
+1. Apri quel giorno nel «Programma».
+Atteso: i millimetri di pioggia, con
+«Alternative al coperto»; se un altro
+giorno è asciutto, anche il tasto per
+spostarle lì (mai a un giorno passato).
+2. Apri un giorno già passato, o un
+   viaggio concluso, dove ha piovuto.
+Atteso: nessun avviso.
 Esito: OK / KO — note:
 
 

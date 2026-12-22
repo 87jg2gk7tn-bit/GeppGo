@@ -2482,6 +2482,45 @@ due la tappa si spostava di 10 px (lo scorrimento 804, 866, 856, senza che
 nessun codice lo toccasse). Adesso, finché l'app tiene il punto, il browser
 non ancora (`overflow-anchor: none` sullo scorrimento, tolto alla fine).
 
+## La griglia: giorni divisi e nomi interi (dicembre 2026)
+
+```sh
+node test/prova-griglia.js        # undici gruppi, in WebKit come un iPhone e in Chromium
+node test/prova-griglia.js 3 4    # solo i nomi e i minuti
+```
+
+I viaggi sono quelli di `test/viaggio-programma.js` (il Giappone concluso
+con le giornate che si accavallano). La prova non guarda le classi: prende
+le parole una per una coi loro rettangoli, e dice quali sono tagliate a metà,
+spezzate, coperte o sparite senza i puntini.
+
+1. con 2 e 3 giorni la linea fra un giorno e l'altro, guardata nei pixel
+   (3:1 contro la carta), per tutta l'altezza, titoli compresi, in cima, a
+   metà e in fondo, nei due temi;
+2. il giorno e la data sopra ogni colonna, fermi sotto la testata mentre si
+   scorre, e un tocco che apre quel giorno;
+3. i nomi della richiesta interi a 440 e 390 px, con 1, 2 e 3 giorni; un
+   nome lungo che va a capo su tutta l'altezza; in un riquadro basso una
+   riga sola coi puntini;
+4. i minuti in ogni striscia; toccandola il foglio col mezzo e «Non
+   necessario», e «Mostra il tragitto» che la rimette;
+5. la pioggia: niente avviso in un viaggio concluso né in un giorno passato;
+   oggi sì, e il giorno asciutto proposto deve ancora venire;
+6. allungando e accorciando una tappa le scritte la seguono;
+7. una tappa alle 00:30: la griglia comincia da 00, accanto a quella che
+   continua da ieri;
+8. le attività dentro una tappa: nomi interi, affiancate se insieme, niente
+   coperto dalla targhetta della strada;
+9. cinque lingue, da 320 a 440 px, a 820 e a 1280, nei due temi;
+10. axe nei due temi; 11. nessun errore in pagina.
+
+Controprova (22 dicembre, in Chromium): sul codice di prima passano 5 su 28.
+Fra un giorno e l'altro c'è al massimo un'ombra (1,1–2,8:1), la data se ne va
+con la pagina, «Uniqlo Ginza e il negozio…» si spezza dentro le parole e
+allungandola il nome resta di due righe, il ramen delle 00:30 sta sopra la
+griglia, e un viaggio concluso propone «Sposta a venerdì». Con l'app nuova
+29 su 29.
+
 ## Le tappe affiancate e la giornata intera (dicembre 2026)
 
 ```sh

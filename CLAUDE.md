@@ -556,6 +556,26 @@ quel file è la memoria.
   di un altro gruppo le sta accanto. Un orario di fine non si scrive mai
   «24:00» (il campo dell'ora non lo prende): è 23:59, e nei conti vale la
   fine del giorno (`fineOra`, `actRange`). `test/prova-affiancate.js`.
+- **La griglia: giorni divisi e nomi interi** (22 dicembre 2026, blocco «LE
+  SCRITTE DEI RIQUADRI» nell'HTML): con due o tre giorni affiancati una
+  linea (`--bordo-campo`) divide un giorno dall'altro, e in cima a ogni
+  colonna il giorno e la data (`ttColTitolo`) restano fermi sotto la testata
+  mentre si scorre. **Una scritta non si taglia mai a metà**: ogni riquadro
+  sceglie come scriversi misurando le parole (`ttScritte`, `ttAdatta`). Il
+  nome va a capo solo fra le parole e prende tutta l'altezza, se serve
+  scende di gradino (15, 13, 12), e in una colonna più stretta di una sua
+  parola si scrive in piedi (`v-piedi`); poi, dove avanza posto, il
+  tragitto, l'ora, chi partecipa; in un riquadro basso una riga sola, coi
+  puntini. Quello che non ci sta resta per VoiceOver (`.tt-via`). Le misure
+  si contano dai numeri del disegno (`data-f`, lo stile in linea), mai dal
+  riquadro a schermo: mentre le schede scorrono al posto nuovo è ancora
+  largo com'era. **Lo spostamento è una striscia sola, tutta da toccare, coi
+  minuti sempre in vista** (`ttTrattoPezzi`: se ne vanno prima la benzina, i
+  chilometri, l'icona), e «Non necessario» sta nel foglio che apre; dove fra
+  due tappe non c'è posto i minuti stanno accanto all'orario (`ttInlinea`).
+  **I consigli per la pioggia** («Alternative al coperto», «Sposta a …», gli
+  scambi) solo da oggi in poi e in un viaggio non concluso, e così il giorno
+  proposto (`pioggiaServe`). `test/prova-griglia.js`.
 - **Il Programma resta fermo** (22 dicembre 2026, blocco «IL PROGRAMMA RESTA
   FERMO» nell'HTML; il guasto e le prove in `DA-FARE.md`): dopo una modifica,
   un «Annulla» o qualcosa che arriva da solo (i tempi dei percorsi, la metro,
@@ -975,8 +995,8 @@ Come si fa (le variabili stanno in cima al foglio di stile dell'app, `:root` e
   giorni a vista, anche se la prima tappa resta sotto la barra (dicembre
   2026: scendere «quanto basta» a vederla apriva a metà pagina le giornate
   piene, `ttApriDoveServe`). La griglia parte dall'ora piena prima della
-  prima tappa (`ttInizio`, i conti passano tutti da `ttDa`), e «Mostra le
-  ore prima» rimette le 06:00. Dopo l'apertura niente sposta la pagina: per
+  prima tappa, anche di notte (`ttInizio`, i conti passano tutti da `ttDa`),
+  e «Mostra le ore prima» rimette le 06:00. Dopo l'apertura niente sposta la pagina: per
   quattro secondi il punto scelto si tiene mentre arrivano foto, mappa e
   meteo (`ttTieni`, finché non si tocca, si scorre o qualcosa la porta
   altrove apposta), e lo stesso giorno
