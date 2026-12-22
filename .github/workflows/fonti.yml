@@ -19,12 +19,12 @@ on:
       cosa:
         description: 'Cosa chiedere ai servizi veri'
         type: choice
-        options: [voci, indirizzi]
+        options: [voci, indirizzi, salto]
         default: voci
 
 jobs:
   misura:
-    if: ${{ inputs.cosa != 'indirizzi' }}
+    if: ${{ inputs.cosa == 'voci' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,3 +52,18 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Gli indirizzi, chiesti ai servizi veri
         run: node test/indirizzi-dal-vivo.js
+  salto:
+    if: ${{ inputs.cosa == 'salto' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Le dipendenze
+        run: npm install --no-audit --no-fund
+      - name: I browser
+        run: npx playwright install --with-deps chromium webkit
+      - name: Chi porta in cima il Programma
+        run: node test/spia-salto.js
