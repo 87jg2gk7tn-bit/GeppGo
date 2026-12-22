@@ -2395,6 +2395,38 @@ riga «6 in viaggio» e «nessun errore»): i segni e i cartellini dei mezzi
 stanno uno sopra l'altro, le tappe finiscono sotto la testata, la citazione
 e il tasto della posizione, e i gruppi col numero non ci sono.
 
+## Il Programma resta fermo (dicembre 2026)
+
+```sh
+node test/prova-resta-fermo.js        # quindici gruppi (WebKit e Chromium)
+node test/prova-resta-fermo.js 1 4    # solo l'1 e il 4
+```
+
+Lo stesso viaggio di `prova-dove-si-apre`, più leggero: quindici giorni,
+concluso, otto tappe al giorno, sei persone. La pagina sta a metà, e una spia
+legge lo scorrimento a ogni fotogramma per due secondi dopo ogni gesto, con
+quante schede stanno scorrendo e il messaggio in basso. In WebKit come un
+iPhone (dove il guasto c'era) e in Chromium:
+
+1. griglia: «Uniqlo Ginza» allungata sopra «Itoya Hontren»; la pagina ferma,
+   un messaggio solo, le schede che scorrono, «Annulla»;
+2. griglia: spostata sopra un'altra; e la prima tappa due ore dopo, col resto
+   della giornata che non si muove;
+3. tre giorni affiancati; 4. elenco: spostata, e «Annulla»;
+5. dal foglio: allungata, tolta, in un altro giorno (che si apre su di lei);
+6. quello che arriva da solo, in griglia e in elenco: la modifica di un
+   compagno, i tempi dei percorsi, un ridisegno, le foto del giorno;
+7. la modifica di un compagno col dito sulla tappa: non si perde niente;
+8. «Riduci movimento»; 9. entrando e cambiando giorno, in cima; 10. Oggi;
+11. «Elimina questo giorno»; 12. il messaggio in cinque lingue, da 320 a
+   1280 px, nei due temi, con axe; 13. una tappa lasciata un po' di lato non
+   cambia giorno; 14. i numeri sulla mappa; 15. nessun errore in pagina.
+
+Controprova (22 dicembre): sul codice di prima, gruppi 1-5, 9 e 10, 15 su
+44. In WebKit lo scorrimento va a zero nel fotogramma in cui il dito si alza
+(314 → 0, 302 → 0, 408 → 0, e in Oggi 200 → 0); in Chromium no, e lì
+falliscono i messaggi, le schede e la giornata che non segue i dati.
+
 ## Il Programma si apre nel punto giusto (dicembre 2026)
 
 ```sh

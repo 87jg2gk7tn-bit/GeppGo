@@ -314,13 +314,13 @@ const MONDO = [
       const t = T(), a = t.days[1].activities.find(x => x.name === 'Mercato di Nakamise');
       const nomi = [...document.querySelectorAll('#ttBody .pl-linea > .pl-voce .pl-nome')].map(x => x.textContent);
       const bar = document.getElementById('ttUndoBar');
-      return { ora: a.time, fine: a.timeEnd, nomi, barra: bar.classList.contains('on') ? document.getElementById('ttUndoTxt').textContent : '', tasto: document.getElementById('ttUndo').textContent.trim(), aperta: !!document.querySelector('.modal.active') };
+      return { ora: a.time, fine: a.timeEnd, nomi, barra: bar.classList.contains('on') ? document.getElementById('ttUndoTxt').textContent : '', tasto: document.getElementById('ttUndo').textContent.trim(), aperta: !!document.querySelector('.modal.active'), toast: (document.querySelector('.toast') || {}).textContent || '' };
     });
     ok('5. tenuta premuta, la scheda si solleva inclinata con l\'ombra', mentre.fantasma && /matrix/.test(mentre.fantasma.ruota) && mentre.fantasma.ombra, JSON.stringify(mentre.fantasma));
     ok('5. al suo posto «Rilascia qui», tratteggiato, con l\'ora che avrà', mentre.posto && /^\d\d:\d\d\s?Rilascia qui · \d\d:\d\d$/.test(mentre.posto.testo) && mentre.posto.bordo === 'dashed', JSON.stringify(mentre.posto));
     const [h, m] = dopo.ora.split(':').map(Number);
     ok('5. lasciata dopo il pranzo, prende l\'ora dopo il pranzo e il tragitto (al quarto d\'ora), e la durata resta', h * 60 + m >= 13 * 60 && m % 15 === 0 && dopo.nomi.indexOf('Mercato di Nakamise') === dopo.nomi.indexOf('Pranzo a Asakusa') + 1 && ((+dopo.fine.slice(0, 2)) * 60 + (+dopo.fine.slice(3))) - (h * 60 + m) === 45, `${dopo.ora}–${dopo.fine}: ${dopo.nomi.slice(0, 5).join(' › ')}`);
-    ok('5. in basso «Mercato di Nakamise spostata alle …» con «Annulla», e la tappa non si apre', dopo.barra === `Mercato di Nakamise spostata alle ${dopo.ora}` && /Annulla/.test(dopo.tasto) && !dopo.aperta, dopo.barra);
+    ok('5. in basso «Mercato di Nakamise spostata alle … · si accavalla con …», in un messaggio solo con «Annulla», e la tappa non si apre', dopo.barra.replace(/\u00a0/g, ' ') === `Mercato di Nakamise spostata alle ${dopo.ora} · si accavalla con Museo Nazionale di Tokyo` && !dopo.toast && /Annulla/.test(dopo.tasto) && !dopo.aperta, dopo.barra);
     await page.click('#ttUndo');
     await page.waitForTimeout(300);
     const annullato = await page.evaluate(() => { const a = T().days[1].activities.find(x => x.name === 'Mercato di Nakamise'); return { ora: a.time, fine: a.timeEnd, nomi: [...document.querySelectorAll('#ttBody .pl-linea > .pl-voce .pl-nome')].map(x => x.textContent), barra: document.getElementById('ttUndoBar').classList.contains('on') }; });
@@ -369,7 +369,7 @@ const MONDO = [
     await page.mouse.move(b.x, b.y); await page.mouse.down(); await page.waitForTimeout(750);
     await page.mouse.move(b.x, b.y + 30, { steps: 5 }); await page.mouse.move(b.x, b.y + 104, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(400);
     const sp = await page.evaluate(() => ({ ora: T().days[1].activities.find(x => x.id === 2002).time, barra: document.getElementById('ttUndoBar').classList.contains('on') ? document.getElementById('ttUndoTxt').textContent : '' }));
-    ok('6. nella griglia un riquadro si trascina, e «Annulla» compare', sp.ora !== '10:30' && sp.barra === `Mercato di Nakamise spostata alle ${sp.ora}`, JSON.stringify(sp));
+    ok('6. nella griglia un riquadro si trascina, e «Annulla» compare, col posto in cui è finita', sp.ora !== '10:30' && sp.barra.replace(/\u00a0/g, ' ') === `Mercato di Nakamise spostata alle ${sp.ora} · fa parte di Pranzo a Asakusa`, JSON.stringify(sp));
     await page.click('#ttUndo'); await page.waitForTimeout(300);
     ok('6. … e annulla', await page.evaluate(() => T().days[1].activities.find(x => x.id === 2002).time === '10:30'));
     /* tre giorni affiancati */

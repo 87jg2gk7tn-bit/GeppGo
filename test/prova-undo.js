@@ -147,7 +147,7 @@ const err = [];
   const alCentro = await page.evaluate(() => { const b = document.getElementById('ttUndo'), r = b.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return h && h !== b && !b.contains(h) ? `al centro ${h.id || h.className || h.tagName} «${h.textContent.slice(0, 40)}»` : ''; });
   check('il tasto ↩ si ACCENDE dopo l\'allungamento, e nessun messaggio lo copre', u1.on && u1.siVede, `opacita ${u1.opacita}${alCentro ? '; ' + alCentro : ''}`);
   check('la scritta del tasto parla di allungamento', /allungamento/i.test(u1.title), u1.title);
-  check('e la barra dice cosa è cambiato', u1.scritta === 'Colosseo: ora finisce alle 12:00', u1.scritta);
+  check('e la barra dice cosa è cambiato', u1.scritta === 'Colosseo finisce alle 12:00', u1.scritta);
 
   // ── 2. annullo ───────────────────────────────────────────────────────
   await page.click('#ttUndo');

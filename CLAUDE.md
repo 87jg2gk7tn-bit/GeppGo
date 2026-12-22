@@ -511,7 +511,7 @@ quel file è la memoria.
   mappa della giornata c'è solo col tasto «Mappa» (`ttVuoleMappa`); con 600
   px di spazio sta sempre a destra. Una tappa dell'elenco si sposta
   tenendola premuta (`plLegaSposta`, la pressione lunga della griglia), con
-  «Rilascia qui» e la barra «… spostata alle … · Annulla» (`markDrag`,
+  «Rilascia qui» e la barra «… spostata alle …» con «Annulla» (`markDrag`,
   `#ttUndoBar`, la stessa della griglia); le attività dentro si spostano con
   lei. Tutta la scheda apre la tappa (il nome è il suo tasto per VoiceOver e
   la tastiera); le etichette sotto il nome (la metro, «Mappa», i biglietti,
@@ -528,6 +528,26 @@ quel file è la memoria.
   necessario» nella scelta del mezzo (`mezzoNonServe`).
   `test/prova-elenco.js`, col viaggio `test/viaggio-programma.js` (il
   Giappone: 15 giorni, sei persone, tre alloggi).
+- **Il Programma resta fermo** (22 dicembre 2026, blocco «IL PROGRAMMA RESTA
+  FERMO» nell'HTML; il guasto e le prove in `DA-FARE.md`): dopo una modifica,
+  un «Annulla» o qualcosa che arriva da solo (i tempi dei percorsi, la metro,
+  le foto, il meteo, la modifica di un compagno) la pagina non si sposta. In
+  Safari riscrivere quello che sta dentro un contenitore che si misura da
+  solo (`.tt-sheet`, `#homeHero`: le container query) riporta lo scorrimento
+  a zero: **ogni `innerHTML` lì dentro passa da `senzaSalto`** (`buildTT` e
+  `openDay` lo fanno già), e quello che arriva da solo da `ttDaSolo` o da
+  `buildTT({daSolo:true})`, che tengono ferme le tappe in vista. Una modifica
+  fatta da un foglio finisce con `renderAll()`, che ridisegna la giornata
+  aperta (`ttRinfresca`), e `ttDopo(giorno, tappa)`, che apre un altro giorno
+  (su di lei) solo se la tappa è finita lì. Le schede scorrono al posto nuovo in 200 ms (`ttScorrono`, niente
+  con «Riduci movimento»): si riconoscono da un disegno all'altro da
+  `data-id` (le tappe) e `data-tr` (i tragitti). Col dito su una tappa non si
+  ridisegna niente (`ttPresa`, `ttStaSpostando`), e il gesto finisce sempre
+  in `ttFineGesto`, che rilegge la tappa dal viaggio. **Un messaggio solo**,
+  in basso: «Uniqlo Ginza finisce alle 12:15 · si accavalla con Itoya
+  Hontren» con «Annulla» (`markDrag`, `fraseAccavalla`; dai fogli «Salvato ·
+  si accavalla con …»), mai un avviso sopra la testata.
+  `test/prova-resta-fermo.js` (WebKit come un iPhone, ogni fotogramma).
 - **Link di Google Maps**: si leggono tutti con `leggiLinkMappa` (Scopri,
   il campo «Dove» del foglio dell'alloggio, mail dell'hotel, indirizzo di una
   tappa, tasto Condividi). Un posto trovato col solo nome scritto nel link
