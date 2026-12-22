@@ -221,6 +221,31 @@ const disegno = (page, i, id = 1, extra = {}) => page.evaluate(async ([i, id, ex
       scritto.frase === 'Che giornata, ragazzi!' && scritto.did.includes('al tramonto') && titolo.titolo === 'Kyoto di sera'
       && /Che giornata/.test(scritto.svg) && /al tramonto/.test(scritto.svg) && /Kyoto di sera/.test(titolo.svg), JSON.stringify({ scritto, titolo }).slice(0, 200));
     ok('3. e da adesso il libro non si rifà da solo', scritto.auto === false);
+    /* Le sagome dei paesi che arrivano mentre si scrive: il foglio rifatto
+       intero toglieva la casella da sotto le dita (la tastiera si chiude, e
+       le lettere vanno perse). Su GitHub capitava una volta ogni tanto a
+       prova-sessione, col cambio fra il fuoco e la scrittura: qui apposta. */
+    const cf = await casella('frase');
+    await p.focus(cf);
+    const inCasella = await p.evaluate(async c => {
+      const el = document.querySelector(c); el.select();
+      const ante = document.querySelector('#lbpAnte svg');
+      libroRidisegnaTutto(); await new Promise(r => setTimeout(r, 200));
+      return { stessa: document.querySelector(c) === el, fuoco: document.activeElement === el, anteprima: document.querySelector('#lbpAnte svg') !== ante };
+    }, cf);
+    await p.keyboard.insertText('Le sagome sono arrivate adesso');
+    await p.waitForTimeout(900);
+    const scr2 = await p.evaluate(([pid, c]) => { const x = libroDi(T()).pagine.find(y => y.id === pid); return { libro: (x.testi || {}).frase, campo: document.querySelector(c).value, svg: /sagome sono arrivate/.test(document.getElementById('lbpAnte').textContent) }; }, [pid, cf]);
+    ok('3. le sagome dei paesi che arrivano mentre si scrive non tolgono la casella: l\'anteprima si rifà, e quello che si scrive resta', inCasella.stessa && inCasella.fuoco && inCasella.anteprima
+      && scr2.libro === 'Le sagome sono arrivate adesso' && scr2.campo === scr2.libro && scr2.svg, JSON.stringify(Object.assign({}, inCasella, scr2)));
+    const dopoLe = await p.evaluate(async c => {
+      const el = document.querySelector(c), did = document.querySelector('#lbpBody .lbp-did'); el.focus(); libroRidisegnaTutto();
+      did.focus(); await new Promise(r => setTimeout(r, 900));
+      const altra = document.activeElement === did && did.isConnected;
+      did.blur(); const subito = did.isConnected; await new Promise(r => setTimeout(r, 900));
+      return { altra, subito, rifatto: !did.isConnected };
+    }, cf);
+    ok('3. passando a un\'altra casella si aspetta ancora; lasciate le caselle, il foglio si rifà intero, e non sotto il dito', dopoLe.altra && dopoLe.subito && dopoLe.rifatto, JSON.stringify(dopoLe));
     await semina(p, [{ giorno: 3 }]);
     const fermo = await p.evaluate(async () => { const n = libroDi(T()).pagine.length; await libroPrepara(T()); return [n, libroDi(T()).pagine.length]; });
     ok('3. (una foto nuova non lo cambia)', fermo[0] === fermo[1], fermo.join(' → '));

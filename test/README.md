@@ -1931,7 +1931,9 @@ dello scatto e, se si vuole, la posizione).
    il PDF non si fa, e le pagine del Premium si disegnano coi modelli di
    base;
 3. **le modifiche**: modello, foto, didascalia, frase a mano, foglietto,
-   titolo, copertina, sposta, togli, aggiungi, rifai da capo;
+   titolo, copertina, sposta, togli, aggiungi, rifai da capo; e le sagome
+   dei paesi che arrivano mentre si scrive non tolgono la casella (sul
+   codice di prima 0 su 2: spariva, col fuoco e con le lettere);
 4. **sfogliare**: le pagine girano col dito, coi tasti e con le frecce, due
    affiancate da 640 px, niente movimento con «Riduci movimento»; e chi
    aspetta le foto del libro (`libroMeglioInCorso`, `prova-nitide` 5) le

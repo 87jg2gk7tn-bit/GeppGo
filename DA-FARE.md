@@ -2553,6 +2553,19 @@ regole di adesso stanno in CLAUDE.md («Il Programma resta fermo»).
   ai primi; senza meteo la temperatura restava un tasto vuoto, senza nome
   per VoiceOver; **«Elimina questo giorno» lasciava lo schermo vuoto**.
 
+### Il libro non toglie la casella a chi scrive (22 dicembre 2026): fatto
+
+Una prova rossa su `main`, una volta su molte (`prova-sessione` 3: «con la
+scritta appena cambiata», la frase persa e il libro riaperto alla pagina
+giusta). Non era la prova: aprendo il libro le sagome dei paesi arrivano un
+attimo dopo, e il foglio della pagina si rifaceva tutto, casella compresa.
+Chi stava scrivendo perdeva il fuoco: la tastiera si chiude, e le lettere
+battute in quel momento non finiscono da nessuna parte. Rifatto apposta (un
+ridisegno fra il fuoco e la scrittura), succedeva sempre. Adesso, con una
+casella in mano, si rifà solo l'anteprima, e il foglio intero 600 ms dopo
+averla lasciata: subito si mangiava il tocco sul tasto appena premuto.
+`test/prova-fotolibro.js` 3.
+
 ### Il Programma come elenco a linea del tempo (14 dicembre 2026): fatto
 
 Il design era approvato senza anteprima. La giornata si guarda come un

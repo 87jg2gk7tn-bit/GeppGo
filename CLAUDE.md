@@ -619,6 +619,9 @@ quel file è la memoria.
   `libroBozza`, poi il salvataggio intero), e se iPhone chiude la pagina
   alla riapertura si torna al libro, alla pagina che si stava cambiando
   (`libroRiapri`, non più di due volte di fila se si richiude subito).
+  Quello che arriva da solo (le sagome dei paesi, i colori della copertina)
+  non toglie la casella a chi sta scrivendo: si rifà l'anteprima, e il foglio
+  intero quando la casella si lascia (`libroPaginaDaSola`).
   **Gratis fino a 20
   pagine** (la copertina e le bianche non contano), coi modelli di base e la
   firma «Creato con GeppGo» sull'ultima; col Premium pagine e modelli senza
