@@ -70,33 +70,36 @@ function giappone(da) {
   };
   const caso = async (titolo, fai, opz = {}) => { const p = await pagina(opz.vista); if (opz.prima) await p.evaluate(opz.prima); await misura(p, titolo, fai, opz.css); await p.close(); };
 
-  await caso('il ridisegno da solo (buildTT)', p => p.evaluate(() => buildTT()));
-  await caso('il ridisegno da solo, elenco', p => p.evaluate(() => buildTT()), { vista: 'elenco' });
-  await caso('la barra «Annulla» da sola', p => p.evaluate(() => markDrag(T().days[0].activities[2], { time: '10:30', timeEnd: '11:30' }, 'durata', 0)));
-  await caso('la barra e poi il ridisegno', p => p.evaluate(() => { markDrag(T().days[0].activities[2], { time: '10:30', timeEnd: '11:30' }, 'durata', 0); buildTT(); }));
-  await caso('il ridisegno e poi la barra', p => p.evaluate(() => { buildTT(); markDrag(T().days[0].activities[2], { time: '10:30', timeEnd: '11:30' }, 'durata', 0); }));
-  await caso('un messaggio e poi il ridisegno', p => p.evaluate(() => { toast('prova'); buildTT(); }));
-  await caso('tutto insieme senza dito (barra, salvataggio, ridisegno)', p => p.evaluate(() => { const a = T().days[0].activities[2], pr = { time: a.time, timeEnd: a.timeEnd }; a.timeEnd = '11:45'; markDrag(a, pr, 'durata', 0); save(); buildTT(); }));
-  await caso('i passi, misurati uno per uno', p => p.evaluate(() => { const a = T().days[0].activities[2], pr = { time: a.time, timeEnd: a.timeEnd }; window.__passo('prima'); a.timeEnd = '11:45'; markDrag(a, pr, 'durata', 0); window.__passo('barra'); save(); window.__passo('salvato'); buildTT(); window.__passo('ridisegnato'); }));
-  await caso('il dito, com\'è', p => allunga(p));
-  await caso('il dito, senza la barra', p => allunga(p), { css: '#ttUndoBar{display:none!important}' });
-  await caso('il dito, la barra senza animazione', p => allunga(p), { css: '#ttUndoBar{animation:none!important}' });
-  await caso('il dito, la barra sempre a schermo', p => allunga(p), { css: '#ttUndoBar{display:flex!important}' });
-  await caso('il dito, la barra fuori dallo scorrimento', p => allunga(p), { prima: () => document.body.appendChild(document.getElementById('ttUndoBar')) });
-  await caso('il dito, senza container query', p => allunga(p), { css: '.tt-sheet{container-type:normal!important}' });
-  await caso('il dito, la testata non appiccicata', p => allunga(p), { css: '.tt-testata{position:static!important}' });
-  await caso('il dito, senza ridisegno', p => allunga(p), { prima: () => { window.buildTT = () => {}; } });
-  await caso('il dito, il ridisegno un fotogramma dopo', p => allunga(p), { prima: () => { const v = window.buildTT; window.buildTT = () => requestAnimationFrame(() => v()); } });
-  await caso('il dito, senza salvare', p => allunga(p), { prima: () => { window.save = () => {}; } });
-  await caso('il dito, senza presa del puntatore', p => allunga(p), { prima: () => { Element.prototype.setPointerCapture = () => {}; } });
-  await caso('il dito, senza «Annulla» dentro la pagina (display contents)', p => allunga(p), { css: '#ttUndoBar{position:absolute!important}' });
-  await caso('il dito, la barra senza live region', p => allunga(p), { prima: () => { const u = document.getElementById('ttUndoBar'); u.removeAttribute('role'); u.removeAttribute('aria-live'); } });
-  await caso('elenco, il dito', async p => {
-    const box = await p.evaluate(() => { const r = document.querySelector('#ttBody [data-id="1003"] .pl-testo').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-    await p.mouse.move(box.x, box.y); await p.mouse.down(); await p.waitForTimeout(750);
-    for (let i = 1; i <= 10; i++) { await p.mouse.move(box.x, box.y + 15 * i); await p.waitForTimeout(16); }
-    await p.mouse.up();
-  }, { vista: 'elenco' });
+  const ALTEZZA = () => { const v = window.buildTT; window.buildTT = () => { const b = document.getElementById('ttBody'); b.style.minHeight = b.offsetHeight + 'px'; v(); void b.offsetHeight; window.__passo && window.__passo('col fondo'); b.style.minHeight = ''; window.__passo && window.__passo('senza'); }; };
+  const RIMETTI = () => { const v = window.buildTT; window.buildTT = () => { const s = document.querySelector('.scroll'), y = s.scrollTop; v(); window.__passo && window.__passo('ridisegnato'); if (s.scrollTop !== y) s.scrollTop = y; window.__passo && window.__passo('rimesso'); }; };
+  await caso('com\'è', p => p.evaluate(() => buildTT()));
+  await caso('rimedio: il riquadro tiene la sua altezza', p => p.evaluate(() => buildTT()), { prima: ALTEZZA });
+  await caso('rimedio: si rimette lo scorrimento', p => p.evaluate(() => buildTT()), { prima: RIMETTI });
+  await caso('elenco, tiene l\'altezza', p => p.evaluate(() => buildTT()), { prima: ALTEZZA, vista: 'elenco' });
+  await caso('il dito, tiene l\'altezza', p => allunga(p), { prima: ALTEZZA });
+  await caso('il dito, si rimette', p => allunga(p), { prima: RIMETTI });
+  await caso('solo renderAll (una sincronizzazione)', p => p.evaluate(() => renderAll()));
+  await caso('il foglio Modifica aperto dal Programma', async p => {
+    await p.evaluate(() => { tapAct(0, 1003); }); await p.waitForTimeout(500);
+    await p.evaluate(() => { adFromTimetable = true; openActDetail(0, 1003); adFromTimetable = true; }); await p.waitForTimeout(700);
+    await p.evaluate(() => { window.__f = []; document.getElementById('adTimeEnd').value = '12:15'; saveActDetail(); });
+  });
+  /* Oggi: lo stesso contenitore */
+  {
+    const p = await apriPagina(b, { viaggi: [Object.assign(giappone(-3), { status: 'open' })], larghezza: 390, altezza: 844, chiave: 'o' + Math.random(), attesa: 1500, indirizzo: srv.app + '/Index%202.1.html',
+      opzioni: { deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: 'block' } });
+    p.on('pageerror', e => console.log('   ERRORE', e.message));
+    const r = await p.evaluate(async () => {
+      const s = document.querySelector('.scroll'), fot = () => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
+      const giu = s.scrollHeight - s.clientHeight; s.scrollTop = Math.min(200, giu); await fot();
+      const y0 = Math.round(s.scrollTop); renderHomeHero(); const y1 = Math.round(s.scrollTop); await fot(); const y2 = Math.round(s.scrollTop);
+      s.scrollTop = Math.min(200, giu); await fot(); const z0 = Math.round(s.scrollTop); renderAll(); await fot(); const z1 = Math.round(s.scrollTop);
+      return { giu, y0, y1, y2, z0, z1 };
+    });
+    console.log(`${r.y0 === r.y2 ? 'FERMA' : 'SALTA'}  Oggi, un ridisegno: ${r.y0} → ${r.y1} → ${r.y2} (si può scendere di ${r.giu})`);
+    console.log(`${r.z0 === r.z1 ? 'FERMA' : 'SALTA'}  Oggi, renderAll: ${r.z0} → ${r.z1}`);
+    await p.close();
+  }
   await b.close();
   await srv.chiudi?.();
   process.exit(0);
