@@ -38086,12 +38086,14 @@ function pezziIndirizzo(q){
   return (out.street||out.city)?out:null;
 }
 /* zona: Nominatim guarda prima li' (viewbox), senza escludere il resto.
-   null se non ha risposto. */
+   null se non ha risposto. La lingua e' quella dell'app e poi l'inglese:
+   chiesto il solo italiano, un posto senza nome italiano arrivava nella
+   lingua del posto («ユニクロ» per Uniqlo, a Ginza). */
 async function nominatimQ(par,zona){
   try{
     await nomiAttendi();
-    const l=linguaScelta(),z=zona&&!zona.largo?['viewbox='+[zona.lng-0.4,zona.lat+0.3,zona.lng+0.4,zona.lat-0.3].map(x=>x.toFixed(2)).join(',')]:[];
-    const r=await fetchGeo(`https://nominatim.openstreetmap.org/search?${[par].concat(z).join('&')}&format=json&accept-language=${l}&limit=8&addressdetails=1`,{headers:{'Accept-Language':l+',en'}});
+    const l=linguaScelta(),nomi=l==='en'?l:l+',en',z=zona&&!zona.largo?['viewbox='+[zona.lng-0.4,zona.lat+0.3,zona.lng+0.4,zona.lat-0.3].map(x=>x.toFixed(2)).join(',')]:[];
+    const r=await fetchGeo(`https://nominatim.openstreetmap.org/search?${[par].concat(z).join('&')}&format=json&accept-language=${nomi}&limit=8&addressdetails=1`,{headers:{'Accept-Language':nomi}});
     if(!r.ok)return null;
     const d=await r.json();
     return Array.isArray(d)?d:[];

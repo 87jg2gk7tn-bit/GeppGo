@@ -181,6 +181,10 @@ const tocca = (p, foglio, testo) => p.locator(`${foglio} button:visible`, { hasT
       ok('4. lo dice, e dice cosa fare', /Questa via sulla mappa non c'è: ho aperto la mappa su Bormio/.test(s.note) && /Usa questo punto/.test(s.note), s.note.slice(0, 200));
       ok('4. il testo passa da solo in «Indirizzo a mano»', s.manoVisibile && s.mano === testo, JSON.stringify(s.mano));
       ok('4. la ricerca finale ha chiesto anche a Nominatim', p.osm.quante('nominatim') > 0, domande(p).slice(0, 220));
+      /* col solo italiano, dove un nome italiano non c'e' rispondeva nella
+         lingua del posto: «uniqlo ginza», chiesto dal vivo, dava «ユニクロ» */
+      const lingue = [...new Set(p.osm.chieste.filter(x => x.chi === 'nominatim').map(x => new URL(x.url).searchParams.get('accept-language')))];
+      ok('4. i nomi li chiede in italiano, e in inglese dove l\'italiano non c\'è', lingue.length === 1 && lingue[0] === 'it,en', lingue.join(' · '));
       await p.evaluate(() => alMappaObj.jumpTo({ center: [10.3802, 46.4693], zoom: 18 })); await tocca(p, '#mAlloggio', 'Usa questo punto'); await p.waitForTimeout(900);
       s = await alloggio(p);
       ok('4. col punto scelto sulla mappa l\'indirizzo resta quello scritto', s.mano === testo && km(s.pos, 46.4693, 10.3802) < 0.02 && s.posto.includes(testo), JSON.stringify({ mano: s.mano, posto: s.posto.replace(/\n+/g, ' · ').slice(0, 120) }));
