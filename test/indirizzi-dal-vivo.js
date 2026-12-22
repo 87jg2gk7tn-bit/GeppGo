@@ -35,12 +35,12 @@ async function nominatim(q) {
 }
 const e = encodeURIComponent;
 (async () => {
-  const ALTA = '&lat=46.45&lon=10.35&zoom=10', TOKYO = '&lat=35.7&lon=139.7&zoom=10';
-  const c = await fetch('https://photon.komoot.io/api/?q=bormio&limit=1', { headers: { 'User-Agent': UA, Origin: 'https://example.com' } });
-  console.log('CORS con un Origin:', c.status, c.headers.get('access-control-allow-origin'), c.headers.get('vary'));
-  await aspetta(1500);
-  for (const q of ['bormio', 'castrozza', 'gastein', 'york', 'grandi', 'oga']) await photon('q=' + e(q) + '&limit=5&lang=default&layer=city&layer=district', 5);
-  for (const q of ['via pecc', 'via peccedi', 'peccedi 5', 'via roma', 'via monte ortigarra 5', 'via roma 5 bormio', 'hotel stela alpina', 'via capitano grandi']) await photon('q=' + e(q) + '&limit=6&lang=default' + ALTA, 6);
-  for (const q of ['uniqlo ginza', 'shibuya sky', '2-1-1 nishi-shinjuku', 'tokyo disneysea']) await photon('q=' + e(q) + '&limit=6&lang=en' + TOKYO, 6);
-  for (const q of ['10 downing street london', 'rue de rivoli 99 paris', 'calle mayor 5 madrid', 'via roma 1 milano']) await photon('q=' + e(q) + '&limit=4&lang=default', 4);
+  const B = '&lat=46.45&lon=10.4', P = '&lat=48.85&lon=2.35', M = '&lat=45.45&lon=9.2';
+  for (const z of ['&zoom=10&location_bias_scale=0.1', '&zoom=12&location_bias_scale=0.1', '&zoom=12&location_bias_scale=0', '&zoom=9&location_bias_scale=0', '&bbox=9.9,46.15,10.9,46.75'])
+    for (const q of ['via roma', 'via roma 5', 'via monte ortigarra 5']) await photon('q=' + e(q) + '&limit=6&lang=default' + B + z, 6);
+  for (const z of ['&zoom=12&location_bias_scale=0.1', '&zoom=12&location_bias_scale=0.4'])
+    for (const [q, d] of [['torre eiffel', P], ['louvre', P], ['duomo', M], ['stazione centrale', M]]) await photon('q=' + e(q) + '&limit=4&lang=default' + d + z, 4);
+  await photon('q=' + e('via capitano grandi 5 bormio') + '&limit=6&lang=default&lat=35.7&lon=139.7&zoom=12&location_bias_scale=0.1', 6);
+  await photon('q=' + e('via peccedi 5 bormio') + '&limit=6&lang=en&lat=35.7&lon=139.7&zoom=12&location_bias_scale=0.1', 6);
+  await photon('q=' + e('via peccedi bormio') + '&limit=6&lang=default&lat=35.7&lon=139.7&zoom=12&location_bias_scale=0.1', 6);
 })();
