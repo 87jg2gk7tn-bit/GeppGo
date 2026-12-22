@@ -70,34 +70,40 @@ function giappone(da) {
   };
   const caso = async (titolo, fai, opz = {}) => { const p = await pagina(opz.vista); if (opz.prima) await p.evaluate(opz.prima); await misura(p, titolo, fai, opz.css); await p.close(); };
 
-  const ALTEZZA = () => { const v = window.buildTT; window.buildTT = () => { const b = document.getElementById('ttBody'); b.style.minHeight = b.offsetHeight + 'px'; v(); void b.offsetHeight; window.__passo && window.__passo('col fondo'); b.style.minHeight = ''; window.__passo && window.__passo('senza'); }; };
-  const RIMETTI = () => { const v = window.buildTT; window.buildTT = () => { const s = document.querySelector('.scroll'), y = s.scrollTop; v(); window.__passo && window.__passo('ridisegnato'); if (s.scrollTop !== y) s.scrollTop = y; window.__passo && window.__passo('rimesso'); }; };
-  await caso('com\'è', p => p.evaluate(() => buildTT()));
-  await caso('rimedio: il riquadro tiene la sua altezza', p => p.evaluate(() => buildTT()), { prima: ALTEZZA });
-  await caso('rimedio: si rimette lo scorrimento', p => p.evaluate(() => buildTT()), { prima: RIMETTI });
-  await caso('elenco, tiene l\'altezza', p => p.evaluate(() => buildTT()), { prima: ALTEZZA, vista: 'elenco' });
-  await caso('il dito, tiene l\'altezza', p => allunga(p), { prima: ALTEZZA });
-  await caso('il dito, si rimette', p => allunga(p), { prima: RIMETTI });
-  await caso('solo renderAll (una sincronizzazione)', p => p.evaluate(() => renderAll()));
-  await caso('il foglio Modifica aperto dal Programma', async p => {
-    await p.evaluate(() => { tapAct(0, 1003); }); await p.waitForTimeout(500);
-    await p.evaluate(() => { adFromTimetable = true; openActDetail(0, 1003); adFromTimetable = true; }); await p.waitForTimeout(700);
-    await p.evaluate(() => { window.__f = []; document.getElementById('adTimeEnd').value = '12:15'; saveActDetail(); });
-  });
-  /* Oggi: lo stesso contenitore */
+  const conta = () => { window.__sc = 0; document.querySelector('.scroll').addEventListener('scroll', () => window.__sc++, { passive: true }); };
+  const A1 = () => { const v = window.buildTT; window.buildTT = () => { const b = document.getElementById('ttBody'); b.style.minHeight = b.offsetHeight + 'px'; void b.offsetHeight; v(); void b.offsetHeight; window.__passo && window.__passo('col fondo'); b.style.minHeight = ''; window.__passo && window.__passo('senza'); }; };
+  const A2 = () => { const v = window.buildTT; window.buildTT = () => { const b = document.querySelector('.tt-sheet'); b.style.minHeight = b.offsetHeight + 'px'; v(); void b.offsetHeight; window.__passo && window.__passo('col fondo'); b.style.minHeight = ''; window.__passo && window.__passo('senza'); }; };
+  const RIMETTI = () => { const v = window.buildTT; window.buildTT = () => { const s = document.querySelector('.scroll'), y = s.scrollTop; v(); if (s.scrollTop !== y) s.scrollTop = y; window.__passo && window.__passo('rimesso'); }; };
+  const eventi = async p => { await p.waitForTimeout(400); console.log('        eventi di scorrimento: ' + await p.evaluate(() => window.__sc)); };
+  const casoE = async (titolo, prima, vista) => { const p = await pagina(vista); await p.evaluate(prima); await misura(p, titolo, async q => { await q.evaluate(conta); await q.evaluate(() => buildTT()); }); await eventi(p); await p.close(); };
+  await casoE('il riquadro delle tappe tiene l\'altezza, applicata prima', A1);
+  await casoE('il contenitore tiene l\'altezza', A2);
+  await casoE('elenco, il riquadro applicato prima', A1, 'elenco');
+  await casoE('elenco, il contenitore', A2, 'elenco');
+  await casoE('si rimette lo scorrimento', RIMETTI);
+  /* le schede che scorrono al posto nuovo: trasformazioni, o posizioni */
+  const anima = tipo => `(() => { const v = window.buildTT; window.buildTT = () => { const s = document.querySelector('.scroll'), y = s.scrollTop; v(); if (s.scrollTop !== y) s.scrollTop = y; document.querySelectorAll('#ttBody [data-id]').forEach((el, i) => { ${tipo === 'trasforma' ? "el.animate([{ transform: 'translateY(' + (i % 2 ? 60 : -60) + 'px)' }, { transform: 'none' }], { duration: 200 })" : "const a = el.offsetTop, h = el.offsetHeight; el.animate({ top: [(a - 60) + 'px', a + 'px'], height: [(h + 40) + 'px', h + 'px'] }, { duration: 200 })"}; }); }; })()`;
+  for (const [n, tipo, vista, ancora] of [['griglia, trasformazioni', 'trasforma', 'griglia', true], ['griglia, posizioni e altezze', 'posti', 'griglia', true], ['elenco, trasformazioni', 'trasforma', 'elenco', true], ['griglia, trasformazioni, ancoraggio spento', 'trasforma', 'griglia', false]]) {
+    const p = await pagina(vista);
+    await p.evaluate(anima(tipo));
+    if (!ancora) await p.evaluate(() => { document.querySelector('.scroll').style.overflowAnchor = 'none'; });
+    await misura(p, 'animate: ' + n, async q => { await q.evaluate(conta); await q.evaluate(() => buildTT()); });
+    await eventi(p); await p.close();
+  }
   {
     const p = await apriPagina(b, { viaggi: [Object.assign(giappone(-3), { status: 'open' })], larghezza: 390, altezza: 844, chiave: 'o' + Math.random(), attesa: 1500, indirizzo: srv.app + '/Index%202.1.html',
       opzioni: { deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: 'block' } });
     p.on('pageerror', e => console.log('   ERRORE', e.message));
-    const r = await p.evaluate(async () => {
-      const s = document.querySelector('.scroll'), fot = () => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
-      const giu = s.scrollHeight - s.clientHeight; s.scrollTop = Math.min(200, giu); await fot();
-      const y0 = Math.round(s.scrollTop); renderHomeHero(); const y1 = Math.round(s.scrollTop); await fot(); const y2 = Math.round(s.scrollTop);
-      s.scrollTop = Math.min(200, giu); await fot(); const z0 = Math.round(s.scrollTop); renderAll(); await fot(); const z1 = Math.round(s.scrollTop);
-      return { giu, y0, y1, y2, z0, z1 };
-    });
-    console.log(`${r.y0 === r.y2 ? 'FERMA' : 'SALTA'}  Oggi, un ridisegno: ${r.y0} → ${r.y1} → ${r.y2} (si può scendere di ${r.giu})`);
-    console.log(`${r.z0 === r.z1 ? 'FERMA' : 'SALTA'}  Oggi, renderAll: ${r.z0} → ${r.z1}`);
+    for (const [n, come] of [['l\'altezza tenuta', 1], ['si rimette', 2]]) {
+      const r = await p.evaluate(async come => {
+        const s = document.querySelector('.scroll'), box = document.getElementById('homeHero'), fot = () => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
+        s.scrollTop = 200; await fot(); let n = 0; s.addEventListener('scroll', () => n++);
+        const y0 = Math.round(s.scrollTop);
+        if (come === 1) { box.style.minHeight = box.offsetHeight + 'px'; renderHomeHero(); void box.offsetHeight; box.style.minHeight = ''; } else { const y = s.scrollTop; renderHomeHero(); s.scrollTop = y; }
+        const y1 = Math.round(s.scrollTop); await fot(); await fot(); return { y0, y1, y2: Math.round(s.scrollTop), n };
+      }, come);
+      console.log(`${r.y0 === r.y2 ? 'FERMA' : 'SALTA'}  Oggi, ${n}: ${r.y0} → ${r.y1} → ${r.y2}, eventi ${r.n}`);
+    }
     await p.close();
   }
   await b.close();
