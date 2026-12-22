@@ -19,7 +19,7 @@ on:
       cosa:
         description: 'Cosa chiedere ai servizi veri'
         type: choice
-        options: [voci, indirizzi, salto]
+        options: [voci, indirizzi]
         default: voci
 
 jobs:
@@ -52,28 +52,3 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Gli indirizzi, chiesti ai servizi veri
         run: node test/indirizzi-dal-vivo.js
-  salto:
-    if: ${{ inputs.cosa == 'salto' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - name: Le dipendenze
-        run: npm install --no-audit --no-fund
-      - uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-spia
-          restore-keys: playwright-${{ runner.os }}-
-      - uses: actions/cache/restore@v4
-        with:
-          path: ~/pacchetti-apt
-          key: apt-spia
-          restore-keys: apt-
-      - name: I browser
-        run: bash test/installa-i-browser.sh
-      - name: Chi porta in cima il Programma
-        run: node test/spia-salto.js
