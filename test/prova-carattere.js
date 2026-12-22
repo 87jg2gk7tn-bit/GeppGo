@@ -148,7 +148,7 @@ const RADICI = `(() => { const a = [...document.querySelectorAll('.modal.active'
       const sotto = Math.min(r.bottom, rn.top);
       /* le tappe dell'elenco (la vista di partenza, dicembre 2026) o i
          riquadri della griglia */
-      const blocchi = [...document.querySelectorAll('#ttBody .pl-linea > .pl-voce[data-id], #ttBody .ttgrid > .tt-block[data-id]')].map(b => { const q = b.getBoundingClientRect(); return { id: b.dataset.id, top: Math.round(q.top), bottom: Math.round(q.bottom) }; });
+      const blocchi = [...document.querySelectorAll('#ttBody .pl-linea .pl-voce[data-id], #ttBody .ttgrid > .tt-block[data-id]')].map(b => { const q = b.getBoundingClientRect(); return { id: b.dataset.id, top: Math.round(q.top), bottom: Math.round(q.bottom) }; });
       const sopra = rt ? Math.max(r.top, rt.bottom) : r.top;
       blocchi.forEach(b => { b.vista = b.top >= sopra - 1 && b.bottom <= sotto + 1; });
       return { st: Math.round(sc.scrollTop), giu: sc.scrollHeight - sc.clientHeight, giorno: ttDay, data: (document.getElementById('dayTt') || {}).textContent,

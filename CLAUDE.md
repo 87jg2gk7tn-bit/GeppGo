@@ -495,8 +495,9 @@ quel file è la memoria.
   «indirizzi»).
 - **Il Programma a linea del tempo** (dicembre 2026, blocchi «IL
   PROGRAMMA A LINEA DEL TEMPO» nel foglio di stile e nel codice): la
-  giornata si guarda come un elenco (`plElenco`): le ore a sinistra, una
-  linea d'oro con un pallino per tappa, le schede a destra (`plScheda`) col
+  giornata si guarda come un elenco (`plElenco`): le ore a sinistra, da 00
+  a 24 (vedi «La giornata intera e le tappe affiancate»), una linea d'oro
+  con un pallino per tappa, le schede a destra (`plScheda`) col
   colore del loro tipo (`plTipo`, i token `--pl-*`: alloggi blu notte, pasti
   terracotta, monumenti ed esperienze oro, parchi, natura e panorami verde
   salvia; il pallino e l'icona prendono la tinta più scura del tipo,
@@ -528,6 +529,33 @@ quel file è la memoria.
   necessario» nella scelta del mezzo (`mezzoNonServe`).
   `test/prova-elenco.js`, col viaggio `test/viaggio-programma.js` (il
   Giappone: 15 giorni, sei persone, tre alloggi).
+- **La giornata intera e le tappe affiancate** (22 dicembre 2026, blocco «LA
+  GIORNATA INTERA E LE TAPPE AFFIANCATE» nell'HTML): nell'elenco le ore a
+  sinistra coprono tutta la giornata. Quelle libere stanno in una riga
+  sottile («00–07», `plVuote`) che si tocca: apre «Aggiungi al giorno» con
+  quell'ora già scritta (`addFromDay(ora)`, il campo `#addOra`), che vale per
+  qualunque voce si scelga dopo; della notte propone l'ultima ora prima
+  della prima tappa. Le altre ci sono tutte, una per una, accanto a chi le
+  occupa (`plOre`), mai più basse di 18 px. L'orario di una tappa sta nella
+  sua scheda (`plQuando`); chi passa la mezzanotte ha «+1», e il giorno dopo
+  comincia con «continua da ieri» (`ttIeri`). Le tappe che si accavallano
+  stanno affiancate, e la regola delle colonne è una sola per l'elenco e la
+  griglia (`ttFasce`: ogni tappa prende la prima colonna libera, meglio
+  quella dove c'era già la sua gente). Nell'elenco una fascia è una griglia
+  sola (`plFascia`): due colonne a fianco, da tre in su la fila scorre di
+  lato e sfuma dove continua; le righe sono i tagli della giornata, così
+  quello che succede alla stessa ora sta alla stessa altezza e una tappa
+  lunga copre quelle brevi che ha accanto; ogni scheda ha orario, nome
+  intero (a capo fra le parole, mai i puntini) e chi partecipa. **Ogni gruppo
+  ha il suo tragitto**, quando ci si divide dall'alloggio (`ramiDaCasa`) e
+  quando ci si ritrova (`arriviAltri`, persona per persona): il suo mezzo e
+  il suo «Non necessario» stanno sulla tappa d'arrivo (`a.arrivi`, per l'id
+  della tappa da cui si viene, o `casa`; con una strada sola tutto resta
+  dov'era), e il totale del giorno li conta tutti. Una tappa lasciata nelle
+  ore di un'altra ci entra dentro solo se chi la fa è lì (`hostAt`): quella
+  di un altro gruppo le sta accanto. Un orario di fine non si scrive mai
+  «24:00» (il campo dell'ora non lo prende): è 23:59, e nei conti vale la
+  fine del giorno (`fineOra`, `actRange`). `test/prova-affiancate.js`.
 - **Il Programma resta fermo** (22 dicembre 2026, blocco «IL PROGRAMMA RESTA
   FERMO» nell'HTML; il guasto e le prove in `DA-FARE.md`): dopo una modifica,
   un «Annulla» o qualcosa che arriva da solo (i tempi dei percorsi, la metro,

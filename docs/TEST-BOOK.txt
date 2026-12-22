@@ -1,9 +1,9 @@
 GEPPGO · TEST BOOK
 Le prove da fare a mano, sul telefono.
 
-Versione dell'app: 2026-12-22 21:35
+Versione dell'app: 2026-12-22 22:54
 In Profilo, nella scheda «Versione», si
-legge «Versione del 22 dicembre 2026, 21:35».
+legge «Versione del 22 dicembre 2026, 22:54».
 Se il telefono ha una versione più nuova,
 qualche prova può essere rimasta indietro:
 dimmelo, e la sistemo.
@@ -864,13 +864,17 @@ Prima: il viaggio di prova; «Programma»,
 «Elenco».
 1. Guarda l'elenco del giorno 2.
 Atteso:
-- a sinistra le ore, allineate;
+- a sinistra le ore, allineate, da 00 a
+  24: quelle libere in una riga sottile
+  con «Aggiungi qui», le altre una per
+  una;
 - in mezzo la linea d'oro con un pallino
   per tappa;
-- a destra le schede, col bordo sinistro
-  del colore del tipo (pasti terracotta,
-  monumenti oro, alloggi blu notte,
-  panorami verde salvia);
+- a destra le schede, con l'orario sopra
+  il nome e il bordo sinistro del colore
+  del tipo (pasti terracotta, monumenti
+  oro, alloggi blu notte, panorami verde
+  salvia);
 - fra una scheda e l'altra, sulla linea
   tratteggiata, il mezzo e il tempo
   («A piedi · 8′»);
@@ -990,15 +994,33 @@ notte.
 Atteso: propone di aggiungere l'alloggio.
 Esito: OK / KO — note:
 
-PROG-12 · B · Chi è altrove
-Prima: i compagni "Fra" e "Marti".
+PROG-12 · A · Il gruppo si divide
+Prima: i compagni "Fra" e "Marti"; il
+viaggio di prova, giorno 2, «Elenco».
 1. Apri "Torre de Belém", «Modifica»,
    lascia dentro solo te, salva.
+Atteso: sulla scheda l'etichetta
+terracotta «Fra e Marti altrove».
 2. Aggiungi alla stessa ora un'altra tappa
-   solo per Fra e Marti.
-Atteso: nell'elenco l'etichetta
-terracotta «Fra e Marti altrove»; nella
-griglia le due tappe affiancate.
+   solo per Fra e Marti, con un posto
+   vero (per esempio "Oceanário").
+Atteso:
+- le due tappe affiancate sotto le stesse
+  ore, ognuna con l'orario, il nome intero
+  e chi partecipa;
+- sopra e sotto, un tragitto per ogni
+  gruppo; quando vi ritrovate ognuno dice
+  da dove arriva;
+- finita la sovrapposizione, di nuovo una
+  colonna sola.
+3. Tocca il tragitto di uno dei due
+   gruppi e scegli un altro mezzo.
+Atteso: cambia solo quello.
+4. Tieni premuta una delle due e portala
+   dopo la cena.
+Atteso: torna larga come le altre.
+5. Tocca «Griglia».
+Atteso: anche lì stanno affiancate.
 Esito: OK / KO — note:
 
 PROG-13 · B · Cambiare giorno col dito
@@ -1075,6 +1097,35 @@ Atteso: come sopra.
 4. Cambia giorno, poi esci e rientra.
 Atteso: qui sì, si apre in cima (oggi, in
 un viaggio in corso, sulla tappa in corso).
+Esito: OK / KO — note:
+
+PROG-20 · B · Un'ora libera
+Prima: il viaggio di prova; «Programma»,
+«Elenco», giorno 2.
+1. In fondo alla linea tocca la riga
+   delle ore libere («Aggiungi qui»).
+Atteso: «Aggiungi al giorno», con in cima
+l'ora già scritta.
+2. Cambia l'ora, poi tocca
+   «Tappa o luogo».
+Atteso: la scheda si apre con quell'ora
+nell'inizio.
+3. Chiudi senza salvare, e tocca
+   «+ Aggiungi».
+Atteso: le stesse voci, senza l'ora.
+Esito: OK / KO — note:
+
+PROG-21 · C · Dopo la mezzanotte
+Prima: il viaggio di prova.
+1. Giorno 2, «+ Aggiungi»,
+   «Tappa o luogo»: "Fado", dalle 22:30
+   all'01:30. Accendi la casella
+  «Finisce il giorno dopo (es. volo notturno)»
+   e salva.
+Atteso: sulla scheda "22:30–01:30 +1".
+2. Tocca il giorno 3.
+Atteso: in cima "Fado", con
+«fino alle 01:30» e «continua da ieri».
 Esito: OK / KO — note:
 
 

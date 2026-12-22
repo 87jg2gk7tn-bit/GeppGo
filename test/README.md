@@ -2482,6 +2482,43 @@ due la tappa si spostava di 10 px (lo scorrimento 804, 866, 856, senza che
 nessun codice lo toccasse). Adesso, finché l'app tiene il punto, il browser
 non ancora (`overflow-anchor: none` sullo scorrimento, tolto alla fine).
 
+## Le tappe affiancate e la giornata intera (dicembre 2026)
+
+```sh
+node test/prova-affiancate.js        # undici gruppi (i primi cinque e l'ottavo anche in WebKit)
+node test/prova-affiancate.js 1 7    # solo l'1 e il 7
+```
+
+Il viaggio è `viaggioAffiancate` in `test/viaggio-programma.js`: il Giappone
+concluso di quindici giorni, con le giornate che si accavallano. La domenica
+è quella dell'iPhone: Fujiyoshida 07:00–21:00 in quattro, Disneysea
+09:30–21:00 in due, poi tutti a cena alle 23.
+
+1. due tappe insieme: due colonne sotto le stesse ore, ognuna con orario,
+   nome intero e chi partecipa; sopra e sotto un tragitto per gruppo; dopo,
+   una colonna sola;
+2. una tappa lunga con quattro brevi: la lunga in una colonna, le brevi in
+   ordine nell'altra coi loro tragitti;
+3. tre insieme, e 4. quattro: la fila scorre di lato, si vede che continua,
+   e scorrendo non si cambia giorno;
+5. la giornata intera, da 00 a 24: le ore libere in una riga sola, le altre
+   una per una e in ordine; chi passa la mezzanotte, e il giorno dopo
+   «continua da ieri»;
+6. un tocco su un'ora libera: «Aggiungi al giorno» con l'ora già scritta,
+   che si cambia e vale per ogni voce; «+ Aggiungi» resta senza;
+7. ogni gruppo il suo mezzo e il suo «Non necessario», nell'elenco, nella
+   griglia, nella scheda del posto e nel totale;
+8. spostare tenendo premuto: dentro una colonna, da una riga a una colonna e
+   viceversa, con la pagina ferma a ogni fotogramma e «Annulla»;
+9. cinque lingue da 320 a 440 px, 820 e 1280, nei due temi: nomi interi,
+   niente fuori, niente coperto; la tappa toccata si accende sulla mappa;
+10. axe nei due temi; 11. nessun errore in pagina.
+
+Controprova (22 dicembre): sul codice di prima passano 7 su 27 (senza
+WebKit): le tappe stanno una sotto l'altra, il tragitto è uno solo, le ore
+sono solo quelle delle tappe, e non c'è niente da toccare per aggiungere a
+un'ora libera. Con l'app nuova 53 su 53.
+
 ## Il Programma a linea del tempo (dicembre 2026)
 
 ```sh
@@ -2498,9 +2535,10 @@ e guarda quello che è stato chiesto:
    giorni, «Elenco | Griglia» a sinistra e «+ Aggiungi» a destra, l'unico
    tasto d'oro; la riga dei tasti beige (Ordina il giro, Autopilota, Mappa)
    e il riepilogo («9 tappe · 2 h 23′ di spostamenti · 6 in viaggio»);
-2. la linea del tempo: tre colonne, le ore con le cifre allineate, la linea
-   d'oro e un pallino per tappa col bordo del tipo; la scheda (bordo
-   sinistro del tipo, il quadretto chiaro con l'icona, il nome in Fraunces
+2. la linea del tempo: tre colonne, le ore da 00 a 24 con le cifre
+   allineate, la linea d'oro e un pallino per tappa col bordo del tipo; la
+   scheda (bordo sinistro del tipo, il quadretto chiaro con l'icona,
+   l'orario, il nome in Fraunces
    grassetto, la riga in corsivo, l'adesivo), le attività dentro rientrate,
    i tragitti sulla linea tratteggiata («Metro · 25′»), gli alloggi coi
    loro nomi («Partenza dall'alloggio», «Check-in», «Rientro

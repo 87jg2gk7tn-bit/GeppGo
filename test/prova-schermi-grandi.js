@@ -520,7 +520,7 @@ const CONFRONTA = async ([a, b]) => {
         openExpense(); await new Promise(r => setTimeout(r, 600));
         const s = document.querySelector('#mExpense .sheet').getBoundingClientRect();
         return { basso: nav.bottom > innerHeight - 40 && nav.width > nav.height, lato: barraLaterale(), largo: schermoLargo(), sx: parseFloat(cs.paddingLeft), dx: parseFloat(cs.paddingRight),
-          prog: !ttLargo() && m.bottom <= b.top + 1, foglio: Math.abs(s.bottom - innerHeight) < 1 && s.width >= innerWidth - 1 };
+          prog: !ttLargo() && (!m.height || m.bottom <= b.top + 1), foglio: Math.abs(s.bottom - innerHeight) < 1 && s.width >= innerWidth - 1 };
       });
       if (!a.basso || a.lato || a.largo) male.push(`${nome}: la barra non è quella in basso del telefono`);
       if (a.sx !== 16 || a.dx !== 16) male.push(`${nome}: margini della pagina ${a.sx}/${a.dx}`);

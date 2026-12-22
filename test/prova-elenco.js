@@ -13,9 +13,10 @@
       il riepilogo;
    2. la linea del tempo: tre colonne, le ore con le cifre allineate, la
       linea d'oro, il pallino col bordo del tipo; la scheda (bordo sinistro
-      del tipo, il quadretto chiaro con l'icona, il nome in Fraunces
-      grassetto, la riga in corsivo, l'adesivo), le attivita' dentro, i
-      tragitti sulla linea tratteggiata, gli alloggi coi loro nomi;
+      del tipo, il quadretto chiaro con l'icona, l'orario, il nome in
+      Fraunces grassetto, la riga in corsivo, l'adesivo), le attivita'
+      dentro, i tragitti sulla linea tratteggiata, gli alloggi coi loro nomi
+      (le ore da 00 a 24 e le tappe affiancate: prova-affiancate.js);
    3. i colori dei tipi, e i contrasti a norma nei due temi;
    4. le etichette: la metro solo se e' vicina (un finto Overpass, e la
       domanda deve passare dal ponte), «Mappa», i biglietti, gli avvisi;
@@ -135,11 +136,11 @@ const MONDO = [
     const page = await apri();
     await page.evaluate(COLORI);
     const l = await page.evaluate(() => {
-      const voci = [...document.querySelectorAll('#ttBody .pl-linea > .pl-voce')];
+      const voci = [...document.querySelectorAll('#ttBody .pl-linea .pl-voce')];
       const v = nome => voci.find(x => (x.querySelector('.pl-nome') || {}).textContent === nome);
       const ri = el => el.getBoundingClientRect();
       const tempio = v('Tempio Senso-ji'), parco = v('Parco di Ueno');
-      const ora = tempio.querySelector('.pl-ora'), asse = tempio.querySelector('.pl-asse'), sch = tempio.querySelector('.pl-scheda');
+      const ora = tempio.querySelector('.pl-ore'), asse = tempio.querySelector('.pl-asse'), sch = tempio.querySelector('.pl-scheda');
       const linea = getComputedStyle(asse, '::before');
       const punto = tempio.querySelector('.pl-punto');
       const cs = getComputedStyle(sch);
@@ -149,7 +150,8 @@ const MONDO = [
       const nomi = voci.map(x => (x.querySelector('.pl-nome') || {}).textContent);
       return {
         colonne: ri(ora).right <= ri(asse).left + 1 && ri(asse).right <= ri(sch).left + 1,
-        cifre: getComputedStyle(ora).fontVariantNumeric, ore: [...document.querySelectorAll('#ttBody .pl-voce .pl-ora b')].map(b => b.textContent),
+        cifre: getComputedStyle(ora.querySelector('.pl-h')).fontVariantNumeric, ore: [...document.querySelectorAll('#ttBody .pl-linea .pl-h')].map(b => b.textContent).filter(Boolean),
+        quando: { testo: tempio.querySelector('.pl-quando').textContent, sopra: ri(tempio.querySelector('.pl-quando')).bottom <= ri(tempio.querySelector('.pl-nome')).top + 1 },
         linea: { w: parseFloat(linea.width), c: linea.backgroundColor || linea.borderLeftColor, bg: linea.backgroundImage },
         oro: window.__col('var(--pl-oro)'),
         punto: { bordo: getComputedStyle(punto).borderTopColor, d: ri(punto).width }, oroTipo: window.__col('var(--pl-oro)'), oroScuro: window.__col('var(--pl-oro-i)'),
@@ -164,7 +166,8 @@ const MONDO = [
       };
     });
     ok('2. tre colonne: le ore, la linea, le schede', l.colonne);
-    ok('2. le ore a sinistra con le cifre allineate', /tabular-nums/.test(l.cifre) && l.ore.includes('09:00') && l.ore.includes('13:45'), l.cifre);
+    ok('2. le ore a sinistra con le cifre allineate, dalle 00 alle 24', /tabular-nums/.test(l.cifre) && /^00–/.test(l.ore[0]) && l.ore.includes('09') && l.ore.includes('13') && /24$/.test(l.ore[l.ore.length - 1]), l.cifre + ' · ' + l.ore.join(' '));
+    ok('2. l\'orario della tappa nella scheda, sopra il nome', l.quando.testo === '09:00–10:15' && l.quando.sopra, JSON.stringify(l.quando));
     ok('2. la linea è d\'oro', l.linea.w >= 2 && (l.linea.c === l.oro || l.linea.bg.includes(l.oro.replace(/\s/g, '')) || l.linea.bg.includes(l.oro)), JSON.stringify(l.linea) + ' oro ' + l.oro);
     /* il pallino prende la tinta piu' scura del tipo (quella dell'icona): sul
        panna l'oro chiaro non arriva a 3:1 */
@@ -205,13 +208,14 @@ const MONDO = [
       document.querySelectorAll('#ttBody .pl-voce').forEach(x => {
         const n = (x.querySelector('.pl-nome') || {}).textContent || '';
         testo(x.querySelector('.pl-nome'), 4.5, n + ' nome'); testo(x.querySelector('.pl-sotto'), 4.5, n + ' riga');
-        testo(x.querySelector('.pl-ora b'), 4.5, n + ' ora'); testo(x.querySelector('.pl-ora span'), 4.5, n + ' fine');
+        testo(x.querySelector('.pl-quando'), 4.5, n + ' orario'); testo(x.querySelector('.pl-chi span'), 4.5, n + ' chi c\'è');
         x.querySelectorAll('.pl-et').forEach(e => { testo(e.querySelector('span'), 4.5, n + ' etichetta ' + e.textContent.trim()); const b = getComputedStyle(e).borderTopColor; if (getComputedStyle(e).borderTopStyle !== 'none' && !/,\s*0\)$/.test(b) && window.__contrasto(b, window.__fondo(e.parentElement)) < 3 && !e.classList.contains('avviso')) out.poco.push(`${n} bordo etichetta ${window.__contrasto(b, window.__fondo(e.parentElement)).toFixed(2)}`); });
         const ic = x.querySelector('.pl-ic'); if (ic) { const k = window.__contrasto(getComputedStyle(ic).color, getComputedStyle(ic).backgroundColor); if (k < 3) out.poco.push(`${n} icona ${k.toFixed(2)}`); }
         const p = x.querySelector('.pl-punto'); if (p) { const k = window.__contrasto(getComputedStyle(p).borderTopColor, window.__fondo(x)); if (k < 3) out.poco.push(`${n} pallino ${k.toFixed(2)}`); }
         x.querySelectorAll('.pl-figlio').forEach(f => testo(f, 4.5, n + ' dentro'));
       });
       document.querySelectorAll('#ttBody .pl-mezzo span').forEach(s => testo(s, 4.5, 'tragitto'));
+      document.querySelectorAll('#ttBody .pl-h, #ttBody .pl-qui').forEach(s => testo(s, 4.5, 'ore ' + s.textContent));
       testo(document.getElementById('ttRiepilogo'), 4.5, 'riepilogo');
       out.fondoPagina = getComputedStyle(document.querySelector('main.scroll') || document.body).backgroundColor;
       out.fondoScheda = getComputedStyle(voce('Tempio Senso-ji').querySelector('.pl-scheda')).backgroundColor;
@@ -253,7 +257,16 @@ const MONDO = [
     const bigl = e.sky.find(x => /\bbigl\b/.test(x.c));
     ok('4. i biglietti collegati, col bordo tratteggiato («6 biglietti»)', bigl && bigl.t === '6 biglietti' && bigl.bordo === 'dashed', JSON.stringify(bigl));
     const avv = [...e.museo, ...e.sky].filter(x => /\bavviso\b/.test(x.c)).map(x => x.t);
-    ok('4. gli avvisi in terracotta chiaro: «Da prenotare», «Fra e Marti altrove»', avv.includes('Da prenotare') && avv.includes('Fra e Marti altrove'), avv.join(', '));
+    /* «Fra e Marti altrove» su una tappa da sola; quando gli altri sono nella
+       colonna accanto ci sono i nomi di chi c'e' (prova-affiancate.js) */
+    const via = await page.evaluate(() => {
+      const a = T().days[1].activities.find(x => x.name === 'Mercato di Nakamise'), chi = a.who;
+      a.who = [1, 2, 3, 4]; buildTT();
+      const v = [...document.querySelectorAll('#ttBody .pl-voce')].find(x => (x.querySelector('.pl-nome') || {}).textContent === a.name);
+      const r = [...v.querySelectorAll('.pl-et.avviso')].map(x => x.textContent.trim());
+      a.who = chi; buildTT(); return r;
+    });
+    ok('4. gli avvisi in terracotta chiaro: «Da prenotare», «Fra e Marti altrove»', avv.includes('Da prenotare') && via.includes('Fra e Marti altrove') && !avv.some(x => /altrove/.test(x)), avv.join(', ') + ' · ' + via.join(', '));
     /* il dito: ogni etichetta che si tocca risponde su 44×44. Il nome no: la
        tappa la apre tutta la scheda (il nome e' il suo tasto per VoiceOver e
        la tastiera), e un'etichetta subito sotto il nome si prende la sua
@@ -290,7 +303,7 @@ const MONDO = [
     const page = await apri();
     await page.waitForTimeout(3500); // finita la tenuta dell'apertura (ttTieni)
     const dove = await page.evaluate(() => {
-      const v = n => [...document.querySelectorAll('#ttBody .pl-linea > .pl-voce')].find(x => (x.querySelector('.pl-nome') || {}).textContent === n);
+      const v = n => [...document.querySelectorAll('#ttBody .pl-linea .pl-voce')].find(x => (x.querySelector('.pl-nome') || {}).textContent === n);
       v('Mercato di Nakamise').scrollIntoView({ block: 'center' });
       const a = v('Mercato di Nakamise').querySelector('.pl-scheda').getBoundingClientRect(), b = v('Pranzo a Asakusa').querySelector('.pl-scheda').getBoundingClientRect();
       return { x: a.left + 40, y: a.top + a.height / 2, y2: b.bottom - 8 };
@@ -312,7 +325,7 @@ const MONDO = [
     await page.waitForTimeout(400);
     const dopo = await page.evaluate(() => {
       const t = T(), a = t.days[1].activities.find(x => x.name === 'Mercato di Nakamise');
-      const nomi = [...document.querySelectorAll('#ttBody .pl-linea > .pl-voce .pl-nome')].map(x => x.textContent);
+      const nomi = [...document.querySelectorAll('#ttBody .pl-linea .pl-voce .pl-nome')].map(x => x.textContent);
       const bar = document.getElementById('ttUndoBar');
       return { ora: a.time, fine: a.timeEnd, nomi, barra: bar.classList.contains('on') ? document.getElementById('ttUndoTxt').textContent : '', tasto: document.getElementById('ttUndo').textContent.trim(), aperta: !!document.querySelector('.modal.active'), toast: (document.querySelector('.toast') || {}).textContent || '' };
     });
@@ -323,11 +336,11 @@ const MONDO = [
     ok('5. in basso «Mercato di Nakamise spostata alle … · si accavalla con …», in un messaggio solo con «Annulla», e la tappa non si apre', dopo.barra.replace(/\u00a0/g, ' ') === `Mercato di Nakamise spostata alle ${dopo.ora} · si accavalla con Museo Nazionale di Tokyo` && !dopo.toast && /Annulla/.test(dopo.tasto) && !dopo.aperta, dopo.barra);
     await page.click('#ttUndo');
     await page.waitForTimeout(300);
-    const annullato = await page.evaluate(() => { const a = T().days[1].activities.find(x => x.name === 'Mercato di Nakamise'); return { ora: a.time, fine: a.timeEnd, nomi: [...document.querySelectorAll('#ttBody .pl-linea > .pl-voce .pl-nome')].map(x => x.textContent), barra: document.getElementById('ttUndoBar').classList.contains('on') }; });
+    const annullato = await page.evaluate(() => { const a = T().days[1].activities.find(x => x.name === 'Mercato di Nakamise'); return { ora: a.time, fine: a.timeEnd, nomi: [...document.querySelectorAll('#ttBody .pl-linea .pl-voce .pl-nome')].map(x => x.textContent), barra: document.getElementById('ttUndoBar').classList.contains('on') }; });
     ok('5. «Annulla» rimette l\'ora e il posto di prima', annullato.ora === '10:30' && annullato.fine === '11:15' && annullato.nomi.indexOf('Mercato di Nakamise') === 2 && !annullato.barra, JSON.stringify(annullato).slice(0, 160));
     /* una tappa con le attivita' dentro: il parco porta con se' il te' */
     const p2 = await page.evaluate(() => {
-      const v = n => [...document.querySelectorAll('#ttBody .pl-linea > .pl-voce')].find(x => (x.querySelector('.pl-nome') || {}).textContent === n);
+      const v = n => [...document.querySelectorAll('#ttBody .pl-linea .pl-voce')].find(x => (x.querySelector('.pl-nome') || {}).textContent === n);
       v('Parco di Ueno').scrollIntoView({ block: 'center' });
       const a = v('Parco di Ueno').querySelector('.pl-scheda').getBoundingClientRect(), b = v('Museo Nazionale di Tokyo').querySelector('.pl-scheda').getBoundingClientRect();
       return { x: a.left + 40, y: a.top + 20, y2: b.top + 6 };
