@@ -90,7 +90,7 @@ const SPIA = () => {
   const t0 = performance.now(), ora = () => Math.round(performance.now() - t0);
   window.__azzera = (id = null) => { window.__dove = { log: [], y: [], id, lunghi: [] }; };
   /* la tappa: un riquadro della griglia o una voce dell'elenco */
-  window.__blocco = id => document.querySelector(`#ttBody .tt-block[data-id="${id}"], #ttBody .pl-linea > .pl-voce[data-id="${id}"]`);
+  window.__blocco = id => document.querySelector(`#ttBody .tt-block[data-id="${id}"], #ttBody .pl-linea .pl-voce[data-id="${id}"]`);
   window.__azzera();
   /* i lavori lunghi della pagina (solo Chromium li dice) */
   try { new PerformanceObserver(l => l.getEntries().forEach(e => window.__dove.lunghi.push(Math.round(e.duration)))).observe({ type: 'longtask' }); } catch (e) {}
@@ -120,7 +120,7 @@ const MISURA = () => {
   const giu = Math.min(q.bottom, barra);
   const box = sel => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top - q.top), bottom: Math.round(b.bottom - q.top), vista: b.top >= q.top - 1 && b.bottom <= giu + 1 && b.height > 0 }; };
   const testa = box('#ttTestata');
-  const blocchi = [...document.querySelectorAll('#ttBody .ttgrid > .tt-block[data-id], #ttBody .pl-linea > .pl-voce[data-id]')].map(b => { const x = b.getBoundingClientRect(); return { id: b.dataset.id, top: Math.round(x.top - q.top), bottom: Math.round(x.bottom - q.top) }; });
+  const blocchi = [...document.querySelectorAll('#ttBody .ttgrid > .tt-block[data-id], #ttBody .pl-linea .pl-voce[data-id]')].map(b => { const x = b.getBoundingClientRect(); return { id: b.dataset.id, top: Math.round(x.top - q.top), bottom: Math.round(x.bottom - q.top) }; });
   return { y: Math.round(sc.scrollTop), giu: sc.scrollHeight - sc.clientHeight, giorno: ttDay, attiva: document.getElementById('mDay').classList.contains('active'),
     data: box('#dayTt'), giorni: box('#dayChips'), testa, blocchi, fondo: Math.round(giu - q.top) };
 };

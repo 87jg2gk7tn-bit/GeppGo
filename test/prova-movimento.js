@@ -222,7 +222,7 @@ const SEGUI = `(async (id, quanti) => {
     const punto = voce && voce.querySelector('.pl-punto');
     return { cima: Math.round(b.top), fondo: Math.round(b.bottom),
              sopra: griglia ? Math.round(b.top - griglia.getBoundingClientRect().top) : null,
-             ora: voce ? (voce.querySelector('.pl-ora b') || {}).textContent || '' : null,
+             ora: voce ? ((voce.querySelector('.pl-quando') || {}).textContent || '').slice(0, 5) : null,
              punto: !!punto && punto.getBoundingClientRect().width > 0,
              barra: Math.round(document.querySelector('.nav').getBoundingClientRect().top),
              testata: testata ? Math.round(testata.top) : null,

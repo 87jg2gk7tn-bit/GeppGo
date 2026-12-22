@@ -110,6 +110,9 @@ const TIPI = {
      scheda le attivita' della tappa, ognuna con la sua ora e il suo nome;
      la temperatura della testata sta coi gradi del cielo della Home */
   'etichetta della tappa': '.pl-et', 'attività dentro la tappa': '.pl-figlio',
+  /* e le ore libere dell'elenco («00–07 · Aggiungi qui»): una riga sottile
+     che apre «Aggiungi al giorno» con quell'ora */
+  'ore libere del Programma': '.pl-vuote button',
   'pubblicità': '.ad-x',
   /* i tasti delle stampe (Oggi e la scheda di un posto, come le anteprime) */
   'vetro sul cielo': '.og-vetro,.ps-indietro', 'scheda-foto': '.stampa .lastra', 'biglietto': '.biglietto', 'cartellino dell\'albergo': '.og-chiave .cartellino', 'foglietto': '.foglietto',
@@ -123,7 +126,7 @@ const TIPI = {
    i segnaposto delle mappe e la pubblicità. */
 /* Dalla Layout 2 anche la barra in basso: la parola sotto ogni icona. */
 const CON_PAROLE = ['principale', 'secondario', 'terziario', 'eliminazione', 'pillola', 'controllo a schede', 'giorno', 'riga di elenco', 'nome nella scheda', 'cielo della Home', 'barra in basso',
-  'vetro sul cielo', 'scheda-foto', 'biglietto', 'cartellino dell\'albergo', 'foglietto', 'etichetta della tappa', 'attività dentro la tappa'];
+  'vetro sul cielo', 'scheda-foto', 'biglietto', 'cartellino dell\'albergo', 'foglietto', 'etichetta della tappa', 'attività dentro la tappa', 'ore libere del Programma'];
 /* I comandi che possono essere fatti di un segno solo, col nome per
    VoiceOver: la crocetta, i controlli della mappa, l'iniziale del Profilo
    e il tondo del tema, il mezzo e la crocetta del tragitto. */
@@ -411,6 +414,11 @@ const SOLO_SEGNO = ['crocetta', 'mappa', 'barra in alto', 'tragitto in Time Tabl
     const stato = () => page.evaluate(() => { const b = document.getElementById('ttUndo'); const q = b.getBoundingClientRect(); return { si: getComputedStyle(b).display !== 'none' && q.width > 0, q: { l: q.left, r: q.right, t: q.top, b: q.bottom } }; });
     const a0 = await stato();
     await page.evaluate(() => { const a = T().days[0].activities.find(x => x.id === 12); const prev = { time: a.time, timeEnd: a.timeEnd, parentId: a.parentId }; a.time = '13:00'; a.timeEnd = '14:00'; markDrag(a, prev, 'sposta'); });
+    await page.waitForTimeout(150);
+    /* La barra sta sopra una pagina che scorre: quello che le passa sotto si
+       tira fuori scorrendo. In fondo alla pagina, dove non si scorre piu',
+       sotto non deve restare niente; i tasti fermi (la barra in basso) mai. */
+    await page.evaluate(() => { const s = document.querySelector('.scroll'); s.scrollTop = s.scrollHeight; });
     await page.waitForTimeout(150);
     const a1 = await stato();
     const sotto = await page.evaluate(q => [...document.querySelectorAll('button,[role="button"],.nav-item')].filter(x => x.id !== 'ttUndo' && !x.closest('#ttUndo'))

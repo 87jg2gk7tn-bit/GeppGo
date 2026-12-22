@@ -51,4 +51,49 @@ function viaggioProgramma(da = 3, opz = {}) {
   });
   return v;
 }
-module.exports = { viaggioProgramma, giornoA, iso };
+/* Le giornate in cui il gruppo si divide (22 dicembre 2026), nello stesso
+   viaggio, concluso come quello da cui e' venuta la richiesta:
+   giorno 2: Fujiyoshida 07:00-21:00 in quattro e Disneysea 09:30-21:00 in
+             due, poi la cena tutti insieme;
+   giorno 3: una gita lunga, e accanto quattro tappe brevi in fila;
+   giorno 4: tre tappe insieme, il pranzo di tutti, quattro tappe insieme, e
+             un karaoke che passa la mezzanotte;
+   giorno 5: il karaoke che continua, con un ramen accanto; una tappa senza
+             posizione; due tappe di tutti che si accavallano;
+   giorno 7: vuoto.
+   I mezzi sono veri (il treno per Fujiyoshida): se no l'app conta ore a
+   piedi, e la partenza dall'alloggio finisce in piena notte. */
+function viaggioAffiancate(da = -40, opz = {}) {
+  const v = viaggioProgramma(da, Object.assign({ stato: 'closed' }, opz)), D = v.days, dentro = { type: 'indoor' };
+  D[1].hotelSegTravelMode = 'rail';
+  D[1].activities = [
+    att(1, 'Fujiyoshida', '07:00', '21:00', 35.4873, 138.8077, { who: [1, 2, 3, 4], notes: 'Il Fuji dalla pagoda Chureito' }),
+    att(2, 'Disneysea', '09:30', '21:00', 35.6267, 139.8851, { who: [5, 6] }),
+    att(3, 'Cena a Shinjuku', '23:00', '23:45', 35.6938, 139.7034, Object.assign({ segTravelMode: 'rail' }, dentro))];
+  D[2].hotelSegTravelMode = 'rail';
+  D[2].activities = [
+    att(11, 'Monte Takao e il tempio Yakuo-in', '08:00', '18:00', 35.6251, 139.2437, { who: [1, 2, 3] }),
+    att(12, 'Colazione da Bills', '08:30', '09:30', 35.6580, 139.7016, Object.assign({ who: [4, 5, 6] }, dentro)),
+    att(13, 'Museo Mori', '10:00', '12:00', 35.6604, 139.7292, Object.assign({ who: [4, 5, 6], segTravelMode: 'rail' }, dentro)),
+    att(14, 'Pranzo a Roppongi', '12:00', '13:00', 35.6620, 139.7310, Object.assign({ who: [4, 5, 6] }, dentro)),
+    att(15, 'Shopping a Ginza', '14:30', '17:00', 35.6717, 139.7650, { who: [4, 5, 6], segTravelMode: 'rail' }),
+    att(16, 'Izakaya di Omoide Yokocho', '19:00', '21:00', 35.6929, 139.6996, Object.assign({ segTravelMode: 'rail' }, dentro))];
+  D[3].activities = [
+    att(21, 'Santuario Meiji', '10:00', '12:00', 35.6764, 139.6993, { who: [1, 2] }),
+    att(22, 'Akihabara', '10:30', '12:30', 35.6984, 139.7731, { who: [3, 4] }),
+    att(23, 'Mercato di Tsukiji', '11:00', '13:00', 35.6654, 139.7707, { who: [5, 6] }),
+    att(24, 'Pranzo tutti insieme', '13:30', '14:30', 35.6700, 139.7600, dentro),
+    att(25, 'Bagni termali di Oedo', '15:30', '18:00', 35.6300, 139.7900, { who: [1] }),
+    att(26, 'Teatro Kabuki-za', '15:30', '17:30', 35.6695, 139.7680, { who: [2, 3] }),
+    att(27, 'Giardini di Hamarikyu', '16:00', '17:00', 35.6597, 139.7634, { who: [4, 5] }),
+    att(28, 'Tokyo Tower', '16:15', '18:15', 35.6586, 139.7454, { who: [6] }),
+    att(29, 'Karaoke a Shibuya', '22:30', '01:30', 35.6595, 139.7005, Object.assign({ nextDay: true }, dentro))];
+  D[4].activities = [
+    att(41, 'Ramen di mezzanotte', '00:30', '01:15', 35.6590, 139.7010, Object.assign({ who: [5, 6] }, dentro)),
+    att(42, 'Colazione', '09:00', '09:45', null, null, dentro),
+    att(43, 'Uniqlo Ginza', '11:00', '12:15', 35.6720, 139.7640),
+    att(44, 'Itoya Hontren', '12:00', '13:00', 35.6732, 139.7660)];
+  D[6].activities = [];
+  return v;
+}
+module.exports = { viaggioProgramma, viaggioAffiancate, giornoA, iso };

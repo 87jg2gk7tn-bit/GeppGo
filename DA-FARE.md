@@ -2513,6 +2513,44 @@ con gzip 9):
   anche gli spazi dentro le righe non aggiunge quasi niente: gzip li
   comprime già.
 
+### La giornata intera e le tappe affiancate (22 dicembre 2026): fatto
+
+Dall'iPhone, domenica 9 del Giappone: Fujiyoshida 07:00–21:00 in quattro e
+Disneysea 09:30–21:00 in due. Nell'elenco stavano una sotto l'altra, come se
+si facessero di fila. Adesso stanno affiancate come nella griglia, ognuna con
+l'orario, il nome intero e chi partecipa, e a sinistra le ore vanno da 00 a
+24. Com'è fatto sta in `CLAUDE.md` («La giornata intera e le tappe
+affiancate»); qui quello che si è deciso e quello che si è scoperto.
+
+- **Una fascia è una griglia CSS sola**, con una riga per ogni taglio della
+  giornata (le ore intere, e quando ogni tappa comincia e finisce), alta
+  almeno in proporzione al tempo. Le schede stanno sulle righe delle loro
+  ore, quindi si allineano da sole con le cifre a sinistra e fra loro: due
+  colonne indipendenti, ognuna alta quanto quello che dice, non ci
+  riuscivano. Le colonne prendono le righe della fascia con `subgrid`
+  (Safari dal 16, Chrome dal 117); dove non c'è restano le altezze minime.
+- **Dove è una colonna sola non cambia niente**: con le ore a sinistra ogni
+  scheda porta il suo orario, che prima stava nella colonna delle ore.
+- **I tragitti separati** hanno chiesto un dato nuovo, facoltativo, sulla
+  tappa d'arrivo: `arrivi`. Prima il mezzo per arrivare a una tappa era uno
+  (`segTravelMode`) e dall'alloggio uno per giorno (`hotelSegTravelMode`):
+  cambiandolo a chi andava a Fujiyoshida cambiava anche a chi andava a
+  Disneysea. I viaggi di prima restano com'erano (con una strada sola si
+  scrive dove si scriveva), e il database non si tocca: le tappe stanno nel
+  viaggio. La strada del secondo gruppo prima non entrava nel totale del
+  giorno, e la scheda del posto non ne diceva il «Come ci arrivi».
+- **Una riga libera propone un'ora sola**, e si cambia nel foglio. Di giorno
+  è la prima libera. Della notte che apre la giornata («00–07») nessuno
+  vuole le 00:00: è l'ultima prima della prima tappa, al massimo le 9.
+- **Trovato e sistemato per strada**: una tappa trascinata nelle ore di
+  quella di un altro gruppo ne diventava «parte» e spariva dalla sua colonna
+  (adesso entra solo se chi la fa è lì); una tappa trascinata fino a
+  mezzanotte prendeva «24:00», che il campo dell'ora non sa scrivere, e
+  aprendo «Modifica» perdeva la fine; scorrendo col dito una fila che scorre
+  di lato (i tasti beige, le tappe affiancate) si cambiava giorno;
+  «Meteo ›» nella testata andava a capo.
+- `test/prova-affiancate.js` (WebKit come un iPhone, e Chromium).
+
 ### Il Programma resta fermo (22 dicembre 2026): fatto
 
 Dal telefono: allungando «Uniqlo Ginza» sopra «Itoya Hontren» la pagina
