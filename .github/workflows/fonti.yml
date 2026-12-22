@@ -63,7 +63,17 @@ jobs:
           node-version: '20'
       - name: Le dipendenze
         run: npm install --no-audit --no-fund
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-spia
+          restore-keys: playwright-${{ runner.os }}-
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/pacchetti-apt
+          key: apt-spia
+          restore-keys: apt-
       - name: I browser
-        run: npx playwright install --with-deps chromium webkit
+        run: bash test/installa-i-browser.sh
       - name: Chi porta in cima il Programma
         run: node test/spia-salto.js
