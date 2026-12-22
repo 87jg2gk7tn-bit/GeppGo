@@ -205,7 +205,10 @@ const min = s => +s.slice(0, 2) * 60 + +s.slice(3, 5);
         await p.waitForTimeout(80);
         return p.evaluate(() => { const g = document.querySelector('.pl-fantasma'), o = document.querySelector('#ttBody .pl-posto'), b = o && o.querySelector('.pl-posto-dx').getBoundingClientRect(); return { fantasma: g && Math.round(parseFloat(g.style.left)), posto: o && { col: o.classList.contains('in-colonna') ? parseInt(o.style.gridColumnStart, 10) : 0, l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), testo: o.querySelector('.pl-posto-dx').textContent } }; });
       };
-      const lascia = async (ms = 1200) => { await p.evaluate(() => { window.__y = [Math.round(document.querySelector('.scroll').scrollTop)]; }); await p.mouse.up(); await p.waitForTimeout(ms); return p.evaluate(() => { const y = window.__y; window.__y = null; return { y0: y[0], min: Math.min(...y), max: Math.max(...y), n: y.length, barra: document.getElementById('ttUndoBar').classList.contains('on') ? document.getElementById('ttUndoTxt').textContent : '' }; }); };
+      /* si guarda da quando il dito si alza: finche' sta vicino al bordo la
+         pagina scorre, ed e' giusto (con la macchina carica ne passava un
+         fotogramma, 5 px, fra la misura e il dito) */
+      const lascia = async (ms = 1200) => { await p.evaluate(() => { window.addEventListener('pointerup', () => { window.__y = [Math.round(document.querySelector('.scroll').scrollTop)]; }, { capture: true, once: true }); }); await p.mouse.up(); await p.waitForTimeout(ms); return p.evaluate(() => { const y = window.__y; window.__y = null; return { y0: y[0], min: Math.min(...y), max: Math.max(...y), n: y.length, barra: document.getElementById('ttUndoBar').classList.contains('on') ? document.getElementById('ttUndoTxt').textContent : '' }; }); };
       const di = id => p.evaluate(id => { const q = document.querySelector(`#ttBody [data-id="${id}"] .pl-scheda`).getBoundingClientRect(); return { l: q.left, r: q.right, t: q.top, b: q.bottom, w: q.width }; }, id);
       const fermo = m => m.n > 5 && m.min === m.y0 && m.max === m.y0;
 

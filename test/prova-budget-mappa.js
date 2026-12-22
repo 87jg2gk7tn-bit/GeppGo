@@ -724,10 +724,12 @@ const SPIA_AVVISI = permesso => {
     const en = chiavi('en');
     const manca = ['es', 'fr', 'pt'].map(l => { const k = new Map(chiavi(l)); return en.filter(([x]) => !k.get(x)).map(([x]) => l + ': ' + x); }).flat();
     ok('10. ogni frase nuova ha la sua traduzione in inglese, spagnolo, francese e portoghese', en.length >= 50 && !manca.length, manca.slice(0, 4).join(' | ') || en.length + ' frasi');
-    /* Le frasi usate dal codice nuovo stanno tutte nel dizionario. */
+    /* Le frasi usate dal codice nuovo stanno tutte nel dizionario. I due pezzi
+       hanno un inizio e una fine: se un segno non c'e' piu', indexOf dice -1 e
+       il pezzo diventa tutto il resto del file. */
     const usate = new Set();
     const pezzo = html.slice(html.indexOf('/* ===== I TETTI DI SPESA (miglioria 13a)'), html.indexOf('/* ===== METTERLA SUL TELEFONO'))
-      + html.slice(html.indexOf('/* ===== LA MAPPA DI TUTTO IL VIAGGIO (miglioria 13a)'), html.indexOf('function addFromDay(){'));
+      + html.slice(html.indexOf('/* ===== LA MAPPA DI TUTTO IL VIAGGIO (miglioria 13a)'), html.indexOf('\nfunction addFromDay('));
     [...pezzo.matchAll(/\bt[vp]\(\s*(?:[^,'()]+,\s*)?'((?:[^'\\]|\\.)*)'(?:\s*,\s*'((?:[^'\\]|\\.)*)')?/g)].forEach(m => { usate.add(m[1]); if (m[2] && /\{1\}/.test(m[2])) usate.add(m[2]); });
     const dizIt = new Set();
     [...html.matchAll(/\n\s+'((?:[^'\\]|\\.)*)':'/g)].forEach(m => dizIt.add(m[1]));
