@@ -158,7 +158,11 @@ function swFinto() {
   await prova('2', async () => {
     const p = await apri(browser);
     await p.waitForTimeout(400);
-    const esiti = await p.evaluate(async ([oggi, domani]) => {
+    const esiti = await p.evaluate(async () => {
+      /* I giorni si contano adesso, sull'orologio della pagina: a mezzanotte
+         «un minuto fa» e' ieri, e il giorno in cui la prova e' partita pure. */
+      const giorno = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+      const domani = giorno(new Date(Date.now() + 864e5));
       const t = app.trips[0], a = t.days[0].activities[0], b2 = t.days[1].activities[0];
       const ultima = () => window.__mostrate[window.__mostrate.length - 1] || null;
       const pausa = ms => new Promise(x => setTimeout(x, ms));
@@ -166,12 +170,12 @@ function swFinto() {
       // promemoria: fra dieci minuti, avvisami mezz'ora prima
       const fra10 = new Date(Date.now() + 600000);
       a.time = String(fra10.getHours()).padStart(2, '0') + ':' + String(fra10.getMinutes()).padStart(2, '0');
-      if (fra10.getDate() !== new Date().getDate()) { t.days[0].date = domani; }
+      t.days[0].date = giorno(fra10);
       a.remindMin = 30; a.remindNotified = false;
       checkActReminders(); await pausa(80); out.promemoria = ultima();
       // da prenotare: il promemoria era per un minuto fa
       const prima = new Date(Date.now() - 60000);
-      a.booking = { needed: true, done: false, by: t.days[0].date === domani ? oggi : oggi, time: String(prima.getHours()).padStart(2, '0') + ':' + String(prima.getMinutes()).padStart(2, '0') };
+      a.booking = { needed: true, done: false, by: giorno(prima), time: String(prima.getHours()).padStart(2, '0') + ':' + String(prima.getMinutes()).padStart(2, '0') };
       checkBookRem(); await pausa(80); out.prenota = ultima();
       // ora di partire: la tappa e' a cinque chilometri, si va a piedi
       a.leaveAlert = true; a.leaveMode = 'walk'; a.leaveNotified = false; a.lat = 38.6916; a.lng = -9.2160;
@@ -191,7 +195,7 @@ function swFinto() {
       delete document.visibilityState;
       out.tutte = window.__mostrate.length;
       return out;
-    }, [OGGI, DOMANI]);
+    });
     const giusto = (x, titolo, testo, tipo, dove) => !!x && titolo.test(x.t) && testo.test(x.o.body || '') && x.o.data && x.o.data.tipo === tipo
       && Object.keys(dove).every(k => String(x.o.data.dove[k]) === String(dove[k]));
     const breve = x => x ? `${x.t} | ${x.o.body} | ${JSON.stringify(x.o.data)}` : 'nessuna';
