@@ -811,7 +811,8 @@ psql -f test/supabase-prova-personale.sql    # 18 controlli sui permessi
 ```
 
 Qui due telefoni dello stesso account e un compagno di viaggio parlano con
-lo **stesso** cloud: un cloud finto che vive in Node (`Nuvola`), passato a
+lo **stesso** cloud: un cloud finto che vive in Node (`Nuvola`, in
+`test/nuvola-finta.js`: lo usa anche `prova-piu-giorni`), passato a
 ogni pagina con `exposeBinding`, con le regole di chi vede cosa scritte come
 nel database vero e il tempo reale che avvisa le altre pagine. Ogni pagina
 può restare senza rete (`window.__offline`), ed è così che nascono i
@@ -2484,6 +2485,56 @@ due la tappa si spostava di 10 px (lo scorrimento 804, 866, 856, senza che
 nessun codice lo toccasse). Adesso, finché l'app tiene il punto, il browser
 non ancora (`overflow-anchor: none` sullo scorrimento, tolto alla fine).
 
+## L'elenco: orari a 5 minuti, durata e più giorni (23 dicembre 2026)
+
+```sh
+node test/prova-in-mano.js           # tredici gruppi (WebKit come un iPhone, e Chromium)
+node test/prova-piu-giorni.js        # nove gruppi (i primi quattro anche in WebKit)
+node test/prova-mezzo-proposto.js    # otto gruppi
+DITO=finto node test/prova-in-mano.js 1 2   # Chromium col dito fatto a mano di Safari
+```
+
+I viaggi sono quelli di `test/viaggio-programma.js`. Il dito è quello di
+`test/dito.js`: in Chromium sono tocchi veri (`Input.dispatchTouchEvent`, e
+la pagina scorre davvero); Playwright in WebKit sa solo toccare, quindi lì
+gli eventi del tocco e del puntatore si fanno a mano, nell'ordine di Safari.
+La stessa `dito.js` ha la spia: a ogni fotogramma, per due secondi da quando
+il dito si alza, legge lo scorrimento e dove sta la scheda.
+
+`prova-in-mano`: 1. un tocco breve apre la scheda; 2. tenerla premuta la prende
+in mano (bordo d'oro, maniglia, quattro tasti), e un tocco fuori la posa;
+3. trascinandola, senza staccare il dito o riprendendola, 12 px sono 5 minuti
+esatti, con l'orario grande sopra il dito e mai coperto; al rilascio la pagina
+sta ferma a ogni fotogramma, le schede arrivano in 200 ms e il messaggio è uno
+solo; 4. la maniglia: 5 minuti per volta, mai meno di 5, «fino alle 16:10 ·
+1 h 25′», e due dita; 5. lo scorrimento resta libero se il dito si muove
+prima, e non succede mai con una tappa in mano; 6. vicino ai bordi la pagina
+scorre da sola; 7. l'inizio e la fine della giornata, la mezzanotte, e quello
+che non si può, detto; 8. le tappe che si accavallano; 9. le attività dentro
+una tappa; 10. i tasti, VoiceOver e la tastiera; 11. col mouse sullo schermo
+largo; 12. cinque lingue, da 320 a 430 px e sullo schermo largo, due temi,
+axe; 13. nessun errore.
+
+`prova-piu-giorni`: 1. «1 | 2 | 3» si ricorda, e sotto i 360 px sono al
+massimo due; 2. le stesse ore a sinistra, la linea fra i giorni, giorno e
+data fermi in alto; 3. le schede compatte, alte in proporzione alla durata,
+col nome intero; 4. una tappa da un giorno all'altro, «Annulla», e il
+check-in che non ci va; 5. due telefoni con lo stesso viaggio, sul cloud
+finto (anche un compagno che cambia la tappa mentre il dito la tiene); 6. un'ora libera aggiunge in quel giorno, il titolo lo sceglie; 7. il
+gruppo che si divide, la mezzanotte, un giorno vuoto, le tappe senza orario;
+8. lingue, larghezze, temi, axe; 9. nessun errore.
+
+`prova-mezzo-proposto`: 1. la regola in quindici posti veri e su duemila
+coppie a caso: mai a piedi oltre 30 minuti; 2. il giovedì del Giappone visto
+sul telefono («A piedi · 21 h 50′» da Asakusa a Hakone), in elenco, griglia,
+Oggi, scheda del posto e navigatore; 3. un mezzo scelto a mano resta; 4. i
+tempi veri del servizio cambiano la proposta; 5. i puntini dopo una parola
+intera, e niente tagliato dallo stile; 6. l'orario vero accanto al pallino;
+7. lingue, larghezze, temi, axe; 8. nessun errore.
+
+Controprova (23 dicembre): sul codice di prima passano 14 su 42, 6 su 31 e 9
+su 20.
+
 ## La griglia: giorni divisi e nomi interi (dicembre 2026)
 
 ```sh
@@ -2547,14 +2598,15 @@ concluso di quindici giorni, con le giornate che si accavallano. La domenica
 3. tre insieme, e 4. quattro: la fila scorre di lato, si vede che continua,
    e scorrendo non si cambia giorno;
 5. la giornata intera, da 00 a 24: le ore libere in una riga sola, le altre
-   una per una e in ordine; chi passa la mezzanotte, e il giorno dopo
+   una per una e in ordine, e accanto a un pallino l'orario vero; chi passa la mezzanotte, e il giorno dopo
    «continua da ieri»;
 6. un tocco su un'ora libera: «Aggiungi al giorno» con l'ora già scritta,
    che si cambia e vale per ogni voce; «+ Aggiungi» resta senza;
 7. ogni gruppo il suo mezzo e il suo «Non necessario», nell'elenco, nella
    griglia, nella scheda del posto e nel totale;
-8. spostare tenendo premuto: dentro una colonna, da una riga a una colonna e
-   viceversa, con la pagina ferma a ogni fotogramma e «Annulla»;
+8. spostare tenendo premuto: resta nella colonna della sua gente, si affianca
+   a chi si accavalla e torna larga quando non succede più, con la pagina
+   ferma a ogni fotogramma e «Annulla»;
 9. cinque lingue da 320 a 440 px, 820 e 1280, nei due temi: nomi interi,
    niente fuori, niente coperto; la tappa toccata si accende sulla mappa;
 10. axe nei due temi; 11. nessun errore in pagina.
@@ -2581,11 +2633,12 @@ e guarda quello che è stato chiesto:
    tasto d'oro; la riga dei tasti beige (Ordina il giro, Autopilota, Mappa)
    e il riepilogo («9 tappe · 2 h 23′ di spostamenti · 6 in viaggio»);
 2. la linea del tempo: tre colonne, le ore da 00 a 24 con le cifre
-   allineate, la linea d'oro e un pallino per tappa col bordo del tipo; la
+   allineate, la linea d'oro e un pallino per tappa col bordo del tipo, e
+   accanto l'orario vero della tappa («13:45»); la
    scheda (bordo sinistro del tipo, il quadretto chiaro con l'icona,
    l'orario, il nome in Fraunces
    grassetto, la riga in corsivo, l'adesivo), le attività dentro rientrate,
-   i tragitti sulla linea tratteggiata («Metro · 25′»), gli alloggi coi
+   i tragitti sulla linea tratteggiata («Metro · 25′ · 7,2 km»), gli alloggi coi
    loro nomi («Partenza dall'alloggio», «Check-in», «Rientro
    all'alloggio», «Check-out»);
 3. i colori dei tipi (alloggio blu notte, pasto terracotta, monumento oro,
@@ -2594,9 +2647,9 @@ e guarda quello che è stato chiesto:
    stazioni, e la domanda deve essere una che il ponte ammette), «Mappa», i
    biglietti, gli avvisi («Da prenotare», «Fra e Marti altrove»), alte 28 e
    toccabili su 44;
-5. una tappa spostata tenendola premuta: la scheda si solleva inclinata con
-   l'ombra, «Rilascia qui», l'ora nuova, «… spostata alle … · Annulla», e
-   «Annulla» rimette tutto;
+5. una tappa spostata tenendola premuta: la scheda si solleva con l'ombra,
+   l'ora nuova sopra il dito, «… spostata alle … · Annulla», e «Annulla»
+   rimette tutto (il gesto per intero: `prova-in-mano`);
 6. «Elenco | Griglia»: la griglia coi riquadri da trascinare, le persone in
    parallelo, «1 | 2 | 3» giorni affiancati, «Annulla»; la scelta resta
    riaprendo l'app;
