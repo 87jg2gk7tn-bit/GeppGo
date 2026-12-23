@@ -2624,9 +2624,16 @@ Quello che si è scoperto:
 - **La pressione lunga persa.** Un dito che ferma una pagina che scorre non
   deve prendere niente, e si guardava solo se la pagina aveva scorso
   nell'ultimo decimo di secondo. Ma la rimette a posto anche l'app (una foto
-  che arriva, una scheda che cresce), e allora tenere premuto non faceva
-  niente: su GitHub, in WebKit, una volta su quattro. Una pagina che scorre lo
-  dice a ogni fotogramma, un aggiustamento una volta sola (`plScorre`).
+  che arriva, una scheda che cresce), e lì tenere premuto non faceva niente.
+  Distinguerle da quanto spesso scorre (il primo rimedio) non regge: su un
+  telefono occupato, e su GitHub in WebKit, fra un fotogramma e l'altro
+  passano più di 120 ms, e la pagina che scorreva sembrava un aggiustamento.
+  Si parte dal dito: scorre da sola solo se un dito l'ha spinta
+  (`plPan`, poi `plInerzia`).
+- **L'orologio dei 350 ms scade anche col telefono occupato**, prima che
+  arrivi il movimento che il dito ha già fatto: chi cominciava a scorrere si
+  trovava la tappa in mano. Allo scadere si aspetta un fotogramma: i
+  movimenti in coda arrivano prima di lui.
 - **La maniglia sta quasi tutta sotto il bordo della scheda**: a cavallo del
   bordo rubava il tocco al nome delle tappe basse.
 - **I numeri sui segnaposto della mappa** erano bianchi sull'oro, 3,2:1 nel

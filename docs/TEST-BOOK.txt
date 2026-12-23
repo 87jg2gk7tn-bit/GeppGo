@@ -1,9 +1,9 @@
 GEPPGO · TEST BOOK
 Le prove da fare a mano, sul telefono.
 
-Versione dell'app: 2026-12-23 22:20
+Versione dell'app: 2026-12-23 22:54
 In Profilo, nella scheda «Versione», si
-legge «Versione del 23 dicembre 2026, 19:16».
+legge «Versione del 23 dicembre 2026, 22:54».
 Se il telefono ha una versione più nuova,
 qualche prova può essere rimasta indietro:
 dimmelo, e la sistemo.

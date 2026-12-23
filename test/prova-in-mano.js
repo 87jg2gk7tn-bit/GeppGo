@@ -217,33 +217,66 @@ const STATO = () => {
       ok(N('5. strisciando su una tappa la pagina scorre col dito, e non si prende niente'), t.a - t.da >= 170 && t.a - t.da <= 215 && t.s.id == null && !t.s.foglio && await altre(p, []) === prima, J([t.da, t.a, t.s.id]));
       t = await striscia(2004, 160, 300);
       ok(N('5. … anche all\'indietro'), t.da - t.a >= 130 && t.s.id == null, J([t.da, t.a]));
-      /* piano, e partendo con un'esitazione: due decimi fermo, poi si scorre */
-      const q = await porta(p, 2003, 480), a = await scorri();
-      await p.d.giu(q.x, q.y); await p.waitForTimeout(200); await p.d.porta(q.x, q.y - 120, 16, 40); await p.waitForTimeout(60); const b = await scorri(); await p.d.su(); await p.waitForTimeout(500);
-      ok(N('5. … anche piano, dopo un\'esitazione'), b - a >= 90 && (await stato(p)).id == null, J([a, b]));
+      /* piano, e partendo con un'esitazione: un attimo fermo, poi si scorre.
+         Con la macchina carica il primo movimento arriva dopo i 350 ms, e
+         allora la tappa si prende, giustamente: quel giro non dice niente, e
+         si rifa'. Quanto e' stato fermo il dito lo dicono i tempi degli eventi */
+      await p.evaluate(() => { let da = 0, x0 = 0, y0 = 0; document.addEventListener('pointerdown', e => { da = e.timeStamp; x0 = e.clientX; y0 = e.clientY; window.__sosta = null; }, true); document.addEventListener('pointermove', e => { if (window.__sosta == null && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) window.__sosta = Math.round(e.timeStamp - da); }, true); });
+      let piano = null;
+      for (let giro = 0; giro < 5 && !(piano && piano.sosta < 340); giro++) {
+        if (piano) { await posa(p); await p.evaluate(() => { const b = document.getElementById('ttUndoBar'); if (b && b.classList.contains('on')) document.getElementById('ttUndo').click(); }); await p.waitForTimeout(450); }
+        const q = await porta(p, 2003, 480), a = await scorri();
+        await p.d.giu(q.x, q.y); await p.waitForTimeout(150); await p.d.porta(q.x, q.y - 120, 16, 40); await p.waitForTimeout(60); const b = await scorri(); await p.d.su(); await p.waitForTimeout(500);
+        piano = { a, b, sosta: await p.evaluate(() => window.__sosta), id: (await stato(p)).id };
+      }
+      ok(N('5. … anche piano, dopo un\'esitazione'), piano.sosta < 340 && piano.b - piano.a >= 90 && piano.id == null, J(piano));
       /* con una tappa in mano, strisciando altrove */
       await prendi(p, 2002, 300); const z = await carta(p, 2004), a2 = await scorri();
       await p.d.giu(z.x, Math.min(z.y, 640)); await p.d.porta(z.x, Math.min(z.y, 640) - 60, 8); await p.waitForTimeout(60); const b2 = await scorri(); await p.d.su(); await p.waitForTimeout(500);
       ok(N('5. con una tappa in mano, strisciando altrove la pagina scorre, e lei resta in mano'), b2 - a2 >= 40 && (await stato(p)).id === 2002 && await altre(p, []) === prima, J([a2, b2, (await stato(p)).id]));
       /* il dito che ferma la pagina che scorre da sola non prende niente (gli
-         eventi a mano: nello stesso istante dello scorrimento) */
+         eventi a mano, tutti nella pagina: nello stesso istante dello
+         scorrimento). Coi fotogrammi radi, `pausa` ms l'uno: su GitHub, in
+         WebKit, erano piu' di 120, e l'app non capiva che stava scorrendo */
       if (!p.d.vero) {
         await p.evaluate(() => plPosa()); const k = await porta(p, 2003, 420);
-        /* la pagina scorre per `volte` fotogrammi, e il dito arriva con l'ultimo */
-        const fermata = volte => p.evaluate(([x, y, volte]) => new Promise(fatto => {
-          const s = document.querySelector('.scroll'); let n = 0;
-          const senti = () => {
-            if (++n < volte) { s.scrollTop += 2; return; }
-            s.removeEventListener('scroll', senti); __dito.manda('touchStart', [{ x, y, id: 1 }]);
-            setTimeout(() => { const si = !!document.querySelector('#ttBody .presa'); __dito.manda('touchEnd', []); fatto(si); }, 700);
+        const fermata = (dito, volte, pausa) => p.evaluate(([x, y, dito, volte, pausa]) => new Promise(fatto => {
+          const s = document.querySelector('.scroll'), ora = () => new Event('x').timeStamp, fra = []; let n = 0, prec = 0;
+          const senti = e => {
+            if (prec) fra.push(Math.round(e.timeStamp - prec)); prec = e.timeStamp;
+            if (++n < volte) { s.scrollTop += 2; const da = ora(); while (ora() - da < pausa); return; }
+            s.removeEventListener('scroll', senti); const sotto = !!document.elementFromPoint(x, y).closest('#ttBody .pl-scheda');
+            __dito.manda('touchStart', [{ x, y, id: 1 }]);
+            setTimeout(() => { const presa = !!document.querySelector('#ttBody .presa'); __dito.manda('touchEnd', []); fatto({ presa, sotto, fra }); }, 700);
           };
+          /* il dito che la spinge: su e giu', cosi' torna dov'era */
+          if (dito) { __dito.manda('touchStart', [{ x, y, id: 1 }]); [12, 24, 36, 24, 12, 0].forEach(d => __dito.manda('touchMove', [{ x, y: y - d, id: 1 }])); __dito.manda('touchEnd', []); }
           s.addEventListener('scroll', senti); s.scrollTop += 2;
-        }), [k.x, k.y, volte]);
-        ok(N('5. il dito che ferma la pagina mentre scorre non prende la tappa che ha sotto'), !await fermata(8)); await p.waitForTimeout(300); await chiudi(p); await p.waitForTimeout(200);
+        }), [k.x, k.y, dito, volte, pausa]);
+        /* col telefono occupato proprio mentre il dito parte: il movimento
+           arriva all'app col primo fotogramma libero, dopo l'orologio dei 350
+           ms, ma il dito era gia' andato: sta scorrendo (con gli orologi veri:
+           quello finto delle prove i fotogrammi li fa lui) */
+        const occupato = await p.evaluate(([x, y]) => new Promise(fatto => {
+          const veri = (window.__pwClock && window.__pwClock.builtins) || window, finti = {}, ora = () => new Event('x').timeStamp;
+          ['setTimeout', 'clearTimeout', 'requestAnimationFrame'].forEach(k => { finti[k] = window[k]; window[k] = veri[k].bind(window); });
+          const s = document.querySelector('.scroll'), da = Math.round(s.scrollTop), sotto = !!document.elementFromPoint(x, y).closest('#ttBody .pl-scheda'), t0 = ora();
+          setTimeout(() => { while (ora() - t0 < 600); }, 100);
+          setTimeout(() => requestAnimationFrame(() => [12, 30, 48, 66].forEach(d => __dito.manda('touchMove', [{ x, y: y - d, id: 1 }]))), 340);
+          __dito.manda('touchStart', [{ x, y, id: 1 }]);
+          setTimeout(() => { const q = { presa: !!document.querySelector('#ttBody .presa'), sotto, da, a: Math.round(s.scrollTop) }; __dito.manda('touchEnd', []); Object.assign(window, finti); fatto(q); }, 1100);
+        }), [k.x, k.y]);
+        ok(N('5. col telefono occupato mentre il dito parte, la pagina scorre e la tappa non si prende'), occupato.sotto && !occupato.presa && occupato.a - occupato.da >= 40, J(occupato));
+        await p.evaluate(() => plPosa()); await porta(p, 2003, 420);
+        const pulisci = async () => { await p.evaluate(() => plPosa()); await p.waitForTimeout(300); await chiudi(p); };
+        const f1 = await fermata(true, 8, 0); await pulisci(); const f2 = await fermata(true, 5, 130); await pulisci();
+        ok(N('5. il dito che ferma la pagina mentre scorre non prende la tappa che ha sotto'), f1.sotto && !f1.presa, J(f1));
+        ok(N('5. … nemmeno su un telefono occupato, coi fotogrammi radi'), f2.sotto && !f2.presa && Math.min(...f2.fra) > 120, J(f2));
         /* ma un aggiustamento dell'app (una foto che arriva) non e' la pagina
            che scorre: la pressione vale. Prima si perdeva, e su GitHub una
            volta su quattro cadeva la prova dei giorni affiancati */
-        ok(N('5. … dopo un aggiustamento fatto dall\'app invece la prende'), await fermata(1)); await p.evaluate(() => plPosa()); await p.waitForTimeout(200); await chiudi(p);
+        const f3 = await fermata(false, 1, 0); await pulisci(); const f4 = await fermata(false, 4, 0); await pulisci();
+        ok(N('5. … dopo un aggiustamento fatto dall\'app invece la prende, anche dopo più d\'uno di fila'), f3.sotto && f3.presa && f4.sotto && f4.presa, J([f3, f4]));
       }
       await p.close();
     });

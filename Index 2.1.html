@@ -34587,19 +34587,19 @@ function plFondo(){
    Le altre tappe non si muovono: se si accavallano si affiancano. I tempi dei
    tragitti si rifanno quando il dito si alza (ttFineGesto), con un messaggio
    solo e «Annulla». Un tocco fuori la posa. */
-const PL_PREMI_MS=350,PL_PASSO_PX=12,PL_PASSO_MIN=5,PL_FERMA_MS=120,PL_BORDO_PX=52;
+const PL_PREMI_MS=350,PL_PASSO_PX=12,PL_PASSO_MIN=5,PL_FERMA_MS=120,PL_PAUSA_MS=600,PL_BORDO_PX=52;
 /* La tappa in mano ({viaggio,id}), e il gesto in corso su di lei. */
 let plPresa=null,plG=null;
 /* Il clic da non far passare: quello che il telefono manda dopo un gesto, e il
    tocco che posa la tappa. L'ora e' quella dell'evento, non dell'orologio (le
    prove lo fermano). plFuori: il tocco cominciato fuori dalla tappa in mano.
-   plScorsaAl: quando la pagina ha scorso l'ultima volta, e plScorre se stava
-   scorrendo davvero: il dito che ferma una pagina che scorre da sola non sta
-   prendendo una tappa. Una pagina che scorre lo dice a ogni fotogramma;
+   plScorsaAl: quando la pagina ha scorso l'ultima volta, e plInerzia se scorre
+   ancora da sola dopo un dito (plPan): il dito che la ferma non sta prendendo
+   una tappa. Lo si sa dal dito che l'ha spinta, non da quanto spesso scorre:
    quando e' l'app a rimetterla a posto (una foto che arriva, una scheda che
-   cresce) lo dice una volta sola, e li' la pressione vale: prima, se il dito
-   arrivava in quel decimo di secondo, tenere premuto non faceva niente. */
-let plInghiotti=null,plFuori=null,plScorsaAl=-1e9,plScorre=false;
+   cresce) la pressione vale, e contando gli scorrimenti un telefono occupato,
+   coi fotogrammi radi, scambiava una cosa per l'altra. */
+let plInghiotti=null,plFuori=null,plScorsaAl=-1e9,plPan=false,plInerzia=false;
 function plTappa(id){
   const t=T();if(!t||id==null)return null;
   for(let di=0;di<(t.days||[]).length;di++){
@@ -34855,14 +34855,18 @@ function plLegaMano(el,id){
     disarma();
     /* gia' in mano: si trascina subito; tenuta ferma, non apre la scheda */
     if(inMano()){tenuta=true;armato=setTimeout(()=>{armato=null;lunga=true;},PL_PREMI_MS);return;}
-    if(plScorre&&e.timeStamp-plScorsaAl<PL_FERMA_MS)return;
-    armato=setTimeout(()=>{
+    if(plInerzia&&e.timeStamp-plScorsaAl<PL_FERMA_MS)return;
+    /* Allo scadere, un fotogramma ancora: con l'app occupata (le foto che
+       arrivano) il dito si e' gia' mosso, ma il movimento e' in coda dietro
+       l'orologio, e chi cominciava a scorrere si trovava la tappa in mano. */
+    const mio=armato=setTimeout(()=>requestAnimationFrame(()=>{
+      if(armato!==mio)return;
       armato=null;lunga=true;
       if(id==null){toast(tv('Comincia il giorno prima: si sposta da lì'));return;}
       tenuta=true;sx=lx;sy=ly;plPrendi(id);
       if(navigator.vibrate)navigator.vibrate(18);
       try{el.setPointerCapture(pid);}catch(x){}
-    },PL_PREMI_MS);
+    }),PL_PREMI_MS);
   });
   el.addEventListener('pointermove',e=>{
     if(e.pointerId!==pid)return;
@@ -34920,7 +34924,10 @@ function plLegaMano(el,id){
      quel tocco fa quello che dice; e cosi' un tasto fuori dalla giornata. */
   const suo=x=>!!(x&&x.closest&&x.closest('.pl-voce.presa .pl-scheda,.pl-figlio.presa,#plStrumenti,#ttUndoBar,.modal,.toast'));
   document.addEventListener('pointerdown',e=>{plFuori=plPresa&&!suo(e.target)?{x:e.clientX,y:e.clientY,id:e.pointerId}:null;},true);
-  document.addEventListener('pointercancel',()=>{plFuori=null;},true);
+  /* il telefono che si prende il gesto per scorrere lo dice con pointercancel;
+     quando quel dito si alza, la pagina va avanti da sola */
+  document.addEventListener('pointercancel',e=>{plFuori=null;if(e.pointerType==='touch')plPan=true;},true);
+  ['touchend','touchcancel'].forEach(n=>document.addEventListener(n,e=>{if(plPan&&!e.touches.length){plPan=false;plInerzia=true;plScorsaAl=e.timeStamp;}},{capture:true,passive:true}));
   document.addEventListener('pointerup',e=>{
     const f=plFuori;plFuori=null;
     if(!f||f.id!==e.pointerId||!plPresa||Math.hypot(e.clientX-f.x,e.clientY-f.y)>SPOSTA_TOLLERANZA_PX)return;
@@ -34932,7 +34939,7 @@ function plLegaMano(el,id){
     if(q!=null&&e.timeStamp-q<500&&corpo.contains(e.target)){e.stopPropagation();e.preventDefault();}
   },true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&plPresa&&ttAttivo()&&!foglioInCima())plPosa(true);});
-  if(sc)sc.addEventListener('scroll',e=>{plScorre=e.timeStamp-plScorsaAl<PL_FERMA_MS;plScorsaAl=e.timeStamp;},{passive:true});
+  if(sc)sc.addEventListener('scroll',e=>{if(e.timeStamp-plScorsaAl>PL_PAUSA_MS)plInerzia=false;plScorsaAl=e.timeStamp;},{passive:true});
   corpo.addEventListener('scroll',()=>{if(plPresa)plAttrezzi();},true);
   try{new ResizeObserver(()=>{if(plPresa)plAttrezzi();}).observe(corpo.parentNode);}catch(x){}
 })();
@@ -41863,7 +41870,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-23 22:20';
+const VERSIONE_APP='2026-12-23 22:54';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);
