@@ -20,9 +20,10 @@
    3. i colori dei tipi, e i contrasti a norma nei due temi;
    4. le etichette: la metro solo se e' vicina (un finto Overpass, e la
       domanda deve passare dal ponte), «Mappa», i biglietti, gli avvisi;
-   5. spostare una tappa tenendola premuta: la scheda si solleva inclinata
-      con l'ombra, «Rilascia qui», l'ora nuova, «… spostata alle …» con
-      «Annulla» che rimette tutto;
+   5. spostare una tappa tenendola premuta: la scheda si solleva con
+      l'ombra, l'ora nuova si legge, «… spostata alle …» con «Annulla» che
+      rimette tutto (il gesto per intero, coi passi di cinque minuti e la
+      maniglia: prova-in-mano.js);
    6. «Elenco | Griglia»: la griglia ha i riquadri da trascinare, le tappe
       in parallelo, 1 | 2 | 3 giorni, «Annulla»; la scelta resta riaprendo;
    7. «+ Aggiungi»: il foglio «Aggiungi al giorno» con le sette voci, e
@@ -166,7 +167,7 @@ const MONDO = [
       };
     });
     ok('2. tre colonne: le ore, la linea, le schede', l.colonne);
-    ok('2. le ore a sinistra con le cifre allineate, dalle 00 alle 24', /tabular-nums/.test(l.cifre) && /^00–/.test(l.ore[0]) && l.ore.includes('09') && l.ore.includes('13') && /24$/.test(l.ore[l.ore.length - 1]), l.cifre + ' · ' + l.ore.join(' '));
+    ok('2. le ore a sinistra con le cifre allineate, dalle 00 alle 24, e accanto al pallino l\'orario vero («13:45»)', /tabular-nums/.test(l.cifre) && /^00–/.test(l.ore[0]) && l.ore.includes('09') && l.ore.includes('13:45') && l.ore.includes('14') && /24$/.test(l.ore[l.ore.length - 1]), l.cifre + ' · ' + l.ore.join(' '));
     ok('2. l\'orario della tappa nella scheda, sopra il nome', l.quando.testo === '09:00–10:15' && l.quando.sopra, JSON.stringify(l.quando));
     ok('2. la linea è d\'oro', l.linea.w >= 2 && (l.linea.c === l.oro || l.linea.bg.includes(l.oro.replace(/\s/g, '')) || l.linea.bg.includes(l.oro)), JSON.stringify(l.linea) + ' oro ' + l.oro);
     /* il pallino prende la tinta piu' scura del tipo (quella dell'icona): sul
@@ -178,7 +179,7 @@ const MONDO = [
     ok('2. la riga sotto in Fraunces corsivo (la zona)', l.sotto && /Fraunces/.test(l.sotto.font) && l.sotto.stile === 'italic' && l.sotto.testo === 'Asakusa', JSON.stringify(l.sotto));
     ok('2. l\'adesivo scritto a mano, inclinato, in alto a destra', l.adesivo && l.adesivo.testo === 'da non perdere' && l.adesivo.dx && l.adesivo.su && l.adesivo.ruota !== 'none', JSON.stringify(l.adesivo));
     ok('2. le attività dentro la tappa: rientrate, con la linea tratteggiata e l\'orario', l.dentro && /16:15/.test(l.dentro.testo) && /Tè nel giardino/.test(l.dentro.testo) && l.dentro.tratteggio === 'dashed' && l.dentro.rientro, JSON.stringify(l.dentro));
-    ok('2. fra le schede, sulla linea tratteggiata, il mezzo e il tempo («A piedi · 7′»)', l.tratti.some(x => /^A piedi · ≈ 7′$/.test(x)) && l.trattoIco && /dashed|linear-gradient|repeating/.test(l.trattoLinea), l.tratti.slice(0, 3).join(' | '));
+    ok('2. fra le schede, sulla linea tratteggiata, il mezzo, il tempo e i chilometri («A piedi · ≈ 7′ · 0,5 km»)', l.tratti.some(x => /^A piedi · ≈ 7′ · 0,5 km$/.test(x)) && l.trattoIco && /dashed|linear-gradient|repeating/.test(l.trattoLinea), l.tratti.slice(0, 3).join(' | '));
     ok('2. gli alloggi nella linea: «Partenza dall\'alloggio» e «Rientro all\'alloggio», col letto', l.nomi[0] === 'Partenza dall\'alloggio' && l.nomi[l.nomi.length - 1] === 'Rientro all\'alloggio' && l.alloggi.length >= 2, l.alloggi.join(', '));
     await chiudi(page);
     /* il check-in e il check-out: il giorno 1 e il giorno 6 */
@@ -308,18 +309,18 @@ const MONDO = [
       const a = v('Mercato di Nakamise').querySelector('.pl-scheda').getBoundingClientRect(), b = v('Pranzo a Asakusa').querySelector('.pl-scheda').getBoundingClientRect();
       return { x: a.left + 40, y: a.top + a.height / 2, y2: b.bottom - 8 };
     });
+    /* un dito che ferma una pagina che scorre non prende una tappa: qui ha
+       appena finito di scorrere (scrollIntoView) */
+    await page.waitForTimeout(300);
     await page.mouse.move(dove.x, dove.y);
     await page.mouse.down();
     await page.waitForTimeout(750);
     await page.mouse.move(dove.x, dove.y + 20, { steps: 4 });
-    await page.mouse.move(dove.x, dove.y2 + 10, { steps: 12 });
+    await page.mouse.move(dove.x, dove.y + 180, { steps: 12 }); /* 15 passi: un'ora e un quarto */
     await page.waitForTimeout(200);
     const mentre = await page.evaluate(() => {
-      const g = document.querySelector('.pl-fantasma'), p = document.querySelector('#ttBody .pl-posto');
-      return {
-        fantasma: g ? { ruota: getComputedStyle(g).transform, ombra: getComputedStyle(g).boxShadow !== 'none', fixed: getComputedStyle(g).position } : null,
-        posto: p ? { testo: p.textContent.replace(/\s+/g, ' ').trim(), bordo: getComputedStyle(p.querySelector('.pl-posto-dx')).borderTopStyle, dopo: (p.previousElementSibling && p.previousElementSibling.querySelector('.pl-nome') || {}).textContent || (p.previousElementSibling && p.previousElementSibling.previousElementSibling && (p.previousElementSibling.previousElementSibling.querySelector('.pl-nome') || {}).textContent) } : null
-      };
+      const g = document.querySelector('.pl-fantasma'), o = document.querySelector('#ttBody .pl-via'), e = document.querySelector('.pl-ora-dito');
+      return { fantasma: g ? { ombra: getComputedStyle(g).boxShadow !== 'none', fixed: getComputedStyle(g).position } : null, posto: o ? getComputedStyle(o).outlineStyle + ' ' + getComputedStyle(o).borderTopStyle : null, ora: e ? e.textContent.trim() : '' };
     });
     await page.mouse.up();
     await page.waitForTimeout(400);
@@ -329,11 +330,10 @@ const MONDO = [
       const bar = document.getElementById('ttUndoBar');
       return { ora: a.time, fine: a.timeEnd, nomi, barra: bar.classList.contains('on') ? document.getElementById('ttUndoTxt').textContent : '', tasto: document.getElementById('ttUndo').textContent.trim(), aperta: !!document.querySelector('.modal.active'), toast: (document.querySelector('.toast') || {}).textContent || '' };
     });
-    ok('5. tenuta premuta, la scheda si solleva inclinata con l\'ombra', mentre.fantasma && /matrix/.test(mentre.fantasma.ruota) && mentre.fantasma.ombra, JSON.stringify(mentre.fantasma));
-    ok('5. al suo posto «Rilascia qui», tratteggiato, con l\'ora che avrà', mentre.posto && /^\d\d:\d\d\s?Rilascia qui · \d\d:\d\d$/.test(mentre.posto.testo) && mentre.posto.bordo === 'dashed', JSON.stringify(mentre.posto));
-    const [h, m] = dopo.ora.split(':').map(Number);
-    ok('5. lasciata dopo il pranzo, prende l\'ora dopo il pranzo e il tragitto (al quarto d\'ora), e la durata resta', h * 60 + m >= 13 * 60 && m % 15 === 0 && dopo.nomi.indexOf('Mercato di Nakamise') === dopo.nomi.indexOf('Pranzo a Asakusa') + 1 && ((+dopo.fine.slice(0, 2)) * 60 + (+dopo.fine.slice(3))) - (h * 60 + m) === 45, `${dopo.ora}–${dopo.fine}: ${dopo.nomi.slice(0, 5).join(' › ')}`);
-    ok('5. in basso «Mercato di Nakamise spostata alle … · si accavalla con …», in un messaggio solo con «Annulla», e la tappa non si apre', dopo.barra.replace(/\u00a0/g, ' ') === `Mercato di Nakamise spostata alle ${dopo.ora} · si accavalla con Museo Nazionale di Tokyo` && !dopo.toast && /Annulla/.test(dopo.tasto) && !dopo.aperta, dopo.barra);
+    ok('5. tenuta premuta, la scheda si solleva con l\'ombra e segue il dito', mentre.fantasma && mentre.fantasma.ombra && mentre.fantasma.fixed === 'fixed', JSON.stringify(mentre.fantasma));
+    ok('5. al suo posto resta il bordo tratteggiato, e sopra il dito l\'ora che avrà', /dashed/.test(mentre.posto || '') && mentre.ora === '10:30 → 11:45', JSON.stringify(mentre));
+    ok('5. lasciata prende quell\'ora, e la durata resta', dopo.ora === '11:45' && dopo.fine === '12:30', `${dopo.ora}–${dopo.fine}: ${dopo.nomi.slice(0, 5).join(' › ')}`);
+    ok('5. in basso «Mercato di Nakamise spostata alle … · si accavalla con …», in un messaggio solo con «Annulla», e la tappa non si apre', dopo.barra.replace(/\u00a0/g, ' ') === 'Mercato di Nakamise spostata alle 11:45 · si accavalla con Pranzo a Asakusa' && !dopo.toast && /Annulla/.test(dopo.tasto) && !dopo.aperta, dopo.barra);
     await page.click('#ttUndo');
     await page.waitForTimeout(300);
     const annullato = await page.evaluate(() => { const a = T().days[1].activities.find(x => x.name === 'Mercato di Nakamise'); return { ora: a.time, fine: a.timeEnd, nomi: [...document.querySelectorAll('#ttBody .pl-linea .pl-voce .pl-nome')].map(x => x.textContent), barra: document.getElementById('ttUndoBar').classList.contains('on') }; });
@@ -342,22 +342,24 @@ const MONDO = [
     const p2 = await page.evaluate(() => {
       const v = n => [...document.querySelectorAll('#ttBody .pl-linea .pl-voce')].find(x => (x.querySelector('.pl-nome') || {}).textContent === n);
       v('Parco di Ueno').scrollIntoView({ block: 'center' });
-      const a = v('Parco di Ueno').querySelector('.pl-scheda').getBoundingClientRect(), b = v('Museo Nazionale di Tokyo').querySelector('.pl-scheda').getBoundingClientRect();
-      return { x: a.left + 40, y: a.top + 20, y2: b.top + 6 };
+      if (typeof plPosa === 'function') plPosa();
+      const a = v('Parco di Ueno').querySelector('.pl-scheda').getBoundingClientRect();
+      return { x: a.left + 40, y: a.top + 20, y2: a.top - 28 };
     });
+    await page.waitForTimeout(300);
     await page.mouse.move(p2.x, p2.y); await page.mouse.down(); await page.waitForTimeout(750);
-    await page.mouse.move(p2.x, p2.y - 20, { steps: 4 }); await page.mouse.move(p2.x, p2.y2 - 4, { steps: 12 }); await page.waitForTimeout(150);
+    await page.mouse.move(p2.x, p2.y - 20, { steps: 4 }); await page.mouse.move(p2.x, p2.y2, { steps: 12 }); /* quattro passi indietro */ await page.waitForTimeout(150);
     await page.mouse.up(); await page.waitForTimeout(400);
     const figlio = await page.evaluate(() => { const d = T().days[1]; const p = d.activities.find(x => x.id === 2005), f = d.activities.find(x => x.id === 2006); return { p: p.time, f: f.time, fp: f.parentId }; });
-    const delta = (s => +s.slice(0, 2) * 60 + +s.slice(3));
-    ok('5. le attività dentro si spostano con la loro tappa', delta(figlio.f) - delta(figlio.p) === 30 && figlio.p !== '15:45', JSON.stringify(figlio));
+    ok('5. le attività dentro si spostano con la loro tappa', figlio.p === '15:25' && figlio.f === '15:55' && figlio.fp === 2005, JSON.stringify(figlio));
     await page.click('#ttUndo'); await page.waitForTimeout(300);
     const figlio2 = await page.evaluate(() => { const d = T().days[1]; return [d.activities.find(x => x.id === 2005).time, d.activities.find(x => x.id === 2006).time]; });
     ok('5. e «Annulla» rimette anche loro', figlio2[0] === '15:45' && figlio2[1] === '16:15', figlio2.join(' '));
     /* scorrendo col dito (il dito si muove subito) non si sposta niente */
+    await page.evaluate(() => { if (typeof plPosa === 'function') plPosa(); });
     await page.mouse.move(p2.x, p2.y); await page.mouse.down(); await page.mouse.move(p2.x, p2.y + 60, { steps: 6 }); await page.waitForTimeout(800); await page.mouse.up(); await page.waitForTimeout(200);
     const fermo = await page.evaluate(() => ({ ora: T().days[1].activities.find(x => x.id === 2005).time, fantasma: !!document.querySelector('.pl-fantasma') }));
-    ok('5. scorrendo (il dito si muove prima dei 600 ms) non si sposta niente', fermo.ora === '15:45' && !fermo.fantasma, JSON.stringify(fermo));
+    ok('5. scorrendo (il dito si muove prima dei 350 ms) non si sposta niente', fermo.ora === '15:45' && !fermo.fantasma, JSON.stringify(fermo));
     await chiudi(page);
   });
 

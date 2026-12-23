@@ -307,12 +307,18 @@ const TOCCHI_A11Y = () => {
       const x = cx + dx, y = cy + dy;
       if (x < 0 || x > W || y < 0 || y > H) { male.push(`${dx},${dy} fuori dallo schermo`); continue; }
       const h = document.elementFromPoint(x, y);
+      /* con una tappa in mano la maniglia e i suoi tasti stanno sopra quello
+         che c'e' sotto, apposta: un tocco fuori la posa, e se ne vanno */
+      if (h && h.closest('#plStrumenti') && !el.closest('#plStrumenti')) continue;
       if (!h || (h !== el && !el.contains(h) && !(mia && azione(h) === mia))) male.push(`${dx},${dy} → ${h ? nome(h).slice(0, 40) : 'niente'}`);
     }
     return male;
   };
   (window.__tasti || []).forEach(el => {
     if (!el.isConnected) return;
+    /* ritagliato a niente finche' non ha il fuoco: lo prendono VoiceOver e la
+       tastiera, il dito non lo puo' toccare («Sposta o cambia durata») */
+    if (el !== document.activeElement && getComputedStyle(el).clipPath === 'inset(50%)') return;
     /* la tendina vera sta sotto un velo che prende il tocco: si misura il velo */
     const bersaglio = el.matches('select') && el.dataset.bsWired && el.parentElement ? el.parentElement : el;
     try { bersaglio.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }); } catch (e) {}

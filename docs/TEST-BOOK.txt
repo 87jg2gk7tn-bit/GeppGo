@@ -1,9 +1,9 @@
 GEPPGO · TEST BOOK
 Le prove da fare a mano, sul telefono.
 
-Versione dell'app: 2026-12-22 23:42
+Versione dell'app: 2026-12-23 19:16
 In Profilo, nella scheda «Versione», si
-legge «Versione del 22 dicembre 2026, 23:42».
+legge «Versione del 23 dicembre 2026, 19:16».
 Se il telefono ha una versione più nuova,
 qualche prova può essere rimasta indietro:
 dimmelo, e la sistemo.
@@ -138,8 +138,10 @@ c) Un biglietto: «Programma», giorno 1,
    «Aggiungi».
 d) Il treno: «Programma», giorno 3. Fra
    "Treno per Sintra" e "Palácio Nacional
-   da Pena" tocca il mezzo («A piedi · 2 h»)
-   e scegli «in treno». Lo stesso fra
+   da Pena" il mezzo dev'essere già
+   «Treno», proposto dall'app. Se non lo
+   è, toccalo e scegli «in treno», e
+   segnalo in PROG-28. Lo stesso fra
    "Treno per Lisbona" e il check-in della
    casa.
 e) Un compagno vero, per COMP e COND:
@@ -869,15 +871,16 @@ Atteso:
   con «Aggiungi qui», le altre una per
   una;
 - in mezzo la linea d'oro con un pallino
-  per tappa;
+  per tappa, e a sinistra del pallino il
+  suo orario vero ("12:15");
 - a destra le schede, con l'orario sopra
   il nome e il bordo sinistro del colore
   del tipo (pasti terracotta, monumenti
   oro, alloggi blu notte, panorami verde
   salvia);
 - fra una scheda e l'altra, sulla linea
-  tratteggiata, il mezzo e il tempo
-  («A piedi · 8′»);
+  tratteggiata, il mezzo, il tempo e i
+  chilometri («A piedi · 8′ · 0,6 km»);
 - "Pranzo libero" senza posto, senza
   tratto finto.
 2. Tocca il nome di una tappa.
@@ -901,26 +904,45 @@ Atteso: l'etichetta terracotta
 «Da prenotare».
 Esito: OK / KO — note:
 
-PROG-06 · A · Spostare tenendo premuto
-Prima: il viaggio di prova; «Programma».
-1. Giorno 2, «Elenco». Tieni premuta la
-   scheda "Torre de Belém".
-Atteso: la scheda si solleva, un po'
-inclinata, con l'ombra.
-2. Senza staccare il dito, portala dopo
-   "LX Factory" e lascia.
+PROG-06 · A · Spostare di 5 minuti
+Prima: il viaggio di prova; «Programma»,
+«Elenco», giorno 2.
+1. Tocca "Torre de Belém", e basta.
+Atteso: si apre la sua scheda. Chiudila.
+2. Tieni premuta la stessa tappa, circa
+   mezzo secondo.
+Atteso: si solleva, col bordo d'oro. In
+fondo c'è la maniglia, e sotto «−5 min»,
+«+5 min», «Più corta», «Più lunga».
+3. Senza staccare il dito, portala giù
+   piano.
 Atteso:
-- mentre la porti, al posto giusto il
-  segno tratteggiato con l'ora che avrà,
-  per esempio «Rilascia qui · 17:45»
-  (l'ora dipende dal tragitto);
-- lasciata, prende quell'ora, e le schede
-  scorrono al loro posto nuovo;
-- in basso un messaggio solo, per esempio
-  «Torre de Belém spostata alle 17:45»,
-  con «Annulla».
-3. Tocca «Annulla».
-Atteso: torna alle 12:15, dov'era.
+- sopra il dito, grande, l'orario che
+  cambia di 5 minuti alla volta
+  ("12:15 → 12:20");
+- la pagina non scorre sotto il dito;
+  scorre da sola solo vicino ai bordi.
+4. Portala alle 13:00 e lascia.
+Atteso:
+- le altre tappe restano alla loro ora;
+- in basso un messaggio solo, «Torre de
+  Belém spostata alle 13:00 · si accavalla
+  con Pranzo libero», con «Annulla»;
+- la pagina non salta, e le due tappe
+  stanno affiancate.
+5. Tocca «Annulla».
+Atteso: torna alle 12:15.
+6. Tienila premuta, lascia, e trascinala
+   di nuovo col dito.
+Atteso: si riprende subito, senza tenere
+premuto.
+7. Tocca un punto vuoto della pagina.
+Atteso: la tappa si posa: via il bordo
+d'oro, la maniglia e i tasti.
+8. Scorri la pagina partendo col dito da
+   una tappa.
+Atteso: la pagina scorre, e nessuna tappa
+si muove.
 Esito: OK / KO — note:
 
 PROG-07 · A · «+ Aggiungi»
@@ -1017,7 +1039,7 @@ Atteso:
    gruppi e scegli un altro mezzo.
 Atteso: cambia solo quello.
 4. Tieni premuta una delle due e portala
-   dopo la cena.
+   alle 14:35, dove non c'è nessun'altra.
 Atteso: torna larga come le altre.
 5. Tocca «Griglia».
 Atteso: anche lì stanno affiancate.
@@ -1128,7 +1150,7 @@ Atteso: in cima "Fado", con
 «fino alle 01:30» e «continua da ieri».
 Esito: OK / KO — note:
 
-PROG-22 · A · Più giorni affiancati
+PROG-22 · A · Griglia, più giorni
 Prima: il viaggio di prova; «Programma»,
 «Griglia», giorno 1.
 1. Tocca «2» nel controllo «1 | 2 | 3».
@@ -1163,6 +1185,102 @@ spostarle lì (mai a un giorno passato).
 2. Apri un giorno già passato, o un
    viaggio concluso, dove ha piovuto.
 Atteso: nessun avviso.
+Esito: OK / KO — note:
+
+PROG-24 · A · La maniglia della durata
+Prima: il viaggio di prova; «Programma»,
+«Elenco», giorno 2.
+1. Tieni premuta "LX Factory" finché si
+   solleva, e lascia.
+2. Tira giù piano la maniglia in fondo.
+Atteso: sopra il dito la fine e la durata,
+di 5 minuti in 5 minuti
+(«fino alle 17:10 · 1 h 40′»).
+3. Tirala su, oltre l'inizio.
+Atteso: si ferma a 5 minuti.
+4. Lascia, poi tocca «Annulla».
+Atteso: di nuovo 15:30–17:00.
+Esito: OK / KO — note:
+
+PROG-25 · A · I tasti dei 5 minuti
+Prima: il viaggio di prova; «Programma»,
+«Elenco», giorno 2.
+1. Tieni premuta "LX Factory", e lascia.
+2. Tocca due volte «+5 min», poi
+   «Più lunga».
+Atteso: comincia alle 15:40 e finisce alle
+17:15; la tappa resta sollevata; la pagina
+sta ferma.
+3. Tocca «Annulla».
+Atteso: torna 15:30–17:00 in un colpo.
+Esito: OK / KO — note:
+
+PROG-26 · A · Più giorni nell'elenco
+Prima: il viaggio di prova; «Programma»,
+«Elenco», giorno 1.
+1. Tocca «2» nel controllo «1 | 2 | 3».
+Atteso: due giorni affiancati, con le
+stesse ore a sinistra e una linea sottile
+fra l'uno e l'altro; le schede compatte,
+col bordo colorato, l'orario e il nome
+intero su più righe.
+2. Scorri in giù.
+Atteso: in alto restano fermi il giorno e
+la data di ogni colonna.
+3. Tocca «3».
+Atteso: tre giorni, ancora leggibili. Una
+tappa lunga è più alta di una breve.
+4. Tocca una tappa.
+Atteso: si apre la sua scheda. Chiudila.
+5. Chiudi l'app e riaprila sul Programma.
+Atteso: ancora tre giorni. Rimetti «1».
+Esito: OK / KO — note:
+
+PROG-27 · A · Da un giorno all'altro
+Prima: il viaggio di prova; «Programma»,
+«Elenco», giorno 4, «2» giorni.
+1. Tieni premuta "Giro in tuk-tuk" e
+   portala di lato, nel giorno 5.
+Atteso: sopra il dito, con l'orario, anche
+il giorno; la colonna si accende.
+2. Lascia.
+Atteso: la tappa è nel giorno 5; in basso
+un messaggio solo, con «Annulla».
+3. Tocca «Annulla».
+Atteso: di nuovo nel giorno 4.
+4. Prova a portare il «Check-out» del
+   giorno 5 nel giorno 4.
+Atteso: non ci va, e un messaggio breve
+dice che segue le date dell'alloggio.
+5. Rimetti «1».
+Esito: OK / KO — note:
+
+PROG-28 · A · Il mezzo proposto
+Prima: il viaggio di prova; «Programma»,
+«Elenco»; nessun mezzo scelto a mano.
+1. Guarda i tragitti dei cinque giorni.
+Atteso: «A piedi» solo fino a mezz'ora;
+più lontano la «Metro» in città, e il
+«Treno» fra Lisbona e Sintra. Mai ore di
+cammino proposte da sole.
+2. Giorno 2, tocca il tragitto verso "LX
+   Factory" e scegli «a piedi».
+Atteso: resta «A piedi», anche riaprendo.
+Rimetti il mezzo di prima.
+Esito: OK / KO — note:
+
+PROG-29 · B · Quello che non si può
+Prima: il viaggio di prova; una tappa dopo
+la mezzanotte (PROG-21).
+1. «Elenco», giorno 2: tieni premuta
+   "Fado" e tira la maniglia.
+Atteso: la durata non cambia, e un
+messaggio breve dice perché.
+2. Tieni premuta "Volo di ritorno" (giorno
+   5) e spostala di 10 minuti.
+Atteso: si sposta come le altre (anche col
+biglietto collegato: è un tuo appunto, il
+volo vero non cambia). «Annulla».
 Esito: OK / KO — note:
 
 
@@ -2551,7 +2669,7 @@ quest'ordine (con il viaggio di prova):
  6. TAPPA-01 la scheda della tappa
  7. PROG-01  il Programma in cima
  8. PROG-02  oggi, sulla tappa in corso
- 9. PROG-06  spostare tenendo premuto
+ 9. PROG-06  spostare di 5 minuti
 10. PROG-08  la griglia
 11. MAPPA-01 i gruppi da lontano
 12. SPESE-01 una spesa divisa
