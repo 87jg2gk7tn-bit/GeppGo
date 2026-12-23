@@ -1,6 +1,6 @@
 # GeppGo — a che punto siamo
 
-Aggiornato: 30 novembre 2026.
+Aggiornato: 23 dicembre 2026.
 
 Questo file esiste perché le sessioni di lavoro non si ricordano fra loro.
 Chi riprende in mano il progetto — Giacomo o un assistente — legge qui e sa
@@ -2342,16 +2342,18 @@ Su GitHub la batteria girava su una macchina sola: con le foto nitide le
 prove dell'app erano 96 minuti e mezzo, il lavoro intero 98, su un limite
 di 120. Con la prossima funzione grossa non ci sarebbe più stata.
 
-- **Come sono divise**: le prove dell'app in quattro parti che girano
-  insieme, ognuna su una macchina sua, sul file di lavoro («lavoro 1/4» …
-  «lavoro 4/4») e sulla copia che va online («copia 1/4» … «copia 4/4»);
-  quelle sul database in un lavoro a parte («database», un minuto). Nove
+- **Come sono divise**: le prove dell'app in cinque parti che girano
+  insieme, ognuna su una macchina sua, sul file di lavoro («lavoro 1/5» …
+  «lavoro 5/5») e sulla copia che va online («copia 1/5» … «copia 5/5»);
+  quelle sul database in un lavoro a parte («database», un minuto). Undici
   lavori insieme: il piano gratuito ne fa girare fino a venti per un repo
   pubblico, e i minuti non si pagano.
 - **Le parti le fa `test/tutte.js --parte k/n`** con le durate misurate su
   GitHub (`test/durate.json`, in secondi, prese dai log della PR delle foto
   nitide): la prova più lunga alla parte con meno lavoro, poi la seguente.
-  Con le durate di oggi le quattro parti stimano 23,9 minuti ciascuna. Una
+  Erano quattro da 23,9 minuti; dal 23 dicembre 2026 cinque da 26: con le
+  prove dell'elenco del Programma (e senza le loro durate nel file) una
+  delle quattro è stata fermata dai 40 minuti a prove quasi finite. Una
   prova nuova conta un minuto e mezzo finché `durate.json` non si rifà (il
   riassunto stampa le durate vere delle prove che lì non ci sono); si rifà
   quando una parte dura molto più delle altre.
@@ -2538,6 +2540,113 @@ con gzip 9):
   senza simbolo che nel codice non si trovano, un centinaio, vanno guardate
   una per una.
 
+### L'elenco fa tutto quello che fa la griglia (23 dicembre 2026): fatto
+
+La griglia un giorno si toglierà: prima l'elenco doveva arrivare dove arriva
+lei. In questo lavoro la griglia non si è toccata. Com'è fatto sta in
+`CLAUDE.md` («L'elenco fa tutto quello che fa la griglia», «Il mezzo che
+propone l'app»); qui il confronto e quello che si è scoperto.
+
+**Il confronto, dal codice** (prima → adesso, nell'elenco):
+
+- la giornata con le ore: sì → sì;
+- due o tre giorni affiancati, ricordati: no → sì;
+- giorno e data fermi sopra le colonne, e il tocco che sceglie il giorno:
+  no → sì;
+- la linea fra i giorni: no → sì;
+- spostare scegliendo l'ora col dito: in parte (si sceglieva fra quali tappe
+  lasciarla, e l'ora la faceva l'app, ai quarti) → sì, di 5 minuti;
+- la maniglia della durata: no → sì, di 5 minuti; con due dita: no → sì;
+- spostare un'attività dentro una tappa, e portarla fuori: no → sì;
+- entrare in un'altra tappa e uscirne: sì → sì;
+- «Annulla» e un messaggio solo: sì → sì;
+- tappe affiancate per gruppo, e un tragitto per gruppo: sì → sì;
+- il tragitto con mezzo, minuti, chilometri, benzina, «Non necessario»,
+  «Mostra il tragitto», «Calcola il tragitto»: in parte (mancavano i
+  chilometri) → sì;
+- il tempo fra due attività dentro una tappa: no → sì;
+- il totale degli spostamenti con la benzina: in parte → sì;
+- la riga dell'ora di adesso: no → sì;
+- il meteo accanto alle tappe all'aperto: no → sì;
+- i voti del gruppo: no → sì;
+- volo da → a, chi partecipa, «Da prenotare», «Senza posizione», senza
+  orario, «continua da ieri» e «+1», tappa fatta, il tocco che apre e che
+  accende sulla mappa, il cambio di giorno scorrendo, «Elimina questo
+  giorno», l'aiuto in fondo: sì → sì.
+
+Non manca niente. Due differenze volute: la griglia va a quarti d'ora e
+l'elenco a 5 minuti; con tre giorni sul telefono, quando il gruppo si divide e
+i nomi a fianco non ci stanno, l'elenco mette quelle tappe in fila in una
+cornice (non più in proporzione alla durata), la griglia li scrive in piedi.
+
+**I blocchi.** Era chiesto di bloccare alloggi, voli e treni col biglietto se
+lo fa la griglia: non lo fa. Lei tiene ferma (senza dirlo) solo la durata di
+chi passa la mezzanotte e di chi continua da ieri. L'elenco fa lo stesso, e lo
+dice; in più check-in e check-out non passano in un altro giorno col dito,
+perché le loro date le decide l'alloggio.
+
+Quello che si è scoperto:
+
+- **Il guasto dei due telefoni c'era già.** Le giornate si univano per id, ma
+  della tappa che c'era da tutte e due le parti restava la copia intera di chi
+  aveva modifiche da mandare: una tappa passata in un altro giorno restava
+  anche in quello di prima sull'altro telefono, e l'ora cambiata da un
+  compagno tornava indietro appena qui si toccava un'altra tappa. Lo stesso
+  per spese, biglietti e posti. Trascinando fra i giorni sarebbe successo di
+  continuo: adesso ogni voce si unisce a tre vie con l'ultima copia arrivata
+  al cloud (`unisciTappe`, `unisciTreVie`). `prova-piu-giorni` 5.
+- **Resta un limite, di prima**: i giorni non hanno lapidi. Un giorno intero
+  eliminato su un telefono può tornare da un altro che non l'aveva ancora
+  saputo.
+- **I voti non si salvavano**: `castVote` li scriveva su `adRef`, che è solo
+  il riferimento alla tappa aperta (giorno e id), e non sulla tappa. Trovato
+  portandoli nell'elenco.
+- **Il mezzo proposto non si scrive nel viaggio.** Scriverlo sembrava comodo,
+  ma spostata la tappa restava quello di prima, e non si distingueva più da
+  uno scelto a mano. Si rifà ogni volta dalle posizioni; i viaggi già fatti si
+  aggiustano da soli senza cambiare una riga.
+- **Le velocità medie sono di città**: sui tratti lunghi Tokyo-Kyoto in treno
+  faceva sette ore. Oltre un certo pezzo si va da treno veloce o da strada
+  fuori città (`CORSA_LUNGA`), e oltre mille chilometri non si propone niente.
+- **Le città con la metro** (`METRO_CITTA`) sono un elenco nostro, coi gradi a
+  un decimo e due misure di raggio: contandole tutte larghe, da Catania
+  all'Etna si andava in metro. Una stazione trovata da Overpass accanto a una
+  tappa vale più dell'elenco.
+- **Fermare la pagina solo con la tappa in mano.** `touch-action` in Safari si
+  legge quando il dito scende, cioè prima di sapere se sarà uno scorrimento o
+  una pressione lunga: metterlo dopo non serve. La pagina si ferma con un
+  ascoltatore non passivo (`touchmove`, `plLegaMano`) che dice di no solo da
+  quando la tappa è in mano: prima, lo scorrimento resta libero.
+- **Riprendere la tappa appena lasciata non funzionava**, e l'ha trovato la
+  prova prima che uscisse: prendendo il dito (`setPointerCapture`) la scheda
+  lo toglie al nome che ha dentro, e il «perso» del nome (`lostpointercapture`)
+  risaliva fino a lei e chiudeva il gesto appena cominciato.
+- **La pressione lunga persa.** Un dito che ferma una pagina che scorre non
+  deve prendere niente, e si guardava solo se la pagina aveva scorso
+  nell'ultimo decimo di secondo. Ma la rimette a posto anche l'app (una foto
+  che arriva, una scheda che cresce), e lì tenere premuto non faceva niente.
+  Distinguerle da quanto spesso scorre (il primo rimedio) non regge: su un
+  telefono occupato, e su GitHub in WebKit, fra un fotogramma e l'altro
+  passano più di 120 ms, e la pagina che scorreva sembrava un aggiustamento.
+  Si parte dal dito: scorre da sola solo se un dito l'ha spinta
+  (`plPan`, poi `plInerzia`).
+- **L'orologio dei 350 ms scade anche col telefono occupato**, prima che
+  arrivi il movimento che il dito ha già fatto: chi cominciava a scorrere si
+  trovava la tappa in mano. Allo scadere si aspetta un fotogramma: i
+  movimenti in coda arrivano prima di lui.
+- **La maniglia sta quasi tutta sotto il bordo della scheda**: a cavallo del
+  bordo rubava il tocco al nome delle tappe basse.
+- **I numeri sui segnaposto della mappa** erano bianchi sull'oro, 3,2:1 nel
+  tema chiaro e 2,2:1 in quello scuro: adesso sono d'inchiostro. C'era già;
+  l'ha trovato axe guardando il Programma largo.
+- **Il giro di tutte le prove guarda anche le viste nuove**: «programma, tre
+  giorni» e «programma, una tappa in mano» stanno in `PASSI`
+  (`test/schermate.js`), quindi traduzioni, stile, accessibilità e misure le
+  provano da sole. Hanno trovato subito il tasto del mezzo, stretto, che di
+  sotto si toccava per 4 px soli.
+- Le prove: `prova-in-mano`, `prova-piu-giorni`, `prova-mezzo-proposto`. Sul
+  codice di prima passano 14 su 42, 6 su 31 e 9 su 20.
+
 ### La griglia: giorni divisi e nomi interi (22 dicembre 2026): fatto
 
 Dall'iPhone, con due e tre giorni affiancati: i giorni non si distinguevano,
@@ -2688,10 +2797,10 @@ scoperte:
   cambiato («Colosseo spostata alle 11:00 · Annulla»): la stessa per la
   griglia e per l'elenco, e vale per l'ultima modifica della giornata che
   si guarda.
-- **Spostare tenendo premuto** nell'elenco usa la stessa pressione lunga
-  della griglia (`plLegaSposta`, `markDrag`): la scheda si solleva
-  inclinata, «Rilascia qui» segna dove andrà, e l'ora si ricalcola come
-  nella griglia (la durata resta, le attività dentro vanno con lei).
+- **Spostare tenendo premuto** nell'elenco usava la stessa pressione lunga
+  della griglia: la scheda si sollevava inclinata, «Rilascia qui» segnava
+  dove sarebbe andata, e l'ora si ricalcolava da sola. Dal 23 dicembre non è
+  più così: vedi «L'elenco fa tutto quello che fa la griglia».
 - **Sul telefono la mappa c'è solo col tasto «Mappa».** L'elenco è già
   lungo, e una mappa in cima lo spingeva sotto la barra; nel Programma
   largo (600 px di spazio) la mappa sta sempre a destra, e il tasto non
@@ -2762,6 +2871,9 @@ scoperte:
   ci sta dentro da subito e se ne va quando le sue foto sono arrivate.
   Prova: `prova-fotolibro.js` 4, con la miniatura trattenuta (sul codice di
   prima l'insieme resta vuoto).
+  (Il 23 dicembre è successo di nuovo, e lì la colpa era della prova: il libro
+  si apre disegnando al fotogramma dopo, e con la macchina carica si guardava
+  l'insieme prima che la pagina ci fosse. Adesso aspetta la pagina.)
 
 ### Il Programma si apre nel punto giusto (13 dicembre 2026, terzo giro): fatto
 

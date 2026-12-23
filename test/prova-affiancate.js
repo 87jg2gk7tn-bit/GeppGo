@@ -19,8 +19,9 @@
    6. un tocco su un'ora libera apre «Aggiungi al giorno» con l'ora scritta;
    7. ogni gruppo ha il suo mezzo: cambiarne uno non cambia l'altro, e i
       minuti di tutti finiscono nel totale;
-   8. spostare una tappa col dito, dentro una colonna, fra le colonne e
-      fuori, con la pagina ferma;
+   8. spostare una tappa col dito: resta nella colonna della sua gente, e
+      quando non si accavalla piu' con nessuno torna larga quanto l'elenco,
+      con la pagina ferma (il gesto per intero: prova-in-mano.js);
    9. cinque lingue, da 320 a 440 px e sullo schermo largo, nei due temi;
    10. axe: niente di grave;
    11. nessun errore in pagina.
@@ -61,14 +62,15 @@ const LEGGI = () => {
   return { voci, ore, tratti, fasce, libere: [...lista.querySelectorAll('.pl-vuote')].map(x => ({ t: testo(x, '.pl-h'), q: ri(x) })), lista: ri(lista), giorno: ttDay };
 };
 /* le ore: 00, poi ognuna dopo l'altra fino a 24, senza buchi ne' doppioni, e
-   scritte senza toccarsi */
+   scritte senza toccarsi. Accanto a un pallino c'e' l'orario vero della tappa
+   (23 dicembre 2026): «05:20» sta al posto delle 5, «09:30» dopo le 9. */
 function giornataIntera(ore) {
   let da = 0; const male = [];
   ore.forEach((o, i) => {
-    const m = /^(\d\d)(?:–(\d\d))?$/.exec(o.t);
-    if (!m) { male.push('«' + o.t + '»'); return; }
-    if (+m[1] !== da) male.push(`dopo le ${da} c'è ${o.t}`);
-    da = m[2] ? +m[2] : Math.min(24, +m[1] + 1);
+    const m = /^(\d\d)(?:–(\d\d))?$/.exec(o.t), vera = /^(\d\d):(?!00)\d\d$/.exec(o.t);
+    if (!m && !vera) { male.push('«' + o.t + '»'); return; }
+    if (vera ? +vera[1] !== da && +vera[1] !== da - 1 : +m[1] !== da) male.push(`dopo le ${da} c'è ${o.t}`);
+    da = vera ? +vera[1] + 1 : m[2] ? +m[2] : Math.min(24, +m[1] + 1);
     if (i && o.y - ore[i - 1].y < 15) male.push(`${ore[i - 1].t} e ${o.t} si toccano (${Math.round(o.y - ore[i - 1].y)} px)`);
   });
   if (da !== 24) male.push('finisce alle ' + da);
@@ -184,7 +186,7 @@ const min = s => +s.slice(0, 2) * 60 + +s.slice(3, 5);
       ok(N('5. la tappa che passa la mezzanotte: «22:30–01:30 +1», e la giornata finisce con lei, alle 24'), k && k.quando === '22:30–01:30 +1' && k.col === 0 && m.ore[m.ore.length - 1].t === '24' && m.ore[m.ore.length - 1].y >= k.q.b - 2 && m.voci[m.voci.length - 1].nome === k.nome, J([k && k.quando, m.ore.slice(-3).map(x => x.t)]));
       await giornata(p, 4); const d = await leggi(p), i = v(d, 'Karaoke a Shibuya'), ra = v(d, 'Ramen di mezzanotte');
       ok(N('5. … il giorno dopo continua da mezzanotte, accanto a quello che si fa intanto'), i && i.ieri && i.quando === 'fino alle 01:30' && i.sotto === 'continua da ieri' && ra && ra.fascia === i.fascia && i.col !== ra.col && i.q.t < ra.q.t, J([i, ra]));
-      ok(N('5. … e le ore ripartono da 00'), d.ore.slice(0, 3).map(x => x.t).join(' ') === '00 01 02–09', d.ore.map(x => x.t).join(' '));
+      ok(N('5. … e le ore ripartono da 00'), d.ore.slice(0, 4).map(x => x.t).join(' ') === '00 00:30 01 02–09', d.ore.map(x => x.t).join(' '));
       await p.evaluate(() => document.querySelector('#ttBody .pl-ieri .pl-scheda').click()); await p.waitForTimeout(500);
       ok(N('5. … un tocco su quella di ieri apre la sua scheda'), await p.evaluate(() => postoAperto() && /Karaoke/.test(document.getElementById('mPosto').textContent)));
       await p.close();
@@ -198,12 +200,14 @@ const min = s => +s.slice(0, 2) * 60 + +s.slice(3, 5);
         window.__y = null; const giro = () => { if (window.__y) window.__y.push(Math.round(s.scrollTop)); requestAnimationFrame(giro); }; requestAnimationFrame(giro);
       });
       const centra = (id, dove = 330) => p.evaluate(([id, dove]) => { const s = document.querySelector('.scroll'), q = document.querySelector(`#ttBody [data-id="${id}"] .pl-scheda`).getBoundingClientRect(); s.scrollTop += q.top - dove; }, [id, dove]).then(() => p.waitForTimeout(200));
-      const presa = async (id, a) => {
+      /* tenuta premuta, poi un passo di cinque minuti ogni 12 px */
+      const presa = async (id, dy) => {
+        await p.evaluate(() => { if (typeof plPosa === 'function') plPosa(); });
         const q = await p.evaluate(id => { const r = document.querySelector(`#ttBody [data-id="${id}"] .pl-scheda`).getBoundingClientRect(); return { x: r.left + r.width * .55, y: r.top + 14 }; }, id);
-        await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.waitForTimeout(720);
-        for (let i = 1; i <= 8; i++) { await p.mouse.move(q.x + (a.x - q.x) * i / 8, q.y + (a.y - q.y) * i / 8); await p.waitForTimeout(16); }
+        await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.waitForFunction(() => !!document.querySelector('#ttBody .presa'), null, { timeout: 4000 }).catch(() => {});
+        for (let i = 1; i <= 8; i++) { await p.mouse.move(q.x, q.y + dy * i / 8); await p.waitForTimeout(16); }
         await p.waitForTimeout(80);
-        return p.evaluate(() => { const g = document.querySelector('.pl-fantasma'), o = document.querySelector('#ttBody .pl-posto'), b = o && o.querySelector('.pl-posto-dx').getBoundingClientRect(); return { fantasma: g && Math.round(parseFloat(g.style.left)), posto: o && { col: o.classList.contains('in-colonna') ? parseInt(o.style.gridColumnStart, 10) : 0, l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), testo: o.querySelector('.pl-posto-dx').textContent } }; });
+        return p.evaluate(() => { const g = document.querySelector('.pl-fantasma'), o = document.querySelector('#ttBody .pl-via'), e = document.querySelector('.pl-ora-dito'), ri = x => { const q = x.getBoundingClientRect(); return { l: Math.round(q.left), r: Math.round(q.right) }; }; return { fantasma: g && ri(g), ombra: o && ri(o), eti: e && e.textContent.trim() }; });
       };
       /* si guarda da quando il dito si alza: finche' sta vicino al bordo la
          pagina scorre, ed e' giusto (con la macchina carica ne passava un
@@ -212,29 +216,23 @@ const min = s => +s.slice(0, 2) * 60 + +s.slice(3, 5);
       const di = id => p.evaluate(id => { const q = document.querySelector(`#ttBody [data-id="${id}"] .pl-scheda`).getBoundingClientRect(); return { l: q.left, r: q.right, t: q.top, b: q.bottom, w: q.width }; }, id);
       const fermo = m => m.n > 5 && m.min === m.y0 && m.max === m.y0;
 
-      /* nella sua colonna: il museo dopo il pranzo */
-      await centra(13); let q = await di(14);
-      let me = await presa(13, { x: q.l + q.w * .55, y: q.b - 6 });
-      ok(N('8. dentro una colonna: «Rilascia qui» compare in quella colonna, fra le sue tappe'), me.posto && me.posto.col === 2 && me.posto.l >= q.l - 2 && me.posto.r <= q.r + 2 && /^Rilascia qui · \d\d:\d\d$/.test(me.posto.testo), J(me));
+      /* nella sua colonna: il museo un quarto d'ora dopo */
+      const orari = () => p.evaluate(() => JSON.stringify(T().days[2].activities.filter(a => ![13, 16].includes(a.id)).map(a => [a.id, a.time, a.timeEnd]))), prima = await orari();
+      await centra(13); let q = await di(13);
+      let me = await presa(13, 36);
+      ok(N('8. dentro una colonna: la scheda segue il dito nella sua colonna, al suo posto resta l\'ombra, e l\'ora si legge'), me.fantasma && me.ombra && Math.abs(me.fantasma.l - q.l) < 8 && Math.abs(me.ombra.l - q.l) < 3 && me.eti === '10:00 → 10:15', J([me, q]));
       let e = await lascia(), a = await dati(p, 13), m = await leggi(p);
-      ok(N('8. … e lasciata lì prende l\'ora dopo il pranzo, resta nella colonna, e la pagina non si muove'), min(a.ora) >= 780 && min(a.ora) <= 840 && min(a.fine) - min(a.ora) === 120 && v(m, 'Museo Mori').col === 2 && fermo(e), J([a, e]));
+      ok(N('8. … lasciata resta nella colonna della sua gente, e la pagina non si muove'), a.ora === '10:15' && a.fine === '12:15' && v(m, 'Museo Mori').col === 2 && fermo(e) && await orari() === prima && /^Museo Mori spostata alle 10:15/.test(e.barra), J([a, e]));
       await p.click('#ttUndo'); await p.waitForTimeout(500); a = await dati(p, 13);
       ok(N('8. … e «Annulla» la rimette'), a.ora === '10:00' && a.fine === '12:00', J(a));
 
-      /* da una riga da sola dentro una colonna: l'izakaya fra il pranzo e lo shopping */
-      await centra(16, 560); q = await di(15); const q14 = await di(14), sua = await di(16);
-      me = await presa(16, { x: q.l + q.w * .5, y: q.t + 4 });
-      ok(N('8. dalla riga in fondo a una colonna: la scheda segue il dito anche di lato, e il posto è nella colonna'), me.posto && me.posto.col === 2 && me.posto.t >= q14.b - 2 && me.fantasma !== Math.round(sua.l), J([me, sua.l]));
-      e = await lascia(); a = await dati(p, 16); m = await leggi(p);
-      ok(N('8. … l\'ora viene da chi le sta sopra in quella colonna (il pranzo, 13:00)'), min(a.ora) >= 780 && min(a.ora) < 870 && min(a.fine) - min(a.ora) === 120 && fermo(e) && /^Izakaya/.test(e.barra), J([a, e]));
-      await p.click('#ttUndo'); await p.waitForTimeout(500);
-
-      /* e da una colonna fuori, dopo la fascia */
-      await centra(15, 300); q = await di(16);
-      me = await presa(15, { x: q.l + q.w * .5, y: q.b - 8 });
-      ok(N('8. da una colonna a sotto la fascia: il posto torna largo quanto l\'elenco'), me.posto && me.posto.col === 0 && me.posto.r - me.posto.l > q.w - 4, J(me));
-      e = await lascia(); a = await dati(p, 15); m = await leggi(p);
-      ok(N('8. … e lì è una tappa da sola, dopo l\'izakaya'), min(a.ora) >= 1260 && v(m, 'Shopping a Ginza').col === 0 && fermo(e), J([a, e]));
+      /* l'izakaya di tutti, da sola sotto la fascia: un'ora e un quarto prima
+         si accavalla col Monte Takao di tre di loro, e gli sta accanto */
+      await centra(16, 560); const sola = await di(16);
+      me = await presa(16, -180); e = await lascia(); a = await dati(p, 16); m = await leggi(p); const fianco = await di(16);
+      ok(N('8. portata nelle ore di un\'altra le si affianca, più stretta, e l\'app lo dice'), a.ora === '17:45' && a.fine === '19:45' && v(m, 'Izakaya di Omoide Yokocho').fascia === v(m, 'Monte Takao e il tempio Yakuo-in').fascia && fianco.w < sola.w * .7 && fermo(e) && /^Izakaya .*si accavalla con Monte Takao/.test(e.barra), J([a, fianco.w, sola.w, e]));
+      await p.evaluate(() => plPosa()); await centra(16, 330); me = await presa(16, 48); e = await lascia(); a = await dati(p, 16); m = await leggi(p); const poi = await di(16);
+      ok(N('8. … e quando non si accavalla più torna larga quanto l\'elenco'), a.ora === '18:05' && v(m, 'Izakaya di Omoide Yokocho').col === 0 && Math.abs(poi.w - sola.w) < 2 && fermo(e), J([a, poi.w, e]));
       await p.click('#ttUndo'); await p.waitForTimeout(400);
       await p.close();
     });

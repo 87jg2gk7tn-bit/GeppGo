@@ -78,7 +78,7 @@ quel file è la memoria.
   riletti, voce per voce), e le prove
   girano anche su di lei: le parti «copia» di `prove.yml`, cioè
   `APP_URL=file://…/_site/Index%202.1.html npm run test:app` divisa in
-  quattro. Un file nuovo
+  cinque. Un file nuovo
   che il telefono deve aprire va aggiunto alle liste in cima a
   `fai-il-sito.js`, se no online non c'è; prove, documenti, SQL e funzioni
   non vanno online. Perché Pages pubblichi la copia, in Settings › Pages la
@@ -160,7 +160,10 @@ quel file è la memoria.
   l'ora della modifica (`_ct`, che mette `save()`); gli alloggi anche dentro,
   campo per campo, ognuno con le sue ore (`h._ct`, `unisciAlloggi`), e dopo
   l'unione le loro tappe di check-in e check-out non si doppiano
-  (`alloggiRiparaTappe`); i viaggi senza ore si
+  (`alloggiRiparaTappe`); le tappe si uniscono una per una, campo per campo, a
+  tre vie con l'ultima copia arrivata al cloud (`unisciTappe`: l'orario tutto
+  insieme, e così la posizione), e stanno in un giorno solo, quello di chi le
+  ha spostate; i viaggi senza ore si
   uniscono a tre vie con l'ultima copia arrivata al cloud. `syncPush` legge
   il cloud prima di scrivere. La valigia, le impostazioni e il tetto di spesa
   della persona (chiave `tetto:<id del viaggio>`) stanno nella tabella
@@ -504,20 +507,20 @@ quel file è la memoria.
   colore del loro tipo (`plTipo`, i token `--pl-*`: alloggi blu notte, pasti
   terracotta, monumenti ed esperienze oro, parchi, natura e panorami verde
   salvia; il pallino e l'icona prendono la tinta più scura del tipo,
-  `--pl-*-i`, che sul panna regge 3:1), e fra una scheda e l'altra il mezzo
-  e il tempo (`plTratto`, `plMezzo`). La testata sta sul cielo come nelle
+  `--pl-*-i`, che sul panna regge 3:1), accanto al pallino l'orario vero della
+  tappa («14:45»), e fra una scheda e l'altra il mezzo, il tempo e i
+  chilometri (`plTratto`, `plMezzo`). La testata sta sul cielo come nelle
   altre schermate («PROGRAMMA · GIORNO 2 DI 15», la città, l'umore, i gradi
   e la data: `ttTestaRiempi`); i giorni e la riga «Elenco | Griglia» · «+
   Aggiungi» restano fermi in alto (`#ttTestata`). La griglia oraria di prima
   resta, con tutte le sue funzioni, dietro «Griglia»: la scelta
-  (`app.settings.ttVista`), i giorni affiancati (`ttGiorni`) e la mappa
-  (`ttMappa`) restano sul telefono, fuori da `IMP_CHIAVI`. Sul telefono la
+  (`app.settings.ttVista`), i giorni affiancati (`ttElGiorni` per l'elenco,
+  `ttGiorni` per la griglia) e la mappa (`ttMappa`) restano sul telefono,
+  fuori da `IMP_CHIAVI`. Sul telefono la
   mappa della giornata c'è solo col tasto «Mappa» (`ttVuoleMappa`); con 600
-  px di spazio sta sempre a destra. Una tappa dell'elenco si sposta
-  tenendola premuta (`plLegaSposta`, la pressione lunga della griglia), con
-  «Rilascia qui» e la barra «… spostata alle …» con «Annulla» (`markDrag`,
-  `#ttUndoBar`, la stessa della griglia); le attività dentro si spostano con
-  lei. Tutta la scheda apre la tappa (il nome è il suo tasto per VoiceOver e
+  px di spazio sta sempre a destra. Una tappa si sposta e si allunga come
+  dice «L'elenco fa tutto quello che fa la griglia», qui sotto. Tutta la
+  scheda apre la tappa (il nome è il suo tasto per VoiceOver e
   la tastiera); le etichette sotto il nome (la metro, «Mappa», i biglietti,
   gli avvisi: `plEtichette`) sono alte 28 e si toccano su 44, e quando vanno
   a capo stanno a 16 l'una dall'altra. **La metro più vicina**
@@ -559,6 +562,49 @@ quel file è la memoria.
   di un altro gruppo le sta accanto. Un orario di fine non si scrive mai
   «24:00» (il campo dell'ora non lo prende): è 23:59, e nei conti vale la
   fine del giorno (`fineOra`, `actRange`). `test/prova-affiancate.js`.
+- **L'elenco fa tutto quello che fa la griglia** (23 dicembre 2026, blocchi
+  «LA TAPPA IN MANO, NELL'ELENCO» e «DUE O TRE GIORNI AFFIANCATI» nell'HTML;
+  il confronto voce per voce in `DA-FARE.md`). La griglia un giorno si
+  toglierà: **quello che si aggiunge a lei va aggiunto anche all'elenco**. Un
+  tocco breve apre la scheda; tenendola premuta 350 ms (`PL_PREMI_MS`) la
+  tappa si prende **in mano** (`plPresa`, `plPrendi`, `plPosa`): si solleva
+  col bordo d'oro, con la maniglia in fondo e i tasti «−5 min», «+5 min»,
+  «Più corta», «Più lunga» (`#plStrumenti`). Se il dito si muove prima, sta
+  scorrendo; un dito che ferma una pagina che scorre non prende niente. Da
+  lì si trascina senza staccare il dito, o si lascia e si riprende: **12 px
+  di dito sono 5 minuti** (`PL_PASSO_PX`, `PL_PASSO_MIN`), qualunque sia
+  l'altezza delle schede, e l'orario si legge grande sopra il dito
+  (`plEtichetta`), mai coperto; ai bordi la pagina scorre da sola. La
+  maniglia (o due dita) cambia la durata, minimo 5 minuti. Le altre tappe non
+  si spostano; al rilascio un messaggio solo con «Annulla» (`markDrag`), e i
+  tocchi di fila sui tasti sono una modifica sola. Restano ferme, col motivo
+  detto in breve (`plNonSiPuo`): la durata di chi finisce il giorno dopo o
+  continua da ieri, e check-in e check-out in un altro giorno (seguono le date
+  dell'alloggio, `plSegueAlloggio`); voli e treni si spostano, anche col
+  biglietto, come nella griglia: sono appunti, il volo vero non cambia. Per
+  VoiceOver e la tastiera ogni scheda ha «Sposta o cambia durata»
+  (`.pl-prendi`, si vede quando ha il fuoco). **«1 | 2 | 3» giorni**
+  (`plGiorniN`, `plAffianca`): colonne con le stesse ore, una linea fra i
+  giorni, giorno e data fermi in alto; le schede compatte (`plMini`) alte in
+  proporzione alla durata, mai sotto i 44 px, col nome intero; una tappa in
+  mano passa da un giorno all'altro. La larghezza si divide fra i giorni
+  secondo le parole che devono starci (`plLarghezze`); se il gruppo si divide
+  e i nomi a fianco non ci stanno, quelle tappe stanno in fila in una cornice
+  (`.pl-fila`). Sotto i 360 px di schermo al massimo due giorni.
+  `test/prova-in-mano.js` e `test/prova-piu-giorni.js` (WebKit come un
+  iPhone, col dito di `test/dito.js`).
+- **Il mezzo che propone l'app** (23 dicembre 2026, blocco «IL MEZZO CHE
+  PROPONE L'APP»): se nessuno ne ha scelto uno si va a piedi, ma solo fino a
+  30 minuti (`PIEDI_MAX_MIN`: quelli veri del servizio dei percorsi quando si
+  sanno, se no la stima). Oltre: la metro fra due tappe della stessa città
+  che ce l'ha (`METRO_CITTA`, o una stazione già trovata accanto), il treno
+  fra due di quelle città o per la gita da una di loro (fino a 130 km),
+  l'auto negli altri casi; oltre i mille chilometri niente (`senzaStrada`: ci
+  si vola). **Un mezzo scelto a mano, sul tratto o sul giorno, vince
+  sempre**, e la proposta non si scrive mai nel viaggio: si rifà dalle
+  posizioni. Chi ha bisogno di un mezzo passa da `mezzoTratta`, in tutta
+  l'app (elenco, griglia, Oggi, scheda di un posto, navigatore, avvisi, PDF):
+  mai `'walk'` scritto a mano. `test/prova-mezzo-proposto.js`.
 - **La griglia: giorni divisi e nomi interi** (22 dicembre 2026, blocco «LE
   SCRITTE DEI RIQUADRI» nell'HTML): con due o tre giorni affiancati una
   linea (`--bordo-campo`) divide un giorno dall'altro, e in cima a ogni
@@ -919,11 +965,14 @@ inchiostro, ammassato e di un colore solo.
   crocetta di chiusura, con l'etichetta per VoiceOver. Eccezioni dichiarate,
   per ora: i controlli della mappa (+/− e posizione), il tondo del tema
   nella barra in alto (luna/sole, col nome per VoiceOver) e «1 | 2 | 3» dei
-  giorni affiancati nella griglia del Programma (cifre accanto alla scritta
+  giorni affiancati nel Programma (cifre accanto alla scritta
   «Giorni affiancati», col nome per VoiceOver «2 giorni»). La barra in basso,
   dalla Layout 2, ha la parola sotto ogni icona.
 - **Eliminare**: sempre testo rosso, in fondo e staccato dal resto.
 - **Le spiegazioni lunghe** diventano una riga più il link «Come funziona».
+- **I puntini stanno dopo una parola intera**: un testo che si accorcia passa
+  da `accorcia(testo, max)`, mai da uno `slice` («kuro-tamag…»), e una riga
+  che lo stile taglia dove capita non porta una descrizione.
 - **Avvisi** compatti e chiudibili, mai più di uno in evidenza alla volta.
 - **Respiro**: fra le sezioni di una schermata 24–32 px, fra le cose dello
   stesso gruppo 4–12. Le schermate non devono sembrare ammassate.
@@ -1122,8 +1171,8 @@ dell'iPhone Duo, l'iPad, il computer. Sarà la stessa dell'app nativa
    la rete lenta c'è `test/rete-finta.js`: app in http locale, CDN servite
    dai pacchetti npm installati.
 5. Lancia **`npm test`** (vedi `test/README.md`; gira anche da solo a ogni
-   push, su GitHub in parti che girano insieme: quattro sul file di lavoro,
-   quattro sulla copia che va online e una sul database, e i lavori «prove»
+   push, su GitHub in parti che girano insieme: cinque sul file di lavoro,
+   cinque sulla copia che va online e una sul database, e i lavori «prove»
    e «copia» le aspettano tutte e guardano che ogni prova sia girata una
    volta sola; una prova nuova si aggiunge da sola alla parte con meno
    lavoro). Prima di dire che una modifica funziona, la si prova — e quando si

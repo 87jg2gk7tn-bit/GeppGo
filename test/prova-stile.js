@@ -112,7 +112,11 @@ const TIPI = {
   'etichetta della tappa': '.pl-et', 'attività dentro la tappa': '.pl-figlio',
   /* e le ore libere dell'elenco («00–07 · Aggiungi qui»): una riga sottile
      che apre «Aggiungi al giorno» con quell'ora */
-  'ore libere del Programma': '.pl-vuote button',
+  'ore libere del Programma': '.pl-vuote button,.pl-vuota button',
+  /* una tappa si prende in mano tenendola premuta; chi non puo' (VoiceOver, la
+     tastiera) ha un tasto vero, che si vede quando ha il fuoco. Con due o tre
+     giorni il giorno in cima alla colonna si tocca per sceglierlo */
+  'solo per VoiceOver e la tastiera': '.pl-prendi', 'giorno in cima alla colonna': '.tt-col-t button',
   'pubblicità': '.ad-x',
   /* i tasti delle stampe (Oggi e la scheda di un posto, come le anteprime) */
   'vetro sul cielo': '.og-vetro,.ps-indietro', 'scheda-foto': '.stampa .lastra', 'biglietto': '.biglietto', 'cartellino dell\'albergo': '.og-chiave .cartellino', 'foglietto': '.foglietto',

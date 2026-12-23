@@ -606,8 +606,11 @@ function leggiIcs(testo) {
     ok('2. le tappe con l\'ora', tappe.every(x => a.righe.includes(x)), tappe.filter(x => !a.righe.includes(x)).join(' | ') || tappe.length + ' righe');
     const albergo = ['Notte: Ryokan Hoshi', 'Kyoto', 'Check-in dalle 15:00'];
     ok('2. l\'albergo della notte, con l\'indirizzo e il check-in', albergo.every(x => a.righe.includes(x)) && a.righe.filter(x => x === 'Notte: Ryokan Hoshi').length === 2, albergo.filter(x => !a.righe.includes(x)).join(' | ') || 'due notti');
-    const tratti = a.righe.filter(x => /^~?\d+ min a piedi · [\d,]+ km$/.test(x));
-    ok('2. gli spostamenti fra una tappa e l\'altra, col mezzo e il tempo', tratti.length >= 3, tratti.join(' | '));
+    /* Fushimi Inari e Nishiki stanno a cinque chilometri, a Kyoto: oltre i
+       trenta minuti a piedi l'app propone la metro (23 dicembre 2026); gli
+       altri due sono passeggiate */
+    const tratti = a.righe.filter(x => /^~?\d+ min .+ · [\d,]+ km$/.test(x));
+    ok('2. gli spostamenti fra una tappa e l\'altra, col mezzo e il tempo', tratti.length === 3 && /^~\d+ min in metro · 5,1 km$/.test(tratti[0]) && tratti.slice(1).every(x => /^~\d+ min a piedi · 1,\d km$/.test(x) && +x.match(/\d+/)[0] <= 30), tratti.join(' | '));
     const maps = ['query=34.967,135.772', 'query=35.005,135.765', 'query=34.689,135.84', 'query=35,135.76'];
     ok('2. il link a Google Maps per ogni tappa e per l\'albergo, toccabile', maps.every(m => a.link.some(l => l.startsWith('https://www.google.com/maps/search/?api=1&') && l.includes(m))) && a.righe.filter(x => x === 'Apri in Google Maps').length >= 7,
       a.link.length + ' link: ' + a.link.slice(0, 2).join(' '));

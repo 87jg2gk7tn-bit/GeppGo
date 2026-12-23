@@ -322,8 +322,8 @@ const trattoDi = (lista, emoji) => lista.find(x => x.startsWith(emoji)) || '';
        ['A piedi', 'Bici', 'Auto'].every(m => subito.some(x => x.startsWith(m + ' · ≈ '))), subito.join(' | '));
     await p.waitForTimeout(5500);
     const veri = await mezzi();
-    ok('5b. poi quelli della risposta, senza «≈»; treno, metro e bus restano stime',
-       veri.includes('A piedi · 25′') && veri.includes('Bici · 10′') && veri.some(x => /^Auto · 7′/.test(x)) && ['Treno', 'Metro', 'Bus'].every(m => veri.some(x => x.startsWith(m + ' · ≈ '))),
+    ok('5b. poi quelli della risposta coi loro chilometri, senza «≈»; treno, metro e bus restano stime',
+       veri.includes('A piedi · 25′ · 2,1 km') && veri.includes('Bici · 10′ · 2,3 km') && veri.some(x => /^Auto · 7′ · 2,6 km · ~/.test(x)) && ['Treno', 'Metro', 'Bus'].every(m => veri.some(x => x.startsWith(m + ' · ≈ '))),
        veri.join(' | '));
     await p.close();
   });
