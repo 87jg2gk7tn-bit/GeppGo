@@ -24,6 +24,7 @@
    10. una tappa spostata in un altro posto: il tempo si ricalcola;
    11. testi in cinque lingue, e niente fuori schermo da 320 a 430 px. */
 const { apriBrowser, APP, RADICE } = require('./browser');
+const sito = require('./fai-il-sito');
 const fs = require('fs');
 const path = require('path');
 
@@ -422,7 +423,15 @@ const trattoDi = (lista, emoji) => lista.find(x => x.startsWith(emoji)) || '';
     const chiavi = diz ? Object.keys(diz.en) : [];
     const buchi = [];
     ['en', 'es', 'fr', 'pt'].forEach(l => chiavi.forEach(k => { if (!diz[l][k] || !diz[l][k].trim()) buchi.push(l + ': ' + k); }));
-    const nonUsate = chiavi.filter(k => html.split(k.replace(/'/g, "\\'")).length - 1 < 5 && html.split(k).length - 1 < 5);
+    /* La frase deve stare anche fuori dai dizionari, col suo simbolo o senza
+       (l'app usa «Bici», accanto all'icona). Contarla in tutto il file, almeno
+       cinque volte perche' quattro sono le traduzioni, non va sulla copia che
+       va online: li' nei dizionari ogni frase c'e' una volta sola. */
+    let codice = '', da = 0;
+    for (const z of sito.pezziHtml(html)) if (z.tipo === 'script' && sito.eJavaScript(z.apertura)) { codice += html.slice(da, z.start) + sito.staccaDizionari(html.slice(z.start, z.end)).js; da = z.end; }
+    codice += html.slice(da);
+    const senzaSimbolo = k => k.replace(/^[^\p{L}\p{N}{]+\s/u, '');
+    const nonUsate = chiavi.filter(k => ![k, senzaSimbolo(k)].some(c => codice.includes(c.replace(/'/g, "\\'")) || codice.includes(c)));
     ok(`11. le ${chiavi.length} frasi nuove ci sono in inglese, spagnolo, francese e portoghese`, chiavi.length >= 20 && !buchi.length && !nonUsate.length, buchi.concat(nonUsate).slice(0, 3).join(' | '));
     for (const [l, attesi] of [['en', ['by bike', 'Real time on the actual roads']], ['es', ['en bici', 'Estimación con parada y espera']],
       ['fr', ['à vélo', 'Temps sur les vraies routes']], ['pt', ['de comboio', 'Estimativa com paragem e espera']]]) {
