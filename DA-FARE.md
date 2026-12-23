@@ -2342,16 +2342,18 @@ Su GitHub la batteria girava su una macchina sola: con le foto nitide le
 prove dell'app erano 96 minuti e mezzo, il lavoro intero 98, su un limite
 di 120. Con la prossima funzione grossa non ci sarebbe più stata.
 
-- **Come sono divise**: le prove dell'app in quattro parti che girano
-  insieme, ognuna su una macchina sua, sul file di lavoro («lavoro 1/4» …
-  «lavoro 4/4») e sulla copia che va online («copia 1/4» … «copia 4/4»);
-  quelle sul database in un lavoro a parte («database», un minuto). Nove
+- **Come sono divise**: le prove dell'app in cinque parti che girano
+  insieme, ognuna su una macchina sua, sul file di lavoro («lavoro 1/5» …
+  «lavoro 5/5») e sulla copia che va online («copia 1/5» … «copia 5/5»);
+  quelle sul database in un lavoro a parte («database», un minuto). Undici
   lavori insieme: il piano gratuito ne fa girare fino a venti per un repo
   pubblico, e i minuti non si pagano.
 - **Le parti le fa `test/tutte.js --parte k/n`** con le durate misurate su
   GitHub (`test/durate.json`, in secondi, prese dai log della PR delle foto
   nitide): la prova più lunga alla parte con meno lavoro, poi la seguente.
-  Con le durate di oggi le quattro parti stimano 23,9 minuti ciascuna. Una
+  Erano quattro da 23,9 minuti; dal 23 dicembre 2026 cinque da 26: con le
+  prove dell'elenco del Programma (e senza le loro durate nel file) una
+  delle quattro è stata fermata dai 40 minuti a prove quasi finite. Una
   prova nuova conta un minuto e mezzo finché `durate.json` non si rifà (il
   riassunto stampa le durate vere delle prove che lì non ci sono); si rifà
   quando una parte dura molto più delle altre.
@@ -2619,6 +2621,12 @@ Quello che si è scoperto:
   prova prima che uscisse: prendendo il dito (`setPointerCapture`) la scheda
   lo toglie al nome che ha dentro, e il «perso» del nome (`lostpointercapture`)
   risaliva fino a lei e chiudeva il gesto appena cominciato.
+- **La pressione lunga persa.** Un dito che ferma una pagina che scorre non
+  deve prendere niente, e si guardava solo se la pagina aveva scorso
+  nell'ultimo decimo di secondo. Ma la rimette a posto anche l'app (una foto
+  che arriva, una scheda che cresce), e allora tenere premuto non faceva
+  niente: su GitHub, in WebKit, una volta su quattro. Una pagina che scorre lo
+  dice a ogni fotogramma, un aggiustamento una volta sola (`plScorre`).
 - **La maniglia sta quasi tutta sotto il bordo della scheda**: a cavallo del
   bordo rubava il tocco al nome delle tappe basse.
 - **I numeri sui segnaposto della mappa** erano bianchi sull'oro, 3,2:1 nel
@@ -2856,6 +2864,9 @@ scoperte:
   ci sta dentro da subito e se ne va quando le sue foto sono arrivate.
   Prova: `prova-fotolibro.js` 4, con la miniatura trattenuta (sul codice di
   prima l'insieme resta vuoto).
+  (Il 23 dicembre è successo di nuovo, e lì la colpa era della prova: il libro
+  si apre disegnando al fotogramma dopo, e con la macchina carica si guardava
+  l'insieme prima che la pagina ci fosse. Adesso aspetta la pagina.)
 
 ### Il Programma si apre nel punto giusto (13 dicembre 2026, terzo giro): fatto
 

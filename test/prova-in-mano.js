@@ -33,7 +33,7 @@ const { apriBrowser, apriWebKit, APP, RADICE } = require('./browser');
 const { serverFinti } = require('./rete-finta');
 const { apriPagina } = require('./schermate');
 const { viaggioProgramma, viaggioAffiancate } = require('./viaggio-programma');
-const { dito, spia, guarda, leggi, ferma, dico } = require('./dito');
+const { dito, tieni, spia, guarda, leggi, ferma, dico } = require('./dito');
 
 const r = [], errori = [];
 const ok = (nome, cond, extra = '') => r.push(`${cond ? '  OK  ' : ' FALLITO '} ${nome}${extra ? ' — ' + extra : ''}`);
@@ -84,7 +84,6 @@ const STATO = () => {
     const altre = (p, via) => p.evaluate(via => JSON.stringify(T().days.map(d => d.activities.filter(a => !via.includes(a.id)).map(a => [a.id, a.time, a.timeEnd, !!a.nextDay, a.parentId || null]))), via);
     /* se una tappa e' gia' in mano si posa prima: se no la pressione breve su di lei la apre */
     const posa = p => p.evaluate(() => { if (document.querySelector('#ttBody .presa')) plPosa(); });
-    const tieni = async (p, x, y) => { await p.d.giu(x, y); await p.waitForFunction(() => !!document.querySelector('#ttBody .presa'), null, { timeout: 4000 }).catch(() => {}); };
     /* presa e lasciata subito: resta in mano */
     const prendi = async (p, id, dove) => { await posa(p); const q = await porta(p, id, dove); await tieni(p, q.x, q.t + Math.min(20, q.h / 2)); await p.d.su(); await p.waitForTimeout(120); return carta(p, id); };
     /* tenuta e portata di dy pixel, senza lasciarla */
@@ -121,7 +120,10 @@ const STATO = () => {
       await tieni(p, q.x, q.y);
       const dopo = await p.evaluate(() => window.__dopo), s = await stato(p);
       const vede = await p.evaluate(s => { const c = document.querySelector(s), k = getComputedStyle(c), i = document.createElement('i'); i.style.color = 'var(--scelto)'; document.body.appendChild(i); const oro = getComputedStyle(i).color; i.remove(); return { bordo: k.outlineColor === oro && parseFloat(k.outlineWidth) >= 2 && k.outlineStyle === 'solid', ombra: k.boxShadow, m: new DOMMatrix(k.transform).f }; }, SEL(2002));
-      ok(N('2. tenuta premuta circa 350 ms la tappa si prende in mano'), s.id === 2002 && dopo >= 330 && dopo < 900, `${Math.round(dopo)} ms`);
+      /* il timer e' quello dell'orologio finto delle prove, che resta indietro
+         anche di 60 ms rispetto a quello vero: la misura e' larga, il numero e'
+         quello del codice (e la prova 1 dice che a 180 ms non si prende) */
+      ok(N('2. tenuta premuta circa 350 ms la tappa si prende in mano'), s.id === 2002 && dopo >= 250 && dopo < 900 && await p.evaluate(() => PL_PREMI_MS) === 350, `${Math.round(dopo)} ms`);
       ok(N('2. … si solleva, col bordo d\'oro e l\'ombra'), vede.bordo && vede.m < com.m && vede.ombra !== 'none', J([vede.bordo, com.m, vede.m, vede.ombra]));
       ok(N('2. … e compare la maniglia, sul bordo in fondo'), s.maniglia && Math.abs(s.maniglia.y - s.carta.b) <= 3 && s.maniglia.w >= 44 && s.maniglia.h >= 44, J([s.maniglia, s.carta]));
       await p.d.su(); await p.waitForTimeout(500);
@@ -227,8 +229,21 @@ const STATO = () => {
          eventi a mano: nello stesso istante dello scorrimento) */
       if (!p.d.vero) {
         await p.evaluate(() => plPosa()); const k = await porta(p, 2003, 420);
-        const presa = await p.evaluate(([x, y]) => new Promise(fatto => { const s = document.querySelector('.scroll'); s.addEventListener('scroll', () => { __dito.manda('touchStart', [{ x, y, id: 1 }]); setTimeout(() => { const si = !!document.querySelector('#ttBody .presa'); __dito.manda('touchEnd', []); fatto(si); }, 700); }, { once: true }); s.scrollTop += 2; }), [k.x, k.y]);
-        ok(N('5. il dito che ferma la pagina mentre scorre non prende la tappa che ha sotto'), !presa); await p.waitForTimeout(300); await chiudi(p);
+        /* la pagina scorre per `volte` fotogrammi, e il dito arriva con l'ultimo */
+        const fermata = volte => p.evaluate(([x, y, volte]) => new Promise(fatto => {
+          const s = document.querySelector('.scroll'); let n = 0;
+          const senti = () => {
+            if (++n < volte) { s.scrollTop += 2; return; }
+            s.removeEventListener('scroll', senti); __dito.manda('touchStart', [{ x, y, id: 1 }]);
+            setTimeout(() => { const si = !!document.querySelector('#ttBody .presa'); __dito.manda('touchEnd', []); fatto(si); }, 700);
+          };
+          s.addEventListener('scroll', senti); s.scrollTop += 2;
+        }), [k.x, k.y, volte]);
+        ok(N('5. il dito che ferma la pagina mentre scorre non prende la tappa che ha sotto'), !await fermata(8)); await p.waitForTimeout(300); await chiudi(p); await p.waitForTimeout(200);
+        /* ma un aggiustamento dell'app (una foto che arriva) non e' la pagina
+           che scorre: la pressione vale. Prima si perdeva, e su GitHub una
+           volta su quattro cadeva la prova dei giorni affiancati */
+        ok(N('5. … dopo un aggiustamento fatto dall\'app invece la prende'), await fermata(1)); await p.evaluate(() => plPosa()); await p.waitForTimeout(200); await chiudi(p);
       }
       await p.close();
     });

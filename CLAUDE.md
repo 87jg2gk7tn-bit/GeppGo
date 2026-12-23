@@ -78,7 +78,7 @@ quel file è la memoria.
   riletti, voce per voce), e le prove
   girano anche su di lei: le parti «copia» di `prove.yml`, cioè
   `APP_URL=file://…/_site/Index%202.1.html npm run test:app` divisa in
-  quattro. Un file nuovo
+  cinque. Un file nuovo
   che il telefono deve aprire va aggiunto alle liste in cima a
   `fai-il-sito.js`, se no online non c'è; prove, documenti, SQL e funzioni
   non vanno online. Perché Pages pubblichi la copia, in Settings › Pages la
@@ -1171,8 +1171,8 @@ dell'iPhone Duo, l'iPad, il computer. Sarà la stessa dell'app nativa
    la rete lenta c'è `test/rete-finta.js`: app in http locale, CDN servite
    dai pacchetti npm installati.
 5. Lancia **`npm test`** (vedi `test/README.md`; gira anche da solo a ogni
-   push, su GitHub in parti che girano insieme: quattro sul file di lavoro,
-   quattro sulla copia che va online e una sul database, e i lavori «prove»
+   push, su GitHub in parti che girano insieme: cinque sul file di lavoro,
+   cinque sulla copia che va online e una sul database, e i lavori «prove»
    e «copia» le aspettano tutte e guardano che ogni prova sia girata una
    volta sola; una prova nuova si aggiunge da sola alla parte con meno
    lavoro). Prima di dire che una modifica funziona, la si prova — e quando si

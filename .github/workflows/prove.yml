@@ -12,12 +12,15 @@
 # arrivata a 102 minuti su un limite di 120 (ottobre 2026: 52; novembre: 66
 # con Leaflet, poi MapLibre che disegna in WebGL col processore, poi il
 # fotolibro): con la prossima funzione grossa non ci sarebbe stata. Adesso le
-# prove dell'app girano in quattro parti insieme, ognuna su una macchina sua
+# prove dell'app girano in cinque parti insieme, ognuna su una macchina sua
 # (test/tutte.js, «LE PARTI»: le parti si fanno con le durate misurate qui,
 # test/durate.json, perché finiscano insieme), sul file di lavoro e sulla
 # copia che va online; quelle sul database a parte. Prima delle parti,
 # «prepara» mette in cache i browser e le loro librerie di sistema, una volta
 # sola. Ogni parte sta sotto i 40 minuti, tutta la batteria intorno ai 30.
+# (Erano quattro: con l'elenco del Programma le prove sono arrivate a 132
+# minuti in tutto, e il 23 dicembre 2026 una parte e' stata fermata dal tempo
+# massimo a prove finite quasi tutte.)
 # I due lavori che si chiamano come prima, «prove» e «copia», aspettano tutte
 # le loro parti, e sono verdi solo se ogni prova è girata una volta sola, se
 # non ne manca nessuna e se tutte sono andate bene: un controllo obbligatorio
@@ -44,7 +47,7 @@ env:
   PGPASSWORD: prove
   PGDATABASE: geppgo
   PROVE_TUTTE: '1'
-  PARTI: '4'
+  PARTI: '5'
 
 jobs:
   # I browser delle prove e le loro librerie di sistema, scaricati una volta
@@ -139,10 +142,10 @@ jobs:
   # Layout 3: il comportamento deve essere identico, e l'unico modo di saperlo
   # è provarla).
   parte:
-    name: ${{ matrix.dove }} ${{ matrix.parte }}/4
+    name: ${{ matrix.dove }} ${{ matrix.parte }}/5
     needs: prepara
     runs-on: ubuntu-latest
-    # Ogni parte sta intorno ai 25 minuti: 40 lasciano margine senza
+    # Ogni parte sta intorno ai 27 minuti: 40 lasciano margine senza
     # lasciare che una prova piantata tenga ferma la batteria due ore.
     timeout-minutes: 40
     strategy:
@@ -151,7 +154,7 @@ jobs:
       fail-fast: false
       matrix:
         dove: [lavoro, copia]
-        parte: [1, 2, 3, 4]
+        parte: [1, 2, 3, 4, 5]
     services:
       postgres:
         image: postgres:16
@@ -208,9 +211,9 @@ jobs:
         if: matrix.dove == 'copia'
         run: npm run sito
 
-      - name: Le prove dell'app, la parte ${{ matrix.parte }} di 4
+      - name: Le prove dell'app, la parte ${{ matrix.parte }} di 5
         env:
-          NOME_PARTE: ${{ matrix.dove }} ${{ matrix.parte }}/4
+          NOME_PARTE: ${{ matrix.dove }} ${{ matrix.parte }}/5
         run: |
           if [ "${{ matrix.dove }}" = copia ]; then export APP_URL="file://$GITHUB_WORKSPACE/_site/Index%202.1.html"; fi
           node test/tutte.js --solo-app --parte ${{ matrix.parte }}/$PARTI --esito "esiti/${{ matrix.dove }}-${{ matrix.parte }}.json"

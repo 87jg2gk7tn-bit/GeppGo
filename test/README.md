@@ -13,12 +13,12 @@ a ogni modifica: `.github/workflows/prove.yml`.
 ### Su GitHub, in parti (dicembre 2026)
 
 Su una macchina sola la batteria era arrivata a 102 minuti su un limite di
-120. Adesso le prove dell'app girano in **quattro parti insieme**, ognuna su
+120. Adesso le prove dell'app girano in **cinque parti insieme**, ognuna su
 una macchina sua, sul file di lavoro e sulla copia che va online; quelle
 sul database a parte:
 
 ```sh
-node test/tutte.js --solo-app --parte 2/4 --esito esiti/lavoro-2.json   # una parte
+node test/tutte.js --solo-app --parte 2/5 --esito esiti/lavoro-2.json   # una parte
 node test/tutte.js --solo-db --senza-sintassi --esito esiti/database.json
 node test/tutte.js --riassunto esiti --attese app,db                    # il conto
 ```

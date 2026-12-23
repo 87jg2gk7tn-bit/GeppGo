@@ -29,7 +29,7 @@ const { apriBrowser, apriWebKit, APP, RADICE } = require('./browser');
 const { serverFinti } = require('./rete-finta');
 const { apriPagina } = require('./schermate');
 const { viaggioProgramma, viaggioAffiancate } = require('./viaggio-programma');
-const { dito, spia, guarda, leggi, ferma, dico } = require('./dito');
+const { dito, tieni, spia, guarda, leggi, ferma, dico } = require('./dito');
 const { Nuvola, SUPA_FINTO } = require('./nuvola-finta');
 
 const r = [], errori = [];
@@ -95,7 +95,6 @@ const LEGGI = () => {
     const premi = async (p, n) => { const q = await p.evaluate(n => { ttLascia(); const b = [...document.querySelectorAll('#ttBody .pl-giorni-n .seg-btn')].find(x => x.textContent.trim() === String(n)); if (!b) return null; b.scrollIntoView({ block: 'center' }); const q = b.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; }, n); if (!q) throw new Error('non c\'è il tasto «' + n + '»'); await p.d.tocca(q.x, q.y); await p.waitForTimeout(500); };
     const carta = (p, id) => p.evaluate(id => { const c = document.querySelector(`#ttBody .pl-voce[data-id="${id}"] .pl-scheda`); if (!c) return null; const q = c.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, l: q.left, r: q.right, t: q.top, b: q.bottom, w: q.width, h: q.height, di: +(c.closest('.pl-col') || { dataset: {} }).dataset.di }; }, id);
     const porta = async (p, id, dove = 420) => { await p.evaluate(([id, dove]) => { ttLascia(); const c = document.querySelector(`#ttBody .pl-voce[data-id="${id}"] .pl-scheda`); document.querySelector('.scroll').scrollTop += c.getBoundingClientRect().top - dove; }, [id, dove]); await p.waitForTimeout(300); return carta(p, id); };
-    const tieni = async (p, x, y) => { await p.d.giu(x, y); await p.waitForFunction(() => !!document.querySelector('#ttBody .presa'), null, { timeout: 4000 }).catch(() => {}); };
     const dove = (p, id) => p.evaluate(id => T().days.map((d, i) => { const a = d.activities.find(x => x.id === id); return a && `${i}: ${a.time}-${a.timeEnd || ''}`; }).filter(Boolean).join(' + '), id);
     const colonna = (p, di) => p.evaluate(di => { const q = document.querySelector(`#ttBody .pl-col[data-di="${di}"]`).getBoundingClientRect(); return q.left + q.width / 2; }, di);
     const annulla = async p => { await p.evaluate(() => document.getElementById('ttUndo').click()); await p.waitForTimeout(450); };

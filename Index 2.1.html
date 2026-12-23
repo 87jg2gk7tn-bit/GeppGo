@@ -34593,9 +34593,13 @@ let plPresa=null,plG=null;
 /* Il clic da non far passare: quello che il telefono manda dopo un gesto, e il
    tocco che posa la tappa. L'ora e' quella dell'evento, non dell'orologio (le
    prove lo fermano). plFuori: il tocco cominciato fuori dalla tappa in mano.
-   plScorsaAl: quando la pagina ha scorso l'ultima volta; il dito che ferma
-   una pagina che scorre da sola non sta prendendo una tappa. */
-let plInghiotti=null,plFuori=null,plScorsaAl=-1e9;
+   plScorsaAl: quando la pagina ha scorso l'ultima volta, e plScorre se stava
+   scorrendo davvero: il dito che ferma una pagina che scorre da sola non sta
+   prendendo una tappa. Una pagina che scorre lo dice a ogni fotogramma;
+   quando e' l'app a rimetterla a posto (una foto che arriva, una scheda che
+   cresce) lo dice una volta sola, e li' la pressione vale: prima, se il dito
+   arrivava in quel decimo di secondo, tenere premuto non faceva niente. */
+let plInghiotti=null,plFuori=null,plScorsaAl=-1e9,plScorre=false;
 function plTappa(id){
   const t=T();if(!t||id==null)return null;
   for(let di=0;di<(t.days||[]).length;di++){
@@ -34851,7 +34855,7 @@ function plLegaMano(el,id){
     disarma();
     /* gia' in mano: si trascina subito; tenuta ferma, non apre la scheda */
     if(inMano()){tenuta=true;armato=setTimeout(()=>{armato=null;lunga=true;},PL_PREMI_MS);return;}
-    if(e.timeStamp-plScorsaAl<PL_FERMA_MS)return;
+    if(plScorre&&e.timeStamp-plScorsaAl<PL_FERMA_MS)return;
     armato=setTimeout(()=>{
       armato=null;lunga=true;
       if(id==null){toast(tv('Comincia il giorno prima: si sposta da lì'));return;}
@@ -34928,7 +34932,7 @@ function plLegaMano(el,id){
     if(q!=null&&e.timeStamp-q<500&&corpo.contains(e.target)){e.stopPropagation();e.preventDefault();}
   },true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&plPresa&&ttAttivo()&&!foglioInCima())plPosa(true);});
-  if(sc)sc.addEventListener('scroll',e=>{plScorsaAl=e.timeStamp;},{passive:true});
+  if(sc)sc.addEventListener('scroll',e=>{plScorre=e.timeStamp-plScorsaAl<PL_FERMA_MS;plScorsaAl=e.timeStamp;},{passive:true});
   corpo.addEventListener('scroll',()=>{if(plPresa)plAttrezzi();},true);
   try{new ResizeObserver(()=>{if(plPresa)plAttrezzi();}).observe(corpo.parentNode);}catch(x){}
 })();
@@ -41859,7 +41863,7 @@ function mappeMostraStato(){
    escono piu' d'una, e con la sola data due pubblicazioni dello stesso
    giorno si leggono uguali - cioe' la riga smette di rispondere alla
    domanda per cui esiste. */
-const VERSIONE_APP='2026-12-23 19:16';
+const VERSIONE_APP='2026-12-23 22:20';
 function versioneMostra(){
   const el=document.getElementById('verRiga');if(!el)return;
   const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(VERSIONE_APP);

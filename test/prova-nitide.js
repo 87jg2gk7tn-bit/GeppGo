@@ -273,8 +273,11 @@ const ferme = async (p, sel, ms = 9000) => {
     const viste = [];
     for (const pg of pagine.filter(x => x.foto.length)) {
       await p.evaluate(async i => { const V = libroVista; if (!V) await libroSfoglia(i); else { V.i = V.viste.findIndex(v => v.includes(i)); libroVistaDisegna(); } }, pg.i);
-      await p.waitForTimeout(300);
-      await p.waitForFunction(() => libroMeglioInCorso.size === 0, null, { timeout: 20000 }).catch(() => {});
+      /* prima la pagina, poi le sue foto: il libro si apre disegnando al
+         fotogramma dopo, e finche' la pagina non c'e' «nessuna foto in corso»
+         e' vero e non dice niente (su GitHub, col fotogramma arrivato in
+         ritardo, si misurava la miniatura della copertina) */
+      await p.waitForFunction(() => { const f = [...document.querySelectorAll('#lbsPalco image[data-ref]')]; return f.length > 0 && f.every(x => x.dataset.pronta) && libroMeglioInCorso.size === 0; }, null, { timeout: 20000 }).catch(() => {});
       await p.waitForTimeout(300);
       const xs = await misura(p, '#lbsPalco image[data-ref]');
       viste.push({ pagina: pg.i, foto: pg.foto, xs });

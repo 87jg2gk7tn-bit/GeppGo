@@ -12,7 +12,7 @@
  * Su GitHub le prove dell'app girano in parti, insieme (vedi LE PARTI qui
  * sotto e .github/workflows/prove.yml):
  *
- *   node test/tutte.js --solo-app --parte 2/4 --esito esiti/lavoro-2.json
+ *   node test/tutte.js --solo-app --parte 2/5 --esito esiti/lavoro-2.json
  *   node test/tutte.js --riassunto esiti --attese app,db
  *
  * Le prove sul database vogliono un Postgres. Si dice dove sta con le
@@ -39,7 +39,7 @@ const opzione = nome => { const i = process.argv.indexOf(nome); return i >= 0 ? 
 /* LE PARTI (dicembre 2026). Su GitHub la batteria intera durava 102 minuti
    su un limite di 120: con la prossima funzione grossa non ci sarebbe piu'
    stata. Le prove dell'app si dividono in parti che girano insieme, ognuna
-   su una macchina sua: `--parte 2/4` fa la seconda di quattro. Le parti si
+   su una macchina sua: `--parte 2/5` fa la seconda di cinque. Le parti si
    fanno con le durate misurate su GitHub (test/durate.json, in secondi): la
    prova piu' lunga va alla parte che ha meno lavoro, poi la seguente, e cosi'
    via, perche' le parti finiscano insieme. Una prova nuova, che nelle durate

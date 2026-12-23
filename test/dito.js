@@ -20,6 +20,7 @@
      const d = await dito(pagina, motore);        // motore: 'Chromium' | 'WebKit'
      await d.giu(x, y); await d.porta(x2, y2); await d.su();
      await d.tocca(x, y);                         // il tocco breve
+     await tieni(pagina, x, y);                   // premuto finche' la tappa e' in mano (pagina.d e' il dito)
 
    E la spia: la pagina letta a ogni fotogramma vero, anche con l'orologio
    finto delle prove (spia, guarda, leggi, ferma). */
@@ -154,4 +155,16 @@ const leggi = async (p, ms = 2000) => {
 const ferma = m => m.n >= 12 && m.min === m.y0 && m.max === m.y0;
 const dico = m => `scorrimento ${m.y0} → ${m.min}…${m.max} in ${m.n} fotogrammi`;
 
-module.exports = { dito, spia, guarda, leggi, ferma, dico };
+/* Tenere premuto finche' la tappa e' in mano. Se non ci va, la prova lo dice
+   con quello che serve a capire perche': da quanto la pagina non scorreva,
+   che foglio c'e' davanti, cosa c'e' sotto il dito. Prima si andava avanti lo
+   stesso, e il guasto (una volta su quattro, in WebKit su GitHub) si leggeva
+   tre righe dopo come «null is not an object». */
+const tieni = async (p, x, y) => {
+  await p.d.giu(x, y);
+  if (await p.waitForFunction(() => !!document.querySelector('#ttBody .presa'), null, { timeout: 4000 }).then(() => true, () => false)) return;
+  const q = await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y), f = document.querySelector('.modal.active'); return { fermaDa: Math.round(new Event('x').timeStamp - plScorsaAl), foglio: f && f.id, sotto: e && (e.className.baseVal != null ? e.tagName : e.className || e.tagName) }; }, [x, y]);
+  throw new Error('tenuta premuta, la tappa non si è presa: ' + JSON.stringify(q));
+};
+
+module.exports = { dito, tieni, spia, guarda, leggi, ferma, dico };
